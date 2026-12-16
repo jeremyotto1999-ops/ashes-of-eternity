@@ -3,651 +3,448 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Ashes of Eternity</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ashes of Eternity – 0.4</title>
 <style>
-* {
-  box-sizing:border-box;
-  -webkit-user-select:none;
-  user-select:none;
-  -webkit-touch-callout:none;
-  -webkit-tap-highlight-color:transparent;
-  touch-action:none;
-}
-html,body {
-  margin:0;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-  overscroll-behavior:none;
-  background:#080d0e;
-  color:#d5d9cd;
-  font-family:Georgia,serif;
-}
-canvas {
-  display:block;
-  width:100%;
-  height:100%;
-}
-#hud {
-  position:fixed;
-  top:12px;
-  left:18px;
-  pointer-events:none;
-}
-.bar {
-  width:160px;
-  height:9px;
-  background:#222;
-  border:1px solid #777;
-  margin-bottom:5px;
-}
-.fill {height:100%;width:100%}
-#hp {background:#a13b45}
-#st {background:#779d68}
-#soul {background:#65c7b1;width:0}
-#curse {
-  font-size:11px;
-  margin-top:5px;
-}
-#boss {
-  position:fixed;
-  top:12px;
-  right:18px;
-  text-align:right;
-  font-size:12px;
-  pointer-events:none;
-}
-#boss .bar {width:180px;margin-top:6px}
-#bhp {background:#9e3941}
-#leftControls,#rightControls {
-  position:fixed;
-  bottom:max(14px,env(safe-area-inset-bottom));
-  display:flex;
-  gap:9px;
-}
-#leftControls {
-  left:max(16px,env(safe-area-inset-left));
-}
-#rightControls {
-  right:max(16px,env(safe-area-inset-right));
-  display:grid;
-  grid-template-columns:repeat(3,64px);
-}
-button {
-  width:64px;
-  height:56px;
-  border:1px solid #73877b;
-  border-radius:14px;
-  background:#17251fe0;
-  color:#d9e3d8;
-  font-size:12px;
-  font-weight:bold;
-  outline:none;
-}
-button:active {
-  background:#628c76;
-}
-.move {
-  width:72px;
-  height:72px;
-  font-size:26px;
-}
-#message {
-  position:fixed;
-  top:17%;
-  width:100%;
-  text-align:center;
-  font-size:13px;
-  pointer-events:none;
-  text-shadow:0 2px 5px black;
-}
-#overlay {
-  position:fixed;
-  inset:0;
-  background:#050b0be8;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:20px;
-}
-#overlay h1 {
-  font-size:clamp(23px,5vw,46px);
-  letter-spacing:4px;
-  font-weight:normal;
-  margin:10px;
-}
-#overlay button {
-  width:190px;
-  height:48px;
-  margin-top:15px;
-}
-#rotate {
-  display:none;
-  position:fixed;
-  inset:0;
-  background:#0b1413;
-  z-index:20;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:30px;
-}
-@media (orientation:portrait) {
-  #rotate {display:flex}
-}
+*{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;overflow:hidden;background:#101613;color:#eee;font-family:Georgia,serif}
+canvas{display:block}
+button{color:#eee;background:#242c29;border:1px solid #8a9289;border-radius:12px;padding:12px;font:inherit;cursor:pointer}
+button:active{background:#626b60}
+.hidden{display:none!important}
+#menu,#result,#rotate{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse,#303c32,#080b09);display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:12px}
+h1{font-size:clamp(22px,4vw,38px);letter-spacing:4px;margin:6px;color:#ddd5bd}
+h2,p{margin:5px}
+#classes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(760px,96vw);margin:12px}
+.class{padding:10px;font-size:12px;min-height:110px}
+.class.selected{border:2px solid #d5bd79;background:#454b38}
+.class strong{display:block;font-size:15px;margin-bottom:8px}
+#hud{position:fixed;inset:0;pointer-events:none}
+#stats{position:absolute;top:12px;left:20px;width:180px;font-size:11px}
+.bar{height:8px;background:#171b18;border:1px solid #85877c;margin:4px 0}
+.fill{height:100%;transition:width .1s}
+#hp{background:#b63c40}
+#st{background:#76a24d}
+#mp{background:#598cce}
+#bossbar{position:absolute;bottom:12px;left:35%;width:30%;text-align:center;font-size:13px}
+#bossHP{background:#a33c36}
+#hint{position:absolute;top:12px;left:30%;width:40%;text-align:center;font-size:13px;text-shadow:0 2px 3px black}
+#controls{position:fixed;inset:0;pointer-events:none}
+#controls button{pointer-events:auto;position:absolute;border-radius:50%;width:64px;height:64px;padding:2px;font-size:11px;background:#202924dd}
+#stick{position:absolute;left:25px;bottom:24px;width:112px;height:112px;border:2px solid #88978a;border-radius:50%;background:#151d19aa;pointer-events:auto}
+#knob{position:absolute;left:34px;top:34px;width:40px;height:40px;border-radius:50%;background:#839083}
+#light{right:18px;bottom:30px}
+#heavy{right:92px;bottom:18px}
+#special{right:18px;bottom:106px}
+#dodge{right:96px;bottom:94px}
+#heal{left:151px;bottom:25px}
+#pause{right:16px;top:12px;width:40px!important;height:40px!important}
+#rotate{display:none;z-index:40}
+@media(orientation:portrait){#rotate{display:flex}}
 </style>
 </head>
 <body>
-
-<div id="hud">
-  <div class="bar"><div class="fill" id="hp"></div></div>
-  <div class="bar"><div class="fill" id="st"></div></div>
-  <div class="bar"><div class="fill" id="soul"></div></div>
-  <div id="curse">Verwesung: 0%</div>
+<div id="menu">
+<h1>ASHES OF ETERNITY</h1>
+<p>THE FOUR CURSED · v0.4</p>
+<p>Wähle deine Klasse</p>
+<div id="classes"></div>
+<button id="start">Erwachen</button>
 </div>
-
-<div id="boss">
-  VHAL – DER LEICHENWÄCHTER
-  <div class="bar"><div class="fill" id="bhp"></div></div>
+<div id="rotate">Drehe dein iPhone ins Querformat.</div>
+<div id="hud" class="hidden">
+<div id="stats">
+<div id="name"></div>
+Leben <span id="hpText"></span>
+<div class="bar"><div class="fill" id="hp"></div></div>
+Ausdauer
+<div class="bar"><div class="fill" id="st"></div></div>
+Seelenenergie
+<div class="bar"><div class="fill" id="mp"></div></div>
 </div>
-
-<div id="message"></div>
-
-<div id="leftControls">
-  <button class="move" data-action="left">◀</button>
-  <button class="move" data-action="right">▶</button>
+<div id="hint"></div>
+<div id="bossbar">VHAL – DER LEICHENWÄCHTER
+<div class="bar"><div class="fill" id="bossHP"></div></div>
 </div>
-
-<div id="rightControls">
-  <button data-action="hit">HIEB</button>
-  <button data-action="heavy">BRUCH</button>
-  <button data-action="dash">SCHATTEN</button>
-  <button data-action="drain">SEELE</button>
-  <button data-action="heal">HEILEN</button>
-  <button data-action="pause">PAUSE</button>
 </div>
-
-<div id="overlay">
-  <small>VERSION 0.3</small>
-  <h1 id="heading">ASHES OF ETERNITY</h1>
-  <p id="subtitle">Der Tod war erst der Anfang.</p>
-  <button id="start">ERWACHEN</button>
+<div id="controls" class="hidden">
+<div id="stick"><div id="knob"></div></div>
+<button id="light">Schwach</button>
+<button id="heavy">Schwer</button>
+<button id="special">Spezial</button>
+<button id="dodge">Ausweichen</button>
+<button id="heal">Heilen ×3</button>
+<button id="pause">II</button>
 </div>
-
-<div id="rotate">
-  Bitte drehe dein iPhone ins Querformat.
+<div id="result" class="hidden">
+<h1 id="resultTitle"></h1>
+<p id="resultText"></p>
+<button id="retry">Erneut versuchen</button>
+<button id="back">Klassenauswahl</button>
 </div>
-
 <script type="module">
-import * as THREE from
-'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const $ = id => document.getElementById(id);
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x152321);
-scene.fog = new THREE.FogExp2(0x152321,0.038);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias:true,
-  powerPreference:'high-performance'
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+const classes=[
+{name:'Der Gebrochene',hp:150,speed:3.3,light:18,heavy:36,range:1.9,color:0x777d82,special:'Druckwelle',desc:'Zweihänder · Tank'},
+{name:'Der Seelenweber',hp:90,speed:3.8,light:13,heavy:27,range:6,color:0x526fa6,special:'Lebensentzug',desc:'Magier · Fernkampf'},
+{name:'Der Namenlose',hp:105,speed:4.8,light:15,heavy:28,range:1.6,color:0x353942,special:'Schattensturm',desc:'Assassine · Tempo'},
+{name:'Der Blutgeweihte',hp:120,speed:3.9,light:16,heavy:32,range:2,color:0x85353b,special:'Blutrausch',desc:'Blutmagie · Risiko'}
+];
+let selected=0;
+classes.forEach((c,i)=>{
+const b=document.createElement('button');
+b.className='class'+(i===0?' selected':'');
+b.innerHTML='<strong>'+c.name+'</strong>'+c.desc+'<br>LP: '+c.hp+'<br>'+c.special;
+b.onclick=()=>{
+selected=i;
+document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('selected',i===j));
+};
+$('classes').appendChild(b);
 });
-
-renderer.setPixelRatio(
-  Math.min(window.devicePixelRatio,1.5)
-);
+const scene=new T.Scene();
+scene.background=new T.Color(0x151d19);
+scene.fog=new T.FogExp2(0x151d19,.045);
+const camera=new T.PerspectiveCamera(48,innerWidth/innerHeight,.1,100);
+const renderer=new T.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.setSize(innerWidth,innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.body.prepend(renderer.domElement);
-
-const camera = new THREE.PerspectiveCamera(
-  45,innerWidth/innerHeight,0.1,150
-);
-camera.position.set(0,5.5,23);
-camera.lookAt(0,2,0);
-
-scene.add(new THREE.HemisphereLight(
-  0xb7d5cb,0x293329,2
-));
-
-const moon = new THREE.DirectionalLight(
-  0xa6c8c0,2.4
-);
-moon.position.set(-5,12,6);
-moon.castShadow=true;
-moon.shadow.mapSize.set(1024,1024);
-moon.shadow.camera.left=-15;
-moon.shadow.camera.right=15;
-moon.shadow.camera.top=12;
-moon.shadow.camera.bottom=-12;
-scene.add(moon);
-
-function mat(color,metalness=0,roughness=.8){
-  return new THREE.MeshStandardMaterial({
-    color,metalness,roughness
-  });
+scene.add(new T.HemisphereLight(0xb9c6bd,0x353029,2));
+const sun=new T.DirectionalLight(0xdad7bc,2.4);
+sun.position.set(-5,12,5);
+scene.add(sun);
+function mesh(geo,color,x,y,z,parent=scene){
+const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.85}));
+m.position.set(x,y,z);
+parent.add(m);
+return m;
 }
-
-const stone=mat(0x414a43);
-const iron=mat(0x555e58,.8,.4);
-const bone=mat(0xb7b8a1);
-const cloth=mat(0x202c29);
-const blade=mat(0x9caea6,.9,.25);
-
-function mesh(geo,material,parent,x,y,z){
-  const m=new THREE.Mesh(geo,material);
-  m.position.set(x,y,z);
-  m.castShadow=true;
-  m.receiveShadow=true;
-  parent.add(m);
-  return m;
+mesh(new T.BoxGeometry(28,.4,16),0x343b34,0,-.25,0);
+for(let x=-13;x<=13;x+=2){
+for(let z=-7;z<=7;z+=2){
+mesh(new T.BoxGeometry(1.95,.08,1.95),((x+z)%4===0)?0x454a42:0x3c423b,x,0,z);
+}}
+for(let x=-12;x<=12;x+=4){
+mesh(new T.BoxGeometry(.85,6,.85),0x555b50,x,3,-6);
+mesh(new T.BoxGeometry(1.3,.4,1.3),0x696b5d,x,5.8,-6);
+mesh(new T.BoxGeometry(3.2,2,.7),0x30392f,x,1,-7);
 }
-
-function box(w,h,d,m,parent,x,y,z){
-  return mesh(
-    new THREE.BoxGeometry(w,h,d),
-    m,parent,x,y,z
-  );
+function fighter(color,scale){
+const g=new T.Group();
+scene.add(g);
+mesh(new T.CapsuleGeometry(.29,.55,4,8),color,0,.95,0,g);
+mesh(new T.SphereGeometry(.23,12,8),0xa4a69a,0,1.65,0,g);
+mesh(new T.BoxGeometry(.22,.65,.25),color,-.2,.35,0,g);
+mesh(new T.BoxGeometry(.22,.65,.25),color,.2,.35,0,g);
+mesh(new T.BoxGeometry(.2,.65,.23),color,-.43,1,0,g);
+const arm=new T.Group();
+arm.position.set(.43,1.2,0);
+g.add(arm);
+mesh(new T.BoxGeometry(.2,.6,.22),color,0,-.22,0,arm);
+mesh(new T.BoxGeometry(.12,1.15,.12),0xc0c3b9,0,-.95,.18,arm);
+g.scale.setScalar(scale);
+g.userData.arm=arm;
+return g;
 }
-
-box(45,.5,10,stone,scene,0,-.25,0);
-
-for(let i=-15;i<=15;i++){
-  box(.92,.12,3,stone,scene,i,0,0);
+let player=fighter(classes[0].color,1);
+const boss=fighter(0x53544a,1.65);
+const ring=mesh(new T.RingGeometry(1.65,1.8,48),0xe58439,0,.07,0);
+ring.rotation.x=-Math.PI/2;
+ring.visible=false;
+const effects=[];
+function flash(x,z,color,radius){
+const m=mesh(new T.RingGeometry(radius*.7,radius,32),color,x,.12,z);
+m.rotation.x=-Math.PI/2;
+effects.push({m,t:.25});
 }
-
-for(let i=-4;i<=4;i++){
-  const x=i*5;
-  box(1.2,9,1.4,stone,scene,x,4,-5);
-  box(1.6,.5,1.8,stone,scene,x,7,-5);
-
-  for(let j=0;j<8;j++){
-    box(1.3,.08,1.5,cloth,scene,x,j,-5);
-  }
-
-  if(i<4){
-    const arch=mesh(
-      new THREE.TorusGeometry(2.5,.35,6,16,Math.PI),
-      stone,scene,x+2.5,6,-5
-    );
-  }
+let c,hp,st,mp,bhp,heals,active=false,paused=false;
+let cooldown=0,inv=0,attackAnim=0,boost=0,dash=0;
+let bossState='idle',bossTimer=0,combo=0,bossMove='slash';
+let dx=0,dz=0,dashX=0,dashZ=0;
+let lastDir=new T.Vector3(1,0,0);
+let shots=[];
+const MAXB=340;
+function clearShots(){
+shots.forEach(s=>scene.remove(s.m));
+shots=[];
 }
-
-for(let i=0;i<35;i++){
-  box(
-    .5+Math.random(),
-    3+Math.random()*10,
-    2,stone,scene,
-    Math.random()*60-30,
-    1,-18-Math.random()*12
-  );
-}
-
-for(let x of [-9,9]){
-  const fire=new THREE.PointLight(
-    0x78bba1,20,12,2
-  );
-  fire.position.set(x,2,-2);
-  scene.add(fire);
-
-  mesh(
-    new THREE.SphereGeometry(.18,8,8),
-    new THREE.MeshBasicMaterial({color:0x9ce5c8}),
-    scene,x,2,-2
-  );
-}
-
-function character(scale,isBoss){
-  const root=new THREE.Group();
-  scene.add(root);
-  root.scale.setScalar(scale);
-
-  mesh(
-    new THREE.CapsuleGeometry(.32,.65,4,8),
-    iron,root,0,1.35,0
-  );
-
-  mesh(
-    new THREE.SphereGeometry(.27,12,8),
-    bone,root,0,2.03,0
-  );
-
-  const eyes=new THREE.MeshBasicMaterial({
-    color:isBoss?0xc2dc64:0x83ffcc
-  });
-
-  box(.12,.055,.05,eyes,root,-.1,2.06,.245);
-  box(.12,.055,.05,eyes,root,.1,2.06,.245);
-
-  const legs=[];
-  for(let side of [-1,1]){
-    const leg=new THREE.Group();
-    leg.position.set(side*.18,1,0);
-    root.add(leg);
-    box(.22,.85,.25,iron,leg,0,-.42,0);
-    box(.28,.18,.4,cloth,leg,0,-.86,.08);
-    legs.push(leg);
-  }
-
-  const arm=new THREE.Group();
-  arm.position.set(.46,1.65,0);
-  root.add(arm);
-  box(.2,.65,.23,iron,arm,0,-.3,0);
-  box(.12,1.4,.07,blade,arm,0,-1.15,.1);
-  box(.45,.09,.13,iron,arm,0,-.52,.1);
-
-  box(.23,.65,.24,iron,root,-.46,1.3,0);
-
-  const cape=box(
-    .85,1.5,.08,cloth,root,0,1.15,-.3
-  );
-  cape.rotation.x=-.15;
-
-  if(isBoss){
-    for(let s of [-1,1]){
-      const horn=mesh(
-        new THREE.ConeGeometry(.12,.65,6),
-        bone,root,s*.25,2.4,0
-      );
-      horn.rotation.z=-s*.4;
-    }
-  }
-
-  return {root,legs,arm,cape};
-}
-
-const player=character(1,false);
-const enemy=character(1.65,true);
-
-let p,b,state='menu',held={},time=0;
-
 function reset(){
-  p={
-    x:-5,hp:100,st:100,soul:0,
-    curse:0,face:1,cd:0,dash:0,
-    attack:0,heals:3
-  };
-  b={
-    x:5,hp:350,guard:100,
-    phase:'hunt',timer:1.5,face:-1
-  };
-  held={};
-  state='play';
-  $('overlay').style.display='none';
-  message('Vhal ist erwacht.');
+c=classes[selected];
+scene.remove(player);
+player=fighter(c.color,1);
+player.position.set(-5,0,0);
+boss.position.set(4,0,0);
+hp=c.hp;st=100;mp=100;bhp=MAXB;heals=3;
+cooldown=inv=attackAnim=boost=dash=0;
+bossState='idle';bossTimer=1;combo=0;
+ring.visible=false;
+dx=dz=0;
+clearShots();
+effects.forEach(e=>scene.remove(e.m));
+effects.length=0;
+$('knob').style.transform='';
+$('menu').classList.add('hidden');
+$('result').classList.add('hidden');
+$('hud').classList.remove('hidden');
+$('controls').classList.remove('hidden');
+$('name').textContent=c.name;
+$('special').textContent=c.special;
+$('heal').textContent='Heilen ×3';
+$('pause').textContent='II';
+$('hint').textContent='Weiche aus und nutze seine Erholung.';
+active=true;paused=false;
+updateHUD();
 }
-
-function message(s){
-  $('message').textContent=s;
-}
-
-function finish(win){
-  state=win?'win':'dead';
-  $('heading').textContent=win
-    ?'DIE SEELE IST DEIN'
-    :'DER FLUCH VERSCHLINGT DICH';
-  $('subtitle').textContent=win
-    ?'Vhal wurde vernichtet.'
-    :'Erwache erneut aus der Asche.';
-  $('start').textContent='NEU ERWACHEN';
-  $('overlay').style.display='flex';
-}
-
-$('start').addEventListener('click',()=>{
-  if(state==='pause'){
-    state='play';
-    $('overlay').style.display='none';
-  }else reset();
-});
-
-function action(a){
-  if(state!=='play')return;
-
-  if(a==='pause'){
-    state='pause';
-    held={};
-    $('heading').textContent='PAUSE';
-    $('subtitle').textContent='';
-    $('start').textContent='WEITER';
-    $('overlay').style.display='flex';
-    return;
-  }
-
-  if(p.cd>0)return;
-
-  const dist=Math.abs(p.x-b.x);
-
-  if(a==='dash'&&p.st>=24){
-    p.st-=24;
-    p.dash=.38;
-    p.cd=.4;
-    message('Schattenschritt');
-    return;
-  }
-
-  if(a==='heal'&&p.heals>0&&p.hp<100){
-    p.heals--;
-    p.hp=Math.min(
-      100,p.hp+40*(1-p.curse*.006)
-    );
-    p.cd=.8;
-    message('Heilung – verbleibend: '+p.heals);
-    return;
-  }
-
-  if(a==='drain'){
-    if(p.soul<100||dist>3){
-      message('Seelenenergie oder Reichweite fehlt.');
-      return;
-    }
-    p.soul=0;
-    p.hp=Math.min(100,p.hp+30);
-    b.hp-=65;
-    p.cd=.8;
-    message('SEELENRISS');
-  }
-
-  if(a==='hit'||a==='heavy'){
-    const heavy=a==='heavy';
-    const cost=heavy?30:15;
-    if(p.st<cost)return;
-    p.st-=cost;
-    p.cd=heavy?.65:.35;
-    p.attack=heavy?.45:.25;
-
-    if(dist<(heavy?2.8:2.1)
-      &&(b.x-p.x)*p.face>=0){
-      b.hp-=(heavy?36:20)
-        *(1+p.curse*.008)
-        *(b.phase==='broken'?1.8:1);
-
-      b.guard-=heavy?40:12;
-      p.soul=Math.min(
-        100,p.soul+(heavy?25:16)
-      );
-
-      if(b.guard<=0){
-        b.guard=100;
-        b.phase='broken';
-        b.timer=2;
-        message('HALTUNG GEBROCHEN!');
-      }
-    }
-  }
-
-  if(b.hp<=0){
-    b.hp=0;
-    finish(true);
-  }
-}
-
-document.querySelectorAll('[data-action]')
-.forEach(btn=>{
-  const a=btn.dataset.action;
-
-  btn.addEventListener('pointerdown',e=>{
-    e.preventDefault();
-    btn.setPointerCapture(e.pointerId);
-
-    if(a==='left'||a==='right'){
-      held[a]=true;
-    }else action(a);
-  });
-
-  for(const event of [
-    'pointerup','pointercancel','lostpointercapture'
-  ]){
-    btn.addEventListener(event,()=>{
-      held[a]=false;
-    });
-  }
-});
-
-document.addEventListener('contextmenu',
-  e=>e.preventDefault()
-);
-
-document.addEventListener('touchmove',
-  e=>e.preventDefault(),{passive:false}
-);
-
-window.addEventListener('blur',()=>{
-  held={};
-});
-
-document.addEventListener('visibilitychange',()=>{
-  held={};
-  if(document.hidden&&state==='play'){
-    action('pause');
-  }
-});
-
-window.addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  held={};
-});
-
-function pose(model,x,face,walking,attack,dash){
-  model.root.position.x=x;
-  model.root.rotation.y=face*Math.PI/2;
-  model.root.position.y=dash?.08:0;
-
-  const swing=walking?Math.sin(time*12)*.55:0;
-  model.legs[0].rotation.x=swing;
-  model.legs[1].rotation.x=-swing;
-  model.arm.rotation.x=attack?-1.8:0;
-  model.cape.rotation.x=
-    -.15+Math.sin(time*4)*.06;
-
-  model.root.visible=!dash||
-    Math.floor(time*35)%3!==0;
-}
-
-p={
-  x:-5,hp:100,st:100,soul:0,curse:0,
-  face:1,cd:0,dash:0,attack:0,heals:3
+$('start').onclick=reset;
+$('retry').onclick=reset;
+$('back').onclick=()=>{
+active=false;
+$('result').classList.add('hidden');
+$('hud').classList.add('hidden');
+$('controls').classList.add('hidden');
+$('menu').classList.remove('hidden');
 };
-b={
-  x:5,hp:350,guard:100,
-  phase:'hunt',timer:1.5,face:-1
+function end(win){
+active=false;
+ring.visible=false;
+$('controls').classList.add('hidden');
+$('resultTitle').textContent=win?'VHAL BESIEGT':'DU BIST GEFALLEN';
+$('resultText').textContent=win?'Der erste Wächter ist gefallen.':'Lerne seine Angriffsmuster.';
+$('result').classList.remove('hidden');
+}
+function updateHUD(){
+$('hp').style.width=Math.max(0,hp/c.hp*100)+'%';
+$('st').style.width=st+'%';
+$('mp').style.width=mp+'%';
+$('bossHP').style.width=Math.max(0,bhp/MAXB*100)+'%';
+$('hpText').textContent=Math.ceil(Math.max(0,hp))+'/'+c.hp;
+}
+function distance(){return player.position.distanceTo(boss.position)}
+function damage(n){
+if(!active)return;
+bhp-=n;
+flash(boss.position.x,boss.position.z,0xcac1a3,.65);
+if(bhp<=0){bhp=0;updateHUD();end(true)}
+}
+function shoot(n,color){
+const m=mesh(new T.SphereGeometry(.14,8,8),color,player.position.x,1,player.position.z);
+shots.push({m,n,t:1.2});
+}
+function attack(heavy){
+if(!active||paused||cooldown>0||dash>0)return;
+const cost=heavy?28:12;
+if(st<cost)return;
+st-=cost;
+cooldown=heavy?.8:.34;
+attackAnim=cooldown;
+let n=heavy?c.heavy:c.light;
+if(boost>0)n*=1.5;
+player.lookAt(boss.position.x,0,boss.position.z);
+if(selected===1){shoot(n,0x85b9ff)}
+else if(distance()<c.range+(heavy?.35:0)){damage(n)}
+}
+function special(){
+if(!active||paused||cooldown>0||mp<40)return;
+mp-=40;cooldown=.75;attackAnim=.65;
+const d=distance();
+if(selected===0){
+flash(player.position.x,player.position.z,0xc4bda5,3);
+if(d<3.2)damage(48);
+}
+if(selected===1){
+if(d<6.5){hp=Math.min(c.hp,hp+24);shoot(38,0x73ddc0)}
+}
+if(selected===2){
+if(d<5){
+const v=player.position.clone().sub(boss.position).normalize();
+if(v.lengthSq()===0)v.set(1,0,0);
+player.position.copy(boss.position).addScaledVector(v,1.25);
+inv=.45;damage(44);
+flash(player.position.x,player.position.z,0x8e79b9,1.3);
+}}
+if(selected===3){
+hp=Math.max(1,hp-12);boost=7;
+flash(player.position.x,player.position.z,0xc82940,2.5);
+if(d<2.8)damage(40);
+}}
+function dodge(){
+if(!active||paused||st<22||dash>0)return;
+st-=22;dash=.27;inv=.32;cooldown=.27;
+const v=new T.Vector3(dx,0,dz);
+if(v.lengthSq()<.01)v.copy(player.position).sub(boss.position);
+if(v.lengthSq()<.01)v.copy(lastDir);
+v.normalize();
+dashX=v.x;dashZ=v.z;
+flash(player.position.x,player.position.z,c.color,.8);
+}
+function heal(){
+if(!active||paused||heals<=0||hp>=c.hp||cooldown>0)return;
+heals--;hp=Math.min(c.hp,hp+c.hp*.38);
+cooldown=.9;
+$('heal').textContent='Heilen ×'+heals;
+}
+function bind(id,fn){
+$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
+}
+bind('light',()=>attack(false));
+bind('heavy',()=>attack(true));
+bind('special',special);
+bind('dodge',dodge);
+bind('heal',heal);
+bind('pause',()=>{
+if(!active)return;
+paused=!paused;
+$('pause').textContent=paused?'▶':'II';
+$('hint').textContent=paused?'PAUSE':'Kampf fortsetzen';
+dx=dz=0;$('knob').style.transform='';
+});
+let stickID=null;
+function moveStick(e){
+const r=$('stick').getBoundingClientRect();
+let x=e.clientX-r.left-r.width/2;
+let y=e.clientY-r.top-r.height/2;
+const len=Math.hypot(x,y);
+if(len>40){x*=40/len;y*=40/len}
+dx=x/40;dz=y/40;
+$('knob').style.transform='translate('+x+'px,'+y+'px)';
+}
+$('stick').onpointerdown=e=>{
+if(stickID!==null)return;
+e.preventDefault();stickID=e.pointerId;
+$('stick').setPointerCapture(e.pointerId);moveStick(e);
 };
-
+$('stick').onpointermove=e=>{if(e.pointerId===stickID)moveStick(e)};
+function stopStick(e){
+if(e.pointerId!==stickID)return;
+stickID=null;dx=dz=0;$('knob').style.transform='';
+}
+$('stick').onpointerup=stopStick;
+$('stick').onpointercancel=stopStick;
+$('stick').onlostpointercapture=stopStick;
+function bossHit(n,r){
+if(distance()<r&&inv<=0){
+hp-=n;inv=.45;
+flash(player.position.x,player.position.z,0xd64646,.65);
+if(hp<=0){updateHUD();end(false)}
+}}
+function telegraph(move){
+bossMove=move;bossState='windup';
+bossTimer=move==='slam'?1.1:.7;
+ring.visible=true;
+ring.scale.setScalar(move==='slam'?1.65:1);
+$('hint').textContent=move==='slam'?'Bodenhieb – Abstand halten!':'Vhal holt aus!';
+}
+function updateBoss(dt){
+const phase=bhp<MAXB*.5?2:1;
+const d=distance();
+boss.lookAt(player.position.x,0,player.position.z);
+bossTimer-=dt;
+ring.position.x=boss.position.x;
+ring.position.z=boss.position.z;
+if(bossState==='idle'){
+if(d>2.3){
+const v=player.position.clone().sub(boss.position).normalize();
+boss.position.addScaledVector(v,dt*(phase===2?2.45:2));
+}
+if(bossTimer<=0&&d<3){
+combo=0;telegraph(Math.random()<.3?'slam':'slash');
+}
+}else if(bossState==='windup'){
+boss.userData.arm.rotation.x=-1.4;
+if(bossTimer<=0){
+ring.visible=false;
+boss.userData.arm.rotation.x=1.1;
+bossHit(bossMove==='slam'?30:19,bossMove==='slam'?3.1:2.5);
+if(!active)return;
+if(phase===2&&bossMove==='slash'&&combo===0){
+combo=1;bossState='combo';bossTimer=.45;
+}else{
+bossState='recover';bossTimer=phase===2?1.15:1.55;
+$('hint').textContent='Jetzt angreifen!';
+}
+}
+}else if(bossState==='combo'){
+if(bossTimer<=0)telegraph('slash');
+}else if(bossState==='recover'){
+boss.userData.arm.rotation.x*=.85;
+if(bossTimer<=0){
+bossState='idle';bossTimer=.3;
+$('hint').textContent=phase===2?'Vhal wird aggressiver.':'Beobachte seine Bewegungen.';
+}}
+}
+function update(dt){
+cooldown=Math.max(0,cooldown-dt);
+inv=Math.max(0,inv-dt);
+boost=Math.max(0,boost-dt);
+attackAnim=Math.max(0,attackAnim-dt);
+st=Math.min(100,st+dt*19);
+mp=Math.min(100,mp+dt*4);
+if(dash>0){
+dash-=dt;
+player.position.x+=dashX*dt*9;
+player.position.z+=dashZ*dt*9;
+player.rotation.z=selected===0?Math.sin(dash/.27*Math.PI)*.65:0;
+}else{
+player.rotation.z=0;
+let speed=c.speed*(cooldown>0?.55:1);
+player.position.x+=dx*dt*speed;
+player.position.z+=dz*dt*speed;
+if(Math.hypot(dx,dz)>.1&&attackAnim<=0){
+lastDir.set(dx,0,dz).normalize();
+player.lookAt(player.position.clone().add(lastDir));
+}}
+player.position.x=T.MathUtils.clamp(player.position.x,-12,12);
+player.position.z=T.MathUtils.clamp(player.position.z,-5,5);
+player.userData.arm.rotation.x=attackAnim>0?Math.sin(attackAnim*10)*1.6:0;
+player.visible=!(inv>0&&Math.floor(inv*24)%2===0);
+for(let i=shots.length-1;i>=0;i--){
+const s=shots[i];
+s.t-=dt;
+const target=boss.position.clone().add(new T.Vector3(0,1.3,0));
+const v=target.clone().sub(s.m.position);
+if(v.length()<.65){
+damage(s.n);scene.remove(s.m);shots.splice(i,1);
+}else if(s.t<=0){
+scene.remove(s.m);shots.splice(i,1);
+}else{s.m.position.addScaledVector(v.normalize(),dt*12)}
+}
+if(active)updateBoss(dt);
+updateHUD();
+}
 let last=performance.now();
-
-function loop(now){
-  const dt=Math.min(.035,(now-last)/1000);
-  last=now;
-  time+=dt;
-
-  if(state==='play'&&innerWidth>innerHeight){
-    p.cd=Math.max(0,p.cd-dt);
-    p.dash=Math.max(0,p.dash-dt);
-    p.attack=Math.max(0,p.attack-dt);
-    p.st=Math.min(100,p.st+
-      (p.cd>0?12:34)*dt);
-
-    const d=(held.right?1:0)-(held.left?1:0);
-
-    if(p.dash>0){
-      p.x+=p.face*12*dt;
-    }else if(d){
-      p.face=d;
-      p.x+=d*4.5*dt;
-    }
-
-    p.x=Math.max(-10,Math.min(10,p.x));
-
-    const dist=Math.abs(p.x-b.x);
-    const rage=b.hp<175;
-    b.face=p.x>b.x?1:-1;
-    b.timer-=dt;
-
-    if(b.phase==='hunt'){
-      if(dist>1.8){
-        b.x+=b.face*(rage?3.2:2.1)*dt;
-      }
-      if(dist<2.8&&b.timer<=0){
-        b.phase='wind';
-        b.timer=rage?.55:.85;
-        message('Vhal holt aus!');
-      }
-    }else if(b.phase==='wind'&&b.timer<=0){
-      b.phase='strike';
-      b.timer=.3;
-
-      if(dist<3&&p.dash<=0){
-        p.hp=Math.max(0,p.hp-(rage?32:23));
-        p.curse=Math.min(100,p.curse+15);
-        message('Dein Fluch wird stärker.');
-
-        if(p.hp<=0)finish(false);
-      }
-    }else if(b.phase==='strike'&&b.timer<=0){
-      b.phase='recover';
-      b.timer=rage?.7:1.2;
-      message('Jetzt angreifen!');
-    }else if(
-      (b.phase==='recover'||b.phase==='broken')
-      &&b.timer<=0
-    ){
-      b.phase='hunt';
-      b.timer=.6;
-    }
-  }
-
-  pose(
-    player,p.x,p.face,
-    held.left||held.right,
-    p.attack>0,p.dash>0
-  );
-
-  pose(
-    enemy,b.x,b.face,
-    state==='play'&&b.phase==='hunt',
-    b.phase==='strike',false
-  );
-
-  enemy.root.visible=b.hp>0;
-
-  $('hp').style.width=p.hp+'%';
-  $('st').style.width=p.st+'%';
-  $('soul').style.width=p.soul+'%';
-  $('bhp').style.width=
-    Math.max(0,b.hp/350*100)+'%';
-  $('curse').textContent=
-    'Verwesung: '+p.curse+'%';
-
-  renderer.render(scene,camera);
-  requestAnimationFrame(loop);
+function frame(now){
+requestAnimationFrame(frame);
+const dt=Math.min(.04,(now-last)/1000);
+last=now;
+if(active&&!paused&&innerWidth>innerHeight)update(dt);
+for(let i=effects.length-1;i>=0;i--){
+effects[i].t-=dt;
+if(effects[i].t<=0){
+scene.remove(effects[i].m);
+effects[i].m.geometry.dispose();
+effects[i].m.material.dispose();
+effects.splice(i,1);
+}}
+const mid=(player.position.x+boss.position.x)/2;
+camera.position.set(mid,10,15);
+camera.lookAt(mid,0,0);
+renderer.render(scene,camera);
 }
-
-requestAnimationFrame(loop);
+requestAnimationFrame(frame);
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('visibilitychange',()=>{
+if(document.hidden&&active){
+paused=true;dx=dz=0;
+$('pause').textContent='▶';
+$('hint').textContent='PAUSE';
+}
+});
 </script>
 </body>
 </html>
