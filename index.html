@@ -1,0 +1,653 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Ashes of Eternity</title>
+<style>
+* {
+  box-sizing:border-box;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:none;
+}
+html,body {
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  overscroll-behavior:none;
+  background:#080d0e;
+  color:#d5d9cd;
+  font-family:Georgia,serif;
+}
+canvas {
+  display:block;
+  width:100%;
+  height:100%;
+}
+#hud {
+  position:fixed;
+  top:12px;
+  left:18px;
+  pointer-events:none;
+}
+.bar {
+  width:160px;
+  height:9px;
+  background:#222;
+  border:1px solid #777;
+  margin-bottom:5px;
+}
+.fill {height:100%;width:100%}
+#hp {background:#a13b45}
+#st {background:#779d68}
+#soul {background:#65c7b1;width:0}
+#curse {
+  font-size:11px;
+  margin-top:5px;
+}
+#boss {
+  position:fixed;
+  top:12px;
+  right:18px;
+  text-align:right;
+  font-size:12px;
+  pointer-events:none;
+}
+#boss .bar {width:180px;margin-top:6px}
+#bhp {background:#9e3941}
+#leftControls,#rightControls {
+  position:fixed;
+  bottom:max(14px,env(safe-area-inset-bottom));
+  display:flex;
+  gap:9px;
+}
+#leftControls {
+  left:max(16px,env(safe-area-inset-left));
+}
+#rightControls {
+  right:max(16px,env(safe-area-inset-right));
+  display:grid;
+  grid-template-columns:repeat(3,64px);
+}
+button {
+  width:64px;
+  height:56px;
+  border:1px solid #73877b;
+  border-radius:14px;
+  background:#17251fe0;
+  color:#d9e3d8;
+  font-size:12px;
+  font-weight:bold;
+  outline:none;
+}
+button:active {
+  background:#628c76;
+}
+.move {
+  width:72px;
+  height:72px;
+  font-size:26px;
+}
+#message {
+  position:fixed;
+  top:17%;
+  width:100%;
+  text-align:center;
+  font-size:13px;
+  pointer-events:none;
+  text-shadow:0 2px 5px black;
+}
+#overlay {
+  position:fixed;
+  inset:0;
+  background:#050b0be8;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:20px;
+}
+#overlay h1 {
+  font-size:clamp(23px,5vw,46px);
+  letter-spacing:4px;
+  font-weight:normal;
+  margin:10px;
+}
+#overlay button {
+  width:190px;
+  height:48px;
+  margin-top:15px;
+}
+#rotate {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0b1413;
+  z-index:20;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:30px;
+}
+@media (orientation:portrait) {
+  #rotate {display:flex}
+}
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="bar"><div class="fill" id="hp"></div></div>
+  <div class="bar"><div class="fill" id="st"></div></div>
+  <div class="bar"><div class="fill" id="soul"></div></div>
+  <div id="curse">Verwesung: 0%</div>
+</div>
+
+<div id="boss">
+  VHAL – DER LEICHENWÄCHTER
+  <div class="bar"><div class="fill" id="bhp"></div></div>
+</div>
+
+<div id="message"></div>
+
+<div id="leftControls">
+  <button class="move" data-action="left">◀</button>
+  <button class="move" data-action="right">▶</button>
+</div>
+
+<div id="rightControls">
+  <button data-action="hit">HIEB</button>
+  <button data-action="heavy">BRUCH</button>
+  <button data-action="dash">SCHATTEN</button>
+  <button data-action="drain">SEELE</button>
+  <button data-action="heal">HEILEN</button>
+  <button data-action="pause">PAUSE</button>
+</div>
+
+<div id="overlay">
+  <small>VERSION 0.3</small>
+  <h1 id="heading">ASHES OF ETERNITY</h1>
+  <p id="subtitle">Der Tod war erst der Anfang.</p>
+  <button id="start">ERWACHEN</button>
+</div>
+
+<div id="rotate">
+  Bitte drehe dein iPhone ins Querformat.
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const $ = id => document.getElementById(id);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x152321);
+scene.fog = new THREE.FogExp2(0x152321,0.038);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias:true,
+  powerPreference:'high-performance'
+});
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio,1.5)
+);
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+
+const camera = new THREE.PerspectiveCamera(
+  45,innerWidth/innerHeight,0.1,150
+);
+camera.position.set(0,5.5,23);
+camera.lookAt(0,2,0);
+
+scene.add(new THREE.HemisphereLight(
+  0xb7d5cb,0x293329,2
+));
+
+const moon = new THREE.DirectionalLight(
+  0xa6c8c0,2.4
+);
+moon.position.set(-5,12,6);
+moon.castShadow=true;
+moon.shadow.mapSize.set(1024,1024);
+moon.shadow.camera.left=-15;
+moon.shadow.camera.right=15;
+moon.shadow.camera.top=12;
+moon.shadow.camera.bottom=-12;
+scene.add(moon);
+
+function mat(color,metalness=0,roughness=.8){
+  return new THREE.MeshStandardMaterial({
+    color,metalness,roughness
+  });
+}
+
+const stone=mat(0x414a43);
+const iron=mat(0x555e58,.8,.4);
+const bone=mat(0xb7b8a1);
+const cloth=mat(0x202c29);
+const blade=mat(0x9caea6,.9,.25);
+
+function mesh(geo,material,parent,x,y,z){
+  const m=new THREE.Mesh(geo,material);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  parent.add(m);
+  return m;
+}
+
+function box(w,h,d,m,parent,x,y,z){
+  return mesh(
+    new THREE.BoxGeometry(w,h,d),
+    m,parent,x,y,z
+  );
+}
+
+box(45,.5,10,stone,scene,0,-.25,0);
+
+for(let i=-15;i<=15;i++){
+  box(.92,.12,3,stone,scene,i,0,0);
+}
+
+for(let i=-4;i<=4;i++){
+  const x=i*5;
+  box(1.2,9,1.4,stone,scene,x,4,-5);
+  box(1.6,.5,1.8,stone,scene,x,7,-5);
+
+  for(let j=0;j<8;j++){
+    box(1.3,.08,1.5,cloth,scene,x,j,-5);
+  }
+
+  if(i<4){
+    const arch=mesh(
+      new THREE.TorusGeometry(2.5,.35,6,16,Math.PI),
+      stone,scene,x+2.5,6,-5
+    );
+  }
+}
+
+for(let i=0;i<35;i++){
+  box(
+    .5+Math.random(),
+    3+Math.random()*10,
+    2,stone,scene,
+    Math.random()*60-30,
+    1,-18-Math.random()*12
+  );
+}
+
+for(let x of [-9,9]){
+  const fire=new THREE.PointLight(
+    0x78bba1,20,12,2
+  );
+  fire.position.set(x,2,-2);
+  scene.add(fire);
+
+  mesh(
+    new THREE.SphereGeometry(.18,8,8),
+    new THREE.MeshBasicMaterial({color:0x9ce5c8}),
+    scene,x,2,-2
+  );
+}
+
+function character(scale,isBoss){
+  const root=new THREE.Group();
+  scene.add(root);
+  root.scale.setScalar(scale);
+
+  mesh(
+    new THREE.CapsuleGeometry(.32,.65,4,8),
+    iron,root,0,1.35,0
+  );
+
+  mesh(
+    new THREE.SphereGeometry(.27,12,8),
+    bone,root,0,2.03,0
+  );
+
+  const eyes=new THREE.MeshBasicMaterial({
+    color:isBoss?0xc2dc64:0x83ffcc
+  });
+
+  box(.12,.055,.05,eyes,root,-.1,2.06,.245);
+  box(.12,.055,.05,eyes,root,.1,2.06,.245);
+
+  const legs=[];
+  for(let side of [-1,1]){
+    const leg=new THREE.Group();
+    leg.position.set(side*.18,1,0);
+    root.add(leg);
+    box(.22,.85,.25,iron,leg,0,-.42,0);
+    box(.28,.18,.4,cloth,leg,0,-.86,.08);
+    legs.push(leg);
+  }
+
+  const arm=new THREE.Group();
+  arm.position.set(.46,1.65,0);
+  root.add(arm);
+  box(.2,.65,.23,iron,arm,0,-.3,0);
+  box(.12,1.4,.07,blade,arm,0,-1.15,.1);
+  box(.45,.09,.13,iron,arm,0,-.52,.1);
+
+  box(.23,.65,.24,iron,root,-.46,1.3,0);
+
+  const cape=box(
+    .85,1.5,.08,cloth,root,0,1.15,-.3
+  );
+  cape.rotation.x=-.15;
+
+  if(isBoss){
+    for(let s of [-1,1]){
+      const horn=mesh(
+        new THREE.ConeGeometry(.12,.65,6),
+        bone,root,s*.25,2.4,0
+      );
+      horn.rotation.z=-s*.4;
+    }
+  }
+
+  return {root,legs,arm,cape};
+}
+
+const player=character(1,false);
+const enemy=character(1.65,true);
+
+let p,b,state='menu',held={},time=0;
+
+function reset(){
+  p={
+    x:-5,hp:100,st:100,soul:0,
+    curse:0,face:1,cd:0,dash:0,
+    attack:0,heals:3
+  };
+  b={
+    x:5,hp:350,guard:100,
+    phase:'hunt',timer:1.5,face:-1
+  };
+  held={};
+  state='play';
+  $('overlay').style.display='none';
+  message('Vhal ist erwacht.');
+}
+
+function message(s){
+  $('message').textContent=s;
+}
+
+function finish(win){
+  state=win?'win':'dead';
+  $('heading').textContent=win
+    ?'DIE SEELE IST DEIN'
+    :'DER FLUCH VERSCHLINGT DICH';
+  $('subtitle').textContent=win
+    ?'Vhal wurde vernichtet.'
+    :'Erwache erneut aus der Asche.';
+  $('start').textContent='NEU ERWACHEN';
+  $('overlay').style.display='flex';
+}
+
+$('start').addEventListener('click',()=>{
+  if(state==='pause'){
+    state='play';
+    $('overlay').style.display='none';
+  }else reset();
+});
+
+function action(a){
+  if(state!=='play')return;
+
+  if(a==='pause'){
+    state='pause';
+    held={};
+    $('heading').textContent='PAUSE';
+    $('subtitle').textContent='';
+    $('start').textContent='WEITER';
+    $('overlay').style.display='flex';
+    return;
+  }
+
+  if(p.cd>0)return;
+
+  const dist=Math.abs(p.x-b.x);
+
+  if(a==='dash'&&p.st>=24){
+    p.st-=24;
+    p.dash=.38;
+    p.cd=.4;
+    message('Schattenschritt');
+    return;
+  }
+
+  if(a==='heal'&&p.heals>0&&p.hp<100){
+    p.heals--;
+    p.hp=Math.min(
+      100,p.hp+40*(1-p.curse*.006)
+    );
+    p.cd=.8;
+    message('Heilung – verbleibend: '+p.heals);
+    return;
+  }
+
+  if(a==='drain'){
+    if(p.soul<100||dist>3){
+      message('Seelenenergie oder Reichweite fehlt.');
+      return;
+    }
+    p.soul=0;
+    p.hp=Math.min(100,p.hp+30);
+    b.hp-=65;
+    p.cd=.8;
+    message('SEELENRISS');
+  }
+
+  if(a==='hit'||a==='heavy'){
+    const heavy=a==='heavy';
+    const cost=heavy?30:15;
+    if(p.st<cost)return;
+    p.st-=cost;
+    p.cd=heavy?.65:.35;
+    p.attack=heavy?.45:.25;
+
+    if(dist<(heavy?2.8:2.1)
+      &&(b.x-p.x)*p.face>=0){
+      b.hp-=(heavy?36:20)
+        *(1+p.curse*.008)
+        *(b.phase==='broken'?1.8:1);
+
+      b.guard-=heavy?40:12;
+      p.soul=Math.min(
+        100,p.soul+(heavy?25:16)
+      );
+
+      if(b.guard<=0){
+        b.guard=100;
+        b.phase='broken';
+        b.timer=2;
+        message('HALTUNG GEBROCHEN!');
+      }
+    }
+  }
+
+  if(b.hp<=0){
+    b.hp=0;
+    finish(true);
+  }
+}
+
+document.querySelectorAll('[data-action]')
+.forEach(btn=>{
+  const a=btn.dataset.action;
+
+  btn.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    btn.setPointerCapture(e.pointerId);
+
+    if(a==='left'||a==='right'){
+      held[a]=true;
+    }else action(a);
+  });
+
+  for(const event of [
+    'pointerup','pointercancel','lostpointercapture'
+  ]){
+    btn.addEventListener(event,()=>{
+      held[a]=false;
+    });
+  }
+});
+
+document.addEventListener('contextmenu',
+  e=>e.preventDefault()
+);
+
+document.addEventListener('touchmove',
+  e=>e.preventDefault(),{passive:false}
+);
+
+window.addEventListener('blur',()=>{
+  held={};
+});
+
+document.addEventListener('visibilitychange',()=>{
+  held={};
+  if(document.hidden&&state==='play'){
+    action('pause');
+  }
+});
+
+window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  held={};
+});
+
+function pose(model,x,face,walking,attack,dash){
+  model.root.position.x=x;
+  model.root.rotation.y=face*Math.PI/2;
+  model.root.position.y=dash?.08:0;
+
+  const swing=walking?Math.sin(time*12)*.55:0;
+  model.legs[0].rotation.x=swing;
+  model.legs[1].rotation.x=-swing;
+  model.arm.rotation.x=attack?-1.8:0;
+  model.cape.rotation.x=
+    -.15+Math.sin(time*4)*.06;
+
+  model.root.visible=!dash||
+    Math.floor(time*35)%3!==0;
+}
+
+p={
+  x:-5,hp:100,st:100,soul:0,curse:0,
+  face:1,cd:0,dash:0,attack:0,heals:3
+};
+b={
+  x:5,hp:350,guard:100,
+  phase:'hunt',timer:1.5,face:-1
+};
+
+let last=performance.now();
+
+function loop(now){
+  const dt=Math.min(.035,(now-last)/1000);
+  last=now;
+  time+=dt;
+
+  if(state==='play'&&innerWidth>innerHeight){
+    p.cd=Math.max(0,p.cd-dt);
+    p.dash=Math.max(0,p.dash-dt);
+    p.attack=Math.max(0,p.attack-dt);
+    p.st=Math.min(100,p.st+
+      (p.cd>0?12:34)*dt);
+
+    const d=(held.right?1:0)-(held.left?1:0);
+
+    if(p.dash>0){
+      p.x+=p.face*12*dt;
+    }else if(d){
+      p.face=d;
+      p.x+=d*4.5*dt;
+    }
+
+    p.x=Math.max(-10,Math.min(10,p.x));
+
+    const dist=Math.abs(p.x-b.x);
+    const rage=b.hp<175;
+    b.face=p.x>b.x?1:-1;
+    b.timer-=dt;
+
+    if(b.phase==='hunt'){
+      if(dist>1.8){
+        b.x+=b.face*(rage?3.2:2.1)*dt;
+      }
+      if(dist<2.8&&b.timer<=0){
+        b.phase='wind';
+        b.timer=rage?.55:.85;
+        message('Vhal holt aus!');
+      }
+    }else if(b.phase==='wind'&&b.timer<=0){
+      b.phase='strike';
+      b.timer=.3;
+
+      if(dist<3&&p.dash<=0){
+        p.hp=Math.max(0,p.hp-(rage?32:23));
+        p.curse=Math.min(100,p.curse+15);
+        message('Dein Fluch wird stärker.');
+
+        if(p.hp<=0)finish(false);
+      }
+    }else if(b.phase==='strike'&&b.timer<=0){
+      b.phase='recover';
+      b.timer=rage?.7:1.2;
+      message('Jetzt angreifen!');
+    }else if(
+      (b.phase==='recover'||b.phase==='broken')
+      &&b.timer<=0
+    ){
+      b.phase='hunt';
+      b.timer=.6;
+    }
+  }
+
+  pose(
+    player,p.x,p.face,
+    held.left||held.right,
+    p.attack>0,p.dash>0
+  );
+
+  pose(
+    enemy,b.x,b.face,
+    state==='play'&&b.phase==='hunt',
+    b.phase==='strike',false
+  );
+
+  enemy.root.visible=b.hp>0;
+
+  $('hp').style.width=p.hp+'%';
+  $('st').style.width=p.st+'%';
+  $('soul').style.width=p.soul+'%';
+  $('bhp').style.width=
+    Math.max(0,b.hp/350*100)+'%';
+  $('curse').textContent=
+    'Verwesung: '+p.curse+'%';
+
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
