@@ -1,0 +1,2 @@
+v0.68.0 – World Foundation preview
+Merge index.html and assets/chapter2 into existing repository. Keep all existing assets. Backup existing index and save. Enter through Garran gate after victory; return west. Six greybox sectors, no new combat, quests or boss. Existing eastern content retained in code, not reachable through the new gate route in this preview. Poly Haven textures CC0: stone_wall_05, aerial_rocks_02, forrest_ground_01. No runtime or iPhone test performed.
