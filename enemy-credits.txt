@@ -1,0 +1,28 @@
+Ashes of Eternity v0.56.1 – new enemy assets
+Dungeon Characters 2.0 Free Sample by Tiny Ember Studio (pimlo.itch.io).
+Skeleton, Goblin, Knight; integrated into this game build.
+Dungeon Characters - License (v2.0)
+Licensor: Tiny Ember Studio (pimlo.itch.io)
+
+"Assets" means the 3D models, textures, animations and preview images in this pack, and anything derived from them.
+
+YOU MAY
+- use the Assets in any number of commercial and non-commercial games, apps, videos and renders;
+- modify them and ship them inside your game or app builds. Credit is appreciated but not required.
+YOU MAY NOT
+- sell, share or give away the Assets as standalone files or as part of another asset pack, model library or
+  asset store item, modified or not;
+- use the Assets in datasets for training AI models.
+
+NO WARRANTY: the Assets are provided "as is", without warranty of any kind.
+
+HOW THEY WERE MADE (AI disclosure and credits)
+- Character meshes and textures: generated with Meshy (generative AI, paid plan with commercial ownership of outputs).
+- Skeleton, hands and animations: the humanoid rig, the hand meshes and all 24 animation clips come from Quaternius'
+  Universal Base Characters and Universal Animation Library 1 + 2 (CC0 1.0, quaternius.com; animations with
+  Gonzalo Furnier). We fitted the rig to each character, transplanted the hands (gloves/skin tinted per character)
+  and retargeted the clips. CC0 means these parts are public domain; the license above covers our combined work.
+- The giant rat is unchanged from version 1.x (Meshy rig and Meshy animations).
+- Pipeline: a human + AI (Claude) workflow in Blender and Godot.
+The CC0 parts stay CC0: the restrictions above apply to this pack as a whole and to our own work in it, not to the
+original Quaternius files, which you can get freely from quaternius.com.
