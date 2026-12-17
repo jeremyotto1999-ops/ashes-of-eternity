@@ -1,0 +1,4 @@
+Broken Stone Slab: Pavel Kutejnikov, CC0 (included original ReadMe). Converted OBJ to GLB, reduced color texture.
+Stele: Tevy Weathered Round-Top Gravestone, supplied GLB, license stated CC0 on prior asset selection; not independently verified here.
+Key: Plaggy CC0 Keys, supplied GLB, selected single key and reduced textures; license not independently verified here.
+Amulet: Pixor, supplied GLB, inventory icon derived from geometry; license not independently verified here.
