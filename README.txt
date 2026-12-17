@@ -1,3 +1,4 @@
-v0.39 Build 3901 – private Testversion
-Vor Installation gesamten bestehenden Spielordner sichern. ZIP in bestehenden Spielordner entpacken, index.html ersetzen, alte GLB-Dateien behalten. Gleiche Serveradresse fuer localStorage verwenden. Nicht per file:// starten.
-Neu: Kenney MP3-Samples, Effektregler fuer Samples, Audio-Fallback, sieben Dekorationsmodelle mit 11 Platzierungen. Alte Musik und Spielmechanik unveraendert. Drei Einzelmodelle Lizenz offen: nur private Tests, nicht veroeffentlichen. RAR, Ruins Pack und vier 1K-Pakete nicht integriert. Syntax mit Node geprueft; kein Browser/iPhone-Laufzeittest.
+v0.40 THE FORGOTTEN RUINS / Build 4001
+Backup erstellen. Inhalt in bestehenden Spielordner entpacken. Alte GLB-Dateien behalten.
+55 MP3 neu eingepegelt, gemeinsamer Effektbus, Kompressor, Bodenschattierung, Mauerwerkdetails, experimentelle Sichtlinienfreistellung.
+Browser- und iPhone-Test ausstehend.
