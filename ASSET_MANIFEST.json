@@ -1,0 +1,101 @@
+{
+  "audio": {
+    "stepGrass": [
+      "assets/audio/stepGrass-0.mp3",
+      "assets/audio/stepGrass-1.mp3",
+      "assets/audio/stepGrass-2.mp3",
+      "assets/audio/stepGrass-3.mp3",
+      "assets/audio/stepGrass-4.mp3"
+    ],
+    "stepStone": [
+      "assets/audio/stepStone-0.mp3",
+      "assets/audio/stepStone-1.mp3",
+      "assets/audio/stepStone-2.mp3",
+      "assets/audio/stepStone-3.mp3",
+      "assets/audio/stepStone-4.mp3"
+    ],
+    "hit": [
+      "assets/audio/hit-0.mp3",
+      "assets/audio/hit-1.mp3",
+      "assets/audio/hit-2.mp3",
+      "assets/audio/hit-3.mp3",
+      "assets/audio/hit-4.mp3"
+    ],
+    "heavyHit": [
+      "assets/audio/heavyHit-0.mp3",
+      "assets/audio/heavyHit-1.mp3",
+      "assets/audio/heavyHit-2.mp3",
+      "assets/audio/heavyHit-3.mp3",
+      "assets/audio/heavyHit-4.mp3"
+    ],
+    "boss": [
+      "assets/audio/boss-0.mp3",
+      "assets/audio/boss-1.mp3",
+      "assets/audio/boss-2.mp3",
+      "assets/audio/boss-3.mp3",
+      "assets/audio/boss-4.mp3"
+    ],
+    "ui": [
+      "assets/audio/ui-0.mp3",
+      "assets/audio/ui-1.mp3",
+      "assets/audio/ui-2.mp3",
+      "assets/audio/ui-3.mp3",
+      "assets/audio/ui-4.mp3"
+    ],
+    "select": [
+      "assets/audio/select-0.mp3",
+      "assets/audio/select-1.mp3",
+      "assets/audio/select-2.mp3",
+      "assets/audio/select-3.mp3",
+      "assets/audio/select-4.mp3"
+    ],
+    "confirm": [
+      "assets/audio/confirm-0.mp3",
+      "assets/audio/confirm-1.mp3",
+      "assets/audio/confirm-2.mp3",
+      "assets/audio/confirm-3.mp3"
+    ],
+    "swing": [
+      "assets/audio/swing-0.mp3",
+      "assets/audio/swing-1.mp3"
+    ],
+    "heavy": [
+      "assets/audio/heavy-0.mp3",
+      "assets/audio/heavy-1.mp3",
+      "assets/audio/heavy-2.mp3"
+    ],
+    "dodge": [
+      "assets/audio/dodge-0.mp3",
+      "assets/audio/dodge-1.mp3",
+      "assets/audio/dodge-2.mp3",
+      "assets/audio/dodge-3.mp3",
+      "assets/audio/dodge-4.mp3"
+    ],
+    "heal": [
+      "assets/audio/heal-0.mp3",
+      "assets/audio/heal-1.mp3"
+    ],
+    "book": [
+      "assets/audio/book-0.mp3",
+      "assets/audio/book-1.mp3",
+      "assets/audio/book-2.mp3"
+    ],
+    "metal": [
+      "assets/audio/metal-0.mp3"
+    ]
+  },
+  "models": {
+    "Prop_Crate": "assets/models/village/Prop_Crate.gltf",
+    "Prop_MetalFence_Ornament": "assets/models/village/Prop_MetalFence_Ornament.gltf",
+    "Prop_Wagon": "assets/models/village/Prop_Wagon.gltf",
+    "Wall_Arch": "assets/models/village/Wall_Arch.gltf",
+    "forged-iron-lantern.glb": "assets/models/forged-iron-lantern.glb",
+    "standing-dead-512.glb": "assets/models/standing-dead-512.glb",
+    "ruin-archway.glb": "assets/models/ruin-archway.glb"
+  },
+  "private_test_only": [
+    "forged-iron-lantern.glb",
+    "standing-dead-512.glb",
+    "ruin-archway.glb"
+  ]
+}
