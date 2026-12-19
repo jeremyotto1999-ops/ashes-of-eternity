@@ -1,0 +1,5 @@
+import json
+d=json.load(open('paths.json'))['updated']
+print(d['counts'],d['tests760'])
+print([(i+1,v['n'],v['centerClear'],v['walk']) for i,v in enumerate(d['trailResults']) if v['centerClear']!=v['n'] or v['walk']!=v['n']]);print([q for q in d['spawnResults']+d['cacheResults']+d['fireResults'] if not q['reachable'] or q.get('blocked')]);print([q for q in d['gateResults']if not q['passable'] or q['earlyAllowed']]);print(sum(q['n']for q in d['trailResults']),len(d['spawnResults']))
+d=json.load(open('qa_logic750.json'))['results'];print(len(d),[i for i in d if not i['pass']]);d=json.load(open('qa750.json'));print(d['removed'],d['unchangedCount'])

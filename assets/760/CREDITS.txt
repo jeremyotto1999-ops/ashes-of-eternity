@@ -1,0 +1,14 @@
+Ashes of Eternity · 7600
+Wolf, Stag | Quaternius · Animated Animal Pack · CC0 · selected clips, scaled in runtime
+iron_battleaxe.glb | Medieval Melee Weapons | Lagst | https://sketchfab.com/3d-models/db243eb9ff764abea04fe70a053d3586 | CC BY 4.0 · scaled and mounted in game
+iron_halberd.glb | Medieval Melee Weapons | Lagst | https://sketchfab.com/3d-models/db243eb9ff764abea04fe70a053d3586 | CC BY 4.0 · scaled and mounted in game
+scythe_demon.glb | Demon Battle Scythe | Bl4ckGh0st | https://sketchfab.com/3d-models/7b8679b6aba54d6797d907c81e25e8dc | CC BY 4.0 · scaled and mounted in game
+shield_knight.glb | Medieval Shield | Seth Santos | https://sketchfab.com/3d-models/e326a71255214a13ac42ca29246b2b19 | CC BY 4.0 · scaled and mounted in game
+staff_forest.glb | Forest Staff | Memorie | https://sketchfab.com/3d-models/2a1aa6ad6a27420aac7a4f1c7687663f | CC BY 4.0 · scaled and mounted in game
+staff_mage.glb | Mage Staff | RMBehan | https://sketchfab.com/3d-models/a172d06792734bbc9b11272b4f497c2c | CC BY 4.0 · scaled and mounted in game
+staff_necromancer.glb | Stylized Necromancer Staff | RoyArcane | https://sketchfab.com/3d-models/a461e28a3c3745b9b9908aff5fef0753 | CC BY 4.0 · scaled and mounted in game
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/publicdomain/zero/1.0/
+hound760.mp3 | SS_Monster_Growls_Grunts_CC0/Monster_Growls_Grunts_04.wav · CC0 · shortened, mono, encoded to MP3
+hart760.mp3 | SS_Monster_Growls_Grunts_CC0/Monster_Growls_Grunts_07.wav · CC0 · shortened, mono, encoded to MP3
+vow760.mp3 | SS_Monster_Growls_Grunts_CC0/Monster_Growls_Grunts_13.wav · CC0 · shortened, mono, encoded to MP3

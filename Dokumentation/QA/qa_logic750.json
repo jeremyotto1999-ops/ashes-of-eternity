@@ -1,0 +1,129 @@
+{
+  "type": "isolierte JS-Funktionsprüfung mit synthetischen Testdaten, kein Browser",
+  "results": [
+    {
+      "name": "save – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "save – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "load – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "load – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "validSave60 – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "validSave60 – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "fresh – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "fresh – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "syncQuest664 – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "syncQuest664 – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "openLink710 – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "openLink710 – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "boss – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "boss – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "selectEncounter – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "selectEncounter – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "rest – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "respawn – vorhanden",
+      "pass": true
+    },
+    {
+      "name": "respawn – Byte-identisch",
+      "pass": true
+    },
+    {
+      "name": "synthetischer alter Speicherstand akzeptiert",
+      "pass": true
+    },
+    {
+      "name": "synthetischer erweiterter Speicherstand akzeptiert",
+      "pass": true
+    },
+    {
+      "name": "ungültige Klassennummer verworfen",
+      "pass": true
+    },
+    {
+      "name": "Fronttreffer",
+      "pass": true
+    },
+    {
+      "name": "Rücken kein Treffer",
+      "pass": true
+    },
+    {
+      "name": "außer Reichweite kein Treffer",
+      "pass": true
+    },
+    {
+      "name": "freie Sichtlinie",
+      "pass": true
+    },
+    {
+      "name": "Mauer sperrt Sichtlinie",
+      "pass": true
+    },
+    {
+      "name": "Joystick neutral",
+      "pass": true
+    },
+    {
+      "name": "Joystick deadzone",
+      "pass": true
+    },
+    {
+      "name": "Joystick maximal",
+      "pass": true
+    },
+    {
+      "name": "Joystick diagonal begrenzt",
+      "pass": true
+    }
+  ]
+}
