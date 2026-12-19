@@ -1,0 +1,7 @@
+menu loaded
+error touchstart true BUTTON
+error touchend true BUTTON
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+error touchstart true BUTTON
+error touchend true BUTTON
+tap [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]

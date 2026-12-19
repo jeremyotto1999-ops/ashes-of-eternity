@@ -91,7 +91,9 @@
     "Wall_Arch": "assets/models/village/Wall_Arch.gltf",
     "forged-iron-lantern.glb": "assets/models/forged-iron-lantern.glb",
     "standing-dead-512.glb": "assets/models/standing-dead-512.glb",
-    "ruin-archway.glb": "assets/models/ruin-archway.glb"
+    "ruin-archway.glb": "assets/models/ruin-archway.glb",
+    "Deer.glb": "assets/760/Deer.glb",
+    "Fox.glb": "assets/760/Fox.glb"
   },
   "private_test_only": [
     "forged-iron-lantern.glb",

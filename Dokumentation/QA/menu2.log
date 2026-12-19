@@ -1,0 +1,31 @@
+menu loaded
+layout 896 [ 281, 281, [] ]
+layout 667 [ 201, 201, [] ]
+layout 390 [ 630, 630, [] ]
+manual [
+  400,
+  2,
+  [
+    0, 0, 0, 1,
+    0, 0, 0
+  ],
+  2
+]
+auto [
+  126,
+  4,
+  [
+    1, 1, 0, 1,
+    0, 0, 0
+  ],
+  4
+]
+questRpg quest
+invRpg bag
+pack665 pack
+forgeRpg forge
+shopRpg shop
+travel694 travel
+levelRpg level
+menu PASS
+NPC [ true, false, true ]

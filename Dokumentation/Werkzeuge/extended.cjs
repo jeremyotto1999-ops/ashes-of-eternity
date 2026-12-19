@@ -10,6 +10,7 @@ module.exports=async({run,pg,wait})=>{
  for(let index of [1,2,3,0]){
  await run("sel="+index+";reset(false)");
  console.log('class',await run('(()=>{dev=false;paused=false;const k=p.userData.knight;cd=0;st=100;attack(false);animateKnight(.01);let q=k.key,s=st;dodge();animateKnight(.01);return [sel,active,k.clips.length,q,k.key,s,st,inv>0]})()'));
+ console.log('rig',JSON.stringify(await run(fs.readFileSync('rig.js','utf8'))));
  }
  console.log('errors',await run('sentinel.events.filter(e=>/error|unavailable|failed|760 Jorin/i.test(e.kind)).slice(-8)'));
 }

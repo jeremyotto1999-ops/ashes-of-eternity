@@ -1,0 +1,22 @@
+#rpg #rpgNav5422,#rpg #rpgNav5422 button{touch-action:pan-x;overscroll-behavior:contain}
+#rpg #rpgNav5422{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;align-items:center;padding-bottom:2px}
+#rpg #rpgNav5422 button{flex:none;white-space:nowrap;min-height:36px;font:13px Georgia;padding:5px 10px}
+#rpg #rpgNav5422 #closeRpg{position:sticky;left:0;z-index:2;background:#352d21;border-color:#b59762}
+#rpg[data-tab=level] #autoRpg{display:none}
+#rpg[data-tab=level] #rpgTitle{font:clamp(18px,5vh,28px) 'Pirata One',Georgia!important;margin:2px 0!important;letter-spacing:.03em}
+#rpg[data-tab=level] #recommend{font:13px Georgia;margin:0 0 4px;color:#dfc899}
+#rpg[data-tab=level] #rpgRows{display:grid;grid-template-columns:1fr 1fr 1fr;gap:clamp(6px,1.3vw,20px);max-width:1100px;width:100%;margin:auto}
+#rpg[data-tab=level] #rpgRows section{display:grid;gap:5px;align-content:start;min-width:0}
+#rpg[data-tab=level] #rpgRows h3{margin:2px 0;color:#d9bd8c;font:11px system-ui;letter-spacing:.16em;text-transform:uppercase;text-align:left}
+#rpg[data-tab=level] #rpgRows button{padding:4px 8px!important;margin:0;width:100%;min-width:0;height:clamp(46px,15vh,78px);font:clamp(13px,1.65vw,18px) Georgia;line-height:1.12;border:1px solid #78654a88;background:linear-gradient(115deg,#242725,#141719);border-radius:4px;color:#f2e7d2;text-align:center;opacity:1}
+#rpg[data-tab=level] #rpgRows .stat770{display:grid;grid-template-columns:24px 1fr auto;align-items:center;text-align:left;gap:6px}
+#rpgRows .stat770 svg{width:22px;stroke:#d9b677;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;fill:none}
+#rpg[data-tab=level] #rpgRows small{display:block;color:#bdbcb4;font:clamp(11px,1.3vw,14px) Georgia;margin-top:3px}
+#rpgRows .stat770 b{white-space:nowrap;font:600 14px Georgia;color:#ffdc91}
+#rpg[data-tab=level] #rpgRows button[aria-pressed=true]{border-color:#e1b870;background:linear-gradient(110deg,#493924,#29231b)}
+#rpg[data-tab=level] #rpgRows #apply770:not(:disabled){background:linear-gradient(115deg,#e1c287,#b49052);color:#171410;font-weight:bold}
+#rpg[data-tab=level] #rpgRows #apply770 small{color:#2c2313}
+#rpg[data-tab=level] #rpgRows :is(#apply770,#auto770):disabled{color:#aaa59d}
+@media(max-width:770px){#rpg[data-tab=level] #rpgRows .stat770{grid-template-columns:17px 1fr auto;gap:3px;padding:4px!important}#rpgRows .stat770 svg{width:16px}#rpgRows .stat770 b{font-size:12px}}
+@media(max-width:590px){#rpg[data-tab=level] #rpgRows{grid-template-columns:1fr 1fr}#rpg[data-tab=level] #rpgRows section:last-child{grid-column:span 2;grid-template-columns:1fr 1fr}#rpg[data-tab=level] #rpgRows section:last-child h3,#rpg[data-tab=level] #apply770{grid-column:span 2}#rpg[data-tab=level] #rpgRows button{height:56px}#rpg[data-tab=level] #rpgRows .stat770{grid-template-columns:1fr auto}#rpgRows .stat770 svg{display:none}}
+@media(min-width:591px) and (max-width:770px){#rpg #rpgNav5422 button{font-size:12px;padding:4px 6px}#rpg[data-tab=level] #rpgRows small{font-size:10.8px}#rpg[data-tab=level] #rpgRows .stat770 span{white-space:nowrap}#rpg[data-tab=level] #rpgRows .stat770 b{letter-spacing:-.3px}}

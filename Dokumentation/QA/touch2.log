@@ -1,0 +1,80 @@
+menu loaded
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+tap [ 0, false, true, [], 'Jorin', 0 ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+tap [ 0, true, false, [ 'Ich sehe nach', 'Später' ], 'Jorin', 0 ]
+tap [ 0, false, true, [], 'Jorin', 0 ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+tap [ 0, true, false, [ 'Ich sehe nach', 'Später' ], 'Jorin', 0 ]
+tap [ 1, false, true, [], 'Jorin', 0 ]
+open [ 1, true, false, [ 'Weiter' ], 'Jorin', 0 ]
+tap [ 1, false, true, [], 'Jorin', 0 ]
+open [ 2, true, false, [ 'Weiter' ], 'Brunnen', 0 ]
+tap [ 2, false, true, [], 'Brunnen', 0 ]
+open [
+  2,
+  true,
+  false,
+  [ 'Zum Dorf drehen', 'Löschen', 'Warten' ],
+  'Weglicht',
+  0
+]
+tap [ 2, false, true, [], 'Weglicht', 0 ]
+open [
+  2,
+  true,
+  false,
+  [ 'Zum Dorf drehen', 'Löschen', 'Warten' ],
+  'Weglicht',
+  0
+]
+tap [ 3, true, false, [ 'Weiter' ], 'Weglicht', 0 ]
+tap [ 3, false, true, [], 'Weglicht', 0 ]
+open [ 3, true, false, [ 'Und jetzt?' ], 'Jorin', 0 ]
+open [ 3, true, false, [ 'Und jetzt?' ], 'Jorin', 0 ]
+tap [ 4, true, false, [ 'Weiter' ], 'Jorin', 2 ]
+tap [ 4, false, true, [], 'Jorin', 2 ]
+open [ 4, true, false, [ 'Weiter' ], 'Jorin', 2 ]
+tap [ 4, false, true, [], 'Jorin', 2 ]
+reload [ 4, 2, 1, true, true ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+tap [ 0, false, true, [], 'Jorin', 0 ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+tap [ 0, true, false, [ 'Ich sehe nach', 'Später' ], 'Jorin', 0 ]
+tap [ 0, false, true, [], 'Jorin', 0 ]
+open [ 0, true, false, [ 'Was ist geschehen?', 'Gehen' ], 'Jorin', 0 ]
+tap [ 0, true, false, [ 'Ich sehe nach', 'Später' ], 'Jorin', 0 ]
+tap [ 1, false, true, [], 'Jorin', 0 ]
+open [ 1, true, false, [ 'Weiter' ], 'Jorin', 0 ]
+tap [ 1, false, true, [], 'Jorin', 0 ]
+open [ 2, true, false, [ 'Weiter' ], 'Brunnen', 0 ]
+tap [ 2, false, true, [], 'Brunnen', 0 ]
+open [
+  2,
+  true,
+  false,
+  [ 'Zum Dorf drehen', 'Löschen', 'Warten' ],
+  'Weglicht',
+  0
+]
+tap [ 2, false, true, [], 'Weglicht', 0 ]
+open [
+  2,
+  true,
+  false,
+  [ 'Zum Dorf drehen', 'Löschen', 'Warten' ],
+  'Weglicht',
+  0
+]
+tap [ 3, true, false, [ 'Weiter' ], 'Weglicht', 0 ]
+tap [ 3, false, true, [], 'Weglicht', 0 ]
+open [ 3, true, false, [ 'Und jetzt?' ], 'Jorin', 0 ]
+open [ 3, true, false, [ 'Und jetzt?' ], 'Jorin', 0 ]
+tap [ 4, true, false, [ 'Weiter' ], 'Jorin', 2 ]
+tap [ 4, false, true, [], 'Jorin', 2 ]
+open [ 4, true, false, [ 'Weiter' ], 'Jorin', 2 ]
+tap [ 4, false, true, [], 'Jorin', 2 ]
+reload [ 4, 2, 1, false, true ]
+TOUCH PASS

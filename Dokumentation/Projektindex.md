@@ -1,18 +1,19 @@
-# Ashes of Eternity · Die verstummte Wacht
-Stand 19.12.2026 · v0.76.0 RC · Build 7600 · Ergänzung 0007
+# Ashes of Eternity · Spuren im Hain
+19.12.2026 · v0.77.0 RC · Build 7700 · Ergänzung 0008 · privater Test
 
-Die aktuelle Fassung hat Vorrang vor den historischen Angaben am Ende. Dieser Kandidat ist für den Playtest bestimmt. Die veröffentlichte Fassung wurde nicht geändert. Die letzte vorliegende gespielte Fassung 7500 hat bekannte Mängel und ist kein fehlerfreier Goldstand.
+Start über 00_START_v0770.md im Spielordner. Die Vollversion enthält die Spielbasis. Keine weiteren Downloads für das Spiel. Der Projektindex gilt jeweils für die mitgelieferte Version. Die neue ZIP selbst muss für den nächsten Chat verfügbar bleiben.
 
-## Einstieg
-- 00_START_v0760.md im Spielordner beschreibt den Start. Für die Vollversion ist keine ältere Installation erforderlich.
-- Aenderungen_und_Gebiete.md beschreibt alle Eingriffe, Gegner, Orte, Belohnungen und Art-Direction.
-- Quest_Die_letzte_Ueberfahrt.md enthält die Lösung mit Spoilern. Lore_Bible_v1.1_Originalseite.md enthält alle 13 Kapitel der übernommenen Referenz. Die neuen lokalen Rollen und Namen sind Entwicklungsentscheidungen dieses Builds, keine Änderung der Lore Bible.
-- Roadmap.md trennt die aktuelle Abnahme von den ursprünglichen Meilensteinen. M6 bleibt bis zur Geräteabnahme aktiv.
-- QA.md unterscheidet die Tests von offenen Punkten. Rohdaten liegen in QA. Wiederherstellung.md dokumentiert den Wiederanlauf und die Sicherungskette.
-- AOE_Asset-Inventar_v0.76.0.csv führt alle 8.197 bisherigen Zeilen mit den aktualisierten Einsätzen fort. 8224 Zeilen inklusive historischer Container und Laufzeitvarianten. Quellen, Ableitungen und Duplikate sind keine Anzahl eigenständiger Spielobjekte. Laufzeitliste und Hash jedes ausgelieferten Pfads stehen in Manifest_SHA256_0007.json. Altbewertungen ohne neue Einzelprüfung bleiben historisch. Keine pauschale Lizenzfreigabe. Für die neue Besetzung benötigte der Spieler keine neuen Downloads. Three.js und der bereits eingesetzte Font liegen jetzt lokal vor.
-- 0 € Zusatzbudget, Playtest vor Expansion, alte Spielstände erhalten, keine vorgezogenen Siegel. Vor jedem nächsten Update zuerst Gesamtinventar und echte Lücken prüfen, dann nur nachgewiesene Gratisquellen vorschlagen. Nach jedem bestandenen Arbeitsschritt Übernahmepunkt speichern. Keine Videos oder Rohpakete in die Ergänzung aufnehmen.
+## Versionshistorie und Stand
+- 7600 wurde laut Playtest grundsätzlich gespielt. Jorin blockierte Touch, gelegentliche Ruckler wurden gemeldet. Die Archivfassung Die verstummte Wacht ist die unveränderte Rückfallbasis. Die Abweichung zwischen einem möglicherweise separat angepassten Live-Stand und dieser Archivfassung ist unbekannt.
+- 7700 behebt die Touch-Blockade, führt die M6-Gruppen- und Animationsarbeit fort und enthält die zusätzlichen Playtest-Änderungen. Technischer Testkandidat. Keine Änderung der Veröffentlichungsumgebung, keine Gerätefreigabe. Die ältere Historie steht unten.
+- Maßgebliche Unterlagen sind Roadmap.md, Aenderungen_und_Playtest.md, QA.md mit Rohdaten in QA, Wiederherstellung.md und Quest_Die_letzte_Ueberfahrt.md. Die übernommene Lore_Bible_v1.1_Originalseite.md bleibt unverändert. Relevant sind insbesondere III, V und VII–XIII. Keine neue Fraktion, kein neuer Hauptboss, kein vorgezogenes Siegel.
+- Art-Direction bleibt verbindlich. Lokale warme und kalte Farbakzente, differenzierte Vegetation, glaubwürdige Materialien und klare Silhouetten aus der schrägen Kamera. Keine Änderung der Wege, Welttexturen, Schatten, Lichter oder Auflösung. Der visuelle Gerätevergleich steht aus.
+- AOE_Asset-Inventar_v0.77.0.csv enthält 8.224 Archiv-, Quell- und Laufzeitzeilen einschließlich Duplikaten. 352 integriert, 2.395 vorhanden, 4 geplant, 1.828 Duplikate, 3.278 ungeeignet, 367 ungeklärt. Neue Zuordnungen für Deer und Fox über Dateihash. Die Kategorien enthalten historische Einschätzungen. Das vollständige Laufzeitverzeichnis mit Hashwerten ist Manifest_SHA256_0008.json. ASSET_MANIFEST.json ist nur das ältere Teilverzeichnis. Keine erneute Einzelabnahme jedes früheren Roharchivs oder aller Rechte. Vor dem nächsten Update beide Indizes und alle neuen Eingänge abgleichen. Nur echte Lücken mit geprüften kostenlosen Quellen melden.
+- Aktuelle Prüfung aus der Sicherung 0007 und dem Tierpaket AOE AS5.zip. Master-Prompt, übermittelte Playtests und Chatvorgaben gelten. Ältere Chat- oder Repository-Stände außerhalb dieser Unterlagen sind nicht automatisch wiederhergestellt.
+- 0 € Zusatzbudget. Vor jeder Änderung Rückfallbasis sichern. Keine Versionsnummer als Beweis der Freigabe behandeln. Privattests beibehalten, bis alle Rechte für eine Veröffentlichung geklärt sind.
 
-## Versionshistorie
+## Archiv der früheren Versionshistorie
+Die folgenden Aussagen beziehen sich ausschließlich auf die jeweiligen Altstände.
 - 0.74.0 RC · 7400 · World Refinement, historische Basis der Sonderupdates.
 - 0.75.0 RC · 7500 · Interwoven World. SHA-256 der HTML-Datei 9692127adc51c2d0925beefccaee7a9cf0e54dfbd8debaef2e4d0c00cc076e28.
 - 0.76.0 RC · 7600 · Die verstummte Wacht. SHA-256 der HTML-Datei 5eba7124de7341e56dd7f011a974483a7492e8ec13f51965412c261257dbc083. Vollständiger Laufzeitstand mit 404 Dateien. 33 neue oder geänderte Pfade gegenüber dem erfassten Spielverzeichnis.

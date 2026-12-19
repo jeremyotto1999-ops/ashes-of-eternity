@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),acorn=require('internal/deps/acorn/acorn/dist/acorn');
-const a=fs.readFileSync('work750/build.mjs','utf8'),s=fs.readFileSync('w/build.mjs','utf8');
+const a=fs.readFileSync('old.mjs','utf8'),s=fs.readFileSync('build.mjs','utf8');
 const ast=acorn.parse(s,{ecmaVersion:'latest',sourceType:'module'}),oldAst=acorn.parse(a,{ecmaVersion:'latest',sourceType:'module'});
 function decl(src,tree,n){const p=tree.body.find(q=>q.type==='FunctionDeclaration'&&q.id.name===n);return p&&src.slice(p.start,p.end)}
 let results=[];

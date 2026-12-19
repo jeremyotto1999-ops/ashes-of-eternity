@@ -1,26 +1,13 @@
 {
   "Zeilen": 8224,
-  "Altzeilen": 8197,
-  "Quellen": [
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/hafted/iron_battleaxe.glb",
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/polearms/iron_halberd.glb",
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/polearms/scythe_demon.glb",
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/shields/shield_knight.glb",
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/staves_bows/staff_forest.glb",
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/staves_bows/staff_mage.glb",
-    "AOE AS 2.zip!/dark-fantasy-characters-free-weapons.zip!/dark-fantasy-armory-weapons/staves_bows/staff_necromancer.glb",
-    "NEU/AOE AS5.zip!Animated Animal Pack-glb.zip!Stag.glb",
-    "NEU/AOE AS5.zip!Animated Animal Pack-glb.zip!Wolf.glb",
-    "NEU/AOE AS7.zip!SS_Monster_Growls_Grunts_CC0.zip!SS_Monster_Growls_Grunts_CC0/Monster_Growls_Grunts_13.wav",
-    "NEU/AOE AS7.zip!SS_Monster_Growls_Grunts_CC0.zip!SS_Monster_Growls_Grunts_CC0/Monster_Growls_Grunts_07.wav",
-    "NEU/AOE AS7.zip!SS_Monster_Growls_Grunts_CC0.zip!SS_Monster_Growls_Grunts_CC0/Monster_Growls_Grunts_04.wav"
-  ],
   "Kategorien": {
     "Status noch ungeklärt": 367,
     "Ungeeignet oder technisch inkompatibel": 3278,
-    "Vorhanden, aber noch nicht integriert": 2397,
+    "Vorhanden, aber noch nicht integriert": 2395,
     "Duplikate": 1828,
-    "Bereits im Spiel integriert": 350,
+    "Bereits im Spiel integriert": 352,
     "Geplant, aber noch nicht vorhanden": 4
-  }
+  },
+  "ManifestReferenzen": 64,
+  "Fehlende": []
 }

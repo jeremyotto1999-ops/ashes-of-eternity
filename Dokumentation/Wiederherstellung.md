@@ -1,12 +1,12 @@
-# Ergänzung 0007 · Wiederherstellung
+# Sicherung 0008
+Die Vollversion ist selbstständig. Die alternative Ergänzung benötigt die vollständige entpackte 7600-Fassung von Die verstummte Wacht. In einer Kopie die Dateien unter Spielupdate in den Stamm legen und Dokumentation aus 0008 als aktuellen Dokumentationsordner verwenden. Den alten Ordner getrennt behalten. Manifest_SHA256_0008.json enthält die Prüfsummen der 404 Eingangsdateien, der acht geänderten oder neuen Pfade und der 408 Enddateien. Dokumentation ist separat. Keine Videos, übrigen Assetarchive oder Zwischenversionen im Delta. Spielstände liegen im Browserprofil. Bei Rückkehr zu 7600 auch den gesicherten Browserstand verwenden, da ältere Builds neuere Zusatzinformationen nicht zwingend behalten.
 
-Die Vollversion wird allein verwendet. Die Ergänzung ist ein eigenständiges Delta für das vollständige bisherige Spielverzeichnis 7500. Ältere Sicherungen behalten. Eine Kopie des vollständigen Verzeichnisses 7500 verwenden, den Inhalt von Spielupdate in dessen Stamm übernehmen und mit Manifest_SHA256_0007.json vergleichen. Ohne vollständiges Ausgangsverzeichnis die neue Vollversion verwenden. Die 0006 allein war ebenfalls ein Delta. Spielstände liegen im Browser und werden von keiner dieser ZIPs gesichert.
+## Interne Kontrollpunkte
+SHA-256-Präfixe der gespeicherten index.html-Dateien in Reihenfolge
+- ffa5d91aca2d4 · Dialogkorrektur und beide Touch-Zweige. Separater Notfallpatch für 7600, im Gesamtstand enthalten.
+- 59af5d65f9a56 · Kollisionszellen und Gruppentakt. 30.000 Vergleichspunkte.
+- 0e13f761ffd9b · Tierverhalten, zusätzliche Dateien Deer.glb und Fox.glb. Kampftest und Fluchtläufe.
+- c8ba756d90711 · Menü und Texte. Layout und Aufwertungen geprüft.
+- 156a891abcec3 · Auslieferungsstand. Voller Hash im Endmanifest. Für weitere Arbeiten diesen Stand und die komplette Dokumentation verwenden.
 
-## Nach dem Abbruch
-- Bestätigte Eingangsdatei ist index.html mit 9692127adc51c2d0925beefccaee7a9cf0e54dfbd8debaef2e4d0c00cc076e28. Die Kopien im lokalen 7500-Build und im vollständigen Git-Stand stimmen überein. Historische Git-ZIPs wurden nicht als Laufzeitdateien übernommen.
-- 01. Der neu erzeugte Zwischenstand stimmte bytegenau mit der liegen gebliebenen index.html überein. SHA-256 824856d2db337944a613d1eada9ee4386d6d8ecbe9c795434c96b6959662452a. Weltkorrekturen, Figuren und Kampf vorhanden. Quest fehlte. Das Delta wurde intern gespeichert, Test-ZIP fehlerfrei gelesen.
-- 02. Quest, Startkorrektur, angepasste Spawnposition und Haupttests. SHA-256 0a634f36588620a511557cd77b33cf68facbef58b01103062e433167d2ace371. Zweiter interner Prüfpunkt. Die nachfolgenden Korrekturen waren noch offen.
-- 03. Endkorrekturen an Todesframes, Begegnungsplätzen, Audio und Zielbindung. SHA-256 5eba7124de7341e56dd7f011a974483a7492e8ec13f51965412c261257dbc083. Reproduzierbar aus dem Original. Die Dateiliste aller Änderungen steht unter Spielupdate im Manifest. Die Projektdateien dieser Fassung sind in Ergänzung 0007 enthalten. Interne Zwischenstände sind temporär und für die Wiederherstellung der fertigen Version nicht nötig.
-- Den nächsten Arbeitsschritt mit dem Vollbuild oder der geprüften Wiederherstellung starten. Aktuell offen sind die Punkte aus QA.md und die Geräteabnahme von M6. Keine Veröffentlichung vorgenommen.
-
-Die Kandidaten wurden aus einer separaten Kopie aufgebaut. Der Entwicklergenerator in Werkzeuge liest full/index.html und schreibt game/index.html. Er setzt die übrigen Laufzeitdateien aus dem Paket voraus. Er darf nicht auf seiner eigenen Ausgabe erneut als Eingabestand laufen.
+Werkzeuge enthält Entwicklungsquellen, keine zum Start benötigten Programme. Die Arbeitskopien der Zwischenstände sind temporär. Dauerhafte Wiederaufnahme mit der Vollversion oder dem Delta und 7600. make.py erzeugt die HTML-Datei aus base/index.html und den benachbarten JS- und CSS-Quellen bei vorhandenem Ordner game. audit.py benötigt zusätzlich AS5. Die Tests verwenden Node, Playwright und eine lokale Chromium-Binärdatei. Pfade beziehen sich auf das Arbeitsverzeichnis des Builds. Das Paketierskript dokumentiert den damaligen Prüflauf und benötigt dessen Arbeitsdateien.

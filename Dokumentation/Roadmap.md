@@ -1,3 +1,15 @@
+# Fortschreibung 0008 · 19.12.2026
+Die Reihenfolge aus 0003 bleibt erhalten. Der nächste offene Abschnitt nach 0007 ist M6. Der neue Auftrag ergänzt diesen Abschnitt. Die älteren Tabellen unten dokumentieren den damaligen Stand.
+
+| Meilenstein | Ergebnis in 7700 | Nächste Abnahme |
+|---|---|---|
+| M0–M5 | Basis manifestgeprüft, kein Umbau der beiden Regionen. Oren und Jorin im Regressionstest. | Weiterhin Wege und Übergänge mit realem Gerät prüfen. |
+| M6 Gameplay und Gegner | Überarbeitete Gegnergruppen, neuer Rudelpartner, Neutralität, Wild, Bewegungswechsel, Ausrüstungs- und Todesprüfungen, globale Kollisionsoptimierung. Technischer Durchgang abgeschlossen, Abnahme offen. | Je Klasse am Hain, Aquädukt und bei Rauk leichte und schwere Angriffe, Rollen und Richtungswechsel spielen. Keine T-Pose, kein sichtbares Ablösen, kein erneuter Todestreffer oder zweiter Lohn, Angriffsankündigungen erkennbar. Geräte-Langlauf mit Bildzeiten und Speicher. |
+| M7 | Erst nach M6. Jorin bleibt Zusatzquest. | Direkter Seelenhunger, Abteiboss und erstes klassenspezifisches Siegel nach bestätigtem Design. Identität und Kampf sind in XI offen. Garran und Nebeninhalte geben kein Seelensiegel. |
+| M8 | Menü- und Texteingriffe sind Zusatzarbeit. | Vollständige Klang- und HUD-Abnahme bleibt separat. |
+| M9–M10 | QA-Protokoll und Sicherung ergänzt. | Geräte, Rechte und spätere Gebiete wie in der ursprünglichen Reihenfolge. |
+
+## Archiv · Fortschreibung 0007 und Originalplan
 # Fortschreibung 0007 · 19.12.2026
 Die ursprüngliche Reihenfolge und die Abnahmekriterien aus 0003 bleiben verbindlich. Der Stand 0006 priorisierte technische Spieltests vor weiterer Expansion.
 

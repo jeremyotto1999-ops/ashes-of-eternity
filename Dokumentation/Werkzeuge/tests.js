@@ -22,6 +22,7 @@
  }
  for(const e of sideEnemies.filter(e=>e.role760)){
   const g=e.g;at(e.x,e.z+1.6);g.position.set(e.x,0,e.z);g.visible=true;attachUndead(g,e.role760);g.rotation.y=0;e.clock=0;
+  if(e.role760==='hart'){tickRole760(e,.016,0,false,true,1.6,0);test('neutral',!e.wind);sideHit(e,1);test('provoked',e.provoked770);g.position.set(e.x,0,e.z);g.rotation.y=0;e.clock=0;}
   let ok=!!undeadLive.get(g)&&!blocked(e.x,e.z);
   tickRole760(e,.016,0,false,true,1.6,0);
   if(e.brace760){test('shield',defend760(e,10)<4);e.clock=0;tickRole760(e,.016,0,false,true,1.6,0);}

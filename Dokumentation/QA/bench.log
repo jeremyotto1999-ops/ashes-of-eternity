@@ -1,0 +1,17 @@
+menu loaded
+bench {
+  n: 620,
+  diff: 0,
+  old: [ 2128, 842.3000000000466 ],
+  now: [ 2128, 4.300000000046566 ],
+  open: [
+    [ 46, -13, true, false, [Array] ],
+    [ 48, -15, true, false, [Array] ],
+    [ 34, 10, true, false, [] ],
+    [ 36, 12, true, false, [] ],
+    [ 135, -15, true, false, [] ],
+    [ 157, 12, true, false, [Array] ],
+    [ 73, -12, true, false, [] ],
+    [ 42, -12, true, true, [] ]
+  ]
+}
