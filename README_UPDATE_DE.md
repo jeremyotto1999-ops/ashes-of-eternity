@@ -1,9 +1,8 @@
-# Ashes of Eternity v0.72.0 – The Dying World (RC)
-Dieses ZIP ist ein **inkrementelles Spielupdate** für den bereits vorhandenen vollständigen v0.71.1-GitHub-Ordner. Es ist kein Standalone-Spiel.
-1. Vorhandenes Repository sichern oder auf separatem Testbranch / lokaler Kopie arbeiten.
-2. ZIP entpacken. index.html in der **Kopie** ersetzen, den Ordner assets/chapter2/v0720/ unter dem vorhandenen assets/chapter2/ ergänzen. Alte Dateien und Ordner nicht löschen.
-3. Wie bisher über einen HTTP-Server/GitHub Pages starten. CDN Three.js 0.160.0 und alte externe Modelle/Audio/Assets werden weiterhin benötigt.
-4. Version im Menü: THE DYING WORLD · v0.72.0 · BUILD 7200. Der neue Build ist statisch und teilweise isoliert getestet, aber nicht mit echtem Three/WebGL oder iPhone abgenommen. Nicht ungeprüft live veröffentlichen.
-5. Bei Fehlern alten index.html aus eigener v0.71.1-Sicherung wiederverwenden. Vor einer neuen Reise den alten Spielstand sichern; vorhandene Speicherkeys/Layout-IDs wurden nicht geändert. 
-6. Nach Start: Kapitel I und alle sechs Kapitel-II-Gebiete testen, insbesondere die vier Abkürzungen, Save/Reload und Performance. Meldung an Jerry/Projektchat: Version, Gerät, Ort, beobachtetes Verhalten.
-Neue Drittanbieter-Inhalte siehe CREDITS_v0720.md. Keine neuen Downloads; keine Änderungen an den Original-Sicherungen.
+# Ashes of Eternity – v0.73.0 | World Quality (Build 7300)
+**Release Candidate.** Entwickelt auf v0.72.0 RC. Letzte bestätigte funktionierende Version: v0.71.1. Kein GitHub-Push, kein echter Browser- oder iPhone-Test durchgeführt. Nicht als Standalone-Spiel verteilen.
+
+1. Vollständigen bisherigen GitHub-Spielordner sichern (insbesondere alle bestehenden externen GLB-, Textur- und Audiodateien sowie das alte index.html).
+2. In eine Kopie des vollständigen Spielordners die Update-ZIP entpacken; gleichnamige index.html in DER KOPIE ersetzen. Bestehende Ordner zusammenführen, niemals bisherige Assets oder audio61 löschen.
+3. Das kombinierte Update beinhaltet auch die vorherigen v0.72.0-Runtime-Zugänge; daher muss kein separates Zwischenupdate installiert werden. Nicht die Ergänzungssicherung zusätzlich in den Spielordner entpacken.
+4. Über denselben HTTP/GitHub-Pages-Kontext wie bisher starten. Zuerst Start, Klassen, bestehende Spielstände, Kampf, Oren, Kapelle, Krypta, Garran und Tor testen. Dann die sechs Kapitel-II-Aschenfeuer und alle Abkürzungen prüfen. Neue optionale Umgebungsmodelle werden nach und nach in Spielnähe geladen. Ausrüstung, Bosse, Siegel, Gegner, Animationen und Questlogik bleiben unverändert.
+5. Bei fehlenden Pflichtdateien, Ladefehlern, visuellen Blockern, Rucklern oder Save-Problemen Rückfall auf die gesicherte bestätigte Version. Erst nach echter Abnahme Veröffentlichung.
