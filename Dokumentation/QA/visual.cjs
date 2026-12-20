@@ -1,0 +1,14 @@
+const fs=require('fs');
+module.exports=async({run,pg,wait})=>{
+ await run('introSeen=true;sel=4;reset(false)');
+ console.log('ready',await run("paused=true;Promise.all([loadUndead(),loadVhal572()]).then(()=>[active,...undeadAssets.keys()])"));
+ for(const [name,x,z] of [['Kapelle',-120,-16],['Koloss',-22,0],['Garran',1,0],['Saren',-144,5]]){
+ if(name==='Garran'){await run('p.position.set(1,0,0);selectEncounter();repairEnemyModels5314(.3);true');await wait(550)}
+ const [url,...report]=await run(`(()=>{
+  p.position.set(${x},0,${z});p.rotation.y=Math.PI/2;selectEncounter();repairEnemyModels5314(.3);world();updateChapel(.1);p.visible=true;
+  renderer.setPixelRatio(1);renderer.setSize(928,444,false);animateKnight(.016);camera.aspect=928/444;camera.updateProjectionMatrix();camera.position.set(${x}+1,6.8,${z}+10.1);camera.lookAt(${x}+1,0,${z});camera.updateMatrixWorld();tickUndead(.016);enemyRender531();localLighting();playerFill.position.set(${x},2.7,${z}+2);
+  chapelCamera513();roofSight533();visibility40();for(let i=0;i<5;i++){for(const a of fading780.values()){a.last-=55;a.seen=performance.now()}beforeRender5313(performance.now())}
+  renderer.render(scene,camera);const u=undeadLive.get(b);
+  return [renderer.domElement.toDataURL(),renderer.info.render.calls,renderer.info.render.triangles,u?.key,u?.wrap.visible,!!u?.blade575,chapelCutMode661]})()`);console.log(name,report);fs.writeFileSync('visual/'+name+'.png',Buffer.from(url.split(',')[1],'base64'))
+ }
+}

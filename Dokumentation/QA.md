@@ -1,38 +1,36 @@
-# Prüfung · 8000 RC
+# Prüfbericht · 8001 RC
 
-Getestet mit temporärem lokalem HTTP-Server, Playwright und Chromium mit SwiftShader. Rohprotokolle unter QA. Die Logiktests verwenden eine instrumentierte Kopie mit ausgesetzter Zeichnung. Die Release-HTML enthält keinen Testzugriff. Die Bilder Ilar, Saren, G1 und S1 sind echte WebGL-Szenen mit fest gesetzter Kamera ohne DOM-HUD. Sie zeigen keine iPhone-Aufnahme.
+## So wurde geprüft
 
-## Nachweise
+Die Originalarchive 7900 und 8000 blieben unangetastet. 426 bzw. 431 Spieldateien wurden mit den vorhandenen SHA-256-Listen abgeglichen. Der 8001-Modulcode bestand die Syntaxprüfung. In der neuen Distribution enthalten 126 GLB-Dateien gültige Header mit passender Länge und lesbarem JSON. Auch die 18 glTF-Dateien wurden eingelesen. 79 externe Bild-/Pufferpfade und 82 Manifestangaben existieren mit exakter Schreibweise. Wolf, Stag, Deer und Fox verwenden Farbmaterialien ohne externe Bildtextur. Die fehlenden Karten sind hier im Originalmodell so angelegt.
 
-- **D · Auslieferung**. JS-Modul per Node syntaktisch geprüft. Unveränderte HTML gestartet. Bei 896 × 414 per Touch Klassenauswahl, Start, Speicherplatz 0, Angriff, Ausweichen, Pause und Fortsetzen. Keine HTTP-Fehler unter den 203 protokollierten Ressourcen. rawD.log.
-- **D · Siegel**. Beide Klassen durch direkten Testschaden in Phase II und bis zur einmaligen Vergabe geführt. Vorschau gesperrt, Phasenschutz, Ruf und Wiederholung, Annehmen, Fähigkeiten, Laden, Rasten und Lösen. G1 frontal erfolgreich und von hinten wirkungslos. S1 Anker und Rückruf mit 16 Reserve und 12 s Pause. soulD.log.
-- **B/C · Regression**. 47 von 47 Prüfungen in extended, 16 von 16 in core. Darunter Oren, Jorins Entscheidungen, Belohnung, gehaltene Todeszustände, Tierreaktionen, Angriffsunterbrechung, sechs Verbindungen und Zauber. Jorin per Touch in zwei Fenstergrößen. Für 20 direkte Modellwechsel jeweils ein sichtbarer Körper. G1 mit fünf Testzielen traf drei, der Elitegegner wurde nicht verschoben. B/C vor der Zusammenfassung der statischen Chorgeometrie und der Wiederverwendung des Spielerlichts getestet.
-- **C · Raum und Spielstände**. Acht Positionen einschließlich langer Rückkehr bei unverändert 540 Boss-LP, anschließend Rast. Viertelraster mit 15.280 Einträgen und sieben erreichbaren Prüfpositionen, darunter der nördliche Zugang. Im 7900-Test erzeugter Saren-Slot mit Level 9, 812 Asche, Jorin-Lichtmarker, Ilar und aktiver Rotvesper unter 8000 geladen. Erstwechsel-Marker gesetzt, Zoom wieder 1. AudioContext aktiv, Titelmusik standardmäßig aus. Kein Test eines privaten Originalslots von Jerry.
-- **Modelle**. 4 × 3.600 Animationsschritte ohne protokollierten Rigfehler. Größter Hand-Griff-Abstand rund 0,093 Welteinheiten. Alle drei geprüften Grundzauber kehrten ins laufende Idle zurück. Absichtlich blockierte Rotvesper-JSON erzeugt in safety einen Netzwerkfehler. Besitz blieb erhalten, Grundmodell funktionierte und der erneute Wechsel gelang nach Freigabe. Alte Sockelposition jetzt frei, neue Chorwand blockiert den Rückruf. Zwei Treffer und zusammen 84 Testschaden, Heilung einmal 8. Das ist eine Funktionsprüfung, kein umfassender Schadensvergleich.
-- **Dateien**. 426 Basisdateien gegen SHA-256, 126 GLB-Container und deren JSON, 79 externe glTF-Verweise, 82 Manifestpfade. Die neue Distribution umfasst 431 Spieldateien. Werkzeuge/verify.py prüft das entpackte Ergebnis.
+Die Browserprüfungen liefen lokal in Chromium mit Playwright unter dem Unterpfad /Ashes-Game/. Vergleichsfehler wurden auch am lokalen Serverstamm geprüft. Die isolierten Browserkontexte hatten keinen Zugriff auf persönliche Speicherstände. Die Testdateien liegen im Ordner QA. Die Testlogik wird nur vom lokalen Testserver in die zum Prüfen abgerufene Kopie eingefügt und ist kein Teil der ausgelieferten index.html. Für eine Wiederholung Node, Playwright und eine kompatible lokale Chromium-Binärdatei bereitstellen. Unter QA die Browserdatei in pages.cjs anpassen und zum Beispiel `node pages.cjs ../.. gate` ausführen. Für visual zuvor einen Ordner visual anlegen. Für cross zuerst den Pfad zur entpackten Version 8000 angeben und danach 8001. Die Testdaten bleiben lokal. Bei der Auswertung die Messwerte prüfen, ein Prozessende allein belegt kein bestandenes Szenario.
 
-## Kampfversuche
+## Ergebnisse
 
-Stufe 9, normale Formen, kein Seelensiegel, keine Entwicklerunverwundbarkeit. Feste Simulationsschritte mit 60 Hz. Die Teststeuerung nutzt teils direkte Positionsänderungen und programmgesteuerte Aktionen. Zeiten sind Simulationszeit. Gleiche Versuche sind keine unabhängige Statistik. Die Ausrüstung des persönlichen 191-LP-Spielstands war unbekannt.
-
-| Versuch | Ergebnis mit den neuen Angriffen |
+| Prüfung | Beobachtung |
 |---|---|
-| Gebrochener, 201 LP, keine Rolle | Niederlage nach rund 16 s |
-| Gebrochener, zwei Zeitfenster für Rollen | Siege nach 67,7 und 67,0 s mit 77 und 81 LP |
-| Saren, 181 LP, drei direkte Versuche ohne Trank | Drei Niederlagen. Auch bei 7900 verlor die direkte Routine alle drei. |
-| Saren, drei weitere Versuche mit Bewegungs- und Ressourcenroutine | Zwei Niederlagen und ein Sieg nach 42,2 s mit rund 124 LP und drei verbrauchten Tränken |
+| raw | Unveränderter Einstieg mit WebGL und simuliertem Touch bei 896 × 414. Charakterwahl, Start, erster Speicherstand, leichte Attacke und Ausweichen angetippt, Pause und Fortsetzen sichtbar geprüft. 205 Ressourcen im beobachteten Zeitfenster, kein gemeldeter HTTP-Status ab 400. |
+| visual | Vier bewusst positionierte Ansichten über den echten Renderer und die Spielkamera mit gesetzter Pose bei 928 × 444. Kapelle 100 Draw Calls, Koloss 84, Garran 215, Wächterhaus 228. Koloss texturiert, Garran samt Schwert sichtbar. Blick durch die vordere Kapellenstruktur möglich. Am Rand des Wächterhausdaches kann ein Teil der Figur noch verdeckt werden. |
+| fault | Skelett-GLB ständig HTTP 404, erster Garran-Abruf mit ungültigem Inhalt und Status 200. Unter 8000 nur runner geladen, Koloss als Grundkörper und Garran ohne gebundenes Rig. Unter 8001 runner, elite und brute verfügbar, Koloss als elite, Garran nach erneutem Abruf als boss. Die absichtlichen HTTP-Fehler im Log sind Teil dieser Probe. |
+| gate | Pro Klasse neuer Slot, dev aus, reguläre Angriffe und Lebenspunkte, Positionen abschnittsweise gesetzt. Jeweils die vier Hauptbegegnungen einschließlich Koloss und Garran besiegt. Torhöhe 8, beide Figuren bis hinter x=22 bewegt. Gespeicherter Sieg, kein Siegel bei Garran, Ilar beim anschließenden Setzen in die Abtei aktiv. |
+| roster, extended | 43/43 Nebenfiguren mit passendem Modellschlüssel, sichtbarer Instanz, vier Kernclips und freiem Startpunkt. Alle acht Feuer an ihrer Position erkannt und frei. 47/47 Einzelprüfungen u. a. Oren, Jorin, Reihenfolge, Abschluss, Einmalbelohnung, Tierreaktionen und Animationsendzustände. 43 Todesproben und Rastprüfung. Sechs Verbindungen geöffnet, 31 Weglinien mit 16.288 Stichproben ohne gemeldete Sperre nach Freigabe. |
+| preview | Alle sieben weiteren Feuer nacheinander vom ersten aus als unbekannte Entwicklungsziele besucht. Der gespeicherte Slot blieb bei jeder Station bytegleich. Ilar vor Garran im Test besiegt, keine Siegel- oder Aschegutschrift. Zurück am ersten Feuer blieben beide Siege offen. |
+| soul, deep | Beide Klassen, Ilar aktiv und gesperrt, Treffer, Phasenschwelle 310, Schutz und Angriffsmuster, kurze und längere Rückkehr, einmalige 680 Asche und Siegel. Testtreffer teils direkt eingespeist. G1 mit Abfangen, Gegenangriff und Fehlzeitpunkt. S1 mit Anker, Rückruf, Kosten, Begrenzung, Hindernis und Ablauf. Wechsel, Speichern, Laden, Rasten, Rückverwandlung und Tod geprüft. Vier Animationsläufe mit je 3.600 Schritten ohne gemeldete Rig-Probleme. |
+| cycle, core | 20 Modellwechsel mit jeweils einem sichtbaren Körper. 16 Saren-Prüfungen u. a. Reichweite, Kosten, Markierungen und Tor. Getrennte Slots, Wechsel, Rückladen und alter Speicherpfad. |
+| cross | Eine mit dem Originalcode 8000 erzeugte Testreise von Saren wurde mit Stufe 9, 812 Asche, Jorin-Marker und aktiver Rotvesper in 8001 übernommen. Der Suchlauf in der Abtei erreichte 15.280 Rasterpunkte und alle sieben Prüfziele. |
 
-Siehe prior, balance und kite. Ein weiterer schwächerer Saren-Versuch ist in bloodduel protokolliert. Beide Klassen können regulär Schaden verursachen und gewinnen. Die Ergebnisse reichen weder für eine Fairnessgarantie noch für den Schluss, dass Sarens Stärke im Spieltest reproduziert wurde. Tendenz der Skripte für Saren eher schwer. Vor weiterem Anheben echte Kämpfe vergleichen.
+Die automatisierten Logiktests außer raw und visual unterdrücken den WebGL-Zeichenaufruf. Bewegungen, Ausrüstung, Treffer und Questzustände werden teilweise über Testfunktionen gesetzt. Das ermöglicht gezielte Zustandsprüfungen und ersetzt keinen lückenlosen Durchlauf von Hand. Die Tests messen weder Reaktionszeiten eines Spielers noch die Schwierigkeit. Die Werte der vier Standbilder sind keine FPS-Messung.
 
-## Renderaufwand
+## Grenzen
 
-Feste Aufnahme im Chor bei 1280 × 592. Ein Standbild pro Variante, keine Zeitmessung. Historische 7900-Werte aus dem mitgelieferten QA-Protokoll. Spalten zeigen Draw Calls und Dreiecke.
+Kein echter iPhone-Safari-Test, kein Zugriff auf den veröffentlichten Dateibaum oder die persönlichen Browser-Slots, keine belastbare Aussage zu 60 FPS, Speichergrenzen, 30-Minuten-Lauf, Controller, allen Kamerawinkeln oder Audio über Handylautsprecher. Keine Freigabe für eine öffentliche Veröffentlichung. Die ersten parallelen Versuche für Vorschau und Jorin überschritten ihre Zeitlimits. Die Wiederholungen mit größerem Zeitfenster sind separat protokolliert.
 
-| Figur | 7900 | 8000 vor Instancing | 8000 D |
-|---|---|---|---|
-| Gebrochener mit Ilar | 110 / 233557 | 128 / 224426 | 109 / 226954 |
-| G1 | 120 / 241475 | 138 / 232134 | 120 / 234874 |
-| S1 | 112 / 231861 | 132 / 223108 | 114 / 225848 |
-| Saren | 119 / 249193 | 137 / 239852 | 119 / 242592 |
+## Wiederholungen und Ausfallproben
 
-Gebündelte Geometrie kann beim Culling zusätzliche Dreiecke zeichnen. Gegenüber 7900 hat S1 zwei Aufrufe mehr. Keine Aussage über echte FPS oder Shader-Ruckler. Offen bleiben Safari, Controller, Speicher und Framezeitspitzen, akustische Abnahme, Kameraverdeckung in Bewegung, vollständige Spielreisen und Langzeitvergleich der Siegelformen. Zur Wiederholung der automatisierten Prüfungen sind die CJS-Skripte für Node mit Playwright in Werkzeuge enthalten. Sie benötigen ein lokal bereitgestelltes Chromium im Arbeitsordner. Die Skripte sind keine Spielabhängigkeit.
+- **preview und touchQA**. Die beiden Wiederholungen mit größerem Zeitfenster liefen durch. Jorins Annahme, Ablehnen, Abbrechen, späteres Fortsetzen, Auswahl beider Enden und die Belohnung wurden per Browser-Touch bei 896 × 414 und 667 × 320 geprüft. Getrennte Läufe, Queststufe 4, ein Questgegenstand und zwei Materialien nach Laden. Die tatsächliche Touch-Latenz auf einem iPhone bleibt offen.
+- **Tierwelt**. Zwei Rehe und ein Fuchs wechselten den Bewegungszustand. Zwei Wölfe griffen im Rudelversuch versetzt an. In den geprüften Bewegungsfolgen wurde kein gesperrter Punkt registriert. Der neutrale Geweihträger begann seine Verteidigung erst nach Schaden.
+- **legacy**. Vier konstruierte alte Vorschauzustände auf Basis der originalen Testreise 8000, beide Klassen mit und ohne bossDead. Ohne Sieg erfolgte die Rückkehr zum ersten Feuer, mit Sieg zum letzten Feuer und aktiver Begegnung mit Ilar. Questmarker, Stufe und Asche blieben erhalten. Keine Freischaltung per Datenreparatur.
+- **safety**. Sarens Eintritts-, Schuss- und Abschlussclip wechselten jeweils in eine laufende Idle-Sequenz zurück. Bei absichtlich vollständig gesperrter Animationsdatei der Rotvesper blieb das Siegel erhalten. Das Spiel startete in Sarens Grundform. Nach Freigabe und erneutem Wechsel am Feuer war die Rotvesper wieder aktiv. Die protokollierten Netzfehler wurden hierfür absichtlich erzeugt.
+
+Die Endung .D der ursprünglichen internen Protokolle bezeichnet die geprüfte Fassung. Die ausgegebenen Textprotokolle tragen .txt. Die zwei ersten Zeitüberschreitungen wurden zur Nachvollziehbarkeit aufbewahrt. Zur Reproduktion von legacy zuerst cross mit 8000 ausführen. Die Versionsnummer im historischen Testdateinamen trial790.json besitzt hierbei keine Aussagekraft.

@@ -1,0 +1,28 @@
+menu loaded
+locator.tap: Timeout 45000ms exceeded.
+Call log:
+  - waiting for locator('#interact')
+    - locator resolved to <button class="" id="interact" data-rest573="false">Jorin</button>
+  - attempting tap action
+    - waiting for element to be visible, enabled and stable
+    - element is visible, enabled and stable
+    - scrolling into view if needed
+    - done scrolling
+    - performing tap action
+
+    at open (TEST/touch.cjs:5:137)
+    at async module.exports (TEST/touch.cjs:10:2)
+    at async module.exports (TEST/integration.cjs:3:2)
+    at async TEST/pages.cjs:14:28 {
+  log: [
+    "  - waiting for locator('#interact')",
+    '    - locator resolved to <button class="" id="interact" data-rest573="false">Jorin</button>',
+    '  - attempting tap action',
+    '    - waiting for element to be visible, enabled and stable',
+    '    - element is visible, enabled and stable',
+    '    - scrolling into view if needed',
+    '    - done scrolling',
+    '    - performing tap action'
+  ],
+  name: 'TimeoutError'
+}

@@ -1,0 +1,6 @@
+menu loaded
+Ashes of Eternity v0.80.1 RC
+legacy [ 4, true, true, true, 812, 9, 'cultist_tpose' ]
+room {"glass":true,"open":true,"bell":true,"stair":true,"side":true,"reachable":15280,"paths":[[303,-18,true],[305,-10,true],[310,0,true],[299,-8,true],[294,0,true],[308,5,true],[303,14,true]]}
+reveal [ 1, true, true, false, false ]
+bus [ '6w', 'running', false ]

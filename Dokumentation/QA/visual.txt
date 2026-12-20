@@ -1,0 +1,6 @@
+menu loaded
+ready [ true, 'runner', 'rotten', 'elite', 'brute', 'boss' ]
+Kapelle [ 100, 310325, undefined, undefined, false, 2 ]
+Koloss [ 84, 225362, 'elite', true, false, 0 ]
+Garran [ 215, 160470, 'boss', true, true, 0 ]
+Saren [ 228, 479008, 'boss', false, true, 0 ]

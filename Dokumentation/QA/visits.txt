@@ -1,0 +1,9 @@
+menu loaded
+checkpoint [ 0, true, true, [ 0 ] ]
+to 1 true
+page.waitForFunction: Timeout 20000ms exceeded.
+    at module.exports (TEST/visits.cjs:8:11)
+    at async TEST/pages.cjs:14:28 {
+  log: [],
+  name: 'TimeoutError'
+}

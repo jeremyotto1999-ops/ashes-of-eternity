@@ -1,6 +1,6 @@
-# Roadmap · 0011
+# Roadmap · Ergänzung 0012
 
-Referenz sind die Reihenfolge aus 0003 und die Abnahmepunkte aus 0010. Die Playtest-Aufträge setzen die Arbeit an M6/M7 fort. Der nächste reguläre Arbeitsbereich ist M8. Die Nummer 8000 steht für den Build und bescheinigt keinen Abschluss eines Meilensteins.
+**Pausiert auf Anweisung des Projektleiters.** 8001 ist ein Reparaturkandidat. Keine inhaltliche Erweiterung, keine neue Abnahme. M6 und M7 bleiben in der Geräteprüfung. M8 bleibt der nächste reguläre Arbeitsbereich. Die Reihenfolge und die bisherigen Abnahmen aus 0011 gelten unverändert.
 
 | Abschnitt | Arbeit in 8000 | Nächste Abnahme |
 |---|---|---|
