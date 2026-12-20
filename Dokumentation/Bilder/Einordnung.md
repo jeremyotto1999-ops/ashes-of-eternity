@@ -1,0 +1,3 @@
+Abtei_Entwurf ist die vorab inszenierte Planung mit einem noch unbereinigten Quellmodell. Ilar zeigt den Gebrochenen in der Grundform, Saren die zweite Grundform. G1 und S1 zeigen die gewählten Verwandlungen.
+
+Die vier Ansichten sind gezielt gestellte WebGL-Einzelbilder des RC aus einer instrumentierten Browsersitzung. Kamera 1280 × 592, Spieler X 299, Z 0, Höhe 6,8 und Rückversatz 10,1. Die Konfrontation in Siegelgestalt dient ausschließlich zum Größenvergleich. Im normalen Spiel steht das Siegel erst nach Ilars Tod zur Verfügung. HUD und Touchflächen sind DOM-Elemente und fehlen beim Canvas-Export. Keine iPhone-Aufnahmen.

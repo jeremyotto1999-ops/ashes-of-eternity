@@ -1,0 +1,7 @@
+menu loaded
+selected [ 4, 'Saren · Blutweber', 2 ]
+boot [ true, 4, 32, '' ]
+combat {"results":[["model",true],["unmarked",true],["pulse",true],["stack",true],["return",true],["cooldown",true],["cost",true],["safe",true],["lance",true],["expired",true],["range",true],["blocked",true],["gate",true],["side",true],["marks",true],["clean",true]],"remaining":326}
+slots [ 432, 210, 0 ]
+reload [ true, 4, 432, 4 ]
+legacy [ 3, 839, 3 ]

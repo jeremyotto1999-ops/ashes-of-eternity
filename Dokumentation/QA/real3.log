@@ -1,0 +1,5 @@
+menu loaded
+Ilar [ 110, 233557, 'strong_knight', 'Idle_Loop', true ]
+G1 [ 120, 241475, 'paladin', 'Idle_Loop', true ]
+S1 [ 112, 231861, 'cultist_tpose', 'Idle_Loop', true ]
+Saren [ 119, 249193, undefined, 'Idle_Loop', true ]

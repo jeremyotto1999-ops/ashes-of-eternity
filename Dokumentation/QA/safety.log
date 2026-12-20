@@ -1,0 +1,12 @@
+menu loaded
+arm [
+  'Spell_Simple_Enter',
+  [ 'Idle_Loop', true ],
+  'Spell_Simple_Shoot',
+  [ 'Idle_Loop', true ],
+  'Spell_Simple_Exit',
+  [ 'Idle_Loop', true ]
+]
+error Failed to load resource: net::ERR_FAILED
+failure recovery [ true, true, false, 'Idle_Loop', '' ]
+retry [ true, true, 'cultist_tpose' ]

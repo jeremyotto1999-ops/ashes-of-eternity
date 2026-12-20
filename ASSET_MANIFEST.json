@@ -82,6 +82,12 @@
     ],
     "metal": [
       "assets/audio/metal-0.mp3"
+    ],
+    "sealG1": [
+      "assets/790/G1.wav"
+    ],
+    "sealS1": [
+      "assets/790/S1.wav"
     ]
   },
   "models": {
@@ -93,7 +99,22 @@
     "Fox.glb": "assets/760/Fox.glb",
     "weglicht.glb": "assets/780/weglicht.glb",
     "staff_magma.glb": "assets/780/staff_magma.glb",
-    "deadTree.glb": "assets/worldquality/v0730/models/deadTree.glb"
+    "deadTree.glb": "assets/worldquality/v0730/models/deadTree.glb",
+    "cultist_tpose.glb": "assets/790/cultist_tpose.glb",
+    "mace_paladin.glb": "assets/790/mace_paladin.glb",
+    "paladin.glb": "assets/790/paladin.glb",
+    "ring_blade.glb": "assets/790/ring_blade.glb",
+    "shield_paladin.glb": "assets/790/shield_paladin.glb",
+    "skeleton_lord.glb": "assets/790/skeleton_lord.glb",
+    "staff_crescent.glb": "assets/790/staff_crescent.glb",
+    "strong_knight.glb": "assets/790/strong_knight.glb",
+    "sword_knight.glb": "assets/790/sword_knight.glb"
   },
-  "private_test_only": []
+  "private_test_only": [],
+  "animation79": {
+    "cultist_tpose": "assets/790/cultist_tpose.json",
+    "paladin": "assets/790/paladin.json",
+    "skeleton_lord": "assets/790/skeleton_lord.json",
+    "strong_knight": "assets/790/strong_knight.json"
+  }
 }

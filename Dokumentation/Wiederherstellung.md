@@ -1,19 +1,13 @@
-# Sicherung 0009
-Die Vollversion 7800 funktioniert eigenständig. Die alternative Ergänzung baut auf der Vollversion 7700 auf. Beide Ausgangsarchive unverändert aufbewahren. In einer frischen Kopie die Dateien aus Spielupdate relativ zum Stamm einfügen. Den Ordner Dokumentation aus 0009 anstelle der alten Dokumentation verwenden. Für einen exakten Vergleich die folgenden Dateien in der neuen Kopie außerhalb des Spielverzeichnisses aufbewahren.
+# Wiederherstellung 0010
 
-- assets/models/forged-iron-lantern.glb
-- assets/models/standing-dead-512.glb
-- assets/models/ruin-archway.glb
+Vollpaket 7900 direkt in einen leeren Ordner entpacken. Alternativ die unveränderte Vollversion AOE_v0.78.0_Blut_und_Geluebde_RC.zip verwenden. SHA-256 des Ausgangsarchivs
 
-Das Manifest enthält 408 Eingangsdateien, 7 geänderte oder zusätzliche Pfade und 3 Auslassungen. Am Ende müssen 409 Dateien außerhalb der Dokumentation übereinstimmen. Zur Kontrolle im Spielordner bei vorhandenem Python 3 den Befehl `python Dokumentation/Werkzeuge/verify.py` ausführen. Der Prüfer verändert keine Dateien. Alte Spielstände verbleiben im Browser. Der alte Build verwendet seine ursprünglichen Schlüssel.
+    920eefa484a013121ae117629af3b4756660161e8b2b76a10ad5212950865976
 
-## Gespeicherte Arbeitsstände
-Präfix der jeweiligen SHA-256-Prüfsumme von index.html
+1. 7800 in einen neuen Ordner entpacken und den alten Ordner Dokumentation zur Seite legen. Das Originalarchiv unverändert behalten.
+2. Aus der Ergänzung den **Inhalt** von Spielupdate in den neuen Spielstamm kopieren. Das Überschreiben der geänderten Dateien nur in dieser Kopie zulassen. Keine Spieldatei entfällt.
+3. Die neue Dokumentation daneben einfügen. Im Spielstamm mit Python 3 prüfen.
 
-- Basis 7700 in unveränderter Vollsicherung, vollständige Werte im Manifest.
-- cf1d6b730b3bb · A, Saren und Speicherplätze, zusätzlich als früher Notfallpatch gesichert.
-- bce1b5f4d82f7 · B, Architektur, Sicht, Seelenhunger und erste Regression. Interner Arbeitsstand.
-- 735944d0298ea · C, Licht, Kapellenrand, Zielanzeige, Sprint und Rücksetzen bei Gebietswechsel.
-- f76ddaabe3ce1 · D, identisches Spielskript mit korrigierter Titellage bei gleichzeitiger Beute. Auslieferungsstand.
+    python Dokumentation/Werkzeuge/verify.py
 
-Für die Fortsetzung nur D und die zugehörigen Unterlagen verwenden. Die Zwischenstände sind nicht als Kopien im Paket enthalten. Die Testskripte sind Entwicklungswerkzeuge. Sie erwarten unter anderem Node, Playwright, Chromium und eine Arbeitskopie in einer separaten Testumgebung. Für den Spielbetrieb sind sie nicht erforderlich.
+Sollwert sind 426 Dateien. Das Manifest enthält Basisdateien, geänderte und neue Pfade und den Endstand. Die Hashwerte betreffen die Spielverteilung einschließlich der Startdateien und Credits. Die Dokumentation liegt separat im ZIP. Weder der alte Quellbestand noch Videos oder persönliche Spielstände sind nochmals eingepackt.

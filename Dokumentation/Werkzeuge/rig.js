@@ -1,5 +1,5 @@
 (()=>{
- const k=p.userData.knight,bone=k.model.getObjectByName('hand_r'),grip=k.model.getObjectByName('Grip770'),v=new T.Vector3(),q=new T.Vector3();
+ const k=p.userData.knight,bone=k.model.getObjectByName('hand_r')||k.model.getObjectByName('R_wrist_041'),grip=k.model.getObjectByName('Grip770')||k.blade,v=new T.Vector3(),q=new T.Vector3();
  paused=false;active=true;dev=false;hp=maxHP();p.userData.reaction=p.userData.healing=anim=dash=0;
  const seen=new Set(),problems=new Set();let max=0,steps=0;
  for(let i=0;i<3600;i++){
