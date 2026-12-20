@@ -1,11 +1,11 @@
 {
-  "Zeilen": 8224,
+  "Zeilen": 8225,
   "Kategorien": {
-    "Status noch ungeklärt": 367,
+    "Status noch ungeklärt": 364,
     "Ungeeignet oder technisch inkompatibel": 3278,
     "Vorhanden, aber noch nicht integriert": 2395,
     "Duplikate": 1828,
-    "Bereits im Spiel integriert": 352,
+    "Bereits im Spiel integriert": 356,
     "Geplant, aber noch nicht vorhanden": 4
   },
   "ManifestReferenzen": 64,

@@ -89,15 +89,11 @@
     "Prop_MetalFence_Ornament": "assets/models/village/Prop_MetalFence_Ornament.gltf",
     "Prop_Wagon": "assets/models/village/Prop_Wagon.gltf",
     "Wall_Arch": "assets/models/village/Wall_Arch.gltf",
-    "forged-iron-lantern.glb": "assets/models/forged-iron-lantern.glb",
-    "standing-dead-512.glb": "assets/models/standing-dead-512.glb",
-    "ruin-archway.glb": "assets/models/ruin-archway.glb",
     "Deer.glb": "assets/760/Deer.glb",
-    "Fox.glb": "assets/760/Fox.glb"
+    "Fox.glb": "assets/760/Fox.glb",
+    "weglicht.glb": "assets/780/weglicht.glb",
+    "staff_magma.glb": "assets/780/staff_magma.glb",
+    "deadTree.glb": "assets/worldquality/v0730/models/deadTree.glb"
   },
-  "private_test_only": [
-    "forged-iron-lantern.glb",
-    "standing-dead-512.glb",
-    "ruin-archway.glb"
-  ]
+  "private_test_only": []
 }

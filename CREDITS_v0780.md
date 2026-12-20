@@ -1,0 +1,4 @@
+# Blut und Gelübde · 7800
+- Magma Staff von Helyeouka, https://sketchfab.com/3d-models/891292e7c89143db884c83cb976a0e54 · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ · AOE AS 2.zip, dark-fantasy-characters-free-weapons.zip. Unveränderte Paketdatei. Im Spiel an der Hand montiert und mit Glüheffekt versehen. Die Zuordnung beruht auf CREDITS und LICENSE im Paket.
+- Quaternius, Fantasy Props MegaKit Standard, https://quaternius.com/packs/fantasypropsmegakit.html · CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/ · aus AOE AS 1.zip. Aus Lantern_Wall wurde in Blender die Laterne ohne Wandhalterung exportiert. Texturen auf 512 px verkleinert. Baum aus bestehendem Bestand 7300.
+- Die übrigen Quellen und Einschränkungen früherer Versionen gelten weiterhin. Saren nutzt das vorhandene ranger-combat.glb mit eigener Materialaufteilung, Animationen und Effekten. Keine allgemeine Freigabe zur öffentlichen Verbreitung ungeklärter Altressourcen.

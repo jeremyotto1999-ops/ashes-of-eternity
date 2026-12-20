@@ -1,3 +1,16 @@
+# Roadmap · 0009 · 20.12.2026
+
+Die Reihenfolge aus 0003 bleibt verbindlich. Die zusätzlichen Aufträge ändern keine Freigabekriterien.
+
+| Abschnitt | Status 7800 | Nächster Nachweis |
+|---|---|---|
+| M0–M5 | Bisherige Grundlagen übernommen. Zwei Regionen, keine neue Karte. | Kamerasicht, Materialmaßstab und Wege bei längerem Spielen in beiden Abschnitten vergleichen. |
+| M6 | Technische Arbeit aus 7700 fortgeführt. Saren mit getrennter Speicherung, Reichweitenprüfung und eigenem Kampfrhythmus. | Beide Figuren mit Touch und Controller am Hain, auf dem Aquädukt, bei Rauk und Garran testen. Keine Ablösung der Waffe, doppelten Belohnungen oder Rückkehr in den Kampf nach Tod. Bildzeiten und Speicher im Langlauf prüfen. |
+| M7 | Mechanische Begegnung mit Seelenhunger als vorgezogener Teiltest. Gesamtabnahme offen. | Nach Jerrys Playtest und M6-Abnahme Bossdesign und Siegel gemeinsam klären. Erst dann Modellbedarf, Kampf, erste Prägung und zwei Klassenwirkungen umsetzen und testen. Kein Siegel als Ersatzbelohnung. |
+| M8 | Überarbeitete Anzeige und Blutklänge sind Zusatzarbeit. | Vollständige Klang-, Musik- und HUD-Abnahme bleibt separat. |
+| M9–M10 | Unverändert. | Rechtekette, Geräteprüfung, weitere Regionen und Freigabe nach Originalplan. |
+
+## Archiv ab 0008
 # Fortschreibung 0008 · 19.12.2026
 Die Reihenfolge aus 0003 bleibt erhalten. Der nächste offene Abschnitt nach 0007 ist M6. Der neue Auftrag ergänzt diesen Abschnitt. Die älteren Tabellen unten dokumentieren den damaligen Stand.
 

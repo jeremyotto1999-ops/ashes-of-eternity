@@ -1,19 +1,12 @@
 from pathlib import Path
-import csv,hashlib,json,zipfile,collections,struct,io,re
-p=Path('base/Dokumentation')
-h=lambda b:hashlib.sha256(b).hexdigest()
-M=json.loads(next(p.glob('Manifest*')).read_text())['Endstand']
-print(len(M),all(h((Path('base')/k).read_bytes())==v for k,v in M.items()))
-s=Path('base/index.html').read_text()
-Path('old.mjs').write_text(re.search(r'<script type="module">(.*?)</script>',s,re.S)[1])
-rows=list(csv.DictReader(next(p.glob('*.csv')).open(encoding='utf-8-sig'),delimiter=';'))
-print(len(rows),collections.Counter(r['status'] for r in rows))
-for r in rows:
- if re.search('^(Deer|Wolf|Stag|Rabbit|Fox).glb$',r['name'],re.I):print(r['pfad'],r['lizenz'])
-with zipfile.ZipFile('backup/AOE AS5.zip') as z:
- for n in z.namelist():
-  if 'glb.zip' in n.lower():
-   with zipfile.ZipFile(io.BytesIO(z.read(n))) as a:
-    for m in a.namelist():
-     if m.split('/')[-1] in ['Deer.glb','Wolf.glb','Stag.glb','Rabbit.glb','Fox.glb']:
-      b=a.read(m);print(m,len(b),h(b) in {r['sha256'] for r in rows},[c['name'] for c in json.loads(b[20:20+struct.unpack_from('<I',b,12)[0]])['animations']]);Path(m.split('/')[-1]).write_bytes(b)
+import json,csv,hashlib,re,collections
+d=Path('base/Dokumentation')
+rows=list(csv.DictReader(next(d.glob('*.csv')).open(encoding='utf-8-sig'),delimiter=';'))
+if __name__=='__main__':
+ h=lambda b:hashlib.sha256(b).hexdigest()
+ m=json.loads(next(d.glob('Manifest*')).read_text())['Endstand']
+ print('verified',len(m),all(h((Path('base')/k).read_bytes())==v for k,v in m.items()))
+ print(len(rows),collections.Counter(r['status'] for r in rows))
+ print([(a,b) for a,b in collections.Counter(r['pfad'].split('!')[0] for r in rows).most_common(27)])
+ print(collections.Counter(r['pfad'].split('!')[1].lstrip('/') if '!' in r['pfad'] else r['pfad'].split('/')[0] for r in rows if r['format'].lower() in ('.glb','.fbx','.gltf')).most_common(38))
+ Path('old.mjs').write_text(re.search(r'<script type="module">(.*?)</script>',Path('base/index.html').read_text(),re.S)[1])

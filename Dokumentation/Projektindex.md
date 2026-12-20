@@ -1,3 +1,14 @@
+# Ashes of Eternity · Projektindex 0009
+20.12.2026 · v0.78.0 RC · Build 7800 · Blut und Gelübde
+
+- Letzte vom Spieler grundsätzlich positiv bewertete Basis ist 7700. 7800 ist ein überprüfbarer Testkandidat. Vorabpatch A und Zwischenstand B sind überholt.
+- Einstieg, GitHub und persönlicher Test in AOE_Uebergabe_7800.md. Details in Aenderungen_und_Playtest.md, QA.md, Roadmap.md und Wiederherstellung.md.
+- Lore_Bible_v1.1_Originalseite.md bleibt unverändert. Kapitel XI lässt den zweiten Boss offen. Nach Nutzerentscheidung bleiben Boss und Siegel bis nach dem Playtest offen. Klagende Brüder sind bestehende Gegner. Saren deutet eine Totenliste aus eigener Perspektive. Über deren Urheber oder das Schicksal seiner Seele ist nichts entschieden.
+- Ein HTML-Modul mit lokalem Three.js, engine und Asset-Ordnern. Tests verwenden nur lokalen HTTP-Zugriff. Normale Speicherplätze aoe780.slot.0 und aoe780.slot.4, jeweilige Kopie .bak, zuletzt gespeicherte Figur aoe780.last. Alte Schlüssel aoe09 und aoe09backup60 werden als Rückfall gelesen. Altfiguren 1–3 sind bei vorhandenem Stand im Archiv ladbar.
+- Asset-Inventar als CSV mit 8.225 Zeilen. Die 8.224 bisherigen Datensätze stammen aus dem mitgelieferten Gesamtindex. Prüfung aller 408 Basisdateien per SHA-256, gezielte Prüfung der Quellpakete AS 1 und AS 2. Die alten Archivquellen wurden nicht sämtlich erneut einzeln geöffnet. Status und Rechte sind getrennt zu beurteilen. „Integriert“ kann einen Quellbeleg oder Export bezeichnen. Die Anzahl ist keine Objektzahl. Vier geplante Einträge sind kein aktueller Downloadauftrag. ASSET_MANIFEST.json ist ein Teilverzeichnis. Für den exakten Paketinhalt Manifest_SHA256_0009.json heranziehen.
+- Nächste Ergänzung 0010. Keine automatische Speicherung von Arbeiten außerhalb der tatsächlich abgelegten Dateien. Die folgenden älteren Einträge bezeichnen jeweils ihren damaligen Stand.
+
+## Archiv ab 0008
 # Ashes of Eternity · Spuren im Hain
 19.12.2026 · v0.77.0 RC · Build 7700 · Ergänzung 0008 · privater Test
 

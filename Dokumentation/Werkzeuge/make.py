@@ -1,5 +1,5 @@
-import re
 from pathlib import Path
+import re
 s=Path('base/index.html').read_text()
 def rep(a,b,n=1):
  global s
@@ -8,106 +8,126 @@ def rep(a,b,n=1):
 def between(a,b,w):
  global s
  i=s.index(a);j=s.index(b,i);s=s[:i]+w+s[j:]
-def css(w):
- global s
- i=s.index('<script type="importmap">');s=s[:i]+'<style>'+w+'</style>'+s[i:]
+def js(name):return Path(name+'.js').read_text()+'\n'
 def commit():
  Path('game/index.html').write_text(s)
  Path('build.mjs').write_text(re.search(r'<script type="module">(.*?)</script>',s,re.S)[1])
-rep("!e.target.closest('#rpg')&&!e.target.closest('#menu')","!e.target.closest('#rpg,#menu,#jorin760,#pause60,#settingsPanel,input,select,summary,[role=dialog]')")
-rep("paused=true;dx=dz=0;stickID=null;keys750.clear();pane760.hidden=false;","paused=true;clearInput534();keys750.clear();pane760.hidden=false;pane760.querySelector('p').scrollTop=0;")
-rep("a.onclick=()=>choice760(i);row.append(a);", "a.type='button';a.onclick=()=>{if(options760===opts)choice760(i)};row.append(a);")
-rep("function choice760(i){", """const close770=document.createElement('button');close770.className='close770';close770.textContent='×';close770.setAttribute('aria-label','Gespräch schließen');pane760.querySelector('article').append(close770);
-pane760.setAttribute('aria-modal','true');pane760.setAttribute('aria-label','Die letzte Überfahrt');
-function dismiss770(){if(pane760.hidden)return;options760=[];pane760.hidden=true;paused=false;clearInput534();keys750.clear();}
-close770.onclick=dismiss770;
-function choice760(i){""")
-rep("options760=[];pane760.hidden=true;paused=false;keys750.clear();if(act)act();","dismiss770();if(act)act();")
-rep("if(!pane760.hidden){choice760(id==='heavy'?1:id==='pause'||id==='dodge'?options760.length-1:", "if(!pane760.hidden){if(id==='pause'||id==='dodge')return dismiss770();choice760(id==='heavy'?1:")
-rep("if(!pane760.hidden){e.preventDefault();if(!e.repeat)choice760(","if(!pane760.hidden){if(e.code==='Escape')return dismiss770();if(e.code==='Tab'){e.preventDefault();const bs=[...pane760.querySelectorAll('button')];bs[(bs.indexOf(document.activeElement)+(e.shiftKey?-1:1)+bs.length)%bs.length].focus();return}if(['Enter','Space'].includes(e.code)&&pane760.contains(document.activeElement))return;e.preventDefault();if(!e.repeat)choice760(")
-css("""#jorin760 article{position:relative;display:flex;flex-direction:column;overflow:hidden;padding:clamp(10px,4vh,24px) clamp(14px,4vw,36px);max-height:92vh;max-height:92dvh}
-#jorin760 h2{padding-right:36px;font-weight:400}#jorin760 p{overflow-y:auto;overscroll-behavior:contain;color:#ebe3cf}#jorin760 footer,#jorin760 h2,#jorin760 small{flex:none}
-#jorin760 button.close770{position:absolute;top:3px;right:4px;width:44px;background:transparent;border:0;font:26px Georgia}
-#jorin760 button:focus-visible,#jorin760 button:active{outline:2px solid #ffc96e;outline-offset:-3px;background:#584129}
-#jorin760 footer button:first-child{background:linear-gradient(115deg,#51422c,#372f22)}
-""")
-commit()
-between('function blocked(x,z)','function collide(old)',Path('perf.js').read_text())
-rep('function enemyRender531(){for(const g of [b,...sideEnemies.map(e=>e.g)]){','function enemyRender531(){for(let i=-1;i<sideEnemies.length;i++){const e=sideEnemies[i],g=e?e.g:b;')
-rep('&&!sideEnemies.some(e=>e.g===g&&e.chapter750)','&&!e?.chapter750')
-rep('let g=sideModel(a.elite,i);','let g=sideModel(a.elite,i);g.userData.sideIndex770=i;')
-rep('sideEnemies.find(x=>x.g===g)','sideEnemies[g.userData.sideIndex770]')
-rep('sideEnemies.find(e=>e.g===g)?.elite','sideEnemies[g.userData.sideIndex770]?.elite')
-rep("function hud(){","function write770(el,v){if(el.textContent!==v)el.textContent=v;}function hud(){")
-rep("+ash+' Asche'}\nlet loading","+ash+' Asche';}\nlet loading")
-for el in ['interact','hpText']:
- s=re.sub(r"\$\('"+el+r"'\)\.textContent=(?!=)([^;]+);",r"write770($('"+el+r"'),\1);",s)
-rep('function tickChapterEnemies750(dt,t){','let gap770=0;function tickChapterEnemies750(dt,t){gap770=Math.max(0,gap770-dt);')
-rep('let attacking=sideEnemies.some','let attacking=gap770>0||sideEnemies.some')
-rep("sound760(e,'attack');e.clock", "gap770=.48;sound760(e,'attack');e.clock")
-rep("e.key750==='monster750'?1.20:.70;attacking=false;","e.key750==='monster750'?1.20:.70;attacking=true;gap770=.45;")
-rep("const walking=u.speed43>.16;","const walking=u.speed43>(['Walk','Run'].includes(u.name)?.12:.24);")
-rep("&&u.speed43>1.55)","&&u.speed43>(u.name==='Run'?1.38:1.72))")
-rep("if(d<9||u.acc>=1/24)","if(d<9||wind||u.hit>0||u.acc>=(d<16?1/24:1/15))")
-commit()
-rep('let sideCleared=[],',"""sideSites.push({x:46,z:-13,name:'Grabhund',hp:58,elite:false,chapter750:true,key750:'hound',role760:'hound',id750:'watch770-pack',scale750:1,phase750:2.1,patrol750:1.38,speed750:2.65,flank770:true});
-"""+Path('fauna.js').read_text()+'let sideCleared=[],')
-rep('function resetSide(){','function resetSide(){gap770=0;quiet770();')
-rep('tickPlaces760(dt,t);let near=', 'tickPlaces760(dt,t);tickGrove770(dt,t);let near=')
-rep('function defend760(e,n){',"function defend760(e,n){if(e.role760==='hart'&&n>0&&!e.provoked770){e.provoked770=true;e.clock=Math.max(.56,e.clock);sound760(e,'windup');}")
-rep('const chase=aggro&&atHome<9.5;',"""if(role==='hart'&&d>12&&atHome<2.1)e.provoked770=false;
- if(role==='hound')aggro=pack770(e,d,aggro,dt);
- const chase=aggro&&!neutral770(e)&&atHome<9.5;""")
-rep('if(d<9&&d<nearD)', 'if(!neutral770(e)&&d<9&&d<nearD)')
-rep("if(!enabled||home>26||e.life<=0||sideCleared[e.i]){","if(!enabled||home>26||e.life<=0||sideCleared[e.i]){e.provoked770=e.tracking770=false;e.call770=0;")
-rep("if(role==='pike'&&d<1.6","""if(role==='hound'&&(busy||e.flank770&&d>3.1)&&sideEnemies.some(o=>o!==e&&o.role760==='hound'&&o.life>0&&o.g.visible&&o.g.position.distanceToSquared(a)<100)){
-   const turn=Math.atan2(e.x-q.x,e.z-q.z)+(e.flank770?1.03:-.86),r=busy?3.15:2.32;
-   tx=q.x+Math.sin(turn)*r;tz=q.z+Math.cos(turn)*r;speed*=.84;
-   if(!canStep760(e,tx,tz)){tx=q.x;tz=q.z;}
-  }else if(role==='pike'&&d<1.6""")
-rep('else if(canStep760(e,a.x,zz))a.z=zz;',"""else if(canStep760(e,a.x,zz)&&Math.abs(zz-a.z)>.001)a.z=zz;
- else{const heading=Math.atan2(tx-a.x,tz-a.z);for(const off of [.65,-.65,1.26,-1.26,1.69,-1.69]){
- const x=a.x+Math.sin(heading+off)*dt*speed,z=a.z+Math.cos(heading+off)*dt*speed;if(canStep760(e,x,z)){a.x=x;a.z=z;break;}}}""")
-rep("else if(canStep760(e,xx,a.z))","else if(Math.abs(xx-a.x)>.001&&canStep760(e,xx,a.z))")
-for t in ['e=>e.chapter750&&e.g.visible&&e.life>0&&(e.wind','e=>e.g.visible&&e.g.position.distanceTo(p.position)<8','e=>e.g.visible&&e.life>0&&e.g.position.distanceTo(p.position)<5']:
- rep(t,t.replace('e=>','e=>!neutral770(e)&&'))
-rep('return out.sort((a,b)=>a.g.position.distanceToSquared(p.position)-b.g.position.distanceToSquared(p.position));','return out.sort((a,b)=>Number(neutral770(a.e))-Number(neutral770(b.e))||a.g.position.distanceToSquared(p.position)-b.g.position.distanceToSquared(p.position));')
-rep('.sort((a,b)=>a.g.position.distanceTo(p.position)-b.g.position.distanceTo(p.position))[0]', '.sort((a,b)=>Number(neutral770(a))-Number(neutral770(b))||a.g.position.distanceToSquared(p.position)-b.g.position.distanceToSquared(p.position))[0]')
-commit()
-rep("function recommendation(){let a=attrs,main=","function recommendation(a=attrs){let main=")
-rep("function cost(){return Math.round(100*Math.pow(1.23,level-1))}","function cost(lv=level){return Math.round(100*Math.pow(1.23,lv-1))}")
-rep("function renderRpg(tab){",Path('level.js').read_text()+"function renderRpg(tab){")
-between("if(tab==='level'&&!atFire)","else{if(!bag.length)list.textContent","if(tab==='level'){levels770(rows);return;}")
-rep("textContent='Auto: '+(autoEquip?", "textContent='Auto-Ausrüstung · '+(autoEquip?")
-rep('>Quest</button>','>Journal</button>')
-rep("if(nav[tab])$(nav[tab]).classList.add('current');","if(nav[tab]){const n=$(nav[tab]);n.classList.add('current');const v=$('rpgNav5422');v.scrollLeft=Math.max(0,n.offsetLeft-v.clientWidth/2+n.offsetWidth/2);}")
-s+='\n<style>'+Path('level.css').read_text()+'</style>'
-rep('0.76.0 RC','0.77.0 RC',3)
-rep('BUILD 7600','BUILD 7700')
-rep('Build 7600','Build 7700')
-rep('DIE VERSTUMMTE WACHT','SPUREN IM HAIN')
-rep('<strong>WÄCHTER GEFALLEN</strong>','')
-rep('<span>Die Totenwacht ist befreit</span>', '<span>Das Tor zum Pilgerweg öffnet sich</span>')
-rep('Die Totenwacht ist bezwungen. Das Tor ist offen. Folge dem Weg zur Abtei der gebrochenen Gelübde.', 'Geh durch das Osttor auf den Pilgerweg.')
-rep("bossDead?'Garran wurde bezwungen. '+nextGoal():nextGoal()", "bossDead?'Garrans Tor ist offen.':nextGoal()")
-rep("if(bossDead)add('Die letzte Überfahrt',note760());","if(bossDead){add('II · Abtei der gebrochenen Gelübde',nextGoal());add('Die letzte Überfahrt',note760());}")
-rep('Das Heiligtum ist eine Weltbau-Vorschau; der zweite Boss folgt später. Kehre über einen Aschenfeuerpunkt zurück.', 'Am Heiligtum endet der begehbare Weg. Nutze das Aschenfeuer für die Rückreise.')
-rep("notify('Gerastet · Besiegte Gegner bleiben tot')","notify('Kräfte und Heilungen erneuert')")
-rep("notify('Garran · Die Pflicht');","")
-rep("notify('Garran · Die Erinnerung');","")
-rep("Am Fuß des Aquädukts wartet ein Mann mit einer Laterne auf der Dorfseite.","Auf der Dorfseite des Aquädukts steht ein Mann mit einer Laterne.")
-rep('Auf der westlichen Dorfseite trägt ein Mann eine Laterne.', 'Am westlichen Dorfrand steht ein Mann mit einer Laterne.')
-rep('Sieh am Dorfbrunnen nach. Dort haben wir unsere Zeichen eingeritzt.', 'Fühl unter den Rand des Dorfbrunnens. Dort haben wir unsere Zeichen eingeritzt.')
-rep('Die Flamme ist kaum größer als ein Fingernagel. Ihr Schein fällt weit hinaus aufs Wasser. Was soll einem Heimkehrer den Weg weisen?', 'Das Licht fällt aufs Wasser. Der Schirm lässt sich zum Dorf drehen.')
-rep('Ich warte noch ein wenig. Nimm meinen Knoten. Er hielt das Boot selbst bei Hochwasser.', 'Ich bleibe noch. Hier, nimm den Knoten. Er hat mein Boot durch jedes Hochwasser gehalten.')
-rep('2 Schmiedematerial','2 Schmiedesplitter',2)
-commit()
-rep("const once=!key.endsWith('_Loop');","const once=key!=='Sword_Idle'&&!key.endsWith('_Loop');")
-rep("function notify(t,kind='small',item=null){const el=$('lootNotice');","function notify(t,kind='small',item=null){const el=$('lootNotice');if(kind==='small'&&!item&&t===el.textContent&&performance.now()<noticeUntil)return;")
-rep("const mount=new T.Group();mount.position.set(-.018", "const mount=new T.Group();mount.name='Grip770';mount.position.set(-.018")
-rep("if(aggro&&!e.tracking770){","if(aggro&&!e.tracking770&&!e.call770){")
-rep("e.tracking770=aggro;", "e.tracking770=aggro;if(aggro)e.call770=3;")
-rep("function rest(){stDelay750=0;", "function rest(){for(const e of sideEnemies)if(e.role760==='hart'&&e.life>0){e.provoked770=false;cancel760(e);e.wind=false;e.clock=1;}stDelay750=0;")
-rep("if(!pane760.hidden){if(e.code==='Escape')return dismiss770();","if(!pane760.hidden){if(e.code==='Escape'){e.preventDefault();return dismiss770();}")
-rep("if(['Enter','Space'].includes(e.code)&&pane760.contains(document.activeElement))return;","if(['Enter','Space'].includes(e.code)&&pane760.contains(document.activeElement)){e.preventDefault();if(!e.repeat)document.activeElement.click();return;}")
+rep('0.77.0 RC','0.78.0 RC',3);rep('BUILD 7700','BUILD 7800');rep('Build 7700','Build 7800');rep('SPUREN IM HAIN','BLUT UND GELÜBDE')
+rep('./assets/models/forged-iron-lantern.glb','./assets/780/weglicht.glb')
+rep('assets/models/forged-iron-lantern.glb','assets/780/weglicht.glb')
+rep('assets/models/standing-dead-512.glb','assets/worldquality/v0730/models/deadTree.glb')
+rep("3:'scythe_demon'","3:'scythe_demon',5:'staff_magma'")
+rep("'./assets/760/'+n+'.glb'","(n==='staff_magma'?'./assets/780/':'./assets/760/')+n+'.glb'")
+rep("const k=await outfit760(index);","const k=await outfit760(index===4?5:index);")
+rep("outfit760(index).then","outfit760(index===4?5:index).then")
+rep('0xed837a,0xe7be86','0xed837a,0xe7be86,0xffffff')
+rep('equip760(model,index);',"""if(index===5){
+ model.traverse(o=>{if(!o.isMesh)return;const hood=/Hood|Bracer/i.test(o.name);
+ for(const m of Array.isArray(o.material)?o.material:[o.material]){
+ m.color.setHex(hood?0xc43945:/Belt|Pauldron/i.test(o.name)?0xf0bc72:0x747080);
+ if(hood){m.emissive.setHex(0x430515);m.emissiveIntensity=.46;}}});
+ }
+ equip760(model,index);
+ if(index===5){const grip=model.getObjectByName('Grip770');grip.rotation.z=-.22;
+ grip.children[0].traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.emissive.setHex(0x6a061f);o.material.emissiveIntensity=.5;}});
+ const halo=new T.Sprite(new T.SpriteMaterial({map:glow760(),color:0xff194a,transparent:true,opacity:.8,depthWrite:false,blending:T.AdditiveBlending}));halo.position.y=.99;halo.scale.setScalar(.43);grip.add(halo);}""")
+rep("'Sense / Blutmagie']];","'Sense / Blutmagie'],['Saren · Blutweber',121,3.72,16,31,7.4,0xa82042,'Rückfluss','Aderstab']];")
+rep('C.forEach((c,i)=>{','C.forEach((c,i)=>{if(i!==0&&i!==4)return;')
+rep("a.classList.toggle('selected',i===j)","a.classList.toggle('selected',a===b)")
+rep("['Blutsense','Adermond']","['Blutsense','Adermond'],['Aderstab','Schlagader']")
+rep("'Blutornat'];","'Blutornat','Reisemantel des Blutwebers'];")
+rep("['✦','◇','❧','♜']","['✦','◇','❧','♜','◈']")
+rep('[0,125,78,95]','[0,125,78,95,96]');rep("'magic','nature','scythe'","'magic','nature','scythe','magic'")
+rep('v.sel<4','v.sel<5');rep('Math.min(3,saved.sel|0)','Math.min(4,saved.sel|0)')
+rep('function save(){try{',js('slots')+'function save(){try{')
+between("const old=localStorage.getItem('aoe09');","$('continue').classList.remove('hide');saveNotice60",'''const key=slotKey780(sel),old=localStorage.getItem(key);
+ if(old&&validSave60(old))localStorage.setItem(key+'.bak',old);
+ localStorage.setItem(key,data);selected780=sel;localStorage.setItem('aoe780.last',String(sel));''')
+between('function load(){try{return validSave60','let saveTimer60;',"""function load(){return slot780(selected780)||available780()[0]||null;}""")
+rep("if(load()){$('newFate611')","if(slot780(sel)){$('newFate611')")
+rep('Deine bisherige Reise wird enden.</p><p>Dein aktueller Spielstand wird ersetzt.','Die Reise dieser Figur beginnt von vorn.</p><p>Nur ihr aktueller Platz wird ersetzt. Andere Reisen bleiben erhalten.')
+between("sync59();const saved=load();$('save59')","function sync59()", "sync59();showSlots780();}\n")
+rep("'Ein Herrscher über das vergossene Blut.'","'Ein Herrscher über das vergossene Blut.', 'Als Wundarzt merkte Saren sich die Namen der Reisenden. Seinen eigenen fand er auf einer Totenliste. Jetzt sucht er den Schreiber.'")
+rep("Ein gefallener Krieger, von der Asche zurückgerufen.","Ein gefallener Krieger erwacht zwischen offenen Gräbern. Hinter dem Tor sucht er den Grund seiner Rückkehr.",2)
+rep("function sync59(){", "function sync59(){$('menu').dataset.hero=sel;")
+rep("·  '+C[sel][7];","·  '+C[sel][7]+(sel===4?' · Fernkampf, wenig Schutz':' · Nahkampf, hohe Standkraft');")
+rep("'Aktuelles Spielmodell'","'Blutweber · Aderstab'",3)
+rep("if(previewRenderer&&v){","""if(!v){$('previewStatus').textContent=preparing760.has(sel)&&sel===4?'Aderstab wird vorbereitet …':'Figur wird geladen …';}
+  $('portrait').classList.toggle('pending780',!v);
+  if(previewRenderer&&v){""")
+rep("v.mixer=k.mixer;previewAlt750", "if(index===4){v.world.children.at(-1).color.setHex(0xff5174);v.world.children.at(-1).intensity=3.45;}v.mixer=k.mixer;previewAlt750")
+rep("if(starterClaimed5425||sel!==0)return;","if(starterClaimed5425||(sel!==0&&sel!==4))return;")
+rep("starterChest5425.visible=sel===0&&!starterClaimed5425","starterChest5425.visible=(sel===0||sel===4)&&!starterClaimed5425")
+rep("name:'Estoc',relicType:'estoc',power:.09","name:sel===4?'Aderstab des Wundarztes':'Estoc',relicType:sel===4?undefined:'estoc',power:.09")
+rep("if(sel===3)scores[2]", "if(sel===4){scores[2]*=1.18;scores[3]*=1.16;}if(sel===3)scores[2]")
+rep("if(bossDead){add('II", """if(sel===4){add('Saren · Die Liste','Am Pilgerweg verband ich ihre Wunden und schrieb ihre Namen auf. Dann las ich meinen eigenen. Die Schrift war nicht meine.');add('Aderstab','Puls setzt bis zu drei Zeichen für fünf Sekunden. Lanze kostet 24 Reserve und löst Zeichen für zusätzlichen Schaden aus. Fehlt Reserve, kostet sie 6 LP. Rückfluss braucht zwei Zeichen und 40 Reserve. Ein Treffer heilt bis zu 10 LP. Willenskraft stärkt den Schaden.');}if(bossDead){add('II""")
+rep('Seelenenergie<div class="bar">','<span id="resource780">Seelenenergie</span><div class="bar">')
+rep("function hud(){","function hud(){bloodHud780();")
+rep("function attack(h){","function attack(h){if(sel===4)return cast780(h?1:0);")
+rep("function special(){","function special(){if(sel===4)return cast780(2);")
+rep("function update(dt,t){","function update(dt,t){tick780(dt);")
+rep('mp=Math.min(100,mp+dt*4);','mp=Math.min(100,mp+dt*(sel===4?2:4));')
+rep("function respawn(){","function respawn(){clear780();")
+rep('function reset(resume=false){if(loading)return;','function reset(resume=false){if(loading)return;clear780();')
+rep('function end(win){','function end(win){clear780();')
+rep('function grantStarter5425()',js('blood')+'function grantStarter5425()')
+rep("else if(m.walk)key=m.jog?'Jog_Fwd_Loop':'Walk_Loop';","else if(m.walk)key=m.jog?(sel===4?'Sprint_Loop':'Jog_Fwd_Loop'):'Walk_Loop';")
+rep("const locomotion=n=>n==='Walk_Loop'||n==='Jog_Fwd_Loop'","const locomotion=n=>n==='Walk_Loop'||n==='Jog_Fwd_Loop'||n==='Sprint_Loop'")
+rep("k.key==='Jog_Fwd_Loop'?3.5:1.6","k.key!=='Walk_Loop'?3.5:1.6",2)
+s+='<style>'+Path('style.css').read_text()+'</style>'
+rep("function capScene5313(root){root.traverse(o=>{",'const data780='+Path('indices.json').read_text()+';\n'+js('visibility')+'function capScene5313(root){root.traverse(o=>{reduce780(o);')
+rep("function fitted(source,h){const m=source.clone(true);","function fitted(source,h){const m=source.clone(true);m.traverse(reduce780);")
+rep('function beforeRender5313(now){',"""function beforeRender5313(now){reveal780();
+ if(active){const x=p.position.x,dark=(x>=-102&&x<-47)||(x>=218&&x<266);
+ playerFill.intensity+=((dark?8.6:7.45)-playerFill.intensity)*.055;}""")
+rep('function tickUndead(dt){','function tickUndead(dt){camera.updateMatrixWorld();view780.setFromProjectionMatrix(vp780.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));')
+rep('const prev=u.last43;','if(d>8&&u.wrap.visible){sphere780.center.copy(g.position);sphere780.center.y+=1.2;u.wrap.visible=view780.intersectsSphere(sphere780);}const prev=u.last43;')
+rep('o.visible=!(near||(hit&&hit.distanceTo(camera.position)<distance-.15));','if(near||(hit&&hit.distanceTo(camera.position)<distance-.15))veil780(o);')
+rep('m.visible=false;hidden40.add(m);','veil780(m);hidden40.add(m);')
+rep('q.holder.visible=!(at&&at.distanceTo(camera.position)<dist-.2);','if(at&&at.distanceTo(camera.position)<dist-.2)veil780(q.holder);')
+rep("r.roof.visible=!(bounds.containsPoint(camera.position)||(hit&&hit.distanceTo(camera.position)<distance-.1));","r.roof.visible=true;if(bounds.containsPoint(camera.position)||(hit&&hit.distanceTo(camera.position)<distance-.1))veil780(r.roof);")
+between("$('classStats59').textContent='Leben '","$('sigil59').textContent=", """$('classStats59').textContent=sel===4?'Puls zeichnet · Lanze löst aus · Rückfluss heilt ab zwei Zeichen':'Nahkampf · Hohe Standkraft · Aschenzorn stärkt deine Abwehr';""")
+rep('function wqQueue730(z){',js('places')+'function wqQueue730(z){')
+rep('if(z.g)return;const parent=z.chapter?', 'if(z.g)return;accents780(z);const parent=z.chapter?')
+rep('o.userData.model730=n;return o;', 'if(!villageGeo711[n])cut780(o,n,w,h,d);o.userData.model730=n;return o;')
+a=s.index("for(const side of [-1,1]){",s.index('function site(g,id,x,z'))
+s=s[:a]+js('sites')+s[s.index('const cache=new T.Group();cache.position.set(x,0,z+.1)',a):]
+rep('cache.position.set(x,0,z+.1);','cache.position.set(x,ground,z+.1);')
+rep("if(sel===4){add('Saren · Die Liste'", """for(const [id,title,body] of notes780)if(found700.has(id))add(title,body);
+ if(found700.has('hunger780'))add('Seelenhunger','Die Klage des Bruders zehrt an meiner Kraft. Ich kann den Kreis verlassen oder den Gesang mit einem Treffer brechen. Wenn der Bruder schnell fällt, kehrt die letzte entzogene Kraft zurück.');
+ if(sel===4){add('Saren · Die Liste'""")
+rep("lineClear750(a.x,a.z,b.x,b.z))hurt(h.dmg);","""lineClear750(a.x,a.z,b.x,b.z)){
+ const before=hp;hurt(h.dmg);
+ if(spell&&hp<before&&hp>0&&active){
+  e.drain780=Math.min(17,mp);mp-=e.drain780;e.window780=6;
+  wave(b,0x88afcf,1.3);hud();
+  if(!found700.has('hunger780')){found700.add('hunger780');notify('Seelenhunger · Triff den Bruder während seiner Klage.');save();}
+ }
+ }""")
+rep("const g=e.g,a=g.position,q=p.position,role=e.role760;","""const g=e.g,a=g.position,q=p.position,role=e.role760;
+ if(e.window780>0)e.window780=Math.max(0,e.window780-dt);""")
+rep('e.dead760=sideCleared[e.i]=true;',"""e.dead760=sideCleared[e.i]=true;
+ if(e.role760==='vow'&&e.window780>0&&e.drain780>0){mp=Math.min(100,mp+e.drain780);e.drain780=e.window780=0;wave(p.position,0xc3ebff,.68);hud();}""")
+rep("function clear780(){for(const g", "function clear780(){for(const e of sideEnemies)e.drain780=e.window780=0;for(const g")
+rep('Klage · Kreis verlassen','Klage · Kreis verlassen oder unterbrechen')
+rep("for(const name of ['Walk_Loop','Jog_Fwd_Loop'])","for(const name of (sel===4?['Walk_Loop','Sprint_Loop']:['Walk_Loop','Jog_Fwd_Loop']))")
+rep("sel===1||sel===2?6:sel===3?4.8:2.6","sel===4?7.4:sel===1||sel===2?6:sel===3?4.8:2.6")
+rep("if(!enabled||home>26||e.life<=0||sideCleared[e.i]){","if(!enabled||home>26||e.life<=0||sideCleared[e.i]){e.window780=e.drain780=0;")
+rep("0x43535c,0xe9d9b7,2.65,.026,.95","0x455664,0xffdbac,2.74,.026,1.08")
+rep("0x363f49,0xc8d7e2,2.0,.033,.85","0x344354,0xceddec,2.18,.031,1.07")
+rep("0x314647,0xd7e9d8,2.4,.035,1.08","0x2d4746,0xe0f3d9,2.48,.033,1.08")
+rep("0x344c50,0xd2e5e5,2.65,.032,1.15","0x304c4a,0xe4f0d7,2.74,.03,1.21")
+rep("0x687d87,0xe3e5e0,3.15,.024,1.35","0x607a8a,0xdce9f5,3.11,.022,1.35")
+rep("0x605850,0xe9cba7,2.95,.026,1.10","0x66594c,0xf6cca0,3.0,.026,1.16")
+rep("0x525e5b,0xe1d7bc,2.90,.027,1.12","0x4a565e,0xefe1c4,2.94,.027,1.22")
+rep("0x3a4558,0xbcd2ef,2.15,.031,1.05","0x34465e,0xc5d9fa,2.37,.029,1.21")
+rep("0x60534a,0xf0d4a9,2.80,.028,1.15","0x60504b,0xffd5a2,2.89,.027,1.18")
+rep("const blend=T.MathUtils.smoothstep(p.position.x,14,54);scene.background.setHex(0x222b29).lerp(chapter2Sky,blend);scene.fog.color.copy(scene.background);scene.fog.density=T.MathUtils.lerp(.044,.021,blend);sun.color.setHex(0xe5b78a).lerp(chapter2Sun,blend);sun.intensity=T.MathUtils.lerp(2.45,3.35,blend);fillMoon.intensity=T.MathUtils.lerp(.85,1.65,blend);","")
+rep("const ranked=logicalLights.filter(l=>l.intensity>0).map(l=>({l,d:l.position.distanceTo(p.position)})).filter(a=>a.d<22).sort((a,b)=>a.d-b.d);","""const ranked=rank780;ranked.length=0;
+ for(const l of logicalLights){if(l.intensity<=0)continue;const d=l.position.distanceToSquared(p.position);if(d>=484)continue;
+ let i=ranked.length;while(i>0&&ranked[i-1].userData.dist780>d)i--;if(i>=localPool.length)continue;
+ l.userData.dist780=d;ranked.splice(i,0,l);if(ranked.length>localPool.length)ranked.pop();}""")
+rep("function localLighting(){","const rank780=[];function localLighting(){")
+rep('src=ranked[i]?.l;if(!src)', 'src=ranked[i];if(!src)')
+rep("if(e.role760==='vow'&&e.window780>0&&e.drain780>0)","if(e.role760==='vow'&&e.window780>0&&e.drain780>0)")
 commit()

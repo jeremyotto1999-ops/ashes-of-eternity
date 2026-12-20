@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),htt
 let br=await chromium.launch({executablePath:path.resolve('chromium'),args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--ignore-gpu-blocklist']});
 let root=path.resolve(dir);let html=fs.readFileSync(root+'/index.html','utf8');
 if(mode!=='raw')html=html.replace(/(<script type="module">[\s\S]*?)(<\/script>)/,(_,a,b)=>a.replaceAll("renderer.render(scene,camera);","if(window.qaDraw)renderer.render(scene,camera);")+'\nwindow.qaEval=(expr)=>eval(expr);\n'+b);
-if(mode!=="raw")html=html.replace("T=await import('./engine/three.module.js')","$&;T.WebGLRenderer.prototype.render=function(){}");
+if(!["raw","frames","visual"].includes(mode))html=html.replace("T=await import('./engine/three.module.js')","$&;T.WebGLRenderer.prototype.render=function(){}");
 let serv=http.createServer((r,s)=>{let n=decodeURIComponent(new URL(r.url,'http://127.0.0.1').pathname);if(n==='/'||n==='/index.html'){s.setHeader('content-type','text/html');s.end(html);return;}if(n==='/favicon.ico'){s.writeHead(204);s.end();return}
 let f=path.join(root,n);if(!f.startsWith(root)||!fs.existsSync(f)){console.log('MISSING',n);s.writeHead(404);s.end();return}
 let typ=({'.js':'text/javascript','.wasm':'application/wasm','.jpg':'image/jpeg','.png':'image/png','.mp3':'audio/mpeg','.glb':'model/gltf-binary','.ttf':'font/ttf'})[path.extname(f)]||'application/octet-stream';s.setHeader('content-type',typ);s.setHeader('content-length',fs.statSync(f).size);fs.createReadStream(f).pipe(s);});

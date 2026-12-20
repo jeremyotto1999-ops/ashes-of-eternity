@@ -1,7 +1,9 @@
 menu loaded
-title Ashes of Eternity v0.77.0 RC
+title Ashes of Eternity v0.78.0 RC
+warning Error: Modellladen: Zeitlimit
+    at http://127.0.0.1:46113/:657:132
 class true
 save [ 0, 1, 0, '' ]
 pause true
 resume true
-resources [ 206, [] ]
+resources [ 209, [] ]

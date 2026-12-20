@@ -85,8 +85,8 @@ resources [
     'rotten', 'monster750',
     'brute',  'elite',
     'hound',  'hart',
-    'pike',   'boss',
-    'vow',    'reeve'
+    'pike',   'vow',
+    'boss',   'reeve'
   ]
 ]
 wildlife [["Deer",["Gallop","Walk"],12.060054966400536,0,3.3333332538604736],["Deer",["Gallop","Walk"],12.30690534901492,0,3.3333332538604736],["Fox",["Gallop","Walk","Idle","Eating"],14.65808699796892,0,3.3333332538604736],["pack",1,["watch760-west","watch770-pack"],0],["neutral",0,false],["defence",2,353]]
