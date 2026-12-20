@@ -1,0 +1,4 @@
+menu loaded
+battle {"sel":4,"trial":0,"max":181,"power":1.135,"win":false,"frames":969,"hp":-23,"hits":13,"rolls":0,"heals":3,"taken":7}
+battle {"sel":4,"trial":1,"max":181,"power":1.135,"win":false,"frames":1340,"hp":-20,"hits":16,"rolls":2,"heals":3,"taken":7}
+battle {"sel":4,"trial":2,"max":181,"power":1.135,"win":true,"frames":2530,"hp":124.34,"hits":22,"rolls":8,"heals":0,"taken":9}

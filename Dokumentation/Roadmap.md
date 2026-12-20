@@ -1,12 +1,14 @@
-# Roadmap · 0010
-Die Reihenfolge aus 0003 und 0009 bleibt erhalten. Der ausdrückliche Auftrag zieht die Umsetzung von Boss und Siegeln in diesen Teststand. Ein bestandener Skripttest schließt keinen Geräte-Meilenstein ab.
+# Roadmap · 0011
 
-| Abschnitt | Arbeit in 7900 | Nächste Abnahme |
+Referenz sind die Reihenfolge aus 0003 und die Abnahmepunkte aus 0010. Die Playtest-Aufträge setzen die Arbeit an M6/M7 fort. Der nächste reguläre Arbeitsbereich ist M8. Die Nummer 8000 steht für den Build und bescheinigt keinen Abschluss eines Meilensteins.
+
+| Abschnitt | Arbeit in 8000 | Nächste Abnahme |
 |---|---|---|
-| M0–M5 | Zwei bestehende Regionen, keine neue Karte. Freiere Kamerasicht im Heiligtum. | Sicht aus beiden Richtungen, unveränderte Zugänge, Brücke und Abkürzungen im Langlauf prüfen. |
-| M6 | Beide Grundhaltungen, Handbindung, Übergänge und Kampftests fortgeführt. | Touch und Controller am Hain, auf dem Aquädukt, bei Rauk und Garran. Keine stehenbleibende Zauberpose, doppelte Beute oder Wiederbelebung. |
-| M7 | Ilar, zwei Phasen, erste Prägung und Klassenwirkungen als Kandidat umgesetzt. Vorhandener Entzug bleibt erhalten. | Beide Reisen ohne Vorschau bis zur Belohnung spielen. Lesbarkeit, Grenzfälle, Gruppenbalance und Siegelwechsel in Safari bestätigen. Erzählung und Gewichtung nach Playtest prüfen. |
-| M8 | Lokale Klangmotive, Siegelmenü und Kampfhinweise ergänzen das bisherige System. | Gesamtabnahme Musik, Klang, HUD, Symbolik und Lautstärke bleibt separat. |
-| M9–M10 | Unverändert offen. | Rechtekette, Geräteprüfung, weitere Regionen und Veröffentlichung nach bisheriger Reihenfolge. |
+| M0–M5 | Gebietsstruktur, Questorte, Ausrüstung und Slots beibehalten. Chorinnenraum geändert. | Bestehende Wege über Brücke, Krypta und Seitenzugang durchspielen. |
+| M6 | Weitere echte Clips, Haltungs- und Griffarbeit. | Auf Touch und Controller alle Angriffe, Rollen und Übergänge aus vier Formen filmen oder Auffälligkeiten beschreiben. Keine blockierte Hand oder stehenbleibende Pose. |
+| M7 | Ilar, Kampffläche, Schild und Rückruf, Erstwechsel und Erzählung verfeinert. | Beide Klassen regulär bis zum ersten Siegel, dann Rasten, Sterben und Neuladen. Kein Fortschrittsverlust. Fairness gegen Fernkampf und Gruppen persönlich prüfen. |
+| M8 | Musikzonen, zwei Phasen, Klangabstände, HUD, Symbole und Einführung. | Gesamten Hörvergleich abschließen. Lautstärke und Loopgrenzen über Kopfhörer und Lautsprecher prüfen. Getrennte Menüoption, kleine Displayhöhe und Controller abnehmen. |
+| M9 | Prüfsummen, Regressionen, lokale Renderstichproben. | Längere identische Gerätefahrten mit Kaltstart und warmem Cache. Framezeit-p95, Speicher und 30-Minuten-Lauf messen. Ziel 60 FPS. |
+| M10 | Folgeregionen und Veröffentlichung bleiben offen. | Begehbare Referenzstrecke, Loreentscheidungen und Rechteprüfung vor Erweiterung. Keine neue Region aus diesem Auftrag abzuleiten. |
 
-Unmittelbar ausstehend sind die Geräteprüfungen M6 und M7. Kein neues Gebiet und kein weiteres Siegel bis zur Auswertung. Für die in diesem Stand verwendeten Bestandteile ist kein zusätzlicher Download vorgesehen.
+Für die nächste Runde genügen die Playtest-Ergebnisse. Keine neuen Modellpakete oder manuelle Blender-Arbeit erforderlich.

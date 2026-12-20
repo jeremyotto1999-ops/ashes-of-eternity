@@ -12,5 +12,5 @@ try{let pg=await br.newPage({viewport:{width:896,height:414},hasTouch:true});pg.
 await pg.goto('http://127.0.0.1:'+serv.address().port+'/',{timeout:80000});if(mode!=='raw')await pg.waitForFunction(()=>window.qaEval!==undefined,null,{timeout:10000});
 const run=expr=>pg.evaluate(e=>window.qaEval(e),expr);const wait=n=>pg.waitForTimeout(n);
 console.log('menu loaded');await require('./'+mode+'.cjs')({pg,run,wait});
-}finally{serv.close();await br.close()}
+}finally{await br.close();serv.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

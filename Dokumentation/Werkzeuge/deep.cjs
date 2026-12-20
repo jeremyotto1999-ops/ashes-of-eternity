@@ -3,7 +3,7 @@ module.exports=async({run,pg,wait})=>{
 for (let hero of [0,4]){
  await run("introSeen=true;sel="+hero+";reset(false)");
  console.log('base',await run("paused=true;bossDead=true;gate.position.y=8;buildChapter2();p.position.set(300,0,0);chapter2Tick();onGround750(p);prepare79().then(()=>true)"));
- console.log('leash',await run(`(()=>{dev=false;travelPreview694=false;abbey79(.02,0);const e=ilar79;sideHit(e,40);let val=e.life;p.position.x=293;abbey79(.2,0);sideHit(e,44);let stop=e.life===val;p.position.x=297;abbey79(.02,0);let keep=e.life===val;p.position.x=293;abbey79(3.2,0);return [stop,keep,!ilar79,!won79()]})()`));
+ console.log('leash',await run(`(()=>{dev=false;travelPreview694=false;abbey79(.02,0);const e=ilar79;sideHit(e,40);let val=e.life;p.position.x=290;abbey79(.2,0);sideHit(e,44);let stop=e.life===val;p.position.x=297;abbey79(.02,0);let keep=e.life===val;p.position.x=290;abbey79(3.2,0);return [stop,keep,ilar79===e,!!e.away,!won79()]})()`));
  console.log('rig',JSON.stringify(await run(fs.readFileSync('rig.js','utf8'))));
  await run("paused=true;found700.add('ilar.79');found700.add('wear79.'+sel);dress79(p,++knightGeneration,true)");
  console.log('rig transformed',JSON.stringify(await run(fs.readFileSync('rig.js','utf8'))));
@@ -14,7 +14,7 @@ for (let hero of [0,4]){
  if(sel===4){
  let g=new T.Group();scene.add(g);anchor79={at:new T.Vector3(303,0,0),left:2,g};special();for(let i=0;i<60;i++)thread79(1/60);
  results.limits=[mobs.filter(e=>e.life<500).length,mp,hp,specialCD];
- cd=specialCD=0;mp=100;anchor79={at:new T.Vector3(310,0,0),left:2,g};special();results.wall=!flight79&&mp===100;
+ cd=specialCD=0;mp=100;results.oldPlinthFree=clearRay780(p.position,new T.Vector3(310,0,0));anchor79={at:new T.Vector3(299,0,-10.16),left:2,g};special();results.wall=!flight79&&mp===100;
  thread79(2.1);results.expired=!anchor79;
  }else{
  attack(true);tick79(.28,0);hurt(20,mobs[1].g.position);results.late=hp<50&&echo79===0;

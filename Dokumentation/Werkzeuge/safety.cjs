@@ -8,10 +8,10 @@ module.exports=async({run,pg,wait})=>{
   }
   bossDead=true;found700.add('ilar.79');found700.add('wear79.4');save();paused=true;return ans
  })()`));
- await pg.route('**/cultist_tpose.json',r=>r.abort());
+ await pg.route('**/cultist_tpose.json*',r=>r.abort());
  await run("reset(true)");
  console.log('failure recovery',await run("paused=true;[active,won79(),form79(),p.userData.knight?.key,$('startError5506').textContent]"));
- await pg.unroute('**/cultist_tpose.json');
+ await pg.unroute('**/cultist_tpose.json*');
  await run('atFire=true;toggle79()');
  console.log('retry',await run("paused=true;[won79(),form79(),p.userData.knight?.kind79]"));
 }

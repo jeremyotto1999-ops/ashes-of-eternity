@@ -1,82 +1,16 @@
 {
-  "Zeilen": 8231,
+  "Zeilen": 8232,
   "Kategorien": {
     "Status noch ungeklärt": 364,
     "Ungeeignet oder technisch inkompatibel": 3278,
-    "Vorhanden, aber noch nicht integriert": 2386,
+    "Vorhanden, aber noch nicht integriert": 2382,
     "Duplikate": 1828,
-    "Bereits im Spiel integriert": 371,
+    "Bereits im Spiel integriert": 376,
     "Geplant, aber noch nicht vorhanden": 4
   },
-  "ManifestReferenzen": 79,
-  "GLB": 123,
+  "ManifestReferenzen": 82,
+  "GLB": 126,
   "ExterneVerweise": 79,
-  "Endstand": 426,
-  "Delta": 20,
-  "Basis": "920eefa484a013121ae117629af3b4756660161e8b2b76a10ad5212950865976",
-  "NeueModelle_Datei_Bytes_Dreiecke_Materialien_Gelenke": [
-    [
-      "cultist_tpose.glb",
-      779868,
-      7404,
-      2,
-      66
-    ],
-    [
-      "mace_paladin.glb",
-      1434896,
-      2500,
-      5,
-      0
-    ],
-    [
-      "paladin.glb",
-      1423052,
-      16840,
-      3,
-      65
-    ],
-    [
-      "ring_blade.glb",
-      224604,
-      908,
-      1,
-      0
-    ],
-    [
-      "shield_paladin.glb",
-      992424,
-      2500,
-      5,
-      0
-    ],
-    [
-      "skeleton_lord.glb",
-      1229844,
-      8665,
-      4,
-      89
-    ],
-    [
-      "staff_crescent.glb",
-      314892,
-      2472,
-      1,
-      0
-    ],
-    [
-      "strong_knight.glb",
-      1343116,
-      12944,
-      3,
-      65
-    ],
-    [
-      "sword_knight.glb",
-      235808,
-      2006,
-      1,
-      0
-    ]
-  ]
+  "Endstand": 431,
+  "Delta": 12
 }

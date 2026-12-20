@@ -1,32 +1,38 @@
-# Testbericht · 7900 RC · 20.12.2026
-Privater Teststand. Die QA-Ordner enthalten Protokolle und Arbeitswerkzeuge. Kein Test auf einem echten iPhone.
+# Prüfung · 8000 RC
 
-## Umfang und Ergebnisse
-| Prüfung | Beobachtung | Nachweis in QA |
-|---|---|---|
-| Start ohne Testzugriff | Lokaler HTTP-Server, Chromium mit SwiftShader, 896 × 414, Touch. Titel, Klassenauswahl, Start, automatischer Speicherplatz 0, Angriffstaste, Pause und Fortsetzen. 204 Ressourcen im gemessenen Ausschnitt, keine HTTP-Antwort ab 400. | rawfinal.log |
-| Regression | Alle 47 Wahrheitsprüfungen erfolgreich, darunter Oren, Jorins Entscheidungen, einmalige Belohnung, gehaltene Todeszustände, Rudel, Elch, Entzug und sechs Verbindungen. 16 separate Blutkampfprüfungen erfolgreich. Laden einer älteren Klasse 3 geprüft. | reg79.log, corefinal.log |
-| Jorin und Tiere | Touch-Durchlauf der Dialoge in zwei Fenstergrößen, Tierclips, Rudel und Abwehr im Zwischenstand. Kein vollständiger Weltlauf. | int2.log |
-| Ilar | Reisevorschau gesperrt, Trefferkontakt, Halbschwelle, Schutz während des Übergangs, Ortsgedächtnis, Auszahlung nur einmal, Öffnen und Lösen beider Formen, Laden und Rasten. Der Test setzt Boss-LP durch reguläre Schadensfunktion mit hohen Testwerten herab. | final79.log |
-| Simulierte Duelle | Separate Versuche ohne erzwungenen Boss-Schaden. Der Gebrochene siegte mit 28 und Saren mit 25 registrierten Schadensereignissen. Ein früher Versuch mit Saren ohne ausreichende Reserve endete tödlich. Beide Siegel per Browser-Touch aktiviert. | duel3.log, bloodfinal.log |
-| Fähigkeitsgrenzen | Frontaler Kontakt lädt, Rücken-, Boden- und Spätversuch laden nicht. Fünf künstliche Nahziele, davon drei getroffen. Elite bleibt stehen, hinteres und zu entferntes Ziel ohne Schaden. Rückruf gegen drei Testziele traf zwei, 16 Reserve, insgesamt 8 Heilung. Wand und Ablauf geprüft. | final79.log, cycles.log, deep.log |
-| Zustände | Viermal 3.600 Animationsschritte an den beiden Grund- und Siegelformen. Maximale Distanz rechter Handknochen zum Griffknoten je nach Form 0,073–0,093 Welteinheiten. 20 direkte Wechsel der Modellmontage mit jeweils genau einer sichtbaren Figur. Eintrittsachse X 290 bis unter 307 alle 0,25 Einheiten bei Z 0 frei. Tod hält die Freischaltung im Speicher. | deep.log, cycles.log |
-| Saren und Wiederherstellung | Alle drei Zauberclips kehrten in laufendes Idle zurück. Absichtlicher Abbruch von cultist_tpose.json erzeugte den protokollierten Netzwerkfehler. Grundfigur blieb spielbar, Siegel vorhanden, erneuter Wechsel nach Freigabe erfolgreich. | safety.log |
-| Dateiprüfung | 409 Ausgangsdateien gegen SHA-256, 123 GLB-Köpfe mit JSON und Dateigröße, 79 externe glTF-Verweise, 79 Pfade im Teilmanifest und 4 × 14 Bewegungsdatensätze geprüft. JavaScript-Modul mit Node syntaktisch geprüft. | Inventar_Statistik.json und Manifest_SHA256_0010.json im Elternordner |
+Getestet mit temporärem lokalem HTTP-Server, Playwright und Chromium mit SwiftShader. Rohprotokolle unter QA. Die Logiktests verwenden eine instrumentierte Kopie mit ausgesetzter Zeichnung. Die Release-HTML enthält keinen Testzugriff. Die Bilder Ilar, Saren, G1 und S1 sind echte WebGL-Szenen mit fest gesetzter Kamera ohne DOM-HUD. Sie zeigen keine iPhone-Aufnahme.
 
-## Wie die Tests einzuordnen sind
-Der unveränderte Starttest und die instrumentierten Tests sind getrennt. Für die Funktionsprüfungen wurden im lokalen Testserver Zustände zugänglich gemacht und das Rendern meist ausgesetzt. Die Duelle beginnen im Heiligtum. Die Skripte setzen Garrans Sieg, richten die Spielfigur aus, steuern ihre Position direkt und rufen Angriff, Ausweichen und gegebenenfalls Heilen auf. Die Ergebnisse zeigen erreichbare Siege unter diesen Bedingungen. Sie messen weder menschliche Schwierigkeit noch Bildrate. Bei final79.log bezeichnet „undefined“ in Sarens Grundform den fehlenden Sonderrig-Namen des bestehenden Ranger-Modells. „false“ am Anfang des Rückruf-Arrays bedeutet Flug beendet. Getrennte Kameratests, Touch, Duelle und Langschleifen stammen aus der jeweiligen Etappe vor der letzten Absicherung des Ladefehlers. Danach wurden Start, Kernkampf, Regression, Wechsel, Gruppentest und Ladefehler separat geprüft.
+## Nachweise
+
+- **D · Auslieferung**. JS-Modul per Node syntaktisch geprüft. Unveränderte HTML gestartet. Bei 896 × 414 per Touch Klassenauswahl, Start, Speicherplatz 0, Angriff, Ausweichen, Pause und Fortsetzen. Keine HTTP-Fehler unter den 203 protokollierten Ressourcen. rawD.log.
+- **D · Siegel**. Beide Klassen durch direkten Testschaden in Phase II und bis zur einmaligen Vergabe geführt. Vorschau gesperrt, Phasenschutz, Ruf und Wiederholung, Annehmen, Fähigkeiten, Laden, Rasten und Lösen. G1 frontal erfolgreich und von hinten wirkungslos. S1 Anker und Rückruf mit 16 Reserve und 12 s Pause. soulD.log.
+- **B/C · Regression**. 47 von 47 Prüfungen in extended, 16 von 16 in core. Darunter Oren, Jorins Entscheidungen, Belohnung, gehaltene Todeszustände, Tierreaktionen, Angriffsunterbrechung, sechs Verbindungen und Zauber. Jorin per Touch in zwei Fenstergrößen. Für 20 direkte Modellwechsel jeweils ein sichtbarer Körper. G1 mit fünf Testzielen traf drei, der Elitegegner wurde nicht verschoben. B/C vor der Zusammenfassung der statischen Chorgeometrie und der Wiederverwendung des Spielerlichts getestet.
+- **C · Raum und Spielstände**. Acht Positionen einschließlich langer Rückkehr bei unverändert 540 Boss-LP, anschließend Rast. Viertelraster mit 15.280 Einträgen und sieben erreichbaren Prüfpositionen, darunter der nördliche Zugang. Im 7900-Test erzeugter Saren-Slot mit Level 9, 812 Asche, Jorin-Lichtmarker, Ilar und aktiver Rotvesper unter 8000 geladen. Erstwechsel-Marker gesetzt, Zoom wieder 1. AudioContext aktiv, Titelmusik standardmäßig aus. Kein Test eines privaten Originalslots von Jerry.
+- **Modelle**. 4 × 3.600 Animationsschritte ohne protokollierten Rigfehler. Größter Hand-Griff-Abstand rund 0,093 Welteinheiten. Alle drei geprüften Grundzauber kehrten ins laufende Idle zurück. Absichtlich blockierte Rotvesper-JSON erzeugt in safety einen Netzwerkfehler. Besitz blieb erhalten, Grundmodell funktionierte und der erneute Wechsel gelang nach Freigabe. Alte Sockelposition jetzt frei, neue Chorwand blockiert den Rückruf. Zwei Treffer und zusammen 84 Testschaden, Heilung einmal 8. Das ist eine Funktionsprüfung, kein umfassender Schadensvergleich.
+- **Dateien**. 426 Basisdateien gegen SHA-256, 126 GLB-Container und deren JSON, 79 externe glTF-Verweise, 82 Manifestpfade. Die neue Distribution umfasst 431 Spieldateien. Werkzeuge/verify.py prüft das entpackte Ergebnis.
+
+## Kampfversuche
+
+Stufe 9, normale Formen, kein Seelensiegel, keine Entwicklerunverwundbarkeit. Feste Simulationsschritte mit 60 Hz. Die Teststeuerung nutzt teils direkte Positionsänderungen und programmgesteuerte Aktionen. Zeiten sind Simulationszeit. Gleiche Versuche sind keine unabhängige Statistik. Die Ausrüstung des persönlichen 191-LP-Spielstands war unbekannt.
+
+| Versuch | Ergebnis mit den neuen Angriffen |
+|---|---|
+| Gebrochener, 201 LP, keine Rolle | Niederlage nach rund 16 s |
+| Gebrochener, zwei Zeitfenster für Rollen | Siege nach 67,7 und 67,0 s mit 77 und 81 LP |
+| Saren, 181 LP, drei direkte Versuche ohne Trank | Drei Niederlagen. Auch bei 7900 verlor die direkte Routine alle drei. |
+| Saren, drei weitere Versuche mit Bewegungs- und Ressourcenroutine | Zwei Niederlagen und ein Sieg nach 42,2 s mit rund 124 LP und drei verbrauchten Tränken |
+
+Siehe prior, balance und kite. Ein weiterer schwächerer Saren-Versuch ist in bloodduel protokolliert. Beide Klassen können regulär Schaden verursachen und gewinnen. Die Ergebnisse reichen weder für eine Fairnessgarantie noch für den Schluss, dass Sarens Stärke im Spieltest reproduziert wurde. Tendenz der Skripte für Saren eher schwer. Vor weiterem Anheben echte Kämpfe vergleichen.
 
 ## Renderaufwand
-WebGL-Einzelbilder im Heiligtum, 1280 × 592. Szene gezielt vorbereitet, laufende Nachladevorgänge können die Werte verändern. Quelle real3.log.
 
-| Figur mit Ilar | Zeichenaufrufe | Dreiecke |
-|---|---:|---:|
-| Gebrochener | 110 | 233.557 |
-| G1 | 120 | 241.475 |
-| Saren | 119 | 249.193 |
-| S1 | 112 | 231.861 |
+Feste Aufnahme im Chor bei 1280 × 592. Ein Standbild pro Variante, keine Zeitmessung. Historische 7900-Werte aus dem mitgelieferten QA-Protokoll. Spalten zeigen Draw Calls und Dreiecke.
 
-Ein erster Render zeigte einen hohen Vordergrundbogen vor Figur und Warnung. Die niedrigere Vorderseite ist in den beigefügten Bildern sichtbar. Der erste kurze Touch-Test wartete auf dem geteilten Rechner zu kurz. Wiederholungen mit längerem Testlimit erreichten beide Formen. Die zunächst sofort zurückgesetzte Begegnung erhielt nach einem fehlgeschlagenen Rückwärtsrollenversuch drei Sekunden Rückkehrfrist. Kontrolliert wurde der Erhalt der LP bei kurzer Rückkehr und Neustart nach Überschreitung.
+| Figur | 7900 | 8000 vor Instancing | 8000 D |
+|---|---|---|---|
+| Gebrochener mit Ilar | 110 / 233557 | 128 / 224426 | 109 / 226954 |
+| G1 | 120 / 241475 | 138 / 232134 | 120 / 234874 |
+| S1 | 112 / 231861 | 132 / 223108 | 114 / 225848 |
+| Saren | 119 / 249193 | 137 / 239852 | 119 / 242592 |
 
-Die Messung betrifft Einzelbilder. Keine belastbare Aussage zu Safari, Speichergrenzen, 60 FPS, Bildzeitspitzen, Temperatur, Ladezeit über Mobilfunk oder Audioqualität am Gerät. Langlauf, alle Waffenvarianten, physische Eingaben, Mehrfachkämpfe mit echten Fernkämpfern, Elite- und Minibossbalance bleiben offen. Keine vollständige Playthrough- oder Veröffentlichungsabnahme.
+Gebündelte Geometrie kann beim Culling zusätzliche Dreiecke zeichnen. Gegenüber 7900 hat S1 zwei Aufrufe mehr. Keine Aussage über echte FPS oder Shader-Ruckler. Offen bleiben Safari, Controller, Speicher und Framezeitspitzen, akustische Abnahme, Kameraverdeckung in Bewegung, vollständige Spielreisen und Langzeitvergleich der Siegelformen. Zur Wiederholung der automatisierten Prüfungen sind die CJS-Skripte für Node mit Playwright in Werkzeuge enthalten. Sie benötigen ein lokal bereitgestelltes Chromium im Arbeitsordner. Die Skripte sind keine Spielabhängigkeit.

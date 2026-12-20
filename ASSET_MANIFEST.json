@@ -108,7 +108,10 @@
     "skeleton_lord.glb": "assets/790/skeleton_lord.glb",
     "staff_crescent.glb": "assets/790/staff_crescent.glb",
     "strong_knight.glb": "assets/790/strong_knight.glb",
-    "sword_knight.glb": "assets/790/sword_knight.glb"
+    "sword_knight.glb": "assets/790/sword_knight.glb",
+    "candles.glb": "assets/800/candles.glb",
+    "choir.glb": "assets/800/choir.glb",
+    "Bell.glb": "assets/800/Bell.glb"
   },
   "private_test_only": [],
   "animation79": {
