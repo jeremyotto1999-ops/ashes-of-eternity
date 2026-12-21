@@ -1,42 +1,24 @@
-# Testbericht · 8100 F · 21.12.2026
+# Testbericht · Build 8200 RC
+21.12.2026 · Lokaler HTTP-Server, Chromium mit Playwright, WebGL über SwiftShader. Protokolle unter Dokumentation/QA/C-*.log. Die F-Dateien gehören zu 8100. Testfälle aus dem Vorgänger wurden weiterbenutzt. Die Spielversion enthält keine Testinjektion.
 
-**Freigabeempfehlung für einen privaten Playtest.** Chromium mit Playwright, lokaler HTTP-Unterpfad und getrennte Browserkontexte. Keine Messung auf einem iPhone. Die Protokolle F-* stehen in Dokumentation/QA. base-* sind Vergleichsproben von 8001. Ausnahmefälle und botgesteuerte Niederlagen sind enthalten.
+## Ausgeführt
 
-## Browser und Darstellung
+| Prüfung | Beobachtung | Grenze |
+|---|---|---|
+| raw | Unveränderte index.html gestartet, Titel 0.82.0, Klasse, neuer Slot, Angriff und Rolle angetippt, Pause und Fortsetzen. 207 Ressourceneinträge, leere Fehlerliste. | Nur Startstrecke. |
+| frames | Neun gerenderte Ansichten einschließlich Kapelle, Koloss, Garran und vier Formen. S1 vorn, hinten und schräg gesichtet. Durchgehende Rückansicht, der Ring wird seitlich perspektivisch schmal. 83–226 Draw Calls, höchster Einzelwert 584.092 Dreiecke bei G1. | Gezielte Positionen. Keine Dauerlastmessung. |
+| voices | AudioContext running. WAV 38,823 s, 53 Zeitbereiche innerhalb der Bank, drei Musikdateien dekodiert. Sechs unmittelbar doppelt ausgelöste Klanggruppen ergaben sechs aktive Stimmen, nach 4,8 s null. Krypta wählte Incantation. | Keine Hörabnahme aller Varianten oder tatsächlicher Lautsprechervergleich. |
+| voices und layout | Erzwungener gleichzeitiger Rückruf und langer Gegnername. Vertikaler Abstand 20,06 px bei 896×414, 8,06 bei 667×320 und 568×320. | Browsermaße ohne echte Safari-Leiste. |
+| deep und safety | Je 3.600 Animationsschritte bei Gebrochenem, G1, Saren und S1. Hand gefunden, keine gemeldeten Prüffehler. Drei Zauberzustände kehrten zu Idle zurück. Absichtlicher S1-Ladefehler, Grundgestalt und erneuter Versuch erfolgreich. | Keine Aussage über jede einzelne Stoff- oder Griffüberschneidung. |
+| gate und fault | Mit beiden Klassen über die Kampfstationen einschließlich Koloss und Garran zum geöffneten Tor ohne erstes Siegel. Ilar anschließend aktivierbar. Absichtlich erzeugte 404 verhinderten nicht das Laden der übrigen getesteten Modelle. | Versetzte Startpositionen, kein Spaziergang durch das ganze Spiel. |
+| combined, soul und preview | Beide Klassen, Testmodus aus, an und wieder aus. Bei erfüllter Voraussetzung sechs Mal je einmal Siegel und 680 Asche, Laden geprüft. Sieben Vorschauziele ohne dauerhaften Ertrag. Ilar-Kontakt, Phasenwechsel, Ruf, Schutz, G1-Abfangen und Antwort, S1-Rückruf, Rasten, Rückwechsel. | Vorbedingungen teils gesetzt, Schaden teils direkt ausgelöst. Kein Balancingnachweis. |
+| core, deep und cycle | 16 positive Saren-Prüfungen. Rückruf gegen zwei Ziele, Kosten, Ablauf und Hindernis. Tod, Distanzverhalten und 20 Gestaltwechsel als technische Stichproben. | Keine Speichergarantie auf realer Hardware. |
+| extended und roster | 47 positive Prüfungen. 31 Strecken mit 16.288 Punkten, null gesperrte Prüfpunkte bei geöffneten Abkürzungen. 43 Akteure auf Modellzuordnung und Zustand geprüft, 43 Todesfälle und Rast erfasst. | Keine vollständige geometrische oder visuelle Abnahme. |
+| touchQA | Jorins Dialoge, Verschieben, beide Weglichtentscheidungen, Rückkehr, Belohnung und Neuladen per simuliertem Touch. Wildtier-, Rudel- und Verteidigungszustände erfasst. | Einzelne Zustände gezielt vorbereitet. |
+| legacy und cross | Vier synthetische ältere Zustände und älterer S1-Fall mit 812 Asche und Stufe 9 geladen. Sieben Zielpunkte im Heiligtum erreichbar. | Keine persönlichen Safari-Spielstände gelesen. |
 
-- raw startete die unveränderte HTML-Datei mit WebGL und simuliertem Touch. Klassenauswahl, Start, Slot 0 auf Stufe 1, Angriff und Ausweichen angetippt, Pause und Fortsetzen geprüft. Im erfassten Fenster 205 Ressourceneinträge ohne gemeldeten Fehler.
-- visual zeichnete sieben Einzelbilder per WebGL mit Software-Renderer in 800 × 384. Position und Kamera wurden gesetzt. Garran mit Waffe, Koloss und die vier verschiedenen Spielergestalten waren im Bild erkennbar. Je nach Szene 83–226 Draw Calls und 160.458–557.604 Dreiecke. Das sind Momentaufnahmen. Die Dauer enthält teils auch Bildausgabe und ist kein FPS-Benchmark.
-- layout prüfte das DOM bei 896 × 414, 667 × 320 und 568 × 320. Kompakte Anzeige mit langer Aschezahl und aktiver Form visuell gegengeprüft. Keine Simulation der echten Safari-Leisten und Aussparungen.
-- geo fand im untersuchten Szenenzustand zwei lange, schmale untexturierte Bauteile bei x −65 und z −9,6. Beide gehören zum Kryptentor. Der gemeldete helle Balken ist nicht sicher identifiziert und wurde nicht auf Verdacht gelöscht.
+Außer raw nutzen die Prüfungen einen instrumentierten Browserlauf, in dem das kontinuierliche Zeichnen für Logiktests unterdrückt wird. frames zeichnet gezielt einzelne Bilder. Fehler in safety und fault wurden absichtlich erzeugt. Protokolle enthalten Messwerte und Beobachtungen, keine pauschale Bestandsgarantie.
 
-## Instrumentierte Prüfungen
+## Offen vor Abnahme
 
-Diese Läufe steuern Spielcode im Browser, meist ohne Bildausgabe. Sie setzen für einzelne Szenarien Positionen, Gegnerzustände und Testdaten. Kein vollständiger manueller Durchlauf.
-
-| Prüfung | Beobachtung |
-|---|---|
-| gate, roster | Beide Klassen über vorgegebene Kampfstationen bis Garran, Tor passierbar, kein Siegel, Ilar erreichbar. 43 Einträge mit erwarteter Modellzuordnung. |
-| extended, core | 47 positive Einzelprüfungen einschließlich Oren, Jorin, Gegnerzuständen und Verbindungen. 31 Strecken mit 16.288 Prüfpunkten ohne Blockade bei geöffneten Verbindungen. 43 Todesfälle untersucht, Rast geprüft. 16 weitere Prüfungen zu Saren und Slots. |
-| touchQA | Jorin mit simuliertem Touch in zwei Querformaten, Abbruch, Dialogschritte, beide Ausgänge und Neuladen. Außerdem Flucht, Rudel und provozierte Verteidigung stichprobenartig. |
-| combined, preview | 8001 startete den Besuch mit einem Tipp, 8100 wartet auf Bestätigung. Sieben Vorschauziele, Ilar ohne Belohnung, Rückkehr mit unverändertem Slot. Sechs reguläre Belohnungsfälle mit gesetztem Garran-Sieg und gezieltem Schaden, beide Klassen mit Testmodus aus, an und an→aus. Jeweils 680 Asche und ein gespeichertes Siegel, auch nach erneutem Laden. |
-| cross, legacy | Synthetischer Saren-Slot aus 8001 mit aktiver Rotvesper, Jorin-Fortschritt, Stufe 9 und 812 Asche geladen. Vier konstruierte frühere Vorschauzustände vor und nach Garran geprüft. Keine echten Kundenspielstände. |
-| soul, deep, cycle | Ilar-Phasen, keine Doppelvergabe, Schadensstand bei Austritt und Rückkehr erhalten. G1 frontal, verspätet und von hinten, Konter und Kosten. S1 mit mehreren Zielen, Wand und Ablauf. Wechsel, Tod, Rast und Ablegen. Je 3.600 Simulationsschritte für vier Rigs ohne gemeldeten Rechenfehler, 20 Formwechsel ohne gemeldete doppelte sichtbare Figur. Das schließt kurze Überschneidungen der Ausrüstung und Speicherlecks nicht aus. |
-| safety, fault | Drei Zauberclips kehrten in Idle zurück. Absichtlich erzeugte Ladefehler einschließlich 404 und ausgefallener S1-Datei. Weitere Modelle luden, Koloss und Garran erhielten ihre Zuordnung. Nach S1-Fehler blieb die Grundfigur nutzbar und erneuter Wechsel gelang. |
-| geo, cross | Audiokontext aktiv und Wechselklänge verfügbar. Keine gehörbasierte Abnahme der Lautstärke oder Latenz. |
-
-## Ilar · Kampf ohne Siegel
-
-Stufe 9, Testmodus aus, Garran als besiegt gesetzt, vier Punkte Leben und vier Klassenattribut. Spielupdate in 1/60-Sekunden-Schritten. Gebrochener mit 213, Saren mit 169 LP. Zeiten sind simulierte Kampfzeit.
-
-- duels führte ohne Heilung bei beiden Klassen mit und ohne Ausweichlogik in Phase zwei zu Niederlagen nach 16,0–26,1 Sekunden.
-- tactic mit Ausdauerreserve und seitlichem Ausweichen brachte Saren nach 69,7 Sekunden den Sieg. Der Gebrochene überlebte 96 Sekunden ohne Sieg.
-- flask mit offensiverer Spielweise und Heilung brachte dem Gebrochenen nach 32,9 Sekunden den Sieg. Saren blieb außerhalb der gültigen Kampfzone und siegte im Zeitlimit nicht. Die vielen Angriffsversuche im Log sind keine Treffer.
-- reentry schickte Saren bei einer Kampfunterbrechung zur Raummitte zurück. Nach 19 pausierten Simulationsschritten im Auswärtszustand gelang die Fortsetzung, Sieg nach 31,4 Sekunden. Die separate Grenzprüfung deep bestätigte gleichbleibende Boss-LP beim Wiedereintritt.
-
-Der persönliche Versuch mit 191 LP und etwa 30 Sekunden ist nicht gleich konfiguriert. Keine pauschale Änderung der Schwierigkeit. Die Läufe belegen mögliche Siege, keine endgültige Balance.
-
-## Wiederholung und Grenzen
-
-In einer lokalen Kopie von QA mit Node, Playwright, Chromium unter dem Namen chromium und einem Unterordner visual lassen sich etwa „node pages.cjs ../.. raw“ oder „node pages.cjs ../.. soul“ ausführen. Die Skripte sind lokale Prüfwerkzeuge für vertrauenswürdige Projektdateien. trial790.json ist trotz des historischen Namens ein künstlicher 8001-Slot. Python-Prüfer liegen in Werkzeuge.
-
-Offen bleiben insbesondere echter Safari-Speicherdruck, Wärme, Mikro-Ruckler, Framezeitverteilung, Dauerlast, gleichzeitiger Mehrfachtouch, Controller, alle Ausrüstungskombinationen, Hörvergleich, lückenlose Begehung und alle Sonderfälle abgebrochener Schreibvorgänge. Keine Daten auf dem Gerät verändert.
+Echter Spielstand, normaler kompletter Durchlauf mit beiden Klassen ohne gesetzte Zustände, Oren und weitere Nebenpfade von Anfang bis Ende, Mehrfachtouch, Controller, Safari-Audio nach App-Wechsel, Lautheit, Schleifennähte, Fußkontakt, Verdeckung bei Bewegung, Stoff bei schnellen Drehungen, reale Framezeiten und Speicher. Keine gemessene Verbesserung der iPhone-FPS. Die kurzen Musikschleifen können sich bei langen Aufenthalten bemerkbar machen. Keine neuen Aussagen zur Schwierigkeit aus dem einzelnen früheren 30-Sekunden-Kampf.

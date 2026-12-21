@@ -1,0 +1,23 @@
+menu loaded
+checkpoint [ 0, true, true, [ 0 ] ]
+to 1 true
+visit [ 1, true, false, false ]
+to 2 true
+visit [ 2, true, false, false ]
+to 3 true
+visit [ 3, true, false, false ]
+to 4 true
+visit [ 4, true, false, false ]
+to 5 true
+visit [ 5, true, false, false ]
+to 6 true
+visit [ 6, true, false, false ]
+to 7 true
+visit [ 7, true, false, false ]
+Ilar [ 0, false, true, false, true ]
+return [
+  true,  0,
+  false, false,
+  false, false,
+  0
+]
