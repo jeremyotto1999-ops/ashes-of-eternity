@@ -1,23 +1,19 @@
-# Ashes of Eternity · v0.80.1 RC · Build 8001
+# Ashes of Eternity · 21.12.2026
+## v0.81.0 RC · Build 8100 · Soul Seal Polish
 
-20.12.2026 · Ergänzung 0012 · privater Testkandidat · Roadmap pausiert
+Privater Prüfkandidat für die Qualitätsphase. Der letzte gesicherte Ausgangsstand ist v0.80.1 RC, Build 8001, Ergänzung 0012. Seine 432 Projektdateien stimmten mit dem Manifest überein. Das Originalarchiv bleibt der Rückweg. Der Buchstabe F in den Prüfprotokollen bezeichnet den kumulativen Endstand. Der frühe Siegeltest A ist überholt.
 
-## Verbindlicher Stand
+## Änderungen gegenüber 8001
 
-Die Basissicherung v0.71.1 und alle älteren Ergänzungen bleiben bestehen. 7600 brachte Jorin und Seitenwege, 7700 die Tierwelt, 7800 Saren und eigene Speicherplätze. 7900 führte Ilar und das erste Klassensiegel ein. 8000 enthält die überarbeitete Abtei, Kampf- und Klangänderungen. 8001 setzt auf der vollständigen 8000-Distribution auf. Keine neuen Inhalte, Gegner, Mechaniken oder Belohnungen, keine Änderung an Schadenswerten, Boss-LP, Siegelbesitz oder Lore.
+- **A · Reisen und Belohnung.** In 8001 genügte ein Tipp auf ein noch gesperrtes Reiseziel zum Start einer Vorschau. Weitergehen zu Fuß beendete diese Sitzung nicht. Das erklärt eine mögliche Fehlbedienung. Der konkrete alte Spielstand fehlt. 8100 trennt Auswahl und Bestätigung, kennzeichnet den gesamten Besuch und erklärt die Rückkehr. Verspätete Reisen werden nach Sitzungswechsel verworfen. Ilars Instanz gehört zum aktuellen Helden und Besuch. Ein regulärer Sieg nach Garran gibt einmal 680 Asche und den Eintrag ilar.79. Der Schreibvorgang wird anhand des Figurenslots kontrolliert und gegebenenfalls wiederholt. Bei erneutem Fehler am Feuer speichern. Alte reguläre Checkpoints werden bei der Ermittlung entdeckter Feuer berücksichtigt. Eine Vorschau belegt keinen Sieg. Es gibt keine pauschale Nachvergabe.
+- **B · Figuren.** Bezugspunkte an den Händen für Griff, Stab und Schild, Korrekturen der Ausrichtung und der Unterarmbewegung. Die alte zusätzliche Verschiebung des Schilds im Raum entfällt. Überarbeitete Übergänge zwischen Gang, Lauf, Angriff und Ruhe, fußbasierte Schrittlängen und Bewegungsanpassung. Sarens Zauber gehen zur Grundhaltung zurück. Materialabstimmung am bestehenden Modell. Vorbereitung, Wechsel und Abschluss der Siegel mit Kamerafokus, Licht, Materialakzenten und Klang. Kürzere Wiederholungen und Rückverwandlung.
+- **C · Kampf.** G1 behält das Abfangen von vorn mit engem Zeitfenster und begrenztem Konter. Bewegungsrhythmus, Griff und Rückmeldung wurden angepasst. S1 zeigt kräftigere Flugspuren, deutlichere Wundzeichen und einen eigenen Rückweg. Der sichtbare Abschuss folgt dem Stab, die Hindernisprüfung bleibt an der Kampfbahn. Kein allgemeiner Schadensbonus, keine neuen Fähigkeiten. Wiederverwendung von Effektobjekten.
+- **D · Ton.** Schritte nach Bewegungsphase und regionaler Oberfläche, Variantenwahl mit Wiederholungsschutz. Die Untergründe beruhen auf Ortsbereichen, nicht auf einer Materialabfrage für jeden Stein. Begrenzung dicht aufeinanderfolgender Metallsamples. Glocken waren unter anderem in Raum- und Effektlisten möglich. Wiederholte Alltagsauslöser ersetzt, besondere Glocken leiser, Mindestabstand 27 Sekunden im betroffenen Samplepfad. Eigene Ebenen für Formwechsel und Fähigkeiten. Welche Spur im früheren Video dominierte, bleibt ungeklärt.
+- **E/F · Sicht und HUD.** Asche separat, aktive Form am HUD, gegliederte Blutreserve, klarere Zeitfenster, gruppierte Hinweise, kurze Querformate nachkorrigiert. Selektive Durchsicht bei Vordergrundteilen und angepasste Dachbehandlung. Keine pauschale Entfernung von Gebäuden oder Kollisionen. Weniger temporäre Objekte in laufenden Aktualisierungen.
 
-| Verwendung | Quelle |
-|---|---|
-| Start, GitHub, Rückfall, nächster Chat | AOE_Uebergabe_8001.md |
-| Ursachen und Änderungen | Reparaturen.md |
-| Prüfungen und Grenzen | QA.md und QA/ |
-| Integrität | Manifest_SHA256_0012.json und Werkzeuge/verify.py |
-| Bestand | Inventar_Statistik.json und AOE_Asset-Inventar_v0.80.0.csv |
-| Geschichte | Lore_Bible_v1.1_Originalseite.md, Lore_Ergaenzung_0010.md, Lore_Ergaenzung_0011.md, Quest_Die_letzte_Ueberfahrt.md |
-| Abnahmen | Roadmap.md |
+## Quellen und Übergabe
 
-Die Ergänzung enthält nur geänderte Dateien und neue Nachweise. Unveränderte Dokumente liegen im Vollpaket und in 0011 bzw. 8000. Die Assetliste und Asset_Pruefung.md stammen aus 8000. Die Zuordnung gilt für 8001 weiter. Die Statistik trennt 8.232 Bestandszeilen einschließlich Planung/Duplikaten von 432 Dateien der Distribution. Geändert wurden der Einstiegscode und seine Starthilfe. Sämtliche externen Spielressourcen sind per SHA-256 identisch mit 8000. Das schließt die lokalen Three.js-Module, GLBs, Texturen, Animationen und Audiodaten ein. Die Roharchive wurden anhand des übergebenen Gesamtinventars berücksichtigt. Keine erneute Einzelabnahme aller historischen Quelldateien. Kein ergänzender Assetbedarf für die gemeldeten Ausfälle. Credits und offene Altrechte bleiben bestehen.
-
-## Wiederaufnahme
-
-Ausgangspunkt ist AOE_v0.80.0_Der_Nachhall_RC.zip mit SHA-256 5f59f4faa580b41558884d31e5eaa5358e1467436ee8b930d7df820b5d62c6f9. Vergleichsstand AOE_v0.79.0_The_First_Soul_Seals_RC.zip mit SHA-256 68334b418fd9702599c34e41aba9af60350c9138c85580a83d7b93b49fc80b45. Beide Originalarchive blieben unverändert. Die lokal gesicherten Arbeitsschritte A (Lader), B (Reisen), C (Sicht und Haltung) und D (Kollision, Sicht und Endprüfung) sind im Release kumuliert. Zur Weiterarbeit D aus Vollpaket oder 8000 und 0012 verwenden. Kein Zwischenstand muss separat installiert werden.
+- Manifest_SHA256_0013.json enthält Basis, Endstand und Differenz. 433 Projektdateien ohne Dokumentation. Geändert wurden index.html und START_WINDOWS.cmd, hinzu kam 00_START_v0810.md. Alte Starttexte gelten nur für die dort ausgewiesene Version.
+- Assetabgleich_8100.csv erfasst 9.118 Archiveinträge aus 15 Paketen, 5.894 unterschiedliche Inhalte per SHA-256. Pfad, Größe, Hash, Altindex und verfügbare Modellinformationen sind getrennt erfasst. Altindex 1 zeigt eine Übereinstimmung mit dem bisherigen Inventar. 29 ältere Audioeinträge außerhalb des Altindex wurden nicht neu eingebunden. audit.log enthält die Paketübersicht. Das historische Inventar mit 8.232 Zeilen und die historische Asset-Prüfung bleiben Bezugspunkte. Die Laufzeitdateien der Assets sind unverändert. Kein zusätzlicher Download, kein Neukauf, keine neue Lizenzfreigabe. Unklare Rechte vor Veröffentlichung klären.
+- Lore Bible v1.1, Ergänzungen 0010 und 0011 sowie Jorins Quest bleiben unverändert. Garran öffnet den Weg, Ilar vergibt das erste Siegel. Der Gebrochene erhält G1 Die letzte Bastion, Saren S1 Die Rotvesper.
+- QA.md und QA/ enthalten Ergebnisse, Prüfgrenzen und Testcode. AOE_Uebergabe_8100.md enthält Installation, Rückweg und Gerätetest. Roadmap.md setzt die bestehende Reihenfolge fort.

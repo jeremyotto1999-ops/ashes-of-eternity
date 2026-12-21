@@ -1,0 +1,24 @@
+menu loaded
+resources [
+  true,
+  [
+    'runner',   'rotten',
+    'elite',    'brute',
+    'hound',    'hart',
+    'pike',     'vow',
+    'ghoul750', 'monster750',
+    'boss',     'reeve'
+  ]
+]
+RESULTS {"results":[["Oren",true],["order lock",true],["ask",true],["read",true],["postpone",true],["dark",true],["light",true],["one gift",true],["cache",true],["runner hold",true],["rotten hold",true],["elite hold",true],["brute hold",true],["hound hold",true],["hart hold",true],["pike hold",true],["vow hold",true],["ghoul750 hold",true],["monster750 hold",true],["boss hold",true],["reeve hold",true],["watch760-west",true],["watch760-stone",true],["watch760-sluice",true],["watch760-north",true],["interrupt",true],["watch760-cloister",true],["watch760-aisle",true],["interrupt",true],["watch760-vault",true],["watch760-steps",true],["neutral",true],["provoked",true],["kick",true],["watch760-hart",true],["shield",true],["sweep",true],["watch760-reeve",true],["watch770-pack",true],["rest+stale",true],["link-terrace750",true],["link-upper750",true],["link-pilger",true],["link-wasser",true],["link-krypta",true],["link-chor",true],["no seal",true]],"sizes":{"runner":[1.783,0.474,0.474],"rotten":[1.778,0.44,0.44],"elite":[1.773,0.404,0.404],"brute":[1.596,0.365,0.365],"hound":[2.701,1.179,1.179],"hart":[5.367,2.719,2.719],"pike":[1.783,0.474,0.474],"vow":[1.778,0.44,0.44],"ghoul750":[1.745,0.371,0.371],"monster750":[1.847,0.593,0.593],"boss":[1.845,0.471,0.471],"reeve":[1.773,0.404,0.404]}}
+restored [ 4, true, 3, 11, 3, true ]
+extended {"birds":[[0,0,true,true,65,"object",["runner","rotten","elite","brute","hound","hart","pike","vow","ghoul750","monster750","boss","reeve"]],[1,1,true,true,90,"object",["runner","rotten","elite","brute","hound","hart","pike","vow","ghoul750","monster750","boss","reeve"]],[2,2,true,true,115,"object",["runner","rotten","elite","brute","hound","hart","pike","vow","ghoul750","monster750","boss","reeve"]],[3,3,true,true,408,"object",["runner","rotten","elite","brute","hound","hart","pike","vow","ghoul750","monster750","boss","reeve"]]],"stages":[[0,true,true,true,true],[1,true,true,true,true],[2,true,true,true,true],[3,true,true,true,true]],"links":[["link-terrace750",true,true],["link-upper750",true,true],["link-pilger",true,true],["link-wasser",true,true],["link-krypta",true,true],["link-chor",true,true]],"walk":[[1,351,0],[2,376,0],[3,34,0],[4,300,0],[5,756,0],[6,353,0],[7,84,0],[8,402,0],[9,665,0],[10,710,0],[11,222,0],[12,635,0],[13,642,0],[14,626,0],[15,593,0],[16,404,0],[17,425,0],[18,285,0],[19,729,0],[20,580,0],[21,532,0],[22,193,0],[23,127,0],[24,613,0],[25,424,0],[26,573,0],[27,583,0],[28,1120,0],[29,1311,0],[30,895,0],[31,745,0]],"death":[[0,"elite",true],[1,"rotten",true],[2,"rotten",true],[3,"rotten",true],[4,"runner",true],[5,"runner",true],[6,"runner",true],[7,"runner",true],[8,"runner",true],[9,"runner",true],[10,"rotten",true],[11,"ghoul750",true],[12,"ghoul750",true],[13,"ghoul750",true],[14,"ghoul750",true],[15,"ghoul750",true],[16,"monster750",true],[17,"ghoul750",true],[18,"ghoul750",true],[19,"ghoul750",true],[20,"monster750",true],[21,"ghoul750",true],[22,"ghoul750",true],[23,"monster750",true],[24,"ghoul750",true],[25,"ghoul750",true],[26,"monster750",true],[27,"ghoul750",true],[28,"monster750",true],[29,"ghoul750",true],[30,"ghoul750",true],[31,"monster750",true],[32,"hound",true],[33,"hound",true],[34,"pike",true],[35,"pike",true],[36,"vow",true],[37,"hound",true],[38,"vow",true],[39,"pike",true],[40,"hart",true],[41,"reeve",true],[42,"hound",true]],"pending":0,"rest":true,"seals":0}
+class [ 1, true, 32, 'Spell_Simple_Shoot', 'Roll', 88, 66, true ]
+rig {"sel":1,"seen":["Spell_Simple_Idle_Loop","Walk_Loop","Jog_Fwd_Loop","Spell_Simple_Shoot","Roll","Hit_Chest"],"problems":[],"steps":3600,"max":0.09286479276860722,"hand":true}
+class [ 2, true, 32, 'Spell_Simple_Shoot', 'Roll', 88, 66, true ]
+rig {"sel":2,"seen":["Spell_Simple_Idle_Loop","Walk_Loop","Jog_Fwd_Loop","Spell_Simple_Shoot","Roll","Hit_Chest"],"problems":[],"steps":3600,"max":0.09286479276860722,"hand":true}
+class [ 3, true, 32, 'Spell_Simple_Shoot', 'Roll', 88, 66, true ]
+rig {"sel":3,"seen":["Sword_Idle","Walk_Loop","Jog_Fwd_Loop","Spell_Simple_Shoot","Roll","Hit_Chest","Sword_Attack"],"problems":[],"steps":3600,"max":0.09286479276860722,"hand":true}
+class [ 0, true, 17, 'Sword_Regular_A', 'Roll', 88, 66, true ]
+rig {"sel":0,"seen":["Idle_Loop","Walk_Loop","Jog_Fwd_Loop","Sword_Regular_A","Roll","Hit_Chest","Sword_Attack"],"problems":[],"steps":3600,"max":0.1101685659841718,"hand":true}
+errors []

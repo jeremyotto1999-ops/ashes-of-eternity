@@ -1,0 +1,7 @@
+menu loaded
+title Ashes of Eternity v0.81.0 RC
+class true
+save [ 0, 1, 0, '' ]
+pause true
+resume true
+resources [ 205, [] ]

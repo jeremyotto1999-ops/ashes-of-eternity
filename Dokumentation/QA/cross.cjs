@@ -3,7 +3,7 @@ module.exports=async({run,pg,wait})=>{
  await run('introSeen=true;sel=4;reset(false)');
  await run('paused=true;bossDead=true;gate.position.y=8;buildChapter2();p.position.set(299,0,0);chapter2Tick();onGround750(p);prepare79().then(()=>true)');
  const version=await pg.title();console.log(version);
- if(version.includes('0.80.0')){
+ if(version.includes('0.80.1')){
  const result=await run("found700.add('ilar.79');found700.add('wear79.4');mark760('light');ash=812;level=9;save();localStorage.getItem('aoe780.slot.4')");
  if(!result)throw Error('save');fs.writeFileSync('trial790.json',result);console.log('saved',result.length);return
  }

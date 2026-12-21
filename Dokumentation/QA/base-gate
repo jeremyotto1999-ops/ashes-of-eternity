@@ -1,0 +1,19 @@
+menu loaded
+setup [
+  true,     false,
+  false,    false,
+  'runner', 'rotten',
+  'elite',  'brute',
+  'boss'
+]
+combat {"sel":0,"stages":[[0,"rotten",65,true,165,2,202,false,1,90,"idle"],[1,"rotten",90,true,116,4,376,false,2,115,"idle"],[2,"elite",115,true,116,4,295,false,3,408,"dormant"],[3,"boss",408,true,106,23,1406,true,3,0,"dead"]],"first":false,"gate":[2.1515345986927144,22.03553768559282,8,true,true,false,false]}
+arrival [ true, false, true ]
+setup [
+  true,     false,
+  false,    false,
+  'runner', 'rotten',
+  'elite',  'brute',
+  'boss'
+]
+combat {"sel":4,"stages":[[0,"rotten",65,true,121,3,121,false,1,90,"idle"],[1,"rotten",90,true,121,8,371,false,2,115,"idle"],[2,"elite",115,true,121,11,721,false,3,408,"dormant"],[3,"boss",408,true,68,34,2016,true,3,0,"dead"]],"first":false,"gate":[-8.677517956672661,22.00433675283257,8,true,true,false,false]}
+arrival [ true, false, true ]

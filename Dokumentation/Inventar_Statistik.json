@@ -11,6 +11,11 @@
   "ManifestReferenzen": 82,
   "GLB": 126,
   "ExterneVerweise": 79,
-  "Endstand": 432,
-  "Delta": 3
+  "Endstand": 433,
+  "Delta": 3,
+  "Archivabgleich": {
+    "Pakete": 15,
+    "Eintraege": 9118,
+    "Eindeutig": 5894
+  }
 }

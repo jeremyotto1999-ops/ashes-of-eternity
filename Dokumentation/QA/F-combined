@@ -1,0 +1,8 @@
+menu loaded
+first tap [ false, 'Garrans Vorhof · Vorschau' ]
+seal 0 0 [ true, 680, true, false, true, 0 ]
+seal 0 1 [ true, 680, true, false, true, 0 ]
+seal 0 2 [ true, 680, true, false, true, 0 ]
+seal 4 0 [ true, 680, true, false, true, 4 ]
+seal 4 1 [ true, 680, true, false, true, 4 ]
+seal 4 2 [ true, 680, true, false, true, 4 ]

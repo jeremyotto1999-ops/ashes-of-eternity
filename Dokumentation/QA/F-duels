@@ -1,0 +1,5 @@
+menu loaded
+fight {"sel":0,"style":0,"start":213,"hp":-23,"enemy":259.26,"phase":2,"seal":false,"ash":0,"dodgeCount":0,"casts":48,"locked":0,"seconds":19.816666666666666}
+fight {"sel":0,"style":1,"start":213,"hp":-25,"enemy":11.460000000000083,"phase":2,"seal":false,"ash":0,"dodgeCount":5,"casts":107,"locked":0,"seconds":26.116666666666667}
+fight {"sel":4,"style":0,"start":169,"hp":-4,"enemy":184.92000000000002,"phase":2,"seal":false,"ash":0,"dodgeCount":0,"casts":67,"locked":0,"seconds":16.016666666666666}
+fight {"sel":4,"style":1,"start":169,"hp":-4,"enemy":166.04000000000002,"phase":2,"seal":false,"ash":0,"dodgeCount":2,"casts":74,"locked":0,"seconds":19.666666666666668}
