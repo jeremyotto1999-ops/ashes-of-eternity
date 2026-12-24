@@ -60,14 +60,14 @@
 	],
 	"images":[
 		{
-			"mimeType":"image/png",
+			"mimeType":"image/jpeg",
 			"name":"T_MetalOrnaments_BaseColor",
-			"uri":"T_MetalOrnaments_BaseColor.png"
+			"uri":"T_MetalOrnaments_BaseColor.jpg"
 		},
 		{
-			"mimeType":"image/png",
+			"mimeType":"image/jpeg",
 			"name":"T_MetalOrnaments_Roughness",
-			"uri":"T_MetalOrnaments_Roughness.png"
+			"uri":"T_MetalOrnaments_Roughness.jpg"
 		}
 	],
 	"accessors":[
