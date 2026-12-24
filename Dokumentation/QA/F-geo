@@ -1,9 +1,0 @@
-menu loaded
-beams [2,[["",["-65.0","1.4","-9.6"],["5.3","0.1","0.2"],"49443a"],["",["-65.0","2.5","-9.6"],["5.3","0.1","0.2"],"49443a"]]]
-feet [
-  {
-    strides42: { Walk_Loop: 1.1814629658717215, Jog_Fwd_Loop: 4.7 },
-    contacts64: { Walk_Loop: [Array], Jog_Fwd_Loop: [Array] }
-  }
-]
-audio [ 'running', 34, true, true, 0 ]

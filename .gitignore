@@ -1,0 +1,5 @@
+# Interne Dokumentation (Lore, Roadmap, QA, Übergaben) nur privat archivieren.
+# Öffentlich bleiben nur die beiden Quellenlisten, auf die CREDITS_v0820.md verweist.
+/Dokumentation/*
+!/Dokumentation/M8_Quellen.csv
+!/Dokumentation/Assetindex_8200.csv
