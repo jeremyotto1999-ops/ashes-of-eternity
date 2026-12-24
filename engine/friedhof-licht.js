@@ -1,13 +1,16 @@
 // Friedhof-Licht: ACES, Mondlicht mit kühlem Fülllicht, warme Laternen,
 // weiche Schatten in Spielernähe und ein Lichtrand um Figuren.
 //
-// Wirkt nur westlich von WERTE.osten (Start, Vorhof, Kapelle von außen, Gräberfeld).
+// Wirkt nur westlich von WERTE.osten (Start bis Garrans Osttor, ohne das Innere der Kapelle).
 // Alle Werte werden direkt vor dem Bild gesetzt und danach zurückgenommen. Das übrige
 // Spiel sieht deshalb immer seine eigenen Lichtwerte.
 // Mit ?licht=alt in der Adresse zeigt das Spiel das bisherige Licht.
 
+import {FLAMMEN} from './totenwacht-welt.js';
+// ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
+const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
 export const WERTE={
- voll:-87,osten:-81,            // volles Licht bis x=voll, ab x=osten wieder wie bisher
+ voll:BISHER?-87:10.5,osten:BISHER?-81:14,            // volles Licht bis x=voll, ab x=osten wieder wie bisher
  belichtung:1.12,
  himmel:0x161f2e,nebel:.027,
  mond:0x8fb4f6,mondStaerke:5.2,mondRichtung:[-8,10,-2],
@@ -15,13 +18,13 @@ export const WERTE={
  umgebungOben:0x8ea6d2,umgebungUnten:0x34363d,umgebungStaerke:.95,
  spielerLicht:.62,
  laterne:0xff9a45,laterneStaerke:17,laterneWeite:8.5,flammen:1.6,
- rand:0xa9c8ff,randStaerke:.9,
+ rand:0xa9c8ff,randStaerke:.6,
  schattenRadius:13,schattenKarte:1024,schattenDreiecke:90000,schattenObjekte:36
 };
 // Vorhandene Laternen ohne eigenes Licht. Die Lichter laufen über den Vorrat von drei
 // Punktlichtern im Spiel, es kommt also kein zusätzliches Licht in die Shader.
-const LATERNEN=[[-103,2.95,-3.6],[-103,2.95,3.6],[-91,2.95,-3.6],[-91,2.95,3.6],[-84,2.95,-3.6],[-84,2.95,3.6],
- [-123.8,.75,-3.1],[-116.2,.75,-3.1],[-168,.6,5.6],[-137.4,.6,11.8]];
+const LATERNEN=[...(BISHER?[[-103,2.95,-3.6],[-103,2.95,3.6],[-91,2.95,-3.6],[-91,2.95,3.6],[-84,2.95,-3.6],[-84,2.95,3.6],[-137.4,.6,11.8]]:[...FLAMMEN,[-139.9,1.3,-9.2]]),
+ [-123.8,.75,-3.1],[-116.2,.75,-3.1],[-168,.6,5.6]];
 const GLIMMEN=[[-144,.45,7],[-151,.4,-6.8],[-103,.55,-5],[-91,.55,5]];
 
 const ACES_MIT_ANTEIL=`
@@ -49,6 +52,8 @@ function shaderAnpassen(T){
  `+punkt);
 }
 
+const GRENZE=BISHER?-60:14,imGebiet=o=>o.position.x<=GRENZE&&!o.userData.kapitel2;
+
 export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill}){
  shaderAnpassen(T);
  renderer.toneMapping=T.CustomToneMapping;renderer.toneMappingExposure=0;
@@ -72,7 +77,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
  // ---- Figuren: Lichtrand auf den vorhandenen Materialien ----
  const fertig=new WeakSet();
  function randAn(m){
-  if(!m||fertig.has(m)||!m.isMeshStandardMaterial)return;fertig.add(m);
+  if(!m||fertig.has(m)||!m.isMeshStandardMaterial||m.userData.fremd)return;fertig.add(m);
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
   m.onBeforeCompile=function(s,r){vor.call(this,s,r);
    s.uniforms.randFarbe82=rand.farbe;s.uniforms.randStaerke82=rand.staerke;s.uniforms.randRichtung82=rand.richtung;
@@ -96,7 +101,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
  // ---- Umgebung: wenige Objekte je Bild prüfen, nur nahe Objekte werfen Schatten ----
  const info=new Map(),box=new T.Box3(),mass=new T.Vector3();let zeiger=0,werfer=[],werferZeit=-1e9;
  function erfassen(o,figuren){
-  if(o.isLight||o.isSprite||o.isPoints||figuren.has(o)||o.position.x>-60)return;
+  if(o.isLight||o.isSprite||o.isPoints||figuren.has(o)||!imGebiet(o))return;
   const meshes=[];let tri=0,figur=false;
   o.traverse(n=>{if(n.isSkinnedMesh)figur=true;if(!n.isMesh||!n.geometry?.attributes.position)return;
    const m=Array.isArray(n.material)?n.material[0]:n.material;if(!m||m.isMeshBasicMaterial||m.isShaderMaterial)return;
@@ -128,7 +133,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
  function render(ort,innen,lichter,figuren){
   const jetzt=performance.now(),dt=Math.min(.1,(jetzt-zuletzt)/1000);zuletzt=jetzt;
   drinnen=Math.max(0,Math.min(1,drinnen+(innen?dt:-dt)*2.5));
-  const w=(1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten))*(1-drinnen);
+  const w=(1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten))*(1-(BISHER?1:.3)*drinnen);
   for(const l of laternen){const d=Math.hypot(l.position.x-ort.x,l.position.z-ort.z);l.intensity=w*W.laterneStaerke*(1-T.MathUtils.smoothstep(d,7,12))*(1+.06*Math.sin(jetzt*.007+l.position.x*3));}
   if(w<=0){if(aktiv){aktiv=false;schattenAus();schein.visible=false;rand.staerke.value=0;sch.radius=0;renderer.toneMappingExposure=0;}zeichnen();return;}
   aktiv=true;
@@ -164,7 +169,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
   if(!o.isMesh)return;let figur=false;for(let q=o;q&&q!==scene;q=q.parent)if(q.isSkinnedMesh||q.isBone){figur=true;break;}
   const ms=Array.isArray(o.material)?o.material:[o.material];
   if(figur){for(const m of ms)randAn(m);o.receiveShadow=true;}
-  else if(wurzel.position.x<=-60&&ms[0]&&!ms[0].isMeshBasicMaterial&&!ms[0].isShaderMaterial)o.receiveShadow=true;
+  else if(imGebiet(wurzel)&&ms[0]&&!ms[0].isMeshBasicMaterial&&!ms[0].isShaderMaterial)o.receiveShadow=true;
  }
  // Ladebildschirm: Umgebung und Figuren ohne Wartezeit neu erfassen.
  function sofort(){figurZeit=werferZeit=-1e9;info.clear();}

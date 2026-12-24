@@ -143,7 +143,61 @@ DC und Dreiecke blieben gleich: Start 164 DC und 406k, Vorhof 211 DC und 519k. D
 - Das Laden dauert am PC rund 4,5 s länger.
 - Es liegt mehr im Speicher: 545 statt 220 Geometrien und 247 statt 177 Texturen. Am iPhone prüfen, ob Safari die Seite neu lädt.
 
-## 7. Zu diesem Ordner
+### Punkt 2: Unsichtbares (angefangen mit V. 0.9.9)
+
+Erledigt für x ab 14, auf Jeremys Auftrag „alle Objekte außerhalb der Map, die man nicht sieht":
+- 7 Bäume südlich des Pilgerwegs entfernt (`nieZuSehen82` in `buildChapter2`). Die Zufallsfolge läuft weiter, alles andere steht am alten Platz. 709 Kollisionen vorher und nachher gleich.
+- 4 weitere Bäume am Rand bleiben: Man sieht sie an einzelnen Stellen doch.
+- Vorsicht beim Prüfen: Das Kennfarben-Bild meldet zu viele Objekte als unsichtbar. Verlässlich ist nur, ein Objekt aus- und einzuschalten und die Bilder von allen Standorten zu vergleichen.
+
+Gemessen am PC mit 0.9.9: Pilgerweg 161 DC und 172k Dreiecke, Nord 92 und 146k, **Süd (49, 33) 280 und 286k**, Aquädukt 134 und 111k, Siedlung 165 und 157k, Abteihof 152 und 155k, Gewölbe 119 und 133k, Heiligtum 77 und 107k.
+
+Offen, wartet auf Jeremys Okay: am südlichen Pilgerweg gleiche Mauerteile, Quader, Säulen und Pflanzen bündeln.
+
+Sicherung davor: `_sicherung/vor-pilgerweg-0.9.8/`.
+
+## 7. Auftrag „Spielstart bis Garran" (V. 0.9.8, 24.12.2026)
+
+Gilt für x = -174 bis 14. Ab x = 14 (Kapitel II) bleibt alles wie vorher. Regeln stehen in `STIL.md`, jedes geprüfte Objekt in `MAP_PRUEFUNG.md`.
+
+| Phase | Stand | Dateien | Zum Vergleich abschalten |
+|---|---|---|---|
+| 1 Prüfung | fertig | `STIL.md`, `MAP_PRUEFUNG.md` | |
+| 2 Welt | fertig | `engine/totenwacht-welt.js`, `engine/totenwacht-schlank.js`, `assets/totenwacht/`, `engine/friedhof-*.js` | `?welt=alt` |
+| 3 Figuren | fertig | `engine/totenwacht-figuren.js` | `?figuren=alt` |
+| 4 Blutzeichen, Fragment | fertig | `engine/blutzeichen.js` | `?blut=alt` |
+| 5 Selbstprüfung | fertig, iPhone-Test offen | alle oben | |
+
+**Sicherungen:** `_sicherung/vor-garran-abschnitt-0.9.7/` (Ausgangsstand) und `_sicherung/nach-phase-1/` bis `nach-phase-5/`. Zum Zurücknehmen den Inhalt eines Ordners über das Projekt kopieren.
+
+**Merken**
+- Neue Lichter nie als Licht in die Szene legen, sondern in `logicalLights` (Vorrat drei).
+- Teile der alten Welt werden in `raeumen()` ausgeblendet, nicht gelöscht. Hindernisse der neuen Welt tragen `totenwacht:true`.
+- Die Kamera blickt immer nach Norden. Rückseiten und Unterseiten werden beim Bündeln weggelassen.
+- Der Grablose nutzt dieselbe Datei wie der Ghul aus Kapitel II, aber unter einer eigenen Kennung (`models/./ghoul.glb`), damit Kapitel II seine Bewegungen behält.
+- Garran kniet mit dem Schluss seiner Sterbebewegung (14,67 bis 15,04 s).
+
+**Fünf schwächste Stellen, verbessert:** Tageslicht in der Kapelle, zu heller Rand an den Rittern, heller Zielring, Orens Arbeitsplatz, heller Torstein.
+
+**Gemessen am PC (Chrome ohne Fenster, 844 x 390), nicht am iPhone**
+
+| | 0.9.7 | 0.9.8 |
+|---|---|---|
+| Vorhof (x = -150) | 248 DC, 572k Dreiecke | 196 DC, 313k |
+| Vorhof (x = -145) | 266 DC, 494k | 199 DC, 292k |
+| Friedhof (-65, 8) | 238 DC, 326k | 195 DC, 264k |
+| Arena (x = 4) | 121 DC, 83k | 100 DC, 166k |
+
+- Beide Helden von x = -166 bis -6 und Garrans ganzer Kampf: kein Bild über 33 ms (Kampf: längstes 23 ms in den letzten Läufen). Behoben: erstes Blutzeichen (186 ms), Garrans Schwert vor der Arena (50 ms), Beutewaffe bei Garrans Tod (80 ms).
+- Höchstwerte im Lauf: 226 DC und 308k Dreiecke (Saren, Vorhof). Das Ziel von 180 DC ist dort noch nicht erreicht.
+- Dreiecke: Der Gebrochene 12.776, Saren 17.058, Grabloser 7.012, Garran 14.996 mit Schwert (vorher 29.050).
+- Ein Grafikmenü gibt es im Spiel noch nicht, deshalb hängt nichts davon ab.
+
+**Offen:** iPhone-Test; Klänge nur auf Fehler geprüft, nicht angehört; DC im Vorhof.
+
+**Fehlende Modelle:** Kuttenträger mit Nahkampfbewegungen für die „Klagenden Brüder" (`cultist.glb` trägt in jeder Bewegung ein Gewehr) und ein eigenes Modell für den Alten Grablosen.
+
+## 8. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.
 

@@ -2,12 +2,14 @@
 // Bodenvariation und Wind. Ergänzt vorhandene Materialien, statt sie zu ersetzen.
 //
 // Alles wird im Shader über die Weltposition begrenzt: volle Wirkung westlich von
-// x=voll, ab x=osten unverändert. Mit ?flaechen=alt zeigt das Spiel die bisherigen Flächen.
+// x=voll, ab x=osten (Garrans Osttor) unverändert. Mit ?flaechen=alt zeigt das Spiel die bisherigen Flächen.
 
-export const WERTE={voll:-87,osten:-81,moos:1,schmutz:.75,naesse:1,variation:1,wind:1};
+// ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
+const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
+export const WERTE={voll:BISHER?-87:12.4,osten:BISHER?-81:13.6,moos:1,schmutz:.75,naesse:1,variation:1,wind:1};
 
 // Bereich der Wegekarte in Metern
-const KX=-177,KZ=-22,KB=97,KT=40,PX=8;
+const KX=-177,KZ=-22,KB=BISHER?97:191,KT=40,PX=8;
 
 function zufall(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
 // Kachelbares Rauschen, Werte 0 bis 1
@@ -18,6 +20,8 @@ function rauschFeld(n,start,seed){
    const q=(p,k)=>g[(k%z)*z+p%z];out[y*n+x]+=amp*((q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b);}}
  for(let i=0;i<out.length;i++)out[i]=Math.max(0,Math.min(1,(out[i]/summe-.5)*1.9+.5));return out;
 }
+
+const GRENZE=BISHER?-60:14,imGebiet=o=>o.position.x<=GRENZE&&!o.userData.kapitel2;
 
 export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals,graveVisuals,treeVisuals,textur,modell,laden}){
  const W=WERTE,zeit={value:0};
@@ -48,7 +52,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
 `;
  const ANTEIL=`float fA=1.-smoothstep(${zahl(W.voll)},${zahl(W.osten)},fWelt.x);\n`;
 
- const STEIN=ANTEIL+`
+ const STEIN=moos=>ANTEIL+`
  if(fA>0.){
   vec3 fN=inverseTransformDirection(normal,viewMatrix);
   vec4 fR=texture2D(fRausch,vec2(fWelt.x+fWelt.z*.7,fWelt.y*.8+fWelt.z*.45)*.42);
@@ -59,7 +63,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
   float fS=clamp(fUnten*(.55+.7*fR.g)+smoothstep(.52,.86,fSpur)*(1.-fOben)*.55,0.,1.)*${zahl(W.schmutz)}*fA;
   diffuseColor.rgb*=mix(vec3(1.),vec3(.40,.33,.25),fS);
   // Moos: auf Oberseiten, am Fuß und in Flecken
-  float fM=smoothstep(.50,.74,fR.r*.62+fR2.g*.26+fOben*.30+fUnten*.22)*${zahl(W.moos)}*fA;
+  float fM=smoothstep(.50,.74,fR.r*.62+fR2.g*.26+fOben*${zahl(.3*moos)}+fUnten*.22)*${zahl(W.moos*moos)}*fA;
   vec3 fGruen=mix(vec3(.070,.100,.026),vec3(.220,.270,.075),fR2.r);
   diffuseColor.rgb=mix(diffuseColor.rgb,fGruen,fM*.88);
   roughnessFactor=mix(roughnessFactor,1.,max(fM,fS*.7));
@@ -119,10 +123,10 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
    if(wind){s.uniforms.fZeit=U.fZeit;s.vertexShader='uniform float fZeit;varying vec3 fWelt;\n'+s.vertexShader.replace('#include <project_vertex>',WIND(art));return;}
    s.vertexShader=KOPF_V+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+ORT);
    s.uniforms.fRausch=U.fRausch;let kopf=KOPF_F;
-   if(art!=='stein'){s.uniforms.fErde=U.fErde;kopf+='uniform sampler2D fErde;\n';}
+   if(art!=='stein'&&art!=='bau'){s.uniforms.fErde=U.fErde;kopf+='uniform sampler2D fErde;\n';}
    if(art==='weg'){for(const k of ['fWege','fPflaster','fPflasterN'])s.uniforms[k]=U[k];kopf+='uniform sampler2D fWege,fPflaster,fPflasterN;\n';}
    // emissivemap_fragment folgt auf die Normalen: Farbe, Rauheit und Normale sind hier fertig.
-   s.fragmentShader=kopf+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>'#include <emissivemap_fragment>\n'+(art==='stein'?STEIN:BODEN(art==='weg')));
+   s.fragmentShader=kopf+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>'#include <emissivemap_fragment>\n'+(art==='stein'?STEIN(1):art==='bau'?STEIN(.42):BODEN(art==='weg')));
   };
   m.customProgramCacheKey=function(){return key.call(this)+'-friedhof-'+art;};m.needsUpdate=true;
  }
@@ -153,7 +157,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
    else if(o.geometry.type==='IcosahedronGeometry')kiesel.push(...entnehmen(o,(p,s)=>s.x<.6&&p.y<.4));
   }
   // Ein Büschel ersetzt mehrere einzelne Dreiecke
-  const bueschel=[];for(const q of halme){const nah=bueschel.find(b=>Math.hypot(b[0]-q[0],b[2]-q[2])<(Math.abs(q[2])>17?1.7:1.05));if(nah)nah[3]=Math.max(nah[3],q[3]);else bueschel.push(q);}
+  const bueschel=[];for(const q of halme){if(!BISHER&&q[2]>17.5)continue;const nah=bueschel.find(b=>Math.hypot(b[0]-q[0],b[2]-q[2])<(Math.abs(q[2])>17?1.7:1.05));if(nah)nah[3]=Math.max(nah[3],q[3]);else bueschel.push(q);}
   const g0=gras.size.y,mitte=new T.Matrix4().makeTranslation(-gras.center.x,-gras.bounds.min.y,-gras.center.z);
   streuen(gras.parts.map(p=>{const m=p.material.clone();m.color.multiply(new T.Color(.78,.72,.50));ergaenzen(m,'gras');return {geometry:p.geometry,material:m,vor:mitte.clone().multiply(p.matrixWorld)};}),bueschel,
    (q,m)=>{const s=Math.max(.3,Math.min(.75,q[3]*1.15))/g0,a=r()*6.283;m.compose(ort3.set(q[0],-.045,q[2]),dreh.setFromAxisAngle(gr.set(0,1,0),a),gr.set(s*1.1,s*(.85+r()*.3),s*1.1));});
@@ -174,17 +178,18 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  // ---- Später geladene Modelle nach und nach erfassen ----
  const baumGeo=new Set();let zeiger=0,ersetzt=false;
  function pruefen(o){
-  if(o.isLight||o.isSprite||o.isPoints||o.position.x>-60)return;
+  if(o.isLight||o.isSprite||o.isPoints||!imGebiet(o))return;
   o.traverse(ergaenzenFalls);
  }
  function ergaenzenFalls(n){if(!n.isMesh||n.isSkinnedMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m||fertig.has(m))continue;const s=m.name||'';
+   if(!BISHER&&!n.userData.totenwacht){if(s==='crypt_SculptAtlas'&&!m.userData.ton){m.userData.ton=true;m.color.multiplyScalar(.2);ergaenzen(m,'bau');}else if(s==='mdvl_palette'&&!m.userData.ton){m.userData.ton=true;m.color.multiplyScalar(.42);}else if(s==='Leaves'&&!m.userData.ton){m.userData.ton=true;m.color.multiply(new T.Color(.62,.56,.44));}}
    if(s.startsWith('grave_stone')||s==='gravestones_lod0')ergaenzen(m,'stein');
    else if(s.startsWith('Bark_DeadTree')||baumGeo.has(n.geometry))ergaenzen(m,'baum');
    else if(s==='Leaves'||s==='Grass'||s==='grass_medium_01'||s==='periwinkle_plant')ergaenzen(m,'gras');}
  }
  function baeumeMerken(){for(const {g} of treeVisuals)g.children[0]?.traverse(n=>{if(n.isMesh&&n.geometry.type==='BufferGeometry'&&n.material.map)baumGeo.add(n.geometry);});}
  function tick(ort){
-  zeit.value=performance.now()*.001%3600;if(ort.x>W.osten+30)return;
+  zeit.value=performance.now()*.001%3600;if(ort.x>W.osten+(BISHER?30:0))return;
   if(!ersetzt){ersetzt=true;platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}
   if(!maleFertig)grabmale();
   baeumeMerken();
@@ -192,8 +197,10 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  }
  // Neues Objekt vor dem ersten Bild ergänzen, damit sein Shader nur einmal entsteht.
  let gemerkt=-1e9;
- function neu(wurzel,o){if(!o.isMesh||wurzel.position.x>-60)return;const jetzt=performance.now();if(jetzt-gemerkt>250){gemerkt=jetzt;baeumeMerken();}ergaenzenFalls(o);}
+ function neu(wurzel,o){if(!o.isMesh||!imGebiet(wurzel))return;const jetzt=performance.now();if(jetzt-gemerkt>250){gemerkt=jetzt;baeumeMerken();}ergaenzenFalls(o);}
  // Ladebildschirm: Ersatzmodelle laden, bevor das Spiel beginnt.
  async function vorab(){if(!ersetzt){ersetzt=true;await platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}if(!maleFertig)grabmale();}
- return {tick,neu,vorab,werte:W};
+ // Wege haben sich geändert: Karte neu zeichnen
+ function wegeNeu(){U.fWege.value.dispose();U.fWege.value=wegeKarte();}
+ return {tick,neu,vorab,ergaenzen,wegeNeu,werte:W};
 }

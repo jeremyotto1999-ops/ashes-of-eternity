@@ -9,8 +9,11 @@
 // Nebel wird in den vorhandenen Materialien gerechnet und kostet keinen Zeichenaufruf.
 // Asche, Glut und Leuchten sind je ein Zeichenaufruf mit Punkten.
 
+import {FLAMMEN} from './totenwacht-welt.js';
+// ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
+const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
 export const WERTE={
- voll:-87,osten:-81,
+ voll:BISHER?-87:10.5,osten:BISHER?-81:14,
  nebelStaerke:.6,nebelHoehe:.7,       // Anteil am Boden, Höhe in Metern, in der er auf 1/e fällt
  nebelFarbe:[.27,.35,.44],          // Bildschirmfarbe 0..1
  ferneFarbe:[.27,.32,.44],ferneAb:14,ferneBis:36,ferneStaerke:.9,
@@ -19,7 +22,7 @@ export const WERTE={
 };
 const EFFEKTE=[['nebel','Bodennebel'],['ferne','Fernnebel'],['asche','Fallende Asche'],['glut','Glut'],['leuchten','Leuchten'],['vignette','Vignette']];
 // x, Höhe, z, Größe des Scheins
-const LICHTER=[[-166,.7,3.2,4.6],[-103,2.5,-3.6,2.6],[-103,2.5,3.6,2.6],[-91,2.5,-3.6,2.6],[-91,2.5,3.6,2.6],[-84,2.5,-3.6,2.6],[-84,2.5,3.6,2.6],
+const LICHTER=[[-166,.7,3.2,4.6],...(BISHER?[[-103,2.5,-3.6,2.6],[-103,2.5,3.6,2.6],[-91,2.5,-3.6,2.6],[-91,2.5,3.6,2.6],[-84,2.5,-3.6,2.6],[-84,2.5,3.6,2.6]]:[...FLAMMEN.map(([x,y,z])=>[x,y-.1,z,2.3]),[-139.9,1.4,-9.4,2.6]]),
  [-123.8,.5,-3.1,2],[-116.2,.5,-3.1,2],[-168,.4,5.6,1.9],[-144,.35,7,1.7],[-151,.3,-6.8,1.7],[-103,.5,-5,1.9],[-91,.5,5,1.9]];
 const FEUER=[-166,.25,3.2];
 const MERKER='aoeAtmosphaere82';
