@@ -1,7 +1,0 @@
-menu loaded
-battle {"sel":4,"trial":0,"max":181,"power":1.135,"win":false,"frames":1026,"hp":-27,"hits":14,"rolls":0,"taken":7}
-battle {"sel":0,"trial":0,"max":201,"power":1.225,"win":false,"frames":951,"hp":-3,"hits":15,"rolls":0,"taken":7}
-battle {"sel":4,"trial":1,"max":181,"power":1.135,"win":false,"frames":2703,"hp":-13,"hits":18,"rolls":13,"taken":7}
-battle {"sel":0,"trial":1,"max":201,"power":1.225,"win":true,"frames":4060,"hp":77,"hits":23,"rolls":27,"taken":5}
-battle {"sel":4,"trial":2,"max":181,"power":1.135,"win":false,"frames":2702,"hp":-13,"hits":18,"rolls":13,"taken":7}
-battle {"sel":0,"trial":2,"max":201,"power":1.225,"win":true,"frames":4019,"hp":81,"hits":23,"rolls":26,"taken":5}
