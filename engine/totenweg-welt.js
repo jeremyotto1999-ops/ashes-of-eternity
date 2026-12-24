@@ -124,6 +124,8 @@ export function totenweg(T,Q){
     setze(art===1?'wall_arch_broken':'wall_arch',x,z,{s:[1.15,1.3,1.6],ton:1});setze('wall_niche',x,z-.5,{s:[1.02,1.5,.5],ton:.8});setze('stairs_low',x,z+.75,{s:[2.1,.35,.7],ry:Math.PI,ton:.85});fest(x,z-.35,2.6,1.5);
     if(art<2){kerzen(x-.55,z+.55,.6);kerzen(x+.42,z+.7,.42);lampen.push([x,.9+y0(x,z),z+.8]);}else{setze('bone_pile',x+.3,z+.9,{s:.7,ton:.65});schutt(x-.8,z+1,1);}}
    laterne(30.6,-3.4,.5);laterne(63.4,3.9,2.9,false,{rz:.22});
+   // Betende: vor der zweiten Station knieten sie, bis sie starben. Hier wartet auch der Kniende Pilger.
+   for(const [x,z,ry] of [[53.1,-3.2,2.9],[56.3,-2.9,3.5]])setze('skeleton',x,z,{ry,s:.9,ton:.7});kerzen(54.2,-3.1,.34);kerzen(55.3,-2.7,.28);kerzen(48.6,3.4,.36);setze('bone_pile',49.3,3.9,{s:.5,ry:2,ton:.65});
    // Abseits: Gruft der Pilger, dahinter der Hang
    mauer(35.9,-18.4,44.1,-18.4,{h:2.1,wild:.35});mauer(36,-18.4,36,-12.8,{h:1.5,blick:'o'});mauer(44,-18.4,44,-12.8,{h:1.5,blick:'w'});
    setze('wall_arch',40,-12.5,{s:[1.75,1.5,1.7],ton:.95});for(const v of [-1.75,1.75])fest(40+v,-12.6,.6,.6);
@@ -204,6 +206,9 @@ export function totenweg(T,Q){
    for(let x=142;x<149;x+=2.04)haus(r()<.3?'zaun2':'zaun',x,11.4,{ry:nah(-.05,.05),s:[1,nah(.75,1),1]});fest(145.1,11.4,8,.3);
    laterne(156.6,-7.2,-.4);laterne(168.4,-4.2,.3);setze('skeleton',136.4,-3.6,{ry:.8,s:.95,ton:.7});sarg('coffin',135,5.4,1.2);haus('wagen',170,5.8,{ry:-.9,s:.95});fest(169.4,6,2.8,2.6);
    haus('zaun',137,4.9,{ry:.1});
+   // Grabfeld ohne Namen: die Steine sind glatt geschlagen, zwei Gruben blieben offen
+   for(const [x,z,a] of [[161.2,5.2,.1],[163.1,4.8,-.15],[165.2,5.4,.2],[160.8,8.3,-.1],[163.4,8.9,.25],[165.6,8.2,-.2],[158.9,6.6,.3]])setze(a>.2?'slab_broken':'block_cracked',x,z,{ry:a,rz:a*.5,rx:-.06,s:[.62,.8+Math.abs(a),.22],ton:.8});
+   setze('coffin_open',162.2,6.7,{ry:1.45,s:.9,ton:.5});fest(162.2,6.7,1.7,1);setze('plank_stack',166.9,7.1,{ry:.9,s:.9,ton:.45});kerzen(164.4,6.2,.3);
   }
 
   // ---- 4 · Abteihof: gefallener Glockenturm, Kreuzgang, Gräber der Brüder ----
@@ -230,6 +235,8 @@ export function totenweg(T,Q){
    // Wachstube
    mauer(199.2,20.2,205,20.2,{h:.8,wild:.4});haus('kiste',204.4,18.4,{ry:.3,s:.85});fest(204.4,18.4,1,1);setze('coffin_open',199.6,17.6,{ry:.2,s:.9,ton:.55});fest(199.6,17.6,1,1.7);laterne(204.6,15,2.4,false);
    schale(190,-3.9,1.05);schale(198.4,-4,1.05);
+   // Joch und Balken des Glockenstuhls liegen dort, wo der Turm aufschlug
+   setze('plank_stack',210.8,2.9,{ry:.7,s:1.35,ton:.4});fest(210.8,2.9,1.7,1.5);schutt(212.3,4.2,1.5);schutt(209.2,4,1);setze('portcullis',213.6,-1.4,{y:.05,rx:-Math.PI/2+.05,ry:2.1,s:[.7,.5,1],ton:.7});
    // Ostseite: Vorplatz der Treppe. Hier sieht man zum ersten Mal hinab.
    setze('pillar',217.6,-4.7,{s:[1.6,1.7,1.6]});setze('pillar',217.6,4.9,{s:[1.6,.8,1.6]});fest(217.6,-4.7,1,1);fest(217.6,4.9,1,1);W.figur?.([214.2,y0(214,-5),-5.4,-.2,1.5],sektor(214));fest(214.2,-5.5,.9,.9);
    mauer(212.8,-24,226,-24,{h:1.8,wild:.4});mauer(213.6,-8.4,218.6,-8.4,{h:1.7,wild:.4});
@@ -287,6 +294,10 @@ export function totenweg(T,Q){
    lampen.push([272.6,1.1,-4.9],[282.2,1.1,-4.9]);
    // Pilger, die es bis hierher geschafft haben
    for(const [x,z,ry] of [[274.6,-3.9,1.5],[280,4.4,1.8],[284.4,-4.4,1.3]])setze('skeleton',x,z,{ry,s:.95,ton:.75});sarg('coffin',276,8.4,1.4);sarg('coffin_open',285,8.3,1.7);
+   // Chorgestühl: zwei Reihen, die sich ansehen. Die Plätze sind leer, die Kerzen nicht.
+   for(const x of [279.4,282.6,285.8]){setze('stone_bench',x,15.4,{s:[1.7,1.15,1.1],ry:nah(-.06,.06),ton:.85});fest(x,15.3,2,.7);setze('stone_bench',x+.4,23.4,{s:[1.7,1.15,1.1],ry:Math.PI+nah(-.06,.06),ton:.85});fest(x+.4,23.4,2,.7);}
+   for(const [x,z] of [[277.6,15.6],[287.6,15.4],[278,23.2],[288.2,23.3]]){setze('railing_stone_post',x,z,{s:[1.6,1.1,1.6],ton:.9});fest(x,z,.6,.6);kerzen(x,z,.5,{y:.96});}
+   setze('slab_broken',283.2,19.3,{s:1.9,ry:.2,ton:.85});lampen.push([278,1.7,16.2]);
    // Ein Rest der Halle: Ilars Raum behält seine Maße
    for(const [x,z,w,d] of [[294,-9.6,18,.48],[310,-9.6,4.7,.48],[302,-7.94,1.58,1.17],[291,-9,.66,.65],[297,-9,.66,.65],[303,-9,.66,.65],[307.7,-9,.66,.65],[312,-9,.66,.65]])K.hindernis({x,z,w,d,margin:.22,chapter692:true});
    setze('pillar',310,-5,{s:[1.6,1.9,1.6]});fest(310,-5,1.05,1.05);setze('pillar_broken',310,5,{s:1.3,ry:.6});fest(310,5,1.05,1.05);

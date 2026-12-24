@@ -277,6 +277,20 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
   5. Speicherabfall je Bild: eigenes Tiefenmaterial je Bauart (`tiefe()` in `friedhof-licht.js`), durchsichtige zweiseitige Flächen in einem Durchgang (`einfach82`).
 - **Messwerte (PC, 844×390):** Start bis Garrans Tor höchstens 163 Zeichenaufrufe, 298k Dreiecke, längstes Bild 20 ms. Kapitel II 106, 267k, 25 ms. Garran 35 ms (einmalig, Speicherbereinigung des Browsers) und Ilar 18 ms. Niedrig: 143, 244k.
 - **Noch offen:** Neben dem Weg bei (−152 | 7) bis 188 Zeichenaufrufe und 314k Dreiecke. Test auf einem echten iPhone. Klänge wurden nur technisch geprüft, nicht angehört.
+## 8f. Neuer Auftrag vom 24.12.: zweites Gebiet und neue Gegner
+
+### Teil 1: Aufbau (V. 0.9.16)
+- Grundlage ist V. 0.9.15. Sie enthielt schon: Gewölbe 3,2 m tiefer mit Treppe hinab und Aufstieg zum Heiligtum, drei kürzere Außengänge, Asche aus dem Leeren wandert ans nächste Aschenfeuer. Gespeichert wird nur an Aschenfeuern, ein Speicherpunkt im Leeren ist damit nicht möglich.
+- Leere Stellen haben jetzt einen Zweck (`engine/totenweg-welt.js`): Betende vor der zweiten Pilgerstation, Grabfeld ohne Namen am Ostrand der Siedlung, Joch und Balken des Glockenstuhls im Abteihof, Chorgestühl im Süden des Heiligtums. Jeder Ort bereitet einen neuen Gegner vor.
+- Geprüft: Jorins Quest ganz, sechs Tore, 18 Fundorte, Speichern und Laden, Hauptweg mit 105 Zeichenaufrufen, 268k Dreiecken, längstes Bild 24 ms.
+
+### Teil 2: Aussehen (V. 0.9.17)
+- Schatten, Tone Mapping, Lichtrand, Nebel, Asche und Glut kommen seit V. 0.9.14 aus denselben Dateien wie im ersten Gebiet. Schatten je Abschnitt gemessen (Bild mit und ohne Schatten verglichen): am Helden 26 bis 50 Prozent dunkler, im ersten Gebiet 29. Nur das Gewölbe war mit 14 zu schwach, es liegt jetzt bei 18, das Mondlicht fällt dort klarer durch die Decke.
+- Boden in Abtei und Heiligtum grau statt violett (`friedhof-oberflaechen.js`), Feuerschalen in Kapitel II weniger rot (`feuer` in `index.html`), Fenster hinter Ilar gedämpft.
+- Hirsche und Fuchs haben jetzt Fell und runde Flächen wie die Wildtiere der Gegner. Keine Farne und Blumen mehr im Gewölbe.
+- `schnitt82`: Läuft der Held hinter die Chorwand (x 281 bis 315, z unter −9,9), sinkt sie vor der Kamera zu einem Mauerrest ab. Vorher verdeckte sie Held und Gegner.
+- Hauptweg: Held Saren höchstens 92 und zweiter Held 94 Zeichenaufrufe, 294k und 280k Dreiecke, längstes Bild 15,7 und 17,5 ms, 0 Fehler.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

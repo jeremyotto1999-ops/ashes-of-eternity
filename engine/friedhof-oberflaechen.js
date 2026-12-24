@@ -95,7 +95,7 @@ export function friedhofOberflaechen(T,{grafik,scene,renderer,groundVisuals,path
   fErdig*=mix(vec3(.58,.60,.55),vec3(1.12,1.06,.96),smoothstep(.15,.85,fG.r));
   fErdig=mix(fErdig,fErdig*vec3(.62,.86,.42),smoothstep(.55,.85,fG.g)*.8);
 ${wege==='zwei'?`  // Kapitel II: Erde wie auf dem Friedhof, grau von Asche, mit wenig Laub
-  float fGrau=dot(fErdig,vec3(.3,.6,.1));fErdig=mix(vec3(fGrau),fErdig,mix(.62,.3,smoothstep(120.,190.,fWelt.x)))*mix(vec3(.80,.84,.90),vec3(.66,.72,.82),smoothstep(120.,190.,fWelt.x));`:''}
+  float fGrau=dot(fErdig,vec3(.3,.6,.1));fErdig=mix(vec3(fGrau),fErdig,mix(.62,.16,smoothstep(120.,190.,fWelt.x)))*mix(vec3(.80,.84,.90),vec3(.70,.75,.74),smoothstep(120.,190.,fWelt.x));`:''}
   diffuseColor.rgb=mix(diffuseColor.rgb,fErdig,fV*(1.-fWeg));
  ${wege?`
   if(fWeg>0.){
