@@ -159,5 +159,14 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
   fillMoon.color.copy(alt.fuell);fillMoon.intensity=fi;hemi.color.copy(alt.oben);hemi.groundColor.copy(alt.unten);hemi.intensity=hi;
   playerFill.intensity=pi;lichter.forEach((l,i)=>{l.intensity=pool[i];});
  }
- return {render,werte:W};
+ // Neues Objekt vor dem ersten Bild so einstellen, wie es später gezeichnet wird. Sonst entsteht sein Shader zweimal.
+ function neu(wurzel,o){
+  if(!o.isMesh)return;let figur=false;for(let q=o;q&&q!==scene;q=q.parent)if(q.isSkinnedMesh||q.isBone){figur=true;break;}
+  const ms=Array.isArray(o.material)?o.material:[o.material];
+  if(figur){for(const m of ms)randAn(m);o.receiveShadow=true;}
+  else if(wurzel.position.x<=-60&&ms[0]&&!ms[0].isMeshBasicMaterial&&!ms[0].isShaderMaterial)o.receiveShadow=true;
+ }
+ // Ladebildschirm: Umgebung und Figuren ohne Wartezeit neu erfassen.
+ function sofort(){figurZeit=werferZeit=-1e9;info.clear();}
+ return {render,neu,sofort,werte:W};
 }

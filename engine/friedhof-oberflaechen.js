@@ -175,17 +175,25 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  const baumGeo=new Set();let zeiger=0,ersetzt=false;
  function pruefen(o){
   if(o.isLight||o.isSprite||o.isPoints||o.position.x>-60)return;
-  o.traverse(n=>{if(!n.isMesh||n.isSkinnedMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m||fertig.has(m))continue;const s=m.name||'';
+  o.traverse(ergaenzenFalls);
+ }
+ function ergaenzenFalls(n){if(!n.isMesh||n.isSkinnedMesh)return;for(const m of Array.isArray(n.material)?n.material:[n.material]){if(!m||fertig.has(m))continue;const s=m.name||'';
    if(s.startsWith('grave_stone')||s==='gravestones_lod0')ergaenzen(m,'stein');
    else if(s.startsWith('Bark_DeadTree')||baumGeo.has(n.geometry))ergaenzen(m,'baum');
-   else if(s==='Leaves'||s==='Grass'||s==='grass_medium_01'||s==='periwinkle_plant')ergaenzen(m,'gras');}});
+   else if(s==='Leaves'||s==='Grass'||s==='grass_medium_01'||s==='periwinkle_plant')ergaenzen(m,'gras');}
  }
+ function baeumeMerken(){for(const {g} of treeVisuals)g.children[0]?.traverse(n=>{if(n.isMesh&&n.geometry.type==='BufferGeometry'&&n.material.map)baumGeo.add(n.geometry);});}
  function tick(ort){
   zeit.value=performance.now()*.001%3600;if(ort.x>W.osten+30)return;
   if(!ersetzt){ersetzt=true;platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}
   if(!maleFertig)grabmale();
-  for(const {g} of treeVisuals)g.children[0]?.traverse(n=>{if(n.isMesh&&n.geometry.type==='BufferGeometry'&&n.material.map)baumGeo.add(n.geometry);});
+  baeumeMerken();
   const k=scene.children;for(let i=0;i<16&&k.length;i++){zeiger=(zeiger+1)%k.length;pruefen(k[zeiger]);}
  }
- return {tick,werte:W};
+ // Neues Objekt vor dem ersten Bild ergänzen, damit sein Shader nur einmal entsteht.
+ let gemerkt=-1e9;
+ function neu(wurzel,o){if(!o.isMesh||wurzel.position.x>-60)return;const jetzt=performance.now();if(jetzt-gemerkt>250){gemerkt=jetzt;baeumeMerken();}ergaenzenFalls(o);}
+ // Ladebildschirm: Ersatzmodelle laden, bevor das Spiel beginnt.
+ async function vorab(){if(!ersetzt){ersetzt=true;await platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}if(!maleFertig)grabmale();}
+ return {tick,neu,vorab,werte:W};
 }
