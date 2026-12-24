@@ -1,0 +1,117 @@
+# Ashes of Eternity: Projektübersicht
+
+Stand: 24.12.2026 · Version v0.82.0 RC „Echoes of Vaelorn“ (Build 8200)
+
+Diese Übersicht beruht auf dem Spielcode und den vorhandenen Dokumenten. Ich habe das Spiel dafür nicht gestartet. Am Spielcode wurde nichts geändert. Zeilenangaben beziehen sich auf `index.html`.
+
+## 1. Kurz gesagt
+
+Ashes of Eternity ist ein düsteres Action-Rollenspiel für den Browser, gedacht vor allem für das iPhone im Querformat. Es läuft mit der 3D-Bibliothek Three.js (Version r160). Fast der ganze Spielcode steckt in einer einzigen Datei: `index.html`.
+
+- **Spielbare Figuren:** Der Gebrochene (Zweihänder) und Saren, der Blutweber (Aderstab)
+- **Kapitel I:** Der vergessene Friedhof
+- **Kapitel II:** Der Weg zur Abtei bis zum Heiligtum
+- **Starten:** `START_WINDOWS.cmd` startet einen kleinen Webserver mit Python 3. Danach öffnet sich `http://127.0.0.1:8760/`. Ein Doppelklick auf `index.html` reicht nicht.
+
+## 2. Aufbau des Ordners
+
+| Ort | Inhalt |
+|---|---|
+| `index.html` | Das Spiel: 22,4 MB, 3.471 Zeilen. Rund 12,6 MB davon sind eingebettete Bilder. |
+| `engine/` | Three.js, Lader für Modelle, Entpacker, Schriftart |
+| `assets/` | Neuere Inhalte: Gegner, Waffen, Tiere, Siegelgestalten, Musik, Kapitel II |
+| `audio61/` | Geräusche und deren Quellenliste |
+| `world583/` | Bäume, Ruinen, Karren und weitere Deko |
+| `quest664/` | Schlüssel, Fragment und Stele für Orens Aufgabe |
+| `relics/` | Ausrüstung und Fundstücke |
+| `environment52/` | Efeu und Ziegel, zurzeit nicht genutzt |
+| `Dokumentation/` | Roadmap, Testberichte, Lore, Übergaben, Prüfwerkzeuge |
+| Hauptordner | Viele einzelne Modelle, Textur-ZIPs und drei alte Spielversionen als ZIP |
+
+Zum Einlesen sind diese Dokumente am besten: `Dokumentation/Projektindex.md`, `Roadmap.md`, `QA.md`, `Lore_Abgleich.md` und `AOE_Uebergabe_8200.md`.
+
+## 3. Aufbau der Welt
+
+Die Welt ist ein langer Weg von West nach Ost. Die Position wird im Code als `x` angegeben.
+
+**Kapitel I (x von etwa −174 bis 14)**
+
+| Bereich | Mitte (x) | Was dort ist |
+|---|--:|---|
+| Start | −166 | Erstes Aschenfeuer |
+| Vorhof | −147 | Weg zur Kapelle |
+| Kapelle | −120 | Kapelle, Stele dahinter |
+| Friedhof | −94 | Gräberfeld |
+| Krypta | −70 | Särge, Nischen, Lysas Fragment |
+| Waldweg | −46 | Verbindung nach Osten |
+| Garrans Vorhof | −6 | Bosskampf und Tor zu Kapitel II |
+
+**Kapitel II (ab x = 14):** Pilgerweg, Aquädukt, Pilgersiedlung, Abteivorhof, Verbotene Gewölbe und Heiligtum.
+
+**Hauptablauf:** Friedhof → Kapelle → Krypta → Garran → offenes Tor → Abtei → Ilar im Heiligtum. Garran gibt kein Siegel. Das erste Seelensiegel gibt es bei Ilar, zusammen mit 680 Asche.
+
+## 4. Wichtigste Systeme
+
+| System | Was es macht | Zeilen |
+|---|---|---|
+| Figuren | Fünf Einträge, davon zwei wählbar | 278 |
+| Grafik | Kamera, Licht, Nebel, Schatten | 280, 1992 |
+| Friedhof bauen | Boden, Gräber, Kapelle, Krypta | 290–300, 697–700, 2308–2435, 2546–2775 |
+| Gegner | Neuere Gegner, Tiere und Gruppen | 302–520, 1790 |
+| Aufgabe „Die letzte Überfahrt“ | Jorin und das Weglicht | ab 524 |
+| Aufgabe „Der letzte Name“ | Oren, Stele, Schlüssel, Krypta, Lysas Fragment | 2569–2584 |
+| Aschenfeuer und Reise | 8 Feuer zum Rasten und Reisen | 702, 1998–2040 |
+| Kollision | Verhindert das Laufen durch Wände | 720–732 |
+| Seelensiegel und Ilar | Gestalten „Die letzte Bastion“ und „Die Rotvesper“ | 866–1380 |
+| Saren | Blutmagie und Rückfluss | 1502–1650 |
+| Klang und Musik | Stimmen, Schritte, Musik je nach Ort | 1656–1781 |
+| Speichern | Ein Speicherplatz je Figur, mit Sicherung, im Browser | 1796–1816 |
+| Modelle laden | Erneuter Versuch bei Ladefehlern | 1833–1838 |
+| Rollenspiel | 7 Werte, Inventar, 8 Ausrüstungsplätze, Schmiede | 2042–2125 |
+| Kampf | Leichte und schwere Angriffe, Ausweichen, Schaden | 2145–2210 |
+| Hauptschleife | Läuft bei jedem Bild | 2256 |
+| Kapitel II | Gebäude, Wege, Gegner | 2791–3110 |
+| Deko-Bereiche | Verteilt Gras, Moos, Bäume und Gegenstände | 3121–3348 |
+
+**Gegner in Kapitel I:** Ruheloser (65 Leben), Aschenhetzer (90), Verfallener Koloss (115) und Garran (408).
+
+**Steuerung:** Touch-Stick und Tasten am Handy. Am PC: WASD zum Laufen, J leichter Angriff, K schwerer Angriff, L Spezialangriff, Umschalt ausweichen, H heilen, E benutzen, I Menü, Esc Pause. Controller wird unterstützt.
+
+## 5. Bekannte Probleme
+
+### Zuerst ansehen
+
+1. **Der Testmodus ist noch eingebaut.** `DEV_MODE` steht auf `true` (Zeile 702). Unentdeckte Reiseziele lassen sich als Vorschau öffnen. Im Spiel gibt es außerdem den Knopf „TEST: AUS/AN“, der die Figur unverwundbar macht. Vor einer Veröffentlichung sollte beides weg.
+2. **Drei Gegnermodelle haben eine eingeschränkte Lizenz.** `enemy-grave-skeleton.glb`, `enemy-ash-hunter.glb` und `enemy-crypt-knight.glb` sind byte-gleich mit dem Paket „Dungeon Characters“ von Tiny Ember Studio. Im Spiel sind sie erlaubt, als einzelne Dateien darf man sie nicht weitergeben. In einem öffentlichen GitHub-Repository kann sie aber jeder herunterladen. Das passt wahrscheinlich nicht zusammen. Dies ist ein Hinweis, keine Rechtsberatung.
+3. **18 Geräusche haben eine ungeklärte Lizenz.** In `audio61/credits.txt` steht dazu „license not verified; private test only“. Betroffen sind zum Beispiel Wind, Feuer, Glocke, Krähen, Flüstern und Schwerter.
+4. **Bei weiteren Modellen fehlt ein Lizenznachweis in der Datei**, zum Beispiel bei `ranger-combat.glb`, mehreren `medieval-*`- und `knight-*`-Modellen und `chapel_gameplay01.glb`.
+5. **Der Windows-Start funktioniert auf diesem PC vermutlich nicht.** Python 3 ist nicht installiert, `START_WINDOWS.cmd` braucht es aber. Die Fehlermeldung verweist außerdem auf die alte Datei `00_START_v0810.md`.
+
+### Technik
+
+6. **`index.html` ist sehr groß.** Bei jeder neuen Version müssen 22 MB neu geladen werden. Neuer Code überschreibt oft alte Funktionen in derselben Datei. Das macht Änderungen fehleranfällig.
+7. **Rund 218 MB wirken ungenutzt.** Diese Dateinamen kommen im Code nicht vor, darunter drei alte Spielversionen und viele Textur-ZIPs. Das ist nur eine Namenssuche. Vor dem Löschen bitte einzeln prüfen.
+8. **Bodennebel und schwebende Asche auf dem Friedhof sind abgeschaltet.** Die Nebelschleife in Zeile 2311 läuft null Mal, die Asche in Zeile 2313 steht hinter `if(false)`. Auch Efeu und Ziegel aus `environment52` werden nicht geladen. Der Pfad im Code passt zudem nicht zum Ordner.
+9. **Besiegte Gegner bleiben nach dem Rasten tot.** Ob das so gewollt ist, solltest du entscheiden.
+10. **Alte Anleitungen sind irreführend.** `README.md` beschreibt noch v0.18.0 mit vier Klassen, `README.txt` nennt v0.69.
+
+### Laut Testbericht noch offen
+
+Diese Punkte stehen in `QA.md` und `Roadmap.md`. Ich habe sie nicht selbst getestet.
+
+11. Test auf einem echten iPhone, Bildrate (Ziel: 60 Bilder pro Sekunde) und Speicherverbrauch
+12. Kompletter normaler Durchlauf mit beiden Figuren
+13. Mehrere Finger gleichzeitig, Controller und Ton nach einem App-Wechsel in Safari
+14. Hörbare Übergänge in den 40 Sekunden langen Musikschleifen
+15. Fußkontakt und Stoff bei schnellen Drehungen
+16. Höchster gemessener Einzelwert: 584.092 Dreiecke in einem Bild. Neue Friedhof-Modelle sollten deshalb sparsam sein.
+
+Die Meilensteine M6 bis M9 warten noch auf Abnahme. Regionen ab REG-003 gibt es nur als Entwurf.
+
+## 6. Zu diesem Ordner
+
+Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.
+
+Die Lore und die internen Dokumente in `Dokumentation/` sollten laut Übergabe nicht öffentlich werden. Dasselbe empfehle ich für diese Datei und für `ASSETS_FRIEDHOF.md`.
+
+Passende Modelle, Texturen und Sounds für den Friedhof stehen in `ASSETS_FRIEDHOF.md`.
