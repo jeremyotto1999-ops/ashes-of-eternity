@@ -1,0 +1,163 @@
+// Friedhof-Licht: ACES, Mondlicht mit kühlem Fülllicht, warme Laternen,
+// weiche Schatten in Spielernähe und ein Lichtrand um Figuren.
+//
+// Wirkt nur westlich von WERTE.osten (Start, Vorhof, Kapelle von außen, Gräberfeld).
+// Alle Werte werden direkt vor dem Bild gesetzt und danach zurückgenommen. Das übrige
+// Spiel sieht deshalb immer seine eigenen Lichtwerte.
+// Mit ?licht=alt in der Adresse zeigt das Spiel das bisherige Licht.
+
+export const WERTE={
+ voll:-87,osten:-81,            // volles Licht bis x=voll, ab x=osten wieder wie bisher
+ belichtung:1.12,
+ himmel:0x161f2e,nebel:.027,
+ mond:0x8fb4f6,mondStaerke:5.2,mondRichtung:[-8,10,-2],
+ fuell:0x6688c4,fuellStaerke:1.25,
+ umgebungOben:0x8ea6d2,umgebungUnten:0x34363d,umgebungStaerke:.95,
+ spielerLicht:.62,
+ laterne:0xff9a45,laterneStaerke:17,laterneWeite:8.5,flammen:1.6,
+ rand:0xa9c8ff,randStaerke:.9,
+ schattenRadius:13,schattenKarte:1024,schattenDreiecke:90000,schattenObjekte:36
+};
+// Vorhandene Laternen ohne eigenes Licht. Die Lichter laufen über den Vorrat von drei
+// Punktlichtern im Spiel, es kommt also kein zusätzliches Licht in die Shader.
+const LATERNEN=[[-103,2.95,-3.6],[-103,2.95,3.6],[-91,2.95,-3.6],[-91,2.95,3.6],[-84,2.95,-3.6],[-84,2.95,3.6],
+ [-123.8,.75,-3.1],[-116.2,.75,-3.1],[-168,.6,5.6],[-137.4,.6,11.8]];
+const GLIMMEN=[[-144,.45,7],[-151,.4,-6.8],[-103,.55,-5],[-91,.55,5]];
+
+const ACES_MIT_ANTEIL=`
+vec3 CustomToneMapping(vec3 color){
+ // toneMappingExposure trägt hier den Anteil: 0 = Bild wie bisher, 1 = ACES.
+ if(toneMappingExposure<=0.)return color;
+ const mat3 ein=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777);
+ const mat3 aus=mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602);
+ vec3 a=saturate(aus*RRTAndODTFit(ein*(color*BELICHTUNG)));
+ return mix(saturate(color),a,toneMappingExposure);
+}`;
+
+// Muss laufen, bevor das erste Material übersetzt wird.
+function shaderAnpassen(T){
+ const S=T.ShaderChunk,alt='vec3 CustomToneMapping( vec3 color ) { return color; }',kopf='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {',punkt='vec2 cubeToUV(';
+ if(![S.tonemapping_pars_fragment.includes(alt),S.shadowmap_pars_fragment.includes(kopf),S.shadowmap_pars_fragment.includes(punkt)].every(Boolean))throw Error('Three.js-Shader passen nicht zum Friedhof-Licht');
+ S.tonemapping_pars_fragment=S.tonemapping_pars_fragment.replace(alt,()=>ACES_MIT_ANTEIL.replace('BELICHTUNG',(WERTE.belichtung/.6).toFixed(4)));
+ // shadowRadius trägt die Schattenstärke (PCFSoft nutzt den Radius nicht). Zum Rand hin laufen die Schatten aus.
+ S.shadowmap_pars_fragment=S.shadowmap_pars_fragment.replace(kopf,()=>kopf.replace('getShadow','schattenRoh'))
+  .replace(punkt,()=>`float getShadow(sampler2D karte,vec2 groesse,float bias,float staerke,vec4 ort){
+  if(staerke<=0.)return 1.;
+  vec2 q=abs(ort.xy/ort.w-.5)*2.;float nah=staerke*(1.-smoothstep(.78,.98,length(q)));
+  return nah<=0.?1.:mix(1.,schattenRoh(karte,groesse,bias,1.,ort),nah);
+ }
+ `+punkt);
+}
+
+export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill}){
+ shaderAnpassen(T);
+ renderer.toneMapping=T.CustomToneMapping;renderer.toneMappingExposure=0;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ renderer.info.autoReset=false; // Sonst fehlen die Schatten in der DC-Anzeige.
+ const W=WERTE,R=W.schattenRadius,hemi=scene.children.find(o=>o.isHemisphereLight),sch=sun.shadow;
+ sun.castShadow=true;sch.radius=0;sch.mapSize.set(W.schattenKarte,W.schattenKarte);sch.bias=-.0006;sch.normalBias=.035;
+ Object.assign(sch.camera,{left:-R,right:R,top:R,bottom:-R,near:1,far:46});sch.camera.updateProjectionMatrix();
+
+ const f=n=>new T.Color(n),farbe={himmel:f(W.himmel),mond:f(W.mond),fuell:f(W.fuell),oben:f(W.umgebungOben),unten:f(W.umgebungUnten),laterne:f(W.laterne)};
+ const mondDir=new T.Vector3(...W.mondRichtung).normalize(),basis=new T.Matrix4().lookAt(mondDir,new T.Vector3(),new T.Vector3(0,1,0)),basisInv=basis.clone().invert();
+ const rand={farbe:{value:f(W.rand)},staerke:{value:0},richtung:{value:new T.Vector3()}};
+
+ const laternen=LATERNEN.map(([x,y,z])=>{const l=new T.PointLight(W.laterne,0,W.laterneWeite,2);l.position.set(x,y,z);scene.add(l);return l;});
+ const cv=document.createElement('canvas');cv.width=cv.height=64;const c2=cv.getContext('2d'),g=c2.createRadialGradient(32,32,0,32,32,32);
+ g.addColorStop(0,'rgba(255,214,150,1)');g.addColorStop(.16,'rgba(255,164,78,.6)');g.addColorStop(.5,'rgba(230,104,34,.14)');g.addColorStop(1,'rgba(190,70,20,0)');c2.fillStyle=g;c2.fillRect(0,0,64,64);
+ const karte=new T.CanvasTexture(cv);karte.colorSpace=T.SRGBColorSpace;
+ const orte=[...LATERNEN,...GLIMMEN],pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(orte.map(([x,y,z])=>[x,y>2?2.52:y-.2,z]).flat(),3));
+ const schein=new T.Points(pg,new T.PointsMaterial({map:karte,size:1.25,transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false}));schein.visible=false;scene.add(schein);
+
+ // ---- Figuren: Lichtrand auf den vorhandenen Materialien ----
+ const fertig=new WeakSet();
+ function randAn(m){
+  if(!m||fertig.has(m)||!m.isMeshStandardMaterial)return;fertig.add(m);
+  const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
+  m.onBeforeCompile=function(s,r){vor.call(this,s,r);
+   s.uniforms.randFarbe82=rand.farbe;s.uniforms.randStaerke82=rand.staerke;s.uniforms.randRichtung82=rand.richtung;
+   s.fragmentShader='uniform vec3 randFarbe82;uniform float randStaerke82;uniform vec3 randRichtung82;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   if(randStaerke82>0.){
+    float r82=1.-saturate(dot(normalize(vViewPosition),nonPerturbedNormal));
+    outgoingLight+=randFarbe82*(randStaerke82*r82*r82*r82*(.22+.78*smoothstep(-.25,.75,dot(nonPerturbedNormal,randRichtung82))));
+   }
+   #include <opaque_fragment>`);};
+  m.customProgramCacheKey=function(){return key.call(this)+'-rand82';};m.needsUpdate=true;
+ }
+ let figurMeshes=[],figurZeit=-1e9;
+ function figurenPruefen(liste,ort,jetzt){
+  if(jetzt-figurZeit<250)return;figurZeit=jetzt;
+  for(const o of figurMeshes)o.castShadow=false;figurMeshes=[];
+  for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R+1;
+   g.traverseVisible(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])randAn(m);
+    o.receiveShadow=true;if(nah&&!o.material.transparent){o.castShadow=true;figurMeshes.push(o);}});}
+ }
+
+ // ---- Umgebung: wenige Objekte je Bild prüfen, nur nahe Objekte werfen Schatten ----
+ const info=new Map(),box=new T.Box3(),mass=new T.Vector3();let zeiger=0,werfer=[],werferZeit=-1e9;
+ function erfassen(o,figuren){
+  if(o.isLight||o.isSprite||o.isPoints||figuren.has(o)||o.position.x>-60)return;
+  const meshes=[];let tri=0,figur=false;
+  o.traverse(n=>{if(n.isSkinnedMesh)figur=true;if(!n.isMesh||!n.geometry?.attributes.position)return;
+   const m=Array.isArray(n.material)?n.material[0]:n.material;if(!m||m.isMeshBasicMaterial||m.isShaderMaterial)return;
+   n.receiveShadow=true;if(!n.visible||m.transparent&&m.opacity<.2)return;
+   meshes.push(n);tri+=(n.geometry.index?.count??n.geometry.attributes.position.count)/3*(n.isInstancedMesh?n.count:1);});
+  if(figur||!meshes.length){info.delete(o);return;}
+  box.setFromObject(o);if(box.isEmpty()){info.delete(o);return;}box.getSize(mass);
+  // Flache oder sehr große Teile und dichte Kleinteile lohnen keinen Schatten.
+  if(box.max.y<.4||Math.max(mass.x,mass.z)>13||mass.y<.95&&tri>4000||tri>32000||meshes.length>14){info.delete(o);return;}
+  info.set(o,{meshes,tri,x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z});
+ }
+ function umgebungPruefen(ort,jetzt,figuren){
+  const k=scene.children;for(let i=0;i<(info.size?14:k.length)&&k.length;i++){zeiger=(zeiger+1)%k.length;erfassen(k[zeiger],figuren);}
+  if(jetzt-werferZeit<200)return;werferZeit=jetzt;
+  const nah=[];for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
+   const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible)nah.push([d,q]);}
+  nah.sort((a,b)=>a[0]-b[0]);const neu=[];let tri=0,n=0;
+  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke||n+q.meshes.length>W.schattenObjekte)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
+  for(const m of werfer)m.castShadow=false;for(const m of neu)m.castShadow=true;werfer=neu;
+ }
+ function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}
+
+ const mitte=new T.Vector3(),sonneOrt=new T.Vector3(),alt={bg:f(0),nebel:f(0),sonne:f(0),fuell:f(0),oben:f(0),unten:f(0)},pool=[];
+ let drinnen=0,zuletzt=0,aktiv=false;
+ const misch=(a,b,w)=>a+(b-a)*w;
+ function zeichnen(){renderer.info.reset();renderer.render(scene,camera);}
+
+ // lichter: der Vorrat an Punktlichtern im Spiel; figuren: Wurzeln aller Figuren
+ function render(ort,innen,lichter,figuren){
+  const jetzt=performance.now(),dt=Math.min(.1,(jetzt-zuletzt)/1000);zuletzt=jetzt;
+  drinnen=Math.max(0,Math.min(1,drinnen+(innen?dt:-dt)*2.5));
+  const w=(1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten))*(1-drinnen);
+  for(const l of laternen){const d=Math.hypot(l.position.x-ort.x,l.position.z-ort.z);l.intensity=w*W.laterneStaerke*(1-T.MathUtils.smoothstep(d,7,12))*(1+.06*Math.sin(jetzt*.007+l.position.x*3));}
+  if(w<=0){if(aktiv){aktiv=false;schattenAus();schein.visible=false;rand.staerke.value=0;sch.radius=0;renderer.toneMappingExposure=0;}zeichnen();return;}
+  aktiv=true;
+  const roots=new Set(figuren);figurenPruefen(roots,ort,jetzt);umgebungPruefen(ort,jetzt,roots);
+
+  // Bisherige Werte merken
+  const si=sun.intensity,fi=fillMoon.intensity,hi=hemi.intensity,pi=playerFill.intensity,dichte=scene.fog.density;
+  alt.bg.copy(scene.background);alt.nebel.copy(scene.fog.color);alt.sonne.copy(sun.color);alt.fuell.copy(fillMoon.color);alt.oben.copy(hemi.color);alt.unten.copy(hemi.groundColor);sonneOrt.copy(sun.position);
+  // Friedhof-Werte einmischen
+  scene.background.lerp(farbe.himmel,w);scene.fog.color.copy(scene.background);scene.fog.density=misch(dichte,W.nebel,w);
+  sun.color.lerp(farbe.mond,w);sun.intensity=misch(si,W.mondStaerke,w);
+  fillMoon.color.lerp(farbe.fuell,w);fillMoon.intensity=misch(fi,W.fuellStaerke,w);
+  hemi.color.lerp(farbe.oben,w);hemi.groundColor.lerp(farbe.unten,w);hemi.intensity=misch(hi,W.umgebungStaerke,w);
+  playerFill.intensity=pi*misch(1,W.spielerLicht,w);
+  pool.length=0;for(const l of lichter){pool.push(l.intensity);if(!laternen.some(q=>q.position.equals(l.position)))l.intensity*=misch(1,W.flammen,w);}
+  renderer.toneMappingExposure=w;schein.visible=true;schein.material.opacity=w*(.8+.08*Math.sin(jetzt*.008));
+  // Schattenmitte rastet auf ganze Bildpunkte der Karte ein, damit Kanten beim Laufen nicht flimmern.
+  const px=2*R/W.schattenKarte;mitte.set(ort.x,0,ort.z+.5).applyMatrix4(basisInv);mitte.x=Math.round(mitte.x/px)*px;mitte.y=Math.round(mitte.y/px)*px;mitte.applyMatrix4(basis);
+  sun.target.position.copy(mitte);sun.target.updateMatrixWorld();
+  sun.position.copy(sonneOrt).normalize().lerp(mondDir,w).normalize().multiplyScalar(24).add(mitte);
+  sch.radius=w;renderer.shadowMap.needsUpdate=true;
+  rand.staerke.value=w*W.randStaerke;rand.richtung.value.copy(mondDir).transformDirection(camera.matrixWorldInverse);
+
+  zeichnen();
+
+  scene.background.copy(alt.bg);scene.fog.color.copy(alt.nebel);scene.fog.density=dichte;
+  sun.color.copy(alt.sonne);sun.intensity=si;sun.position.copy(sonneOrt);sun.target.position.set(0,0,0);sun.target.updateMatrixWorld();
+  fillMoon.color.copy(alt.fuell);fillMoon.intensity=fi;hemi.color.copy(alt.oben);hemi.groundColor.copy(alt.unten);hemi.intensity=hi;
+  playerFill.intensity=pi;lichter.forEach((l,i)=>{l.intensity=pool[i];});
+ }
+ return {render,werte:W};
+}
