@@ -291,6 +291,15 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - `schnitt82`: Läuft der Held hinter die Chorwand (x 281 bis 315, z unter −9,9), sinkt sie vor der Kamera zu einem Mauerrest ab. Vorher verdeckte sie Held und Gegner.
 - Hauptweg: Held Saren höchstens 92 und zweiter Held 94 Zeichenaufrufe, 294k und 280k Dreiecke, längstes Bild 15,7 und 17,5 ms, 0 Fehler.
 
+### Teil 3: Sechs neue Gegner (V. 0.9.18)
+- Dateien: `engine/totenweg-gegner.js` (Werte `ART`, Plätze `ORTE`, Verhalten, Ansagen am Boden, Segen, Geläut, Griff), `engine/totenweg-gegner-plan.js` (57 Bewegungen), `engine/totenweg-bewegung.js` (rechnet sie beim Laden aus), `assets/gegner/*.glb`, `audio61/neu82_*.mp3`. `?gegner=alt` lässt sie weg.
+- **`ORTE` nie umordnen, nur hinten anhängen.** Der Platz in der Liste ist der Platz im Spielstand (43 bis 60).
+- Leben / Asche: Pilger 82 / 62, Ertrunkener 118 / 80, Namenloser 44 / 32, Glockenträger 236 / 165, Gruftkriecher 58 / 56, Chorsänger 96 / 95.
+- Jeder tritt zuerst allein auf, die Namenlosen als kleine Gruppe. Gemischt wird im Heiligtum: Chorsänger, Glockenträger, Pilger. Diese Gruppe regt sich erst, wenn der erste Chorsänger tot ist (`nach`). Mehr als fünf greifen nie gleichzeitig an.
+- Vorladen: Was in den nächsten 60 Metern steht, wird im Hintergrund geholt (`voraus`). Die Bewegungen werden dabei in kleinen Stücken gerechnet. `sichtMuster82` bereitet die durchsichtigen Fassungen der Dächer und Wände schon im Ladebildschirm vor, dazu gefundene Waffen ohne Bildkoordinaten.
+- Gemessen auf dem PC, ganzer Weg durch das zweite Gebiet: höchstens 97 Zeichenaufrufe, 293k Dreiecke, längstes Bild 17 ms. Schlusskampf mit vier aktiven Gegnern, die nicht sterben: 87 Zeichenaufrufe, 304k Dreiecke, längstes Bild 32 ms.
+- Geprüft mit beiden Helden: jede Art besiegt, Zerfall, Blutzeichen, Griff, Heldentod, alte Spielstände mit 43 Einträgen, Jorins Quest. Die Klänge sind nur nach Länge und Pegel geprüft, nicht angehört.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

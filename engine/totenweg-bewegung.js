@@ -11,7 +11,8 @@ export function rigLesen(T,wurzel){
  const B=new Map(),P=new Map(),E=new Map(),reihe=[];wurzel.traverse(o=>{if(!o.isBone)return;const e=o.parent?.isBone?o.parent.name:null,p=o.position.clone();if(e)p.add(P.get(e));P.set(o.name,p);E.set(o.name,e);B.set(o.name,o);reihe.push(o.name);});
  return {B,P,E,reihe,l:n=>P.get(n)};
 }
-export function bewegungen(T,rig,plan){
+// takt: gibt zwischendurch Zeit frei, damit das Rechnen im Spiel kein Bild aufhält
+export async function bewegungen(T,rig,plan,takt=()=>{}){
  const V=T.Vector3,Q=T.Quaternion,{P,E,reihe}=rig,R=n=>P.get(n),v=a=>new V(a[0],a[1],a[2]),eu=new T.Euler();
  const dreh=(a,f=1,o='YXZ')=>new Q().setFromEuler(eu.set(a[0]*G*f,a[1]*G*f,a[2]*G*f,o));
  const mb=new T.Matrix4(),basis=(d,p)=>{const x=d.clone().normalize(),y=p.clone().addScaledVector(x,-p.dot(x));if(y.lengthSq()<1e-8)y.set(x.y,-x.x,.01).addScaledVector(x,-(x.y*x.x-x.x*x.y+.01*x.z));y.normalize();return new Q().setFromRotationMatrix(mb.makeBasis(x,y,new V().crossVectors(x,y)));};
@@ -54,25 +55,26 @@ export function bewegungen(T,rig,plan){
    return z;};
  }
  const anhang=plan.anhang||[];
- function schwingen(folge,rund){ // folge: Array gelöster Haltungen; ergänzt nachschwingende Gelenke
+ async function schwingen(folge,rund){ // folge: Array gelöster Haltungen; ergänzt nachschwingende Gelenke
   if(!anhang.length)return;const dt=1/BILDER,zust=anhang.map(a=>({t:null,w:new V()}));const qd=new Q(),ziel=new V(),d0=new V(),acht=new V();
   const schritt=f=>anhang.forEach((a,i)=>{const z=zust[i],e=E.get(a.n),qe=f.q.get(e);if(!f.basis)f.basis=new Map();if(!f.basis.has(a.n))f.basis.set(a.n,f.q.get(a.n));f.p.set(a.n,R(a.n).clone().sub(R(e)).applyQuaternion(qe).add(f.p.get(e)));const o=f.p.get(a.n),L=a.l||.35;d0.set(...(a.d||[0,-1,0])).normalize();ziel.copy(d0).applyQuaternion(qe);const steif=a.steif??.25,last=a.last??1;
    // Ruherichtung: Mischung aus Mitbewegung und Schwerkraft
    ziel.multiplyScalar(steif).add(acht.set(0,-(1-steif)*last,0)).normalize();if(a.bein){let m=-9;for(const s of ['l','r']){const w=f.p.get('calf_'+s).clone().sub(f.p.get('thigh_'+s)).normalize().applyQuaternion(f.q.get('pelvis').clone().invert());m=Math.max(m,a.bein*Math.atan2(w.z,-w.y));}const w=ziel.clone().applyQuaternion(f.q.get('pelvis').clone().invert());let g=a.bein*Math.atan2(w.z,-w.y);const mind=m*(a.anteil||.72);if(g<mind){ziel.set(w.x*.3,-Math.cos(mind),a.bein*Math.sin(mind)).normalize().applyQuaternion(f.q.get('pelvis'));}}
    if(!z.t){z.t=o.clone().addScaledVector(ziel,L);z.w.set(0,0,0);}
    for(let k=0;k<4;k++){const h=dt/4,x=z.t.clone().sub(o).normalize();acht.copy(ziel).sub(x).multiplyScalar((a.kraft||60)*L);z.w.addScaledVector(acht,h).multiplyScalar(Math.exp(-(a.brems||5)*h));z.t.addScaledVector(z.w,h);const r=z.t.clone().sub(o),l=r.length();r.multiplyScalar(1/l);z.w.addScaledVector(r,-z.w.dot(r));z.t.copy(o).addScaledVector(r,L);}
+   if(a.lang){const m=(.04-o.y)/a.lang,x=z.t.clone().sub(o).normalize();if(o.y>-.05&&x.y<m){const w=Math.sqrt(Math.max(0,1-Math.min(.99,Math.abs(m))**2)),h=Math.hypot(x.x,x.z);if(h>.02){x.x*=w/h;x.z*=w/h;}else{x.x=0;x.z=-w;}x.y=Math.max(-.99,m);z.t.copy(o).addScaledVector(x.normalize(),L);if(z.w.y<0)z.w.y=0;}} // liegt am Boden auf
    const x=z.t.clone().sub(o).normalize(),r=d0.clone().applyQuaternion(qe);qd.setFromUnitVectors(r,x);f.q.set(a.n,qd.clone().multiply(qe));
    for(const n of reihe)if(E.get(n)===a.n&&!anhang.some(b=>b.n===n)){f.q.set(n,f.q.get(a.n).clone());f.p.set(n,R(n).clone().sub(R(a.n)).applyQuaternion(f.q.get(a.n)).add(f.p.get(a.n)));}
   });
-  for(let i=0;i<16;i++)schritt(folge[0]);if(rund)for(let r=0;r<2;r++)for(const f of folge)schritt(f);for(const f of folge)schritt(f);
+  for(let i=0;i<16;i++)schritt(folge[0]);for(let r=rund?0:2;r<3;r++)for(const f of folge){schritt(f);await takt();}
  }
  const clips=[];
  for(const [name,c] of Object.entries(plan.clips)){
   const n=Math.max(2,Math.round(c.d*BILDER)+1),bahn=c.keys?verlauf(c.keys,c.d,c.rund):null,folge=[],zeiten=new Float32Array(n);
-  for(let i=0;i<n;i++){const t=zeiten[i]=c.d*i/(n-1);let z=bahn?bahn(c.rund&&i===n-1?0:t):{...grund};if(c.plus)z=c.plus(c.rund&&i===n-1?0:t,{...z},c.d)||z;folge.push(loese(z));}
-  schwingen(folge,c.rund);
+  for(let i=0;i<n;i++){const t=zeiten[i]=c.d*i/(n-1);let z=bahn?bahn(c.rund&&i===n-1?0:t):{...grund};if(c.plus)z=c.plus(c.rund&&i===n-1?0:t,{...z},c.d)||z;folge.push(loese(z));await takt();}
+  await schwingen(folge,c.rund);
   if(c.rund){const a=folge[0],e=folge[n-1];for(const x of anhang)e.q.set(x.n,a.q.get(x.n).clone());}
-  const spuren=[],inv=new Q();for(const b of reihe){const w=new Float32Array(n*4),e=E.get(b);let vor=null;for(let i=0;i<n;i++){const q=folge[i].q.get(b).clone();if(e)q.premultiply(inv.copy(folge[i].q.get(e)).invert());q.normalize();if(vor&&vor.dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);vor=q;q.toArray(w,i*4);}spuren.push(new T.QuaternionKeyframeTrack(b+'.quaternion',zeiten,w));}
+  const spuren=[],inv=new Q();for(const b of reihe){const w=new Float32Array(n*4),e=E.get(b);let vor=null;for(let i=0;i<n;i++){const q=folge[i].q.get(b).clone();if(e)q.premultiply(inv.copy(folge[i].q.get(e)).invert());q.normalize();if(vor&&vor.dot(q)<0)q.set(-q.x,-q.y,-q.z,-q.w);vor=q;q.toArray(w,i*4);}spuren.push(new T.QuaternionKeyframeTrack(b+'.quaternion',zeiten,w));await takt();}
   const w=new Float32Array(n*3);folge.forEach((f,i)=>f.p.get('pelvis').toArray(w,i*3));spuren.push(new T.VectorKeyframeTrack('pelvis.position',zeiten,w));
   const k=new T.AnimationClip(name,c.d,spuren);k.userData={rund:!!c.rund,...(c.daten||{})};clips.push(k);
  }
