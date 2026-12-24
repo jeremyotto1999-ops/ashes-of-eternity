@@ -7,6 +7,7 @@
 // Mit ?licht=alt in der Adresse zeigt das Spiel das bisherige Licht.
 
 import {FLAMMEN} from './totenwacht-welt.js';
+import {stimmungsGeber} from './totenweg-stimmung.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
 export const WERTE={
@@ -19,7 +20,7 @@ export const WERTE={
  spielerLicht:.62,
  laterne:0xff9a45,laterneStaerke:17,laterneWeite:8.5,flammen:1.6,
  rand:0xa9c8ff,randStaerke:.6,
- schattenRadius:13,schattenKarte:1024,schattenDreiecke:90000,schattenObjekte:36
+ schattenRadius:13,schattenKarte:1024,schattenDreiecke:60000,schattenObjekte:30
 };
 // Vorhandene Laternen ohne eigenes Licht. Die Lichter laufen über den Vorrat von drei
 // Punktlichtern im Spiel, es kommt also kein zusätzliches Licht in die Shader.
@@ -52,10 +53,11 @@ function shaderAnpassen(T){
  `+punkt);
 }
 
-const GRENZE=BISHER?-60:14,imGebiet=o=>o.position.x<=GRENZE&&!o.userData.kapitel2;
+let weiter=false;const GRENZE=BISHER?-60:14,imGebiet=o=>weiter||o.position.x<=GRENZE&&!o.userData.kapitel2;
 
-export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill}){
- shaderAnpassen(T);
+export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,kapitel2=false}){
+ shaderAnpassen(T);weiter=kapitel2;   // Kapitel II bekommt dasselbe Licht, nur mit eigener Stimmung je Abschnitt
+ const stimmung=stimmungsGeber(T);
  renderer.toneMapping=T.CustomToneMapping;renderer.toneMappingExposure=0;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.info.autoReset=false; // Sonst fehlen die Schatten in der DC-Anzeige.
@@ -77,7 +79,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
  // ---- Figuren: Lichtrand auf den vorhandenen Materialien ----
  const fertig=new WeakSet();
  function randAn(m){
-  if(!m||fertig.has(m)||!m.isMeshStandardMaterial||m.userData.fremd)return;fertig.add(m);
+  if(!m||fertig.has(m)||!m.isMeshStandardMaterial||m.userData.fremd||m.userData.sicht82)return;fertig.add(m);
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
   m.onBeforeCompile=function(s,r){vor.call(this,s,r);
    s.uniforms.randFarbe82=rand.farbe;s.uniforms.randStaerke82=rand.staerke;s.uniforms.randRichtung82=rand.richtung;
@@ -89,13 +91,20 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
    #include <opaque_fragment>`);};
   m.customProgramCacheKey=function(){return key.call(this)+'-rand82';};m.needsUpdate=true;
  }
+ // Eigenes Tiefenmaterial je Bauart. Ein gemeinsames müsste Three.js in jedem Bild mehrfach umstellen, das kostet Zeit und Speicher.
+ const tiefen=new Map();
+ function tiefe(o){
+  const m=Array.isArray(o.material)?o.material[0]:o.material,g=o.geometry.attributes;if(m.alphaTest>0||m.alphaMap)return undefined; // hier legt Three.js selbst Kopien an
+  const k=(o.isSkinnedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.instanceColor?4:0)|(m.map?8:0)|m.side<<4|(g.uv1?64:0)|(g.uv2?128:0)|(g.uv3?256:0)|(o.geometry.morphAttributes.position?512:0);
+  if(!tiefen.has(k))tiefen.set(k,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));return tiefen.get(k);
+ }
  let figurMeshes=[],figurZeit=-1e9;
  function figurenPruefen(liste,ort,jetzt){
   if(jetzt-figurZeit<250)return;figurZeit=jetzt;
   for(const o of figurMeshes)o.castShadow=false;figurMeshes=[];
-  for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R+1;
+  for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R*.86; // dahinter sind die Schatten schon ausgeblendet
    g.traverseVisible(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])randAn(m);
-    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent){o.castShadow=true;figurMeshes.push(o);}});}
+    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent){o.castShadow=true;o.customDepthMaterial=tiefe(o);figurMeshes.push(o);}});}
  }
 
  // ---- Umgebung: wenige Objekte je Bild prüfen, nur nahe Objekte werfen Schatten ----
@@ -110,22 +119,30 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
   if(figur||!meshes.length){info.delete(o);return;}
   box.setFromObject(o);if(box.isEmpty()){info.delete(o);return;}box.getSize(mass);
   // Flache oder sehr große Teile und dichte Kleinteile lohnen keinen Schatten.
-  if(box.max.y<.4||Math.max(mass.x,mass.z)>13||mass.y<.95&&tri>4000||tri>32000||meshes.length>14){info.delete(o);return;}
+  if(o.name==='Kahle Bäume'){if(tri<40000)info.set(o,{meshes,tri,x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z});return;}
+  if(mass.y<.4||box.max.y<.4&&!kapitelTeil.has(o)||Math.max(mass.x,mass.z)>(kapitelTeil.has(o)?18.5:13)||mass.y<.95&&tri>4000||tri>32000||meshes.length>14){info.delete(o);return;}
   info.set(o,{meshes,tri,x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z});
  }
+ // Kapitel II hängt in Abschnitten unter einer Wurzel: deren Teile einzeln betrachten
+ let kapitelTeil=new Set(),kinderListe=[],kinderZeit=-1e9;
+ function kinder(jetzt){if(!weiter)return scene.children;if(jetzt-kinderZeit>700){kinderZeit=jetzt;kapitelTeil=new Set();kinderListe=scene.children.filter(o=>!o.userData.kapitel2);for(const o of scene.children)if(o.userData.kapitel2&&o.visible)for(const g of o.children)if(g.visible)for(const t of g.children){kapitelTeil.add(t);kinderListe.push(t);}}return kinderListe;}
  function umgebungPruefen(ort,jetzt,figuren){
-  const k=scene.children;for(let i=0;i<(info.size?14:k.length)&&k.length;i++){zeiger=(zeiger+1)%k.length;erfassen(k[zeiger],figuren);}
+  const k=kinder(jetzt);for(let i=0;i<(info.size?14:k.length)&&k.length;i++){zeiger=(zeiger+1)%k.length;erfassen(k[zeiger],figuren);}
   if(jetzt-werferZeit<200)return;werferZeit=jetzt;
-  const nah=[];for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
+  const nah=[];if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
    const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible)nah.push([d,q]);}
   nah.sort((a,b)=>a[0]-b[0]);const neu=[];let tri=0,n=0;
   for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke||n+q.meshes.length>W.schattenObjekte)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
-  for(const m of werfer)m.castShadow=false;for(const m of neu)m.castShadow=true;werfer=neu;
+  for(const m of werfer)m.castShadow=false;for(const m of neu){m.castShadow=true;m.customDepthMaterial=tiefe(m);}werfer=neu;
  }
  function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}
 
+ const fest={himmel:farbe.himmel,mond:farbe.mond,fuell:farbe.fuell,oben:farbe.oben,unten:farbe.unten,nebel:W.nebel,mondStaerke:W.mondStaerke,fuellStaerke:W.fuellStaerke,umgebung:W.umgebungStaerke,spieler:W.spielerLicht,flammen:W.flammen};
  const mitte=new T.Vector3(),sonneOrt=new T.Vector3(),alt={bg:f(0),nebel:f(0),sonne:f(0),fuell:f(0),oben:f(0),unten:f(0)},pool=[];
- let drinnen=0,zuletzt=0,aktiv=false;
+ let drinnen=0,zuletzt=0,aktiv=false,warten=0;
+ // Grafikstufe (engine/grafik.js)
+ function stufe(s){W.schattenDreiecke=s.dreiecke;W.schattenObjekte=s.objekte;W.umgebungSchatten=s.umgebung;W.schattenJedes=s.jedes;warten=0;werferZeit=-1e9;
+  if(s.karte!==W.schattenKarte){W.schattenKarte=s.karte;sch.mapSize.set(s.karte,s.karte);sch.map?.dispose();sch.map=null;}}
  const misch=(a,b,w)=>a+(b-a)*w;
  function zeichnen(){renderer.info.reset();renderer.render(scene,camera);}
 
@@ -133,7 +150,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
  function render(ort,innen,lichter,figuren){
   const jetzt=performance.now(),dt=Math.min(.1,(jetzt-zuletzt)/1000);zuletzt=jetzt;
   drinnen=Math.max(0,Math.min(1,drinnen+(innen?dt:-dt)*2.5));
-  const w=(1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten))*(1-(BISHER?1:.3)*drinnen);
+  const w=(weiter?1:1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten))*(1-(BISHER?1:.3)*drinnen),q=weiter&&ort.x>W.voll?stimmung(ort.x):null,Z=q||fest;
   for(const l of laternen){const d=Math.hypot(l.position.x-ort.x,l.position.z-ort.z);l.intensity=w*W.laterneStaerke*(1-T.MathUtils.smoothstep(d,7,12))*(1+.06*Math.sin(jetzt*.007+l.position.x*3));}
   if(w<=0){if(aktiv){aktiv=false;schattenAus();schein.visible=false;rand.staerke.value=0;sch.radius=0;renderer.toneMappingExposure=0;}zeichnen();return;}
   aktiv=true;
@@ -143,18 +160,18 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
   const si=sun.intensity,fi=fillMoon.intensity,hi=hemi.intensity,pi=playerFill.intensity,dichte=scene.fog.density;
   alt.bg.copy(scene.background);alt.nebel.copy(scene.fog.color);alt.sonne.copy(sun.color);alt.fuell.copy(fillMoon.color);alt.oben.copy(hemi.color);alt.unten.copy(hemi.groundColor);sonneOrt.copy(sun.position);
   // Friedhof-Werte einmischen
-  scene.background.lerp(farbe.himmel,w);scene.fog.color.copy(scene.background);scene.fog.density=misch(dichte,W.nebel,w);
-  sun.color.lerp(farbe.mond,w);sun.intensity=misch(si,W.mondStaerke,w);
-  fillMoon.color.lerp(farbe.fuell,w);fillMoon.intensity=misch(fi,W.fuellStaerke,w);
-  hemi.color.lerp(farbe.oben,w);hemi.groundColor.lerp(farbe.unten,w);hemi.intensity=misch(hi,W.umgebungStaerke,w);
-  playerFill.intensity=pi*misch(1,W.spielerLicht,w);
-  pool.length=0;for(const l of lichter){pool.push(l.intensity);if(!laternen.some(q=>q.position.equals(l.position)))l.intensity*=misch(1,W.flammen,w);}
+  scene.background.lerp(Z.himmel,w);scene.fog.color.copy(scene.background);scene.fog.density=misch(dichte,Z.nebel,w);
+  sun.color.lerp(Z.mond,w);sun.intensity=misch(si,Z.mondStaerke,w);
+  fillMoon.color.lerp(Z.fuell,w);fillMoon.intensity=misch(fi,Z.fuellStaerke,w);
+  hemi.color.lerp(Z.oben,w);hemi.groundColor.lerp(Z.unten,w);hemi.intensity=misch(hi,Z.umgebung,w);
+  playerFill.intensity=pi*misch(1,Z.spieler,w);
+  pool.length=0;for(const l of lichter){pool.push(l.intensity);if(!laternen.some(q=>q.position.equals(l.position)))l.intensity*=misch(1,Z.flammen,w);}
   renderer.toneMappingExposure=w;schein.visible=true;schein.material.opacity=w*(.8+.08*Math.sin(jetzt*.008));
   // Schattenmitte rastet auf ganze Bildpunkte der Karte ein, damit Kanten beim Laufen nicht flimmern.
-  const px=2*R/W.schattenKarte;mitte.set(ort.x,0,ort.z+.5).applyMatrix4(basisInv);mitte.x=Math.round(mitte.x/px)*px;mitte.y=Math.round(mitte.y/px)*px;mitte.applyMatrix4(basis);
+  const px=2*R/W.schattenKarte;mitte.set(ort.x,weiter?ort.y:0,ort.z+.5).applyMatrix4(basisInv);mitte.x=Math.round(mitte.x/px)*px;mitte.y=Math.round(mitte.y/px)*px;mitte.applyMatrix4(basis);
   sun.target.position.copy(mitte);sun.target.updateMatrixWorld();
   sun.position.copy(sonneOrt).normalize().lerp(mondDir,w).normalize().multiplyScalar(24).add(mitte);
-  sch.radius=w;renderer.shadowMap.needsUpdate=true;
+  sch.radius=w;if(--warten<=0){warten=W.schattenJedes||1;renderer.shadowMap.needsUpdate=true;}
   rand.staerke.value=w*W.randStaerke;rand.richtung.value.copy(mondDir).transformDirection(camera.matrixWorldInverse);
 
   zeichnen();
@@ -172,6 +189,6 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
   else if(imGebiet(wurzel)&&ms[0]&&!ms[0].isMeshBasicMaterial&&!ms[0].isShaderMaterial)o.receiveShadow=true;
  }
  // Ladebildschirm: Umgebung und Figuren ohne Wartezeit neu erfassen.
- function sofort(){figurZeit=werferZeit=-1e9;info.clear();}
- return {render,neu,sofort,werte:W};
+ function sofort(){figurZeit=werferZeit=kinderZeit=-1e9;info.clear();}
+ return {render,neu,sofort,stufe,tiefe,werte:W};
 }

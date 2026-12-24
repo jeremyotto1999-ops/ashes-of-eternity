@@ -165,7 +165,7 @@ export function totenwachtWelt(T,Q){
    for(const l of nach.values()){if(l.length<2)continue;const p=[],n=[],u=[],v=new T.Vector3(),nm=new T.Matrix3();for(const o of l){const q=o.geometry.index?o.geometry.toNonIndexed():o.geometry,a=q.attributes;nm.getNormalMatrix(o.matrixWorld);for(let i=0;i<a.position.count;i++){v.fromBufferAttribute(a.position,i).applyMatrix4(o.matrixWorld);p.push(v.x,v.y,v.z);v.fromBufferAttribute(a.normal,i).applyMatrix3(nm).normalize();n.push(v.x,v.y,v.z);u.push(a.uv.getX(i),a.uv.getY(i));}o.visible=false;}
     const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('normal',new T.Float32BufferAttribute(n,3));q.setAttribute('uv',new T.Float32BufferAttribute(u,2));const m=new T.Mesh(q,l[0].material);m.receiveShadow=m.castShadow=true;m.userData.totenwacht=true;scene.add(m);}
    const e=new T.SphereGeometry(1,18,10,0,Math.PI*2,0,Math.PI/2),p=e.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=1+.09*Math.sin(x*7+z*5)+.07*Math.sin(z*11-x*4);p.setXYZ(i,x*.62*r,y*.5*r-.04,z*1.25*r);}e.computeVertexNormals();const erde=Q.erde();erde.wrapS=erde.wrapT=T.RepeatWrapping;erde.repeat.set(2,1);erde.needsUpdate=true;
-   const h=new T.Mesh(e,new T.MeshStandardMaterial({map:erde,color:0x6a5644,roughness:1}));h.position.set(-149.1,0,9.15);h.receiveShadow=true;h.userData.totenwacht=true;scene.add(h);}
+   const h=new T.Mesh(e,new T.MeshStandardMaterial({map:erde,color:0x6a5644,roughness:1}));h.position.set(-149.1,0,9.15);h.receiveShadow=true;h.userData.totenwacht=true;scene.add(h);grab.aushub=h;}
   // Kleine Leuchtketten der Fundstücke: drei statt sieben Lagen, im Bild kaum zu unterscheiden
   for(const g of scene.children)if(g.isGroup&&g.position.x<14&&g.children.length===7&&g.children.every(c=>c.isSprite))for(const i of [2,3,4,5])g.children[i].layers.disable(0);
   // Grüne Kugelpaare ohne Zweck
@@ -271,6 +271,22 @@ export function totenwachtWelt(T,Q){
   if(an){sieg.zeit=performance.now();if(ort&&Math.abs(ort.x)<11&&Math.abs(ort.z)<5.6&&(ort.x||ort.z))sieg.asche.position.set(ort.x,0,ort.z);for(const f of arena.feuer){const i=fireSources.indexOf(f);if(i>=0)fireSources.splice(i,1);f.g.visible=false;f.light.intensity=0;}}
   else{sieg.licht.intensity=0;for(const f of arena.feuer)if(!fireSources.includes(f))fireSources.push(f);}
  }
+ // Lysas Grab: offen, bis Garran fällt. Danach liegt Erde darauf und ein Stein steht am Kopfende.
+ // Der Name steht nur darin, wenn Oren ihn wieder kennt.
+ const grab={aushub:null,gruppe:null,tafel:null,name:null};
+ function grabBauen(){
+  const g=grab.gruppe=new T.Group();g.name='Lysas_Grab';g.userData.totenwacht=true;g.position.set(-148,0,9.2);const m=grab.aushub.material;
+  const e=new T.SphereGeometry(1,20,8,0,6.283,0,1.57),p=e.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=1+.05*Math.sin(x*8+z*6)+.04*Math.sin(z*13);p.setXYZ(i,Math.sign(x)*Math.pow(Math.abs(x),.7)*.62*r,y*.34*r,Math.sign(z)*Math.pow(Math.abs(z),.7)*1.16*r);}e.computeVertexNormals();
+  const hue=new T.Mesh(e,m);hue.receiveShadow=true;g.add(hue);
+  const f=new T.Shape();f.moveTo(-.36,-.1);f.lineTo(.36,-.1);f.lineTo(.36,.78);f.quadraticCurveTo(.34,1.06,0,1.1);f.quadraticCurveTo(-.34,1.06,-.36,.78);f.closePath();
+  const sg=new T.ExtrudeGeometry(f,{depth:.13,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:2,curveSegments:8}),sm=new T.MeshStandardMaterial({color:0x7d7a72,roughness:.96});stein(sm,true);const s=new T.Mesh(sg,sm);s.position.set(0,0,-1.32);s.rotation.set(-.05,.04,.02);s.castShadow=s.receiveShadow=true;g.add(s);
+  const c=document.createElement('canvas');c.width=256;c.height=128;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const tafel=grab.tafel=new T.Mesh(new T.PlaneGeometry(.62,.31),new T.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2}));tafel.position.set(0,.66,.166);s.add(tafel);
+  setze('candles',.52,-1.0,{s:.42});buendeln(g);scene.add(g);
+ }
+ function grabStand(zu,name){
+  if(!grab.aushub)return;if(!grab.gruppe)grabBauen();if(grab.gruppe.visible!==zu){grab.gruppe.visible=zu;grab.aushub.visible=!zu;}
+  if(grab.name===name)return;grab.name=name;const t=grab.tafel.material.map,x=t.image.getContext('2d'),male=()=>{x.clearRect(0,0,256,128);if(grab.name){x.textAlign='center';x.font='88px "Pirata One",Georgia,serif';x.fillStyle='rgba(205,200,186,.55)';x.fillText('Lysa',129,92);x.fillStyle='rgba(18,17,16,.92)';x.fillText('Lysa',127,90);}t.needsUpdate=true;};male();document.fonts?.load('88px "Pirata One"').then(male).catch(()=>{});
+ }
  function siegel(){
   const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),q=zufall(77);x.translate(256,256);x.strokeStyle=x.fillStyle='rgba(12,12,13,.86)';
   const ring=(R,b)=>{x.lineWidth=b;for(let i=0;i<40;i++){if(q()<.16)continue;const a=i/40*6.283;x.beginPath();x.arc(0,0,R,a,a+.157+.01);x.stroke();}};ring(244,9);ring(222,4);ring(150,5);
@@ -299,5 +315,5 @@ export function totenwachtWelt(T,Q){
   siegStand(!!gewonnen,ort);if(sieg.da){const v=Math.min(1,(performance.now()-sieg.zeit)/5000);sieg.licht.intensity=34*v;sieg.strahl.material.opacity=.62*v;}
   const l=scene.children;if(fertig&&l.length)for(let i=0;i<8;i++)schlank(l[zeiger=(zeiger+1)%l.length]);
   if(arena.jenseits&&arena.jenseits.visible===!!kapitel2)arena.jenseits.visible=!kapitel2;}
- return {tick,vorab,aufbauen,arena,get fertig(){return fertig;}};
+ return {tick,vorab,aufbauen,arena,grabStand,get fertig(){return fertig;}};
 }

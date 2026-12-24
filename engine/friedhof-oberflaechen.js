@@ -23,7 +23,7 @@ function rauschFeld(n,start,seed){
 
 const GRENZE=BISHER?-60:14,imGebiet=o=>o.position.x<=GRENZE&&!o.userData.kapitel2;
 
-export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals,graveVisuals,treeVisuals,textur,modell,laden}){
+export function friedhofOberflaechen(T,{grafik,scene,renderer,groundVisuals,pathVisuals,graveVisuals,treeVisuals,textur,modell,laden}){
  const W=WERTE,zeit={value:0};
  // R und G: zwei unabhängige Rauschmuster
  const N=256,ra=rauschFeld(N,5,11),rb=rauschFeld(N,9,71),rd=new Uint8Array(N*N*4);
@@ -40,6 +40,15 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
   const t=new T.DataTexture(d,w,h);t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;return t;
  }
  const U={fZeit:zeit,fRausch:{value:rausch},fWege:{value:wegeKarte()},fErde:{value:textur('forest_floor')},fPflaster:{value:textur('cobblestone_floor_03')},fPflasterN:{value:textur('cobblestone_floor_03','normal')}};
+ // Wegekarte für Kapitel II: Liste aus [halbe Breite, Punkte]. Ein Kanal, 6 Punkte je Meter.
+ const ZX=14,ZZ=-45,ZB=298,ZT=90,ZP=6;U.fWege2={value:null};
+ function kapitel2(wege){
+  const w=ZB*ZP,h=ZT*ZP,d=new Uint8Array(w*h);
+  for(const [halb,l] of wege)for(let i=1;i<l.length;i++){const [ax,az]=l[i-1],[bx,bz]=l[i],dx=bx-ax,dz=bz-az,q=dx*dx+dz*dz||1,r=halb+.7;
+   const x0=Math.max(0,Math.floor((Math.min(ax,bx)-r-ZX)*ZP)),x1=Math.min(w-1,Math.ceil((Math.max(ax,bx)+r-ZX)*ZP)),z0=Math.max(0,Math.floor((Math.min(az,bz)-r-ZZ)*ZP)),z1=Math.min(h-1,Math.ceil((Math.max(az,bz)+r-ZZ)*ZP));
+   for(let j=z0;j<=z1;j++)for(let k=x0;k<=x1;k++){const px=(k+.5)/ZP+ZX,pz=(j+.5)/ZP+ZZ,t=Math.max(0,Math.min(1,((px-ax)*dx+(pz-az)*dz)/q)),v=Math.max(0,Math.min(1,.5-(Math.hypot(px-ax-dx*t,pz-az-dz*t)-halb)/1.3))*255;if(v>d[j*w+k])d[j*w+k]=v;}}
+  const t=new T.DataTexture(d,w,h,T.RedFormat);t.unpackAlignment=1;t.magFilter=t.minFilter=T.LinearFilter;t.needsUpdate=true;U.fWege2.value?.dispose();U.fWege2.value=t;
+ }
  const zahl=n=>Number(n).toFixed(4);
  const KOPF_V='varying vec3 fWelt;\n',KOPF_F='varying vec3 fWelt;uniform sampler2D fRausch;\n';
  const ORT=`
@@ -50,14 +59,17 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  fP=modelMatrix*fP;fWelt=fP.xyz;
  float fAnteil=1.-smoothstep(${zahl(W.voll)},${zahl(W.osten)},fP.x);
 `;
+ const ORT2=ORT.replace(/float fAnteil=.*/,'float fAnteil=1.;');
  const ANTEIL=`float fA=1.-smoothstep(${zahl(W.voll)},${zahl(W.osten)},fWelt.x);\n`;
 
- const STEIN=moos=>ANTEIL+`
+ // Kapitel II: eigene Materialien, deshalb überall volle Wirkung. Die Höhe über dem Boden steht im Attribut fuss82.
+ const VOLL='float fA=1.;\n';
+ const STEIN=(moos,hoch='fWelt.y',anteil=ANTEIL)=>anteil+`
  if(fA>0.){
   vec3 fN=inverseTransformDirection(normal,viewMatrix);
   vec4 fR=texture2D(fRausch,vec2(fWelt.x+fWelt.z*.7,fWelt.y*.8+fWelt.z*.45)*.42);
   vec4 fR2=texture2D(fRausch,vec2(fWelt.x*1.3-fWelt.z,fWelt.y*.9+fWelt.x*.4)*1.9);
-  float fUnten=1.-smoothstep(.02,.62,fWelt.y),fOben=smoothstep(.3,.9,fN.y);
+  float fUnten=1.-smoothstep(.02,.62,${hoch}),fOben=smoothstep(.3,.9,fN.y);
   // Schmutz: vom Boden aufsteigend, dazu senkrechte Regenspuren
   float fSpur=texture2D(fRausch,vec2((fWelt.x+fWelt.z)*1.6,fWelt.y*.12)).g;
   float fS=clamp(fUnten*(.55+.7*fR.g)+smoothstep(.52,.86,fSpur)*(1.-fOben)*.55,0.,1.)*${zahl(W.schmutz)}*fA;
@@ -69,17 +81,21 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
   roughnessFactor=mix(roughnessFactor,1.,max(fM,fS*.7));
  }
 `;
- const BODEN=wege=>ANTEIL+`
+ const BODEN=(wege,anteil=ANTEIL)=>anteil+`
  if(fA>0.){
   vec2 fQ=fWelt.xz;
   vec4 fG=texture2D(fRausch,fQ*.021),fK=texture2D(fRausch,fQ*.13+vec2(.31,.17));
-  float fWeg=${wege?`texture2D(fWege,(fQ-vec2(${zahl(KX)},${zahl(KZ)}))/vec2(${zahl(KB)},${zahl(KT)})).r;fWeg=smoothstep(.36,.62,fWeg+(texture2D(fRausch,fQ*.37).r-.5)*.62+(fK.g-.5)*.30)`:'0.'};
+  ${wege==='zwei'?`// Abtei und Heiligtum: Reste von altem Pflaster, Gewölbe ganz gepflastert
+  float fTief=step(fWelt.y,-.6)*step(218.,fWelt.x);float fHof=max(.24*smoothstep(172.,178.,fWelt.x)*step(abs(fQ.y),25.)*(1.+.35*smoothstep(262.,272.,fWelt.x)),fTief);`:''}
+  float fWeg=${wege==='deck'?'smoothstep(.4,.7,inverseTransformDirection(normal,viewMatrix).y)':wege==='zwei'?`texture2D(fWege2,(fQ-vec2(${zahl(ZX)},${zahl(ZZ)}))/vec2(${zahl(ZB)},${zahl(ZT)})).r;fWeg=smoothstep(.36,.62,max(fWeg,fHof)+(texture2D(fRausch,fQ*.37).r-.5)*.62+(fK.g-.5)*.30)`:wege?`texture2D(fWege,(fQ-vec2(${zahl(KX)},${zahl(KZ)}))/vec2(${zahl(KB)},${zahl(KT)})).r;fWeg=smoothstep(.36,.62,fWeg+(texture2D(fRausch,fQ*.37).r-.5)*.62+(fK.g-.5)*.30)`:'0.'};
   float fV=fA*${zahl(W.variation)};
   // Zweite, gedrehte Lage in anderem Maßstab bricht das Kachelmuster
   vec3 fE=texture2D(fErde,mat2(.79,.61,-.61,.79)*fQ/4.73).rgb;
   vec3 fErdig=mix(diffuseColor.rgb,fE*vec3(.80,.74,.62),smoothstep(.28,.72,fK.g)*.75);
   fErdig*=mix(vec3(.58,.60,.55),vec3(1.12,1.06,.96),smoothstep(.15,.85,fG.r));
   fErdig=mix(fErdig,fErdig*vec3(.62,.86,.42),smoothstep(.55,.85,fG.g)*.8);
+${wege==='zwei'?`  // Kapitel II: Erde wie auf dem Friedhof, grau von Asche, mit wenig Laub
+  float fGrau=dot(fErdig,vec3(.3,.6,.1));fErdig=mix(vec3(fGrau),fErdig,mix(.62,.3,smoothstep(120.,190.,fWelt.x)))*mix(vec3(.80,.84,.90),vec3(.66,.72,.82),smoothstep(120.,190.,fWelt.x));`:''}
   diffuseColor.rgb=mix(diffuseColor.rgb,fErdig,fV*(1.-fWeg));
  ${wege?`
   if(fWeg>0.){
@@ -101,12 +117,12 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
    float fSicht=1.-saturate(dot(normalize(vViewPosition),normal));
    vec3 fSp=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
    float fWolke=smoothstep(.42,.72,texture2D(fRausch,fSp.xz/max(.25,fSp.y)*.16+fQ*.012).r);
-   totalEmissiveRadiance+=mix(vec3(.040,.060,.100),vec3(.20,.27,.40),fWolke)*(fNass*fWeg*fA*(.22+.9*fSicht*fSicht));
+   totalEmissiveRadiance+=mix(vec3(.040,.060,.100),vec3(.20,.27,.40),fWolke)*(fNass*fWeg*fA*(.22+.9*fSicht*fSicht)${wege==='zwei'?'*(1.-.8*fTief)':''});
   }`:''}
  }
 `;
- const WIND=art=>`#include <project_vertex>
- ${ORT}
+ const WIND=(art,zwei)=>`#include <project_vertex>
+ ${zwei?ORT2:ORT}
  if(fAnteil>0.){
   float fH=max(0.,fP.y),fPh=dot(fP.xz,vec2(.35,.22));
   float fB=sin(fZeit*1.15+fPh)*.65+sin(fZeit*2.45+fPh*2.3)*.35+.35;
@@ -117,12 +133,16 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
 `;
  const fertig=new WeakSet();
  function ergaenzen(m,art){
-  if(!m?.isMeshStandardMaterial||fertig.has(m))return;fertig.add(m);
-  const vor=m.onBeforeCompile,key=m.customProgramCacheKey,wind=art==='baum'||art==='gras';
+  if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.sicht82)return;fertig.add(m); // sicht82: durchscheinende Kopie, trägt die Ergänzung schon
+  const vor=m.onBeforeCompile,key=m.customProgramCacheKey,zwei=art.endsWith('2'),wind=art.startsWith('baum')||art.startsWith('gras');
   m.onBeforeCompile=function(s,r){vor.call(this,s,r);
-   if(wind){s.uniforms.fZeit=U.fZeit;s.vertexShader='uniform float fZeit;varying vec3 fWelt;\n'+s.vertexShader.replace('#include <project_vertex>',WIND(art));return;}
-   s.vertexShader=KOPF_V+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+ORT);
+   if(wind){s.uniforms.fZeit=U.fZeit;s.vertexShader='uniform float fZeit;varying vec3 fWelt;\n'+s.vertexShader.replace('#include <project_vertex>',WIND(art.replace('2',''),zwei));return;}
+   const hoch=art==='bau2'||art==='stein2';
+   s.vertexShader=(hoch?'attribute float fuss82;varying float fHoch;\n':'')+KOPF_V+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n'+(zwei?ORT2:ORT)+(hoch?'fHoch=fuss82;\n':''));
    s.uniforms.fRausch=U.fRausch;let kopf=KOPF_F;
+   if(hoch)kopf+='varying float fHoch;\n';if(zwei){
+    if(art==='weg2'||art==='deck2'){for(const k of ['fErde','fPflaster','fPflasterN','fWege2'])s.uniforms[k]=U[k];kopf+='uniform sampler2D fErde,fPflaster,fPflasterN,fWege2;\n';}
+    s.fragmentShader=kopf+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>'#include <emissivemap_fragment>\n'+(art==='weg2'?BODEN('zwei',VOLL):art==='deck2'?BODEN('deck',VOLL):art==='fels2'?STEIN(.5,'1.',VOLL):STEIN(art==='bau2'?.26:.16,'fHoch',VOLL)));return;}
    if(art!=='stein'&&art!=='bau'){s.uniforms.fErde=U.fErde;kopf+='uniform sampler2D fErde;\n';}
    if(art==='weg'){for(const k of ['fWege','fPflaster','fPflasterN'])s.uniforms[k]=U[k];kopf+='uniform sampler2D fWege,fPflaster,fPflasterN;\n';}
    // emissivemap_fragment folgt auf die Normalen: Farbe, Rauheit und Normale sind hier fertig.
@@ -142,10 +162,11 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
    if(n!==i){b.setMatrixAt(n,mat4);if(b.instanceColor){b.getColorAt(i,farbe);b.setColorAt(n,farbe);}}n++;}
   b.count=n;b.instanceMatrix.needsUpdate=true;if(b.instanceColor)b.instanceColor.needsUpdate=true;if(!n)b.visible=false;else b.computeBoundingSphere();return raus;
  }
- function streuen(teile,liste,matrix){ // je 24 m und Wegseite ein Bündel, damit nur sichtbare Bereiche gezeichnet werden
+ function streuen(teile,liste,matrix,duenn){ // je 24 m und Wegseite ein Bündel, damit nur sichtbare Bereiche gezeichnet werden
   const felder=new Map();for(const q of liste){const k=Math.floor(q[0]/24)+(q[2]>0?1000:0);if(!felder.has(k))felder.set(k,[]);felder.get(k).push(q);}
+  if(duenn&&grafik)for(const f of felder.values())grafik.mischen(f,0,2);
   for(const f of felder.values())for(const t of teile){const b=new T.InstancedMesh(t.geometry,t.material,f.length);
-   f.forEach((q,i)=>{matrix(q,mat4);if(t.vor)mat4.multiply(t.vor);b.setMatrixAt(i,mat4);});b.computeBoundingSphere();b.receiveShadow=true;b.userData.friedhof=true;scene.add(b);}
+   f.forEach((q,i)=>{matrix(q,mat4);if(t.vor)mat4.multiply(t.vor);b.setMatrixAt(i,mat4);});b.computeBoundingSphere();b.receiveShadow=true;b.userData.friedhof=true;if(duenn)grafik?.klein(b);scene.add(b);}
  }
  async function platzhalterErsetzen(){
   const [gras,fels,klein]=await Promise.all([modell('grassTall'),modell('rock'),laden('./assets/friedhof/stein-klein.glb')]);
@@ -160,7 +181,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
   const bueschel=[];for(const q of halme){if(!BISHER&&q[2]>17.5)continue;const nah=bueschel.find(b=>Math.hypot(b[0]-q[0],b[2]-q[2])<(Math.abs(q[2])>17?1.7:1.05));if(nah)nah[3]=Math.max(nah[3],q[3]);else bueschel.push(q);}
   const g0=gras.size.y,mitte=new T.Matrix4().makeTranslation(-gras.center.x,-gras.bounds.min.y,-gras.center.z);
   streuen(gras.parts.map(p=>{const m=p.material.clone();m.color.multiply(new T.Color(.78,.72,.50));ergaenzen(m,'gras');return {geometry:p.geometry,material:m,vor:mitte.clone().multiply(p.matrixWorld)};}),bueschel,
-   (q,m)=>{const s=Math.max(.3,Math.min(.75,q[3]*1.15))/g0,a=r()*6.283;m.compose(ort3.set(q[0],-.045,q[2]),dreh.setFromAxisAngle(gr.set(0,1,0),a),gr.set(s*1.1,s*(.85+r()*.3),s*1.1));});
+   (q,m)=>{const s=Math.max(.3,Math.min(.75,q[3]*1.15))/g0,a=r()*6.283;m.compose(ort3.set(q[0],-.045,q[2]),dreh.setFromAxisAngle(gr.set(0,1,0),a),gr.set(s*1.1,s*(.85+r()*.3),s*1.1));},true);
   let kg=null;klein.traverse(o=>{if(o.isMesh)kg=o;});klein.updateMatrixWorld(true);
   if(kg){const b=new T.Box3().setFromObject(klein),c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),vor=new T.Matrix4().makeScale(1/s.x,1/s.y,1/s.z).multiply(new T.Matrix4().makeTranslation(-c.x,-c.y,-c.z)).multiply(kg.matrixWorld);
    const fm=fels.parts[0].material.clone();ergaenzen(fm,'stein');streuen([{geometry:kg.geometry,material:fm,vor}],kiesel,(q,m)=>{m.compose(ort3.set(q[0],q[1],q[2]),dreh.setFromAxisAngle(gr.set(0,1,0),r()*6.283),gr.set(q[3]*2,q[4]*2,q[5]*2));});}
@@ -202,5 +223,5 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  async function vorab(){if(!ersetzt){ersetzt=true;await platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}if(!maleFertig)grabmale();}
  // Wege haben sich geändert: Karte neu zeichnen
  function wegeNeu(){U.fWege.value.dispose();U.fWege.value=wegeKarte();}
- return {tick,neu,vorab,ergaenzen,wegeNeu,werte:W};
+ return {tick,neu,vorab,ergaenzen,wegeNeu,kapitel2,werte:W};
 }

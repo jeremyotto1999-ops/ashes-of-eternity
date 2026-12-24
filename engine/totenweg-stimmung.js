@@ -1,0 +1,24 @@
+// Licht, Nebel und Wind je Abschnitt. Das erste Gebiet behält seine Werte, Kapitel II wechselt weich von Ort zu Ort.
+// von/bis: Bereich in Metern mit voller Wirkung, dazwischen wird überblendet.
+// fern und dunst sind Bildschirmfarben 0..1, boden = Stärke des Bodennebels, hoehe = Meter, in denen er abnimmt.
+const F=(himmel,nebel,mond,mondStaerke,fuell,fuellStaerke,oben,unten,umgebung,spieler,flammen)=>({himmel,nebel,mond,mondStaerke,fuell,fuellStaerke,oben,unten,umgebung,spieler,flammen});
+export const STIMMUNGEN=[
+ {name:'Totenwacht',von:-999,bis:10,...F(0x161f2e,.027,0x8fb4f6,5.2,0x6688c4,1.25,0x8ea6d2,0x34363d,.95,.62,1.6),fern:[.27,.32,.44],boden:.6,hoehe:.7,wind:1},
+ {name:'Pilgerweg',von:22,bis:66,...F(0x1d2734,.036,0x8fabd8,4.1,0x67809f,1.35,0x90a3bd,0x35383a,1.02,.66,1.7),fern:[.29,.345,.41],boden:.86,hoehe:1.15,wind:.7},
+ {name:'Aquädukt',von:80,bis:116,...F(0x172740,.017,0x9cc2ff,6.3,0x5f8ad2,1.35,0x8fb0e6,0x2f3643,.95,.6,1.5),fern:[.23,.32,.47],boden:.14,hoehe:.5,wind:3.2},
+ {name:'Siedlung',von:128,bis:165,...F(0x191d24,.029,0x96a9c8,4.3,0x6d7a90,1.15,0x8f9bb0,0x38352f,.9,.62,1.95),fern:[.255,.275,.315],boden:.5,hoehe:.8,wind:.8},
+ {name:'Abtei',von:178,bis:212,...F(0x13213a,.024,0xa9caff,6,0x5f86cc,1.3,0x8cabe2,0x2d3542,.9,.58,1.5),fern:[.215,.30,.45],boden:.36,hoehe:.55,wind:1.3},
+ {name:'Gewölbe',von:230,bis:253,...F(0x080c13,.036,0x6f8cc4,2.5,0x40557c,.8,0x57698c,0x201d1e,.62,1.05,2.5),fern:[.075,.09,.13],boden:.3,hoehe:.45,wind:.15},
+ {name:'Heiligtum',von:270,bis:999,...F(0x172030,.021,0xb4c6f0,5.1,0x6f7fae,1.2,0x98a6c6,0x3b3634,.95,.62,2.2),fern:[.235,.265,.35],boden:.32,hoehe:.6,wind:.6}
+];
+const FARBEN=['himmel','mond','fuell','oben','unten'],ZAHLEN=['nebel','mondStaerke','fuellStaerke','umgebung','spieler','flammen','wind'];
+// Liefert immer dasselbe Objekt, damit je Bild nichts neu angelegt wird.
+export function stimmungsGeber(T){
+ const S=STIMMUNGEN.map(s=>({...s,...Object.fromEntries(FARBEN.map(k=>[k,new T.Color(s[k])]))})),aus=Object.fromEntries(FARBEN.map(k=>[k,new T.Color()]));
+ return x=>{let i=0;while(i<S.length-1&&x>=S[i+1].von)i++;const a=S[i],b=S[Math.min(i+1,S.length-1)],t=x<=a.bis||a===b?0:Math.min(1,(x-a.bis)/(b.von-a.bis)),w=t*t*(3-2*t);
+  for(const k of FARBEN)aus[k].copy(a[k]).lerp(b[k],w);for(const k of ZAHLEN)aus[k]=a[k]+(b[k]-a[k])*w;return aus;};
+}
+// Dieselbe Überblendung für die Shader: vec4 aus Fernfarbe und Bodennebel, Höhe getrennt
+export function stimmungGLSL(){const f=v=>Number(v).toFixed(4);let farbe='vec4 fernStimmung82(float x){vec4 v=vec4('+[...STIMMUNGEN[0].fern,STIMMUNGEN[0].boden].map(f)+');',hoehe='float hoeheStimmung82(float x){float v='+f(STIMMUNGEN[0].hoehe)+';';
+ for(let i=1;i<STIMMUNGEN.length;i++){const s=STIMMUNGEN[i],w='smoothstep('+f(STIMMUNGEN[i-1].bis)+','+f(s.von)+',x)';farbe+='v=mix(v,vec4('+[...s.fern,s.boden].map(f)+'),'+w+');';hoehe+='v=mix(v,'+f(s.hoehe)+','+w+');';}
+ return farbe+'return v;}\n'+hoehe+'return v;}\n';}

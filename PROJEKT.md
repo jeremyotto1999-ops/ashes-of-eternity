@@ -205,7 +205,79 @@ Gilt für x = -174 bis 14. Ab x = 14 (Kapitel II) bleibt alles wie vorher. Regel
 - **Absicherung:** `materialPruefen82()` prüft vor dem ersten Bild und nach einem abgebrochenen Bild, meldet den Namen in der Konsole und setzt Ersatz.
 - 0.9.9 (Bäume am Pilgerweg) fehlte im Ordner und online und ist jetzt wieder enthalten.
 
-## 8. Zu diesem Ordner
+## 8. Auftrag vom 24.12.2026: Figuren und fünf Blöcke
+
+Eigene Entscheidungen stehen in `ENTSCHEIDUNGEN.md`, alle Texte in `NPC_DIALOGE.md`.
+
+### Einbau Saren und Story-Figuren (V. 0.9.11)
+
+| Datei | Inhalt | Zum Vergleich abschalten |
+|---|---|---|
+| `engine/saren-neu.js` | Sarens Aussehen, Mantel, Adern, Blutfäden, Rotvesper | `?npc=alt` |
+| `engine/totenwacht-npc.js` | Körper, Blick, Geräusche und Aschezerfall der vier Figuren | `?npc=alt` |
+| `engine/totenwacht-dialoge.js` | alle Zeilen je Figur, Held und Stand | |
+| `engine/totenwacht-story.js` | Orte, Ablauf, Folgen nach Garran, Totenliste | `?npc=alt` |
+| `assets/figuren/` | Modelle und Porträt | |
+
+**Merken**
+- Sicherung davor: `_sicherung/vor-npc-0.9.10/`. Bauskripte: `_sicherung/figuren-werkstatt/`.
+- Der Stand der Gespräche steckt als `npc.…` in den gespeicherten Funden (`found700`). Alte Spielstände ohne diese Einträge funktionieren.
+- Sprechblase und Knopf werden im Ladebildschirm einmal unsichtbar gezeichnet, sonst ruckelt das erste Gespräch.
+
+**Gemessen** (PC, Chrome ohne Fenster, 844 × 390, Lauf vom Start bis Garrans Tor)
+- Saren: Mittel 6,5 ms, höchstens 213 DC und 295k Dreiecke. Der Gebrochene: Mittel 6,5 ms, höchstens 215 DC und 317k.
+- Hänger beim ersten Gespräch (90 und 107 ms an der Kapellentür) behoben: Kontrolllauf mit dem Gebrochenen vom Start bis zur Kapelle längstes Bild 27 ms.
+- Dreiecke: Saren 18.671, Oren 7.846, Kerzenfrau 6.504, Küster 6.501, Wachmann 6.920.
+
+**Geprüft:** Gespräche, Küsterstimme und Zerfall, Garrans Tod mit Totenliste, Glocke, Wachwechsel, Lysas Grab mit und ohne Namen, Kerze, Rotvesper hin und zurück, alter Spielstand mit besiegtem Garran.
+
+**Offen:** iPhone-Test; Klänge nicht angehört; Vorhof weiter über 180 DC; ein einzelnes Bild von 43 ms bei x = -57 nur einmal gesehen.
+
+### Block 1: Bosse und Tod (V. 0.9.12)
+
+Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.9.11. Sicherung davor: `_sicherung/vor-block1-0.9.11/`.
+
+- **Treffer passen zur Bewegung:** `HIEBE` enthält je Bewegung den gemessenen Moment, in dem die Waffe trifft. Die Ankündigung endet genau dort. Schaden, Reichweite und Zeiten sind unverändert.
+- **Garran:** Fächer, Kreis oder Bahn am Boden zeigen genau die Fläche, die trifft. Risse, Steine, Staub, schwere Schritte, leichtes Beben.
+- **Ilar:** schwebendes Buch, Schriftzeichen schreiben die Trefferfläche, Flüstern im Silbentakt, in Phase 2 rote Schrift und Glutrisse. Er dreht sich ruhig statt zu springen.
+- **Tod:** `KINO` steuert 0,3 s Stillstand, 3 s Zeitlupe, Kamera, blasse Farben und dumpfen Ton (`ausgang82`, letzter Filter vor dem Lautsprecher). Gespeichert wird sofort beim letzten Treffer.
+- Der dunkle Schleier über dem ganzen Bild (`#hud`) ist jetzt nur noch links kräftig.
+
+**Gemessen** (PC, ganze Kämpfe samt Tod): Mittel 6,5 ms. Längstes Bild bei Garran 30 und 32 ms (Der Gebrochene, Saren), bei Ilar 11 ms. Ilars Halle höchstens 119 DC und 152k Dreiecke.
+
+**Offen:** iPhone-Test, Klänge nicht angehört.
+
+### Block 3: Zweites Gebiet, Aufbau (V. 0.9.13)
+
+- **Neues Modul** `engine/totenweg-welt.js` baut Kapitel II (x 14 bis 312) aus denselben Bauteilen wie das erste Gebiet. `buildChapter2()` übergibt daran. `?kapitel2=alt` zeigt den Aufbau bis V. 0.9.12.
+- **Gewölbe** liegen 3,2 m tiefer (`tiefe(x,z)`), Treppe hinab bei x 219 bis 227, hinauf bei x 256 bis 264, dritter Aufgang im Norden (x 232) zur Kryptenpassage. `rise750` rechnet die Tiefe ein, damit gilt sie für Held, Gegner, Funken und Blut.
+- **Kürzere Außengänge** (`GAENGE`): Pilgertor 65 bis 128 statt 183, Wartungsgang 106 bis 140 statt 235, Kryptenpassage 180 bis 232 statt 160 bis 251, Chorgang unverändert. Kennungen und Tore sind gleich geblieben, alte Spielstände passen.
+- **Aquädukt** ist 9,4 statt 24 m breit begehbar (`rand(x)`), mit zwei Einbrüchen und Schlucht darunter.
+- **Wege** stehen in `WEGE` und werden in eine Karte gemalt (`kapitel2()` in `friedhof-oberflaechen.js`), statt als eigene Bänder über dem Boden zu liegen. Arten mit „2“ am Ende (`weg2`, `deck2`, `bau2`, `stein2`, `fels2`, `baum2`) gelten für Kapitel II.
+- **Häuser**: `assets/totenweg/dorf.glb`, ohne Texturen. Die Bilder kommen aus `assets/totenwacht/huette.glb`.
+- **Asche in alten Spielständen** (`ascheOrt82`): Liegt sie in einer Mauer oder über der Schlucht, wandert sie zum nächsten freien Fleck, sonst ans nächste Aschenfeuer.
+- **Übergang** (`uebergang82`): Beim ersten Schritt durch Garrans Osttor lädt das Spiel Kapitel II hinter einem dunklen Bild ganz. Danach wird unterwegs nichts mehr nachgeladen.
+- **Seelenlichter** sind ein gebündeltes Objekt (`seelenNetz82`). Bei Oren sanken die Zeichenaufrufe von 205 auf rund 168.
+- **Gemessen am PC**, beide Helden, Pilgerweg bis Heiligtum: höchstens 90 DC (vorher 286), 213k Dreiecke auf dem Hauptweg und 286k am Chorgang, längstes Bild 14 ms, 0 Fehler. Alle Feuer, 18 Fundorte, Gegnerplätze, Tore und Jorins Orte sind erreichbar.
+
+### Block 4: Zweites Gebiet, Aussehen (V. 0.9.14)
+- `engine/totenweg-stimmung.js`: Werte für Licht, Nebel und Wind je Abschnitt. `friedhof-licht.js` und `friedhof-atmosphaere.js` gelten jetzt im ganzen Spiel und blenden zwischen den Abschnitten über. Lichterzahl unverändert. Der frühere Hänger an Garrans Osttor (x≈11) ist damit weg.
+- `engine/totenweg-figuren.js`: baut beim Laden Kleidung (Rock, Hülle, Ärmel, Kapuze) aus dem Körper der Gegner und verbindet sie mit ihm zu einem Netz. Tiere bekommen runde Flächen, Fell und (Dornkrone) Dornen. Attribute `stoff82` und `ruhe82`. Zuordnung nach Name oder Rolle: hunger, blind, pilger, bewohner, buesser, waechter, bruder (Klagender Bruder), spiess (Hellebardiere), vogt (Rauk).
+- **Fehler behoben:** Die drei Hellebardiere (Index 34, 35, 39) fehlten seit V. 0.9.8, weil ihr Modell ohne passende Bewegungen geladen wurde. Sie nutzen jetzt das Skelett der Totenwacht mit denselben Bewegungen, Zeiten und Werten.
+- `assets/figuren/jorin.glb`: Jorin als alter Fährmann (7904 Dreiecke, eigenes Gesicht, Laterne, Seil). Bauskripte in `_sicherung/figuren-werkstatt/jorin*.py`.
+- Angriffsflächen am Boden zeigen jetzt auch bei den einfachen Gegnern in Kapitel II Richtung, Reichweite und Zeit. Schaden und Zeiten unverändert.
+- Messwerte PC: Hauptweg beide Helden höchstens 126 Zeichenaufrufe, 272k Dreiecke, längstes Bild 27,7 ms, kein Bild über 33 ms.
+### Block 5: Grafikmenü und Prüfung (V. 0.9.15)
+- `engine/grafik.js`: Stufen Hoch (Standard), Mittel, Niedrig in den Einstellungen und im Pausenmenü. Wirkt sofort, gespeichert unter `aoeGrafik82`, Test mit `?grafik=niedrig`. Keine Stufe ändert Lichterzahl oder Shader. Geändert werden Bildauflösung, Schattenkarte, Schattenwerfer, Menge an Gras und Farn, Sichtweite, Asche, Bodennebel und Vignette.
+- **Fünf schwächste Stellen verbessert:**
+  1. Vorplatz der Krypta (x −57 bis −92): Kerzen und Flammen gebündelt, 200 auf 172 Zeichenaufrufe.
+  2. Startwiese (x −152): Farne gebündelt, ferne Schatten gespart, 328k auf rund 298k bis 314k Dreiecke.
+  3. Bäume zwischen Kamera und Held verschwanden durch einen Shader-Fehler (Wind doppelt eingebaut), statt durchsichtig zu werden. Durchscheinende Kopien tragen jetzt `userData.sicht82`.
+  4. Hänger von 45 bis 107 ms zwischen x −162 und −57: Schatten-Shader entstanden erst unterwegs. `schattenMuster` in `vorbereiten82` bereitet jede Bauart vor.
+  5. Speicherabfall je Bild: eigenes Tiefenmaterial je Bauart (`tiefe()` in `friedhof-licht.js`), durchsichtige zweiseitige Flächen in einem Durchgang (`einfach82`).
+- **Messwerte (PC, 844×390):** Start bis Garrans Tor höchstens 163 Zeichenaufrufe, 298k Dreiecke, längstes Bild 20 ms. Kapitel II 106, 267k, 25 ms. Garran 35 ms (einmalig, Speicherbereinigung des Browsers) und Ilar 18 ms. Niedrig: 143, 244k.
+- **Noch offen:** Neben dem Weg bei (−152 | 7) bis 188 Zeichenaufrufe und 314k Dreiecke. Test auf einem echten iPhone. Klänge wurden nur technisch geprüft, nicht angehört.
+## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.
 

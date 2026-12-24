@@ -37,7 +37,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
   }
  }`;
  function material(m,mass,alt,grau=0){
-  if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.fremd)return;fertig.add(m);
+  if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.fremd||m.userData.eigen82)return;fertig.add(m);
   m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
   m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;
