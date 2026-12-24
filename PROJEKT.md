@@ -108,7 +108,42 @@ Diese Punkte stehen in `QA.md` und `Roadmap.md`. Ich habe sie nicht selbst getes
 
 Die Meilensteine M6 bis M9 warten noch auf Abnahme. Regionen ab REG-003 gibt es nur als Entwurf.
 
-## 6. Zu diesem Ordner
+## 6. Stand der sechs Punkte (Auftrag vom 24.12.2026)
+
+Reihenfolge: 1 Ruckler, 2 Unsichtbares, 3 Lesbarkeit, 4 Karte, 5 Figuren, 6 Anzeige. Vor jedem Punkt Plan und Okay.
+
+### Punkt 1: Ruckler (V. 0.9.7, wartet auf den iPhone-Test)
+
+**Ursachen**
+- Shader entstanden erst, wenn ein Objekt zum ersten Mal im Bild war (97 % der Hängerzeit im Wert G).
+- Feuer in Kapitel II änderten die Zahl der Lichter. Dadurch entstanden rund 29 Shader neu.
+- Kapitel II wurde erst beim Öffnen des Tors gebaut.
+- Chrome bereitete Gegnerleiste und Meldungen erst im ersten Kampf auf.
+
+**Lösung**
+- `vorbereiten82()` in `index.html` lädt Gebiet, Gegner, Waffe und Kapitel II im Ladebildschirm und zeichnet Probebilder. Bei der Schnellreise läuft es hinter dem Schleier.
+- `engine/shader-wache.js` zeigt ein Objekt erst, wenn Shader und Texturen bereit sind. `?vorlauf=alt` schaltet beides zum Vergleich ab.
+- `lichterSammeln82()` hält die Lichterzahl fest. Neue Punktlichter gehören in `logicalLights`.
+
+**Gemessen am PC (Chrome ohne Fenster, 844 x 390), nicht am iPhone**
+
+| Strecke | 0.9.5 | 0.9.7 |
+|---|---|---|
+| Der Gebrochene, Start bis Kapelle | 24 Bilder über 33 ms, längstes 245 ms | 0 Bilder über 33 ms |
+| Saren, Start bis x = -140 | 23 Bilder, längstes 239 ms | 0 Bilder, längstes 32 ms |
+| Pilgerweg | 21 Bilder und ein Hänger von 5,9 s | 3 Bilder, längstes 71 ms |
+| Tor nach Garran | nicht gemessen (Zwischenstand 213 ms) | längstes 32 ms |
+
+Der Pilgerweg wurde für 0.9.7 auf einem längeren Weg mit Kampf gemessen (x = 18 bis 88 statt 66).
+
+DC und Dreiecke blieben gleich: Start 164 DC und 406k, Vorhof 211 DC und 519k. Das ist Aufgabe von Punkt 2.
+
+**Offen**
+- Am Pilgerweg bleiben einzelne Bilder über 33 ms, sie stecken nicht in G.
+- Das Laden dauert am PC rund 4,5 s länger.
+- Es liegt mehr im Speicher: 545 statt 220 Geometrien und 247 statt 177 Texturen. Am iPhone prüfen, ob Safari die Seite neu lädt.
+
+## 7. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.
 

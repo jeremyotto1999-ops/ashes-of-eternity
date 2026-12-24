@@ -128,7 +128,7 @@ for(const type of ['gesturestart','gesturechange','gestureend','dblclick','conte
 #jorin760 button.close770{position:absolute;top:3px;right:4px;width:44px;background:transparent;border:0;font:26px Georgia}
 #jorin760 button:focus-visible,#jorin760 button:active{outline:2px solid #ffc96e;outline-offset:-3px;background:#584129}
 #jorin760 footer button:first-child{background:linear-gradient(115deg,#51422c,#372f22)}
-</style><script type="importmap">{"imports":{"three":"./engine/three.module.js"}}</script><script>/* Versionsnummer: nur hier ändern. */const SPIELVERSION='V. 0.9.6';for(const e of document.querySelectorAll('[data-version]'))e.textContent=SPIELVERSION;document.title='Ashes of Eternity '+SPIELVERSION;</script>
+</style><script type="importmap">{"imports":{"three":"./engine/three.module.js"}}</script><script>/* Versionsnummer: nur hier ändern. */const SPIELVERSION='V. 0.9.7';for(const e of document.querySelectorAll('[data-version]'))e.textContent=SPIELVERSION;document.title='Ashes of Eternity '+SPIELVERSION;</script>
 <script type="module">
 const $=id=>document.getElementById(id);
 const pageReady6641=new Promise(resolve=>{if(document.readyState==='complete')resolve();else window.addEventListener('load',resolve,{once:true});});
@@ -3377,10 +3377,30 @@ async function refineNear740(){
 // Ladebildschirm und Schnellreise: alles laden, übersetzen und einmal zeichnen, was rund um den Helden vorkommt.
 // Fehlt etwas nach der Höchstzeit, geht es trotzdem weiter und die Shader-Wache übernimmt den Rest.
 const vorlaufZeiten82={};
+// Meldungen und Gegnerleiste einmal je Seitenaufruf fast durchsichtig zeichnen lassen.
+// Sonst stockt Chrome im ersten Kampf rund 180 ms, während es diese Anzeige zum ersten Mal aufbereitet.
+let anzeigeWarm82=null;
+async function anzeigeVorab82(){
+ const pause=ms=>new Promise(r=>setTimeout(r,ms)),meldung=$('lootNotice'),anzeige=$('hud'),leiste=$('bossbar'),fuellung=$('bh');
+ const stil=anzeige.style.cssText,klasse=leiste.className,fuell=fuellung.style.cssText;
+ anzeige.inert=true;anzeige.style.cssText+=';z-index:10000!important;opacity:.01!important';
+ try{
+  const texte=[['','gear',{name:'Asche',tier:1,slot:'Helm',id:0}],['Seelenasche erhalten','small'],['Seelenasche','relic']];
+  for(let i=0;i<8;i++){
+   if(texte[i]){noticeUntil=0;notify(...texte[i]);}
+   leiste.className='minor534';fuellung.style.transform='scaleX('+(.9-i*.09)+')';await pause(200);
+   leiste.classList.add('enemyHidden534');await pause(220);
+  }
+ }finally{
+  meldung.replaceChildren();meldung.classList.remove('noticeIn');meldung.dataset.kind='small';noticeUntil=0;
+  leiste.className=klasse;fuellung.style.cssText=fuell;anzeige.style.cssText=stil;anzeige.inert=false;
+ }
+}
 async function vorbereiten82(melden=()=>{}){
  if(!wache82)return;
  const t0=performance.now(),x=p.position.x,ost=x>=14,von=x-45,bis=ost?x+62:Math.min(14,x+88),drin=v=>v>=von&&v<=bis&&(v>=14)===ost;
  const frist=(q,ms)=>Promise.race([Promise.resolve(q).catch(e=>console.warn('Vorbereiten:',e)),new Promise(r=>setTimeout(r,ms))]);
+ anzeigeWarm82??=anzeigeVorab82().catch(e=>console.warn('Anzeige:',e));
  const teile=[],dazu=q=>{teile.push(Promise.resolve(q).catch(e=>console.warn('Vorbereiten:',e)).then(()=>{fertig++;zeigen();}));};
  let fertig=0;const zeigen=()=>melden('Die Welt wird geladen … '+Math.round(fertig/Math.max(1,teile.length)*100)+' %');
  // Gebiet
@@ -3407,10 +3427,6 @@ async function vorbereiten82(melden=()=>{}){
  if(undeadClone)for(const [k,a] of undeadAssets)if(![...undeadLive.values()].some(u=>u.key===k)&&(!ost||arten.has(k)))muster.add(undeadClone(a.scene));
  if(!ost&&!bossDead)try{muster.add((await vhalBlade575).scene.clone(true));}catch(_){}
  burstMesh43.setColorAt(0,new T.Color(1,1,1));
- // Auch die Meldungen einmal zeichnen lassen, sonst stockt der Browser bei der ersten Beute.
- const meldung=$('lootNotice'),anzeige=$('hud'),stil=anzeige.style.cssText;anzeige.style.cssText+=';z-index:10000!important;opacity:.01!important';
- for(const [text,art,ding] of [['','gear',{name:'Asche',tier:1,slot:'Helm',id:0}],['Seelenasche erhalten','small'],['Seelenasche','relic']]){noticeUntil=0;notify(text,art,ding);await new Promise(r=>setTimeout(r,90));}
- meldung.replaceChildren();meldung.classList.remove('noticeIn');meldung.dataset.kind='small';noticeUntil=0;anzeige.style.cssText=stil;
  // Shader nebeneinander übersetzen
  lightRefresh38=-Infinity;localLighting();
  await wache82.alles(30000,q=>melden('Schatten und Licht werden vorbereitet … '+Math.round(q*100)+' %'));
@@ -3429,7 +3445,7 @@ async function vorbereiten82(melden=()=>{}){
   muster.removeFromParent();muster.traverse(o=>o.skeleton?.dispose());for(const o of weit)o.frustumCulled=true;for(const [o,v] of sicht)o.visible=v;burstMesh43.count=0;p.position.copy(ort);camera.position.copy(kam);camera.updateMatrixWorld();
   updateChapel(0);chapelCamera513();licht82?.sofort();lightRefresh38=-Infinity;localLighting();
  }
- await wache82.alles(8000);
+ await wache82.alles(8000);await frist(anzeigeWarm82,6000);
  vorlaufZeiten82.probe=Math.round(performance.now()-t);vorlaufZeiten82.gesamt=Math.round(performance.now()-t0);
 }
 
