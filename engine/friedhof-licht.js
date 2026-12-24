@@ -95,7 +95,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill})
   for(const o of figurMeshes)o.castShadow=false;figurMeshes=[];
   for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R+1;
    g.traverseVisible(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])randAn(m);
-    o.receiveShadow=true;if(nah&&!o.material.transparent){o.castShadow=true;figurMeshes.push(o);}});}
+    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent){o.castShadow=true;figurMeshes.push(o);}});}
  }
 
  // ---- Umgebung: wenige Objekte je Bild prüfen, nur nahe Objekte werfen Schatten ----

@@ -197,6 +197,14 @@ Gilt für x = -174 bis 14. Ab x = 14 (Kapitel II) bleibt alles wie vorher. Regel
 
 **Fehlende Modelle:** Kuttenträger mit Nahkampfbewegungen für die „Klagenden Brüder" (`cultist.glb` trägt in jeder Bewegung ein Gewehr) und ein eigenes Modell für den Alten Grablosen.
 
+### Hotfix V. 0.9.10 (24.12.2026): „Start fehlgeschlagen … material.visible"
+
+- **Auslöser:** neue `index.html` zusammen mit einer alten `engine/friedhof-oberflaechen.js`. GitHub Pages erlaubt Browsern 10 Minuten Zwischenspeicher, Dateien können sich also nach dem Hochladen mischen. Nachgestellt mit der Datei aus 0.9.7; auf dem iPhone selbst nicht beobachtet.
+- **Folge:** `ergaenzen` fehlte, `vorab()` in `engine/totenwacht-welt.js` brach vor `glutMat=…` ab. Die acht Kerzenflammen-Objekte „Totenwacht" bekamen `material=null`. Der erste Versuch meldete `wegeNeu is not a function`, jeder weitere `material.visible`.
+- **Behoben:** `glutMat` entsteht sofort; Moos, Weg und Wegekarte dürfen ausfallen; eigene Module werden über die Importkarte in `index.html` mit der Versionsnummer geladen. **Neue Dateien in `engine/` dort eintragen.**
+- **Absicherung:** `materialPruefen82()` prüft vor dem ersten Bild und nach einem abgebrochenen Bild, meldet den Namen in der Konsole und setzt Ersatz.
+- 0.9.9 (Bäume am Pilgerweg) fehlte im Ordner und online und ist jetzt wieder enthalten.
+
 ## 8. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

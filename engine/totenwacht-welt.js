@@ -18,7 +18,7 @@ function zufall(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0
 
 export function totenwachtWelt(T,Q){
  const {scene,obstacles,architecture,graveVisuals,treeVisuals,pathVisuals,newRoofs,zonen,fireSources,logicalLights,cryptTombs,finds,laden}=Q;let schutz=new Set();
- const teile=new Map();let huette=null,waechter=null,fertig=false,kitMat=null,glutMat=null;
+ const teile=new Map();let huette=null,waechter=null,fertig=false,kitMat=null;const glutMat=new T.MeshBasicMaterial({color:0xffa04a});   // Kerzenflammen: von Anfang an da, nie null
  const M=new T.Matrix4(),V=new T.Vector3(),D=new T.Quaternion(),S=new T.Vector3(),E=new T.Euler();
 
  // ---- Vor dem Laden der Zonen: unpassende Bepflanzung und Doppeltes streichen ----
@@ -34,11 +34,13 @@ export function totenwachtWelt(T,Q){
    const name=(n?.name||o.name).replace('crypt_','').replace(/_\d+$/,'');if(!teile.has(name))teile.set(name,[]);
    const flamme=o.material.name.startsWith('crypt_flame');if(!flamme&&!kitMat)kitMat=o.material;
    teile.get(name).push({g:o.geometry.clone().applyMatrix4(o.matrixWorld),flamme});});
-  huette=h.scene;waechter=w.scene;
+  if(!kitMat)throw Error('bauteile.glb ohne Steinmaterial');
   kitMat=kitMat.clone();kitMat.name='totenwacht-stein';kitMat.vertexColors=true;kitMat.color.setHex(0xa8a69e);kitMat.roughness=.95;kitMat.side=T.FrontSide;kitMat.shadowSide=T.FrontSide;
-  Q.stein?.(kitMat,'bau');
-  glutMat=new T.MeshBasicMaterial({color:0xffa04a});
+  stein(kitMat,'bau');huette=h.scene;waechter=w.scene;   // erst jetzt darf aufbauen() loslegen
  }
+ // Moos, Nässe und Wegekarte sind Zugaben: Fällt eine aus, wird trotzdem weitergebaut.
+ const zugabe=(name,f)=>(...a)=>{try{return f?.(...a);}catch(e){console.warn('Totenwacht '+name+':',e);}};
+ const stein=zugabe('Stein',Q.stein),wegBelag=zugabe('Weg',Q.weg),nachher=zugabe('Wegekarte',Q.nachher);
 
  // ---- Räumen ----
  const im=(x,z,r)=>x>=r[0]&&x<=r[1]&&z>=r[2]&&z<=r[3];
@@ -148,7 +150,7 @@ export function totenwachtWelt(T,Q){
    if(n==='MI_RoundTiles')m.color.setHex(0x4b5058);else if(n==='MI_WoodTrim')m.color.setHex(0x6d6258);else if(n==='MI_Plaster')m.color.setHex(0x77726a);else m.color.setHex(0x8f8c86);
    if(n==='MI_RoundTiles'&&m.map){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n float grau=dot(diffuseColor.rgb,vec3(.6,.3,.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(grau)*vec3(.92,1.02,1.12),.86);');};m.customProgramCacheKey=()=>'dachziegel';}
    if(n==='MI_WindowGlass'){m.color.setHex(0x1a1008);m.emissive?.setHex(0xff8a35);m.emissiveIntensity=.9;}
-   Q.stein?.(m,n==='MI_UnevenBrick'||n==='MI_RoundTiles'||n==='MI_Brick');});
+   stein(m,n==='MI_UnevenBrick'||n==='MI_RoundTiles'||n==='MI_Brick');});
   scene.add(h);fest(hx,hz,6.3,4.4);
   // Fensterlicht hinter der Öffnung
   const fenster=new T.Mesh(new T.PlaneGeometry(1.35,1.1),new T.MeshBasicMaterial({color:0xc9692a}));fenster.position.set(hx-1.92,1.42,hz+1.72);fenster.userData.totenwacht=true;scene.add(fenster);
@@ -167,7 +169,7 @@ export function totenwachtWelt(T,Q){
   // Kleine Leuchtketten der Fundstücke: drei statt sieben Lagen, im Bild kaum zu unterscheiden
   for(const g of scene.children)if(g.isGroup&&g.position.x<14&&g.children.length===7&&g.children.every(c=>c.isSprite))for(const i of [2,3,4,5])g.children[i].layers.disable(0);
   // Grüne Kugelpaare ohne Zweck
-  for(const g of scene.children)if(g.isGroup&&g.position.x<14&&g.children.some(c=>c.isMesh&&c.geometry.type==='SphereGeometry'&&c.material.color?.getHex()===0x14291b))g.visible=false;
+  for(const g of scene.children)if(g.isGroup&&g.position.x<14&&g.children.some(c=>c.isMesh&&c.geometry.type==='SphereGeometry'&&c.material?.color?.getHex()===0x14291b))g.visible=false;
   // Tor zu Kapitel II: Stein so dunkel wie die Halle davor
   const tor=scene.children.find(g=>g.isGroup&&g.position.x===13&&g.position.z===0&&g.children.length);const dunkel=new Map();tor?.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;let m=dunkel.get(o.material);if(!m){m=o.material.clone();m.onBeforeCompile=o.material.onBeforeCompile;m.customProgramCacheKey=o.material.customProgramCacheKey;m.color.multiplyScalar(.5);dunkel.set(o.material,m);}o.material=m;});
   // Werkbank im Freien bekommt Gesellschaft statt der alten Hüttenwand
@@ -205,7 +207,7 @@ export function totenwachtWelt(T,Q){
  let statuen=null;
  function figuren(orte){
   const rumpf=[];waechter.updateMatrixWorld(true);waechter.traverse(o=>{if(o.isMesh)rumpf.push(o);});
-  for(const o of rumpf){const m=o.material;m.color.setHex(0x9aa0a8);m.roughness=.95;m.metalness=0;Q.stein?.(m,true);
+  for(const o of rumpf){const m=o.material;m.color.setHex(0x9aa0a8);m.roughness=.95;m.metalness=0;stein(m,true);
    for(const [i,ort] of orte.entries()){const n=new T.Mesh(o.geometry,m);const [x,y,z,ry,s]=ort;n.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),ry),new T.Vector3(s,s,s)).multiply(o.matrixWorld));n.userData.totenwacht=true;n.receiveShadow=true;scene.add(n);}}
  }
  const arena={feuer:[],lohe:[],symbol:null,kerzen:null};
@@ -215,7 +217,7 @@ export function totenwachtWelt(T,Q){
   feuerWeg(f=>Math.abs(f.x)<=13&&f.h<1.2);
   // Boden: dasselbe Pflaster wie der Weg, mit ausgefranstem Rand
   pathVisuals.push({geometry:{parameters:{width:25.4,height:.04,depth:11.6}},position:new T.Vector3(.2,0,0),rotation:{y:0},removeFromParent(){}});
-  const bm=new T.MeshStandardMaterial({color:0xe4ddca,roughness:1,map:Q.erde()});bm.map.wrapS=bm.map.wrapT=T.RepeatWrapping;bm.map.repeat.set(12,8);Q.weg(bm);const boden=new T.Mesh(new T.PlaneGeometry(30,34),bm);boden.rotation.x=-Math.PI/2;boden.position.set(0,-.047,-4);boden.receiveShadow=true;boden.userData.totenwacht=true;scene.add(boden);
+  const bm=new T.MeshStandardMaterial({color:0xe4ddca,roughness:1,map:Q.erde()});bm.map.wrapS=bm.map.wrapT=T.RepeatWrapping;bm.map.repeat.set(12,8);wegBelag(bm);const boden=new T.Mesh(new T.PlaneGeometry(30,34),bm);boden.rotation.x=-Math.PI/2;boden.position.set(0,-.047,-4);boden.receiveShadow=true;boden.userData.totenwacht=true;scene.add(boden);
   // Siegel des Ordens der Letzten Ruhe: die zerbrochene Glocke, eingelassen in den Boden
   arena.symbol=siegel();arena.symbol.position.set(4,.012,0);scene.add(arena.symbol);
   // Westtor: Garran schloss es von innen. Das Fallgitter liegt jetzt verbogen am Boden.
@@ -283,12 +285,12 @@ export function totenwachtWelt(T,Q){
  }
  function ferne(){
   // Helle Stümpfe am Horizont abdunkeln, die sonst wie weiße Wurzeln leuchten
-  for(const o of scene.children)if(o.isGroup&&o.position.y===-.35&&o.position.x<14)o.traverse(n=>{if(n.isMesh&&n.material.color?.getHex()===0xffffff){n.material=n.material.clone();n.material.color.setHex(0x4a4f58);}});
+  for(const o of scene.children)if(o.isGroup&&o.position.y===-.35&&o.position.x<14)o.traverse(n=>{if(n.isMesh&&n.material?.color?.getHex()===0xffffff){n.material=n.material.clone();n.material.color.setHex(0x4a4f58);}});
  }
  function aufbauen(){
   if(fertig||!huette)return fertig;fertig=true;schutz=Q.schutz();
   for(const [n,f] of Object.entries({mauern,graeber,laternen,hof,hoefe,gasse,halle,ferne}))try{f();}catch(e){console.warn('Totenwacht '+n+':',e);}
-  buendeln();for(const o of scene.children)schlank(o);Q.nachher?.();return true;
+  buendeln();for(const o of scene.children)schlank(o);nachher();return true;
  }
  // Fein gebaute Modelle nach und nach durch dieselbe Form mit weniger Dreiecken ersetzen
  let zeiger=0;const kapitel2Zonen=()=>new Set(zonen.filter(z=>z.chapter).map(z=>z.g));

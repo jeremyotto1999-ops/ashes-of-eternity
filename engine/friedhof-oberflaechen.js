@@ -149,7 +149,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  }
  async function platzhalterErsetzen(){
   const [gras,fels,klein]=await Promise.all([modell('grassTall'),modell('rock'),laden('./assets/friedhof/stein-klein.glb')]);
-  const bund=scene.children.filter(o=>o.isInstancedMesh&&!o.userData.friedhof&&!o.material.map&&o.material.isMeshStandardMaterial);
+  const bund=scene.children.filter(o=>o.isInstancedMesh&&!o.userData.friedhof&&o.material&&!o.material.map&&o.material.isMeshStandardMaterial);
   const istHalm=o=>o.material.side===T.DoubleSide&&(o.geometry.attributes.position.count<=15&&!o.geometry.index||o.geometry.type==='ConeGeometry');
   const halme=[],kiesel=[],r=zufall(824);
   for(const o of bund){
@@ -169,7 +169,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
  // ---- Zwei Grabmale aus Blöcken durch Grabsteine aus dem Paket ersetzen ----
  const MALE=[[-128.5,-12.5,2],[-112.8,-8.5,4]];let maleFertig=false;
  function grabmale(){
-  const muster=graveVisuals.map(q=>q.g.children[0]).filter(Boolean),ist=m=>{let n='';m.traverse(o=>{if(o.isMesh)n=o.material.name||'';});return n;};
+  const muster=graveVisuals.map(q=>q.g.children[0]).filter(Boolean),ist=m=>{let n='';m.traverse(o=>{if(o.isMesh)n=o.material?.name||'';});return n;};
   if(!muster.length||!muster.every(m=>ist(m).startsWith('grave_stone')))return;maleFertig=true;
   for(const o of scene.children.filter(o=>o.isInstancedMesh&&!o.userData.friedhof&&o.geometry.type==='BoxGeometry'))entnehmen(o,p=>MALE.some(q=>Math.abs(p.x-q[0])<.05&&Math.abs(p.z-q[1])<.05));
   for(const [x,z,i] of MALE){const g=muster[i%muster.length].clone(true),b=new T.Box3().setFromObject(g),h=1.55/(b.max.y-b.min.y),w=new T.Group();w.add(g);w.scale.setScalar(h);w.position.set(x,0,z);scene.add(w);}
@@ -187,7 +187,7 @@ export function friedhofOberflaechen(T,{scene,renderer,groundVisuals,pathVisuals
    else if(s.startsWith('Bark_DeadTree')||baumGeo.has(n.geometry))ergaenzen(m,'baum');
    else if(s==='Leaves'||s==='Grass'||s==='grass_medium_01'||s==='periwinkle_plant')ergaenzen(m,'gras');}
  }
- function baeumeMerken(){for(const {g} of treeVisuals)g.children[0]?.traverse(n=>{if(n.isMesh&&n.geometry.type==='BufferGeometry'&&n.material.map)baumGeo.add(n.geometry);});}
+ function baeumeMerken(){for(const {g} of treeVisuals)g.children[0]?.traverse(n=>{if(n.isMesh&&n.geometry.type==='BufferGeometry'&&n.material?.map)baumGeo.add(n.geometry);});}
  function tick(ort){
   zeit.value=performance.now()*.001%3600;if(ort.x>W.osten+(BISHER?30:0))return;
   if(!ersetzt){ersetzt=true;platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}
