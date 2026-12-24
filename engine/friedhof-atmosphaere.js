@@ -1,0 +1,129 @@
+// Friedhof-Atmosphäre: Bodennebel, Fernnebel mit Farbverlauf, fallende Asche,
+// Glut an Feuerstellen, Leuchten an Lichtquellen und Vignette.
+//
+// Wirkt nur westlich von WERTE.osten und nicht in der Kapelle, wie das Friedhof-Licht.
+// Jeder Effekt hat einen Schalter in den Einstellungen. Zum Vergleichen per Adresse:
+//   ?atmo=aus            alles aus, Shader wie bisher
+//   ?ohne=nebel,asche    einzelne Effekte aus (nebel, ferne, asche, glut, leuchten, vignette)
+//
+// Nebel wird in den vorhandenen Materialien gerechnet und kostet keinen Zeichenaufruf.
+// Asche, Glut und Leuchten sind je ein Zeichenaufruf mit Punkten.
+
+export const WERTE={
+ voll:-87,osten:-81,
+ nebelStaerke:.6,nebelHoehe:.7,       // Anteil am Boden, Höhe in Metern, in der er auf 1/e fällt
+ nebelFarbe:[.27,.35,.44],          // Bildschirmfarbe 0..1
+ ferneFarbe:[.27,.32,.44],ferneAb:14,ferneBis:36,ferneStaerke:.9,
+ asche:80,glut:30,
+ leuchten:.2,vignette:.42
+};
+const EFFEKTE=[['nebel','Bodennebel'],['ferne','Fernnebel'],['asche','Fallende Asche'],['glut','Glut'],['leuchten','Leuchten'],['vignette','Vignette']];
+// x, Höhe, z, Größe des Scheins
+const LICHTER=[[-166,.7,3.2,4.6],[-103,2.5,-3.6,2.6],[-103,2.5,3.6,2.6],[-91,2.5,-3.6,2.6],[-91,2.5,3.6,2.6],[-84,2.5,-3.6,2.6],[-84,2.5,3.6,2.6],
+ [-123.8,.5,-3.1,2],[-116.2,.5,-3.1,2],[-168,.4,5.6,1.9],[-144,.35,7,1.7],[-151,.3,-6.8,1.7],[-103,.5,-5,1.9],[-91,.5,5,1.9]];
+const FEUER=[-166,.25,3.2];
+const MERKER='aoeAtmosphaere82';
+
+// Der Nebel braucht zwei Werte mehr, als Three.js für FogExp2 liefert. Three.js schreibt fogNear und
+// fogFar in jedes Material, wenn scene.fog auch isFog trägt. fogNear ist hier die Dichte, fogFar trägt
+// Zeit und Schalter: Schalter*1000 + Sekunden (1 = Bodennebel, 2 = Fernnebel).
+function shaderAnpassen(T){
+ const S=T.ShaderChunk,f=v=>Number(v).toFixed(4),v3=a=>`vec3(${a.map(f).join()})`,W=WERTE;
+ const teile=[['fog_pars_vertex','varying float vFogDepth;'],['fog_vertex','vFogDepth = - mvPosition.z;'],['fog_pars_fragment','uniform float fogDensity;'],
+  ['fog_fragment','float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );'],['fog_fragment','gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );']];
+ if(!teile.every(([n,t])=>S[n].includes(t)))throw Error('Three.js-Shader passen nicht zur Friedhof-Atmosphäre');
+ const tausche=(n,a,b)=>{S[n]=S[n].replace(a,()=>b);};
+ tausche('fog_pars_vertex',teile[0][1],'varying float vFogDepth;\n\tvarying vec3 nebelOrt82;');
+ // Weltposition aus der Kamerasicht zurückrechnen: gilt auch für Bündel und Figuren.
+ tausche('fog_vertex',teile[1][1],'vFogDepth = - mvPosition.z;\n\tnebelOrt82 = mvPosition.xyz * mat3( viewMatrix ) + cameraPosition;');
+ tausche('fog_pars_fragment',teile[2][1],'uniform float fogNear;\n\t\tuniform float fogFar;\n\t\tvarying vec3 nebelOrt82;');
+ tausche('fog_fragment',teile[3][1],`float fogFactor = 1.0 - exp( - fogNear * fogNear * vFogDepth * vFogDepth );
+		vec3 nebelFarbe82 = fogColor;
+		#if defined( TONE_MAPPING )
+		float anteil82 = toneMappingExposure;
+		if ( anteil82 > 0. && fogFar >= 1000. ) {
+			float schalter82 = floor( fogFar / 1000. ), zeit82 = fogFar - schalter82 * 1000.;
+			if ( schalter82 >= 2. ) nebelFarbe82 = mix( fogColor, ${v3(W.ferneFarbe)}, anteil82 * ${f(W.ferneStaerke)} * smoothstep( ${f(W.ferneAb)}, ${f(W.ferneBis)}, vFogDepth ) );
+			if ( mod( schalter82, 2. ) > .5 && nebelOrt82.y < 3. ) {
+				vec2 q82 = nebelOrt82.xz;
+				float n82 = .5 + .25 * sin( q82.x * .31 + zeit82 * .16 + 1.7 * sin( q82.y * .23 - zeit82 * .07 ) ) + .25 * sin( q82.y * .47 - q82.x * .19 + zeit82 * .11 );
+				float frei82 = smoothstep( 1.6, 7.5, distance( q82, cameraPosition.xz - vec2( 0., 10. ) ) );
+				float d82 = anteil82 * ${f(W.nebelStaerke)} * exp( - max( nebelOrt82.y, 0. ) / ${f(W.nebelHoehe)} ) * ( .12 + .88 * smoothstep( .38, .86, n82 ) ) * ( .3 + .7 * frei82 );
+				gl_FragColor.rgb = mix( gl_FragColor.rgb, ${v3(W.nebelFarbe)}, min( d82, .6 ) );
+			}
+		}
+		#endif`);
+ tausche('fog_fragment',teile[4][1],'#ifdef FOG_EXP2\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, nebelFarbe82, fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
+}
+
+export function friedhofAtmosphaere(T,{scene,renderer}){
+ shaderAnpassen(T);
+ const W=WERTE,fog=scene.fog;let fern=0;fog.isFog=true;
+ Object.defineProperties(fog,{near:{get(){return this.density;}},far:{get(){return fern;}}});
+
+ // ---- Schalter ----
+ const an=Object.fromEntries(EFFEKTE.map(([k])=>[k,true]));
+ try{const alt=JSON.parse(localStorage.getItem(MERKER)||'{}');for(const k in an)if(alt[k]===false)an[k]=false;}catch(_){}
+ const ohne=(new URLSearchParams(location.search).get('ohne')||'').split(',');
+ const aktiv=k=>an[k]&&!ohne.includes(k);
+ const innen=document.querySelector('#settingsPanel .settingsInner');
+ if(innen){
+  const kasten=document.createElement('details');kasten.style.cssText='font:12px Georgia;color:#ebdaba';
+  const titel=document.createElement('summary');titel.textContent='Atmosphäre am Friedhof';kasten.append(titel);
+  const gitter=document.createElement('div');gitter.style.cssText='display:grid;grid-template-columns:1fr 1fr;text-align:left';kasten.append(gitter);
+  for(const [k,name] of EFFEKTE){const l=document.createElement('label'),i=document.createElement('input');l.style.cssText='display:flex;align-items:center;gap:8px;min-height:40px';
+   i.type='checkbox';i.id='atmo82-'+k;i.checked=an[k];i.style.cssText='width:20px;height:20px';
+   i.addEventListener('change',()=>{an[k]=i.checked;try{localStorage.setItem(MERKER,JSON.stringify(an));}catch(_){}});l.append(i,name);gitter.append(l);}
+  innen.insertBefore(kasten,[...innen.children].find(e=>e.tagName==='DETAILS')||null);
+ }
+
+ // ---- Vignette: eine feste Fläche über dem Bild, unter der Anzeige ----
+ const rand=document.createElement('div');rand.style.cssText=`position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse 72% 78% at 50% 52%,transparent 52%,rgba(3,6,12,${W.vignette*.45}) 80%,rgba(3,6,12,${W.vignette*1.6}) 118%)`;
+ renderer.domElement.after(rand);let randWert=-1;
+
+ // ---- Punkte: Asche, Glut, Leuchten ----
+ const pixel={value:1},zeit={value:0};
+ function punkte(anzahl,attribute,vertex,fragment,mischung){
+  const g=new T.BufferGeometry();for(const [n,a] of Object.entries(attribute))g.setAttribute(n,new T.Float32BufferAttribute(a,a.length/anzahl));
+  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:mischung,uniforms:{zeit,pixel,staerke:{value:0}},
+   vertexShader:'uniform float zeit,pixel,staerke;varying float wert;\n'+vertex,fragmentShader:'varying float wert;\n'+fragment});
+  const o=new T.Points(g,m);o.frustumCulled=false;o.visible=false;scene.add(o);return o;
+ }
+ const zufall=(n,k)=>Array.from({length:n*k},()=>Math.random());
+ const asche=punkte(W.asche,{position:zufall(W.asche,3),saat:zufall(W.asche,1)},`attribute float saat;
+  void main(){
+   // Flocken laufen endlos durch einen Kasten von 26 x 6 x 20 Metern um den Helden.
+   vec3 kasten=vec3(26.,6.,20.),mitte=modelMatrix[3].xyz;
+   vec3 q=position*kasten+vec3(zeit*(.22+saat*.3),-zeit*(.26+saat*.3),zeit*.08);
+   q.xz+=vec2(sin(zeit*.7+saat*40.),cos(zeit*.55+saat*30.))*.35;
+   q.xz=mod(q.xz-mitte.xz,kasten.xz)-kasten.xz*.5+mitte.xz;q.y=mod(q.y,kasten.y);
+   vec4 mv=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;
+   wert=staerke*smoothstep(0.,.5,q.y)*(1.-smoothstep(4.6,6.,q.y))*(.55+.45*saat);
+   gl_PointSize=clamp((.035+.04*saat)*pixel/-mv.z,2.,8.);
+  }`,`void main(){float d=length((gl_PointCoord-.5)*vec2(1.,1.5));gl_FragColor=vec4(.74,.77,.8,wert*(1.-smoothstep(.2,.5,d)));}`,T.NormalBlending);
+ const glut=punkte(W.glut,{position:zufall(W.glut,3)},`void main(){
+   float t=fract(position.x+zeit*(.16+.16*position.y)),a=position.z*6.283;
+   vec3 q=vec3(${FEUER.map(v=>v.toFixed(2)).join()})+vec3(cos(a)*.38*(1.-.4*t)+sin(zeit*1.3+a*3.)*.28*t+.35*t*t,t*(1.7+1.5*position.y),sin(a)*.38*(1.-.4*t)+cos(zeit*1.1+a*5.)*.24*t);
+   vec4 mv=viewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;
+   wert=staerke*smoothstep(0.,.06,t)*(1.-smoothstep(.45,1.,t))*(.7+.3*sin(zeit*9.+a*7.));
+   gl_PointSize=clamp((.05+.045*position.y)*pixel/-mv.z,1.5,8.);
+  }`,`void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.42+.3*wert,.12,wert*(1.-smoothstep(.12,.5,d)));}`,T.AdditiveBlending);
+ const leuchten=punkte(LICHTER.length,{position:LICHTER.flatMap(l=>l.slice(0,3)),groesse:LICHTER.map(l=>l[3])},`attribute float groesse;
+  void main(){vec4 mv=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
+   wert=staerke*(.93+.07*sin(zeit*5.+position.x*3.))*(1.-smoothstep(24.,40.,-mv.z));gl_PointSize=wert>0.?groesse*pixel/-mv.z:0.;}`,
+  `void main(){float d=1.-min(1.,length(gl_PointCoord-.5)*2.);gl_FragColor=vec4(1.,.6,.27,wert*d*d);}`,T.AdditiveBlending);
+
+ function tick(ort,drinnen,kamera){
+  const w=drinnen?0:1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten),jetzt=performance.now()/1000;
+  zeit.value=jetzt%3600;
+  // Pixel je Meter in einem Meter Abstand
+  pixel.value=renderer.domElement.height*.5*kamera.projectionMatrix.elements[5];
+  fern=(aktiv('nebel')?1000:0)+(aktiv('ferne')?2000:0);if(fern)fern+=jetzt%900;
+  asche.visible=w>0&&aktiv('asche');asche.position.set(ort.x,0,ort.z-2);asche.material.uniforms.staerke.value=w;
+  glut.visible=w>0&&aktiv('glut')&&Math.abs(ort.x-FEUER[0])<24;glut.material.uniforms.staerke.value=w;
+  leuchten.visible=w>0&&aktiv('leuchten');leuchten.material.uniforms.staerke.value=w*W.leuchten;
+  const v=aktiv('vignette')?Math.round(w*20)/20:0;
+  if(v!==randWert){randWert=v;rand.style.display=v?'block':'none';rand.style.opacity=v;}
+ }
+ return {tick,an};
+}
