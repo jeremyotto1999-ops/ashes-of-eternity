@@ -9,15 +9,15 @@ import {GRAEBER} from './totenwacht-welt.js';
 export const ASCHE={zerfall:1.25,teilchen:240};
 const OSTEN=[10.5,14];
 
-export function totenwachtFiguren(T,{scene}){
- const zeit={value:0},fertig=new WeakSet(),liste=m=>Array.isArray(m)?m:[m];
- const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fAsche,fRiss,fAlt,fGrau,fZeitA;
+export function totenwachtFiguren(T,{scene,kapitel2=()=>false}){
+ const ueberall={value:0},zeit={value:0},fertig=new WeakSet(),liste=m=>Array.isArray(m)?m:[m];
+ const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fUeberall,fAsche,fRiss,fAlt,fGrau,fZeitA;
 float fH(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(fH(i),fH(i+vec3(1,0,0)),f.x),mix(fH(i+vec3(0,1,0)),fH(i+vec3(1,1,0)),f.x),f.y),mix(mix(fH(i+vec3(0,0,1)),fH(i+vec3(1,0,1)),f.x),mix(fH(i+vec3(0,1,1)),fH(i+vec3(1,1,1)),f.x),f.y),f.z);}
 `;
  const TEIL=`#include <emissivemap_fragment>
- {float fWest=1.-smoothstep(${OSTEN[0].toFixed(1)},${OSTEN[1].toFixed(1)},fWx);
+ {float fWest=fUeberall>.5?1.:1.-smoothstep(${OSTEN[0].toFixed(1)},${OSTEN[1].toFixed(1)},fWx);
   if(fAlt*fWest>0.){ // Staub, Ruß und stumpfe Stellen statt gleichmäßiger Farbe
    float fS=fN(fRuhe*7.)*.6+fN(fRuhe*21.)*.4,fD=smoothstep(.34,.72,fS)*fAlt*fWest;
    diffuseColor.rgb*=mix(1.,.56,fD);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.185,.165)*(.5+fS),fD*.24);
@@ -40,7 +40,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
   if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.fremd||m.userData.eigen82)return;fertig.add(m);
   m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
-  m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;
+  m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;s.uniforms.fUeberall=ueberall;
    s.vertexShader='varying vec3 fRuhe;varying float fWx;uniform float fMass;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n fRuhe=position*fMass;fWx=(modelMatrix*vec4(transformed,1.)).x;');
    s.fragmentShader=KOPF+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>TEIL);};
   m.customProgramCacheKey=function(){return key.call(this)+'-totenwacht';};m.needsUpdate=true;
@@ -49,7 +49,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  function ergaenzen(wurzel,alt=.8,grau=0){wurzel.traverse(o=>{if(o.isMesh)for(const m of liste(o.material))material(m,maximum(o.geometry)*1.9,alt,grau);});}
  // Gegnermodell direkt nach dem Laden
  function modell(k,a){if(k==='runner')a.scene.traverse(o=>{if(o.isMesh)for(const m of liste(o.material))m?.color?.multiply(new T.Color(.52,.47,.42));});ergaenzen(a.scene,k==='boss'?.7:.85,k==='elite'?.82:k==='runner'?.4:.12);}
- const west=g=>g.position.x<14;
+ const west=g=>g.position.x<14||kapitel2();
  function neu(g,u){
   if(!west(g))return;ergaenzen(u.wrap,.7);
   u.wrap.traverse(o=>{if(o.isMesh)o.geometry=schlankeGeometrie(T,o.geometry);});
@@ -101,8 +101,8 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  for(let i=0;i<4;i++){const g=new T.Group(),mk=o=>new T.MeshBasicMaterial({color:0x6e1a12,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
   g.add(new T.Mesh(flaeche,mk(.1)),new T.Mesh(flaeche,mk(.3)),new T.Mesh(rand,mk(.55)));g.visible=false;g.name='Totenwacht-Hieb';scene.add(g);faecher.push(g);}
  function hiebe(gegner){
-  let n=0;for(const e of gegner){if(n>=4||!e.wind||e.life<=0||e.chapter750||!west(e.g)){if(!e.wind)e.hieb82=0;continue;}
-   e.hieb82||=Math.max(.2,e.clock);const f=faecher[n++],a=Math.max(0,Math.min(1,1-e.clock/e.hieb82));f.visible=true;f.position.set(e.g.position.x,e.g.position.y+.05,e.g.position.z);f.rotation.y=e.g.rotation.y;f.scale.setScalar(e.reichweite82||2.1);
+  let n=0;for(const e of gegner){if(n>=4||!e.wind||e.life<=0||e.role760||e.ilar79||e.chapter750&&!kapitel2()||!west(e.g)){if(!e.wind)e.hieb82=0;continue;}
+   e.hieb82||=Math.max(.2,e.clock);const f=faecher[n++],a=Math.max(0,Math.min(1,1-e.clock/e.hieb82));f.visible=true;f.position.set(e.g.position.x,e.g.position.y+.05,e.g.position.z);f.rotation.y=e.g.rotation.y;f.scale.setScalar(e.reach750||e.reichweite82||2.1);
    f.children[1].scale.setScalar(.15+.85*a);f.children[1].material.opacity=.08+.22*a;f.children[2].material.opacity=.22+.38*a;}
   for(;n<4;n++)faecher[n].visible=false;
  }
@@ -132,6 +132,6 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  function staub(o,farbe,r){const m=wellen[wi=(wi+1)%4];m.position.set(o.x,(o.y||0)+.07,o.z);m.rotation.y=Math.random()*6.283;m.material.color.setHex(farbe).lerp(dreck,.7);m.userData.t=0;m.userData.r=r;m.visible=true;}
  function staubTick(dt){for(const m of wellen)if(m.visible){const a=m.userData.t+=dt/.55;if(a>=1){m.visible=false;continue;}m.scale.setScalar(m.userData.r*(.45+.6*(1-(1-a)**3)));m.material.opacity=.55*(1-a)**1.4;}}
 
- function tick(dt,{gegner}){zeit.value=performance.now()*.001%600;staubTick(dt);toteTick(dt);hiebe(gegner);wolkeTick(dt);}
+ function tick(dt,{gegner}){zeit.value=performance.now()*.001%600;ueberall.value=kapitel2()?1:0;staubTick(dt);toteTick(dt);hiebe(gegner);wolkeTick(dt);}
  return {modell,neu,helden,staub,tod,tick,garran,pose,zerbersten,ergaenzen,flocke,graeber:GRAEBER,wolke,faecher,get tote(){return tote.size}};
 }

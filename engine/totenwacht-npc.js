@@ -4,6 +4,7 @@ export const NPC={
  kerzenfrau:{datei:'assets/figuren/kerzenfrau.glb',atem:[.020,2.1],wiegen:.012,blick:[.75,.30],licht:[0xffa050,6,5]},
  oren:{datei:'assets/figuren/oren.glb',atem:[.022,1.55],wiegen:.010,blick:[.70,.28],licht:[0xff9a45,9,6]},
  kuester:{datei:'assets/figuren/kuester.glb',atem:[.014,1.1],wiegen:.016,blick:[.6,.25],licht:[0xa9b4c4,4,5]},
+ jorin:{datei:'assets/figuren/jorin.glb',atem:[.020,1.45],wiegen:.018,blick:[.70,.26],licht:[0xff9a45,7,5]},
  wachmann:{datei:'assets/figuren/wachmann.glb',atem:[.018,1.35],wiegen:.008,blick:[.65,.25],licht:[0xff9a45,5,5]}
 };
 export async function npcBauen(T,name,laden,klon){
@@ -34,6 +35,8 @@ const EIGEN={
   const fl=.85+.10*Math.sin(uhr*9.1)+.08*Math.sin(uhr*14.7+2);f.stoffe.forEach(m=>m.emissiveIntensity=2.1*fl);};
   // Das Andenken ist das zweite Teilnetz: nach der Lysa-Aufgabe trägt es der Held.
   f.andenken=an=>{const n=f.netze.find(n=>/_Haende/.test(n.material.name));if(n)n.visible=an;};},
+ // Jorin wiegt sich wie im Boot, die Laterne schwingt nach.
+ jorin(T,f){f.kopfGeste=[.04,.22];let schwung=0,tempo=0;f.eigen=(dt,{uhr,wg,s,rede,setze})=>{const zug=wg*.02+s*.08+(rede>0?Math.sin(uhr*2.1)*.02:0);tempo+=(-schwung*18+zug*6)*dt;tempo*=1-.9*dt;schwung+=tempo*dt;setze('arm_l',-s*.09-(rede>0?.05+.03*Math.sin(uhr*2.4):0),0,wg*.008);setze('laterne',schwung+s*.09,Math.sin(uhr*.5)*.12,Math.sin(uhr*1.6)*.03-wg*.008);const fl=.85+.10*Math.sin(uhr*8.3)+.08*Math.sin(uhr*13.9+1);f.stoffe.forEach(m=>m.emissiveIntensity=2.1*fl);};},
  // Gestalt aus Asche. zerfall(0) = ganz, zerfall(1) = fort. Von oben nach unten, mit Glutsaum und treibenden Flocken.
  kuester(T,f){const z={value:0},boden={value:0},zeit={value:0};
   for(const m of f.stoffe){m.customProgramCacheKey=()=>'npc-zerfall';m.onBeforeCompile=s=>{s.uniforms.uZ=z;s.uniforms.uBoden=boden;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vAsche;').replace('#include <project_vertex>','#include <project_vertex>\nvAsche=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -85,6 +88,7 @@ export function npcLaut(ctx,ziel,art,laut=1){const t=ctx.currentTime+.02,aus=ctx
   kerzenfrau(){for(let i=0;i<5;i++)rausch(2600+Math.random()*2500,1800,3,t+i*.13+Math.random()*.06,.05,.16,'bandpass',.003);[0,.24,.43,.70].forEach((a,i)=>{ton(196-i*9,176-i*9,t+a,.20,.045,'triangle',.04);rausch(620+i*90,480,6,t+a,.20,.13);});},
   oren(){ton(910,690,t,.34,.035,'triangle',.08);ton(1370,1090,t+.02,.30,.014,'sawtooth',.08);rausch(520,900,1.4,t+.36,.42,.16);ton(92,78,t+.12,.6,.10,'triangle',.12);},
   kuester(){[0,.17,.30,.52,.66,.88].forEach((a,i)=>rausch(1900+(i%3)*700,1300+(i%2)*600,2.2,t+a,.17,.15,'bandpass',.05));for(let i=0;i<6;i++)ton(2300+Math.random()*2600,2200+Math.random()*2000,t+.35+i*.07+Math.random()*.03,.22,.022,'sine',.002);},
+  jorin(){ton(118,104,t,.7,.09,'triangle',.14);ton(236,205,t+.03,.6,.022,'sawtooth',.14);for(let i=0;i<4;i++)rausch(340+i*70,260,9,t+.30+i*.09,.11,.16,'bandpass',.02);[.75,1.02].forEach((a,i)=>ton(820+i*260,1500+i*300,t+a,.07,.05,'sine',.003));},
   wachmann(){rausch(700,380,1.2,t,.62,.12,'bandpass',.22);ton(310,205,t+.12,.30,.030,'sawtooth',.09);for(let i=0;i<3;i++)ton(1250+i*410,1180+i*400,t+.44+i*.05,.18,.022,'triangle',.002);ton(74,60,t+.5,.24,.16,'sine',.004);},
   // Dumpf und gesprungen: der erste reine Glockenschlag bleibt für das Ende aufgehoben.
   glocke(){[[98,.30,3.6],[117,.20,2.8],[163,.13,2.0],[211,.10,1.5],[287,.06,.9],[402,.04,.5]].forEach(([f,g,d])=>{ton(f,f*.988,t,d,g,'sine',.004);ton(f*1.021,f*1.004,t+.01,d*.8,g*.6,'sine',.004);});rausch(420,170,.9,t,.45,.30,'bandpass',.003);for(let i=0;i<9;i++)rausch(300,240,5,t+.05+i*.045,.05,.09*(1-i/9),'bandpass',.004);},

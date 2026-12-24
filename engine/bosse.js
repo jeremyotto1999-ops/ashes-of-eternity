@@ -17,7 +17,7 @@ export function hiebZeit(h,laenge,rest,gesamt){
  const u=klemme((gesamt-rest)/Math.max(.01,gesamt-s));return vor*(1-(1-u)*(1-u));
 }
 
-export function bosse(T,{scene,renderer,klang,flocke,koerper=document.body}){
+export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=document.body}){
  const {tone,noise,cue,probe,filter}=klang,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
  const boden=(farbe,deck,extra={})=>new T.MeshBasicMaterial({color:farbe,transparent:true,opacity:deck,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,...extra});
  const leinwand=(w,h,malen)=>{const c=document.createElement('canvas');c.width=w;c.height=h;malen(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
@@ -29,7 +29,7 @@ export function bosse(T,{scene,renderer,klang,flocke,koerper=document.body}){
  function sterben(art,ort){
   kino.t=0;kino.art=art;kino.ort=ort;blick.t=blick.dauer;koerper.classList.add('kino82');
   farbe?.cancel();const ganz=KINO.halten+KINO.zurueck;
-  farbe=bild.animate?.([{filter:'saturate(1) brightness(1)',offset:0},{filter:'saturate(1) brightness(1)',offset:KINO.stille/ganz},{filter:'saturate(.18) brightness(.9)',offset:1.7/ganz},{filter:'saturate(.18) brightness(.9)',offset:(KINO.halten-.6)/ganz},{filter:'saturate(1) brightness(1)',offset:1}],{duration:ganz*1000})||null;
+  farbe=farben()&&bild.animate?.([{filter:'saturate(1) brightness(1)',offset:0},{filter:'saturate(1) brightness(1)',offset:KINO.stille/ganz},{filter:'saturate(.18) brightness(.9)',offset:1.7/ganz},{filter:'saturate(.18) brightness(.9)',offset:(KINO.halten-.6)/ganz},{filter:'saturate(1) brightness(1)',offset:1}],{duration:ganz*1000})||null;
   if(farbe)farbe.onfinish=()=>farbe=null;
   const f=filter?.();if(f){const q=f.frequency,n=f.context.currentTime;q.cancelScheduledValues(n);q.setValueAtTime(20000,n);q.exponentialRampToValueAtTime(420,n+.45);q.setValueAtTime(420,n+KINO.halten-1.2);q.exponentialRampToValueAtTime(20000,n+KINO.halten+KINO.zurueck);}
  }
