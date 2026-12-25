@@ -62,7 +62,7 @@ Die Welt ist ein langer Weg von West nach Ost. Die Position wird im Code als `x`
 | Aufgabe „Der letzte Name“ | Oren, Stele, Schlüssel, Krypta, Lysas Fragment | 2569–2584 |
 | Aschenfeuer und Reise | 12 Feuer zum Rasten und Reisen, Plätze in `engine/aschenfeuer.js` | 702, 1998–2040 |
 | Kollision | Verhindert das Laufen durch Wände | 720–732 |
-| Seelensiegel und Ilar | Gestalten „Die letzte Bastion“ und „Die Rotvesper“ | 866–1380 |
+| Seelensiegel und Ilar | Gestalten „Der Scherbenkranz“ (Der Gebrochene, Name Entwurf) und „Die Rotvesper“ (Saren), siehe 8i | 866–1380 |
 | Saren | Blutmagie und Rückfluss | 1502–1650 |
 | Klang und Musik | Stimmen, Schritte, Musik je nach Ort | 1656–1781 |
 | Speichern | Ein Speicherplatz je Figur, mit Sicherung, im Browser | 1796–1816 |
@@ -392,6 +392,90 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - **Gemessen** (PC, 844 x 390, einzeln): längstes Bild 10,1 ms (Saren) und 9,6 ms (Der Gebrochene), 0 Fehler. iPhone-Test offen.
 - **Feuervideos:** Quelle CGHEVEN geklärt, siehe `CREDITS_v0926.md`. Die MP4-Originale nie in ZIP oder Repository.
 - **Sicherung davor:** `_sicherung/arbeitsstand-0.9.26/`.
+
+## 8i. Auftrag vom 25.12.2026: Aschenzorn, Seelensiegel, Funde, Belohnungen
+
+Vier Etappen, nach jeder wartet Jeremy auf den Test. 1 Aschenzorn · 2 Seelensiegel · 3 Belohnungen nur planen · 4 Truhen, Einbau, Fund-Anzeige.
+
+### Etappe 1: Aschenzorn (V. 0.9.28, gebaut, wartet auf Jeremys Test)
+- Special des Gebrochenen (`sel` 0) ist jetzt ein Flächenschlag. Bild: `engine/aschenzorn.js` (Walze, Risse, Flocken, Steine, Sog). Regeln: `index.html`, Suche nach `zorn82` und `ZORN82`.
+- Bewegung: Clip „Aschenzorn“ für `strong_knight` in `assets/790/zorn.json`, 1,95 s, Einschlag bei 0,95 s. Bauplan und Werkbank: `_sicherung/figuren-werkstatt/aschenzorn/` (`zorn-plan.mjs`, `werk.js`, `bogen.mjs`).
+- Töne: `assets/klang/zorn_an.mp3` und `zorn.mp3`, gebaut mit `zornklang.py` (gleicher Ordner). Quellen in `CREDITS_v0928.md`.
+- Aufladung liegt in `mp` (0 bis 100), nur beim Gebrochenen: leicht 10, dritter Hieb 14, schwer 17, gutes Ausweichen 18. Keine Aufladung durch Warten, Start bei 0. Rasten ändert nichts, Laden und Tod setzen auf 0. Der Schlag selbst lädt nicht.
+- Gutes Ausweichen: `offen82()` ersetzt die alten `inv<=0`-Abfragen und zählt Schläge, die mitten in die Rolle treffen. `bedroht82()` erkennt Schläge, denen man knapp entkommt. Höchstens einmal je Rolle.
+- Schaden 34 × Waffe, Bosse × 0,8, weiter außen × 0,85. Rückstoß etwa 2,5 m, schwere Gegner etwa 0,7 m, Bosse keiner. Mauern halten den Ring auf, schmale Kisten nicht.
+- Beim Ausholen ist er standfest (35 % weniger Schaden, keine Unterbrechung). Ausweichen bricht ab, die Ladung bleibt.
+- Leichte und schwere Hiebe des Gebrochenen treffen nur noch einen Gegner. Vorher trafen sie alle im Bogen.
+- In der Siegelform wird daraus seit V. 0.9.29 die Splitter-Explosion, siehe Etappe 2.
+- Gemessen am PC: höchstens 8 Zeichenaufrufe und rund 2.800 Dreiecke mehr. iPhone und Höreindruck sind nicht geprüft.
+
+### Etappe 2: Seelensiegel (V. 0.9.29, gebaut, wartet auf Jeremys Test)
+- Entschieden: Garran gibt kein Siegel. „Garrans Siegel“ im Auftrag meint Sarens Rotvesper.
+- **Siegel des Gebrochenen, „Der Scherbenkranz“ (Name Entwurf).** Ersetzt „Die letzte Bastion“ ganz, Schild und Schildstoß sind entfernt. Bild: `engine/splitter.js` (Modul `splitter`, im Spiel `kranz82`; `splitter82` war schon vergeben). Regeln: `index.html`, Suche nach `SCHERBEN82` und `scherben82`.
+  - 26 Splitter aus seiner eigenen Rüstung und Klinge: `assets/790/splitter.json`, ein Mesh für die Splitter, eines für die Spuren. Sechs Bewegungen in `assets/790/zorn.json`: Splitterzorn, Splitterwurf, Splitterruf, Splitterfaust, Bruch_an, Bruch_aus.
+  - Leicht: Splitter formen die Klinge, der dritte Hieb die Faust. Trifft einen Gegner.
+  - Schwer: Splitter werfen (Weite 8, 24 Ausdauer), sie bleiben stecken. Noch einmal Schwer zieht sie zurück, auf dem Rückweg treffen sie bis zu zwei Gegner. Nach 5 s kommen sie von selbst.
+  - Schutz: Kreisen sie, fangen sie bis zu drei Treffer ab (55 % weniger Schaden, kein Zurücktaumeln). Eine Lage wächst in etwa 7 s nach, Treffer beschleunigen das. Geworfen oder zerbrochen schützen sie nicht.
+  - Aschenzorn wird zur Splitter-Explosion, gleiche Aufladung und gleiche Stärke, eigene Bewegung und eigener Ton.
+- **Sarens Rotvesper:** Umhang fahl-weiß (altes Leinen, Asche, dunkler Saum, altes und langsam laufendes Blut), reiner Shader `fahl82` in `engine/saren-neu.js`. Beim Verwandeln läuft das Blut von den Schultern zum Saum.
+- **Freischaltung:** `siegelFrage82` kommt rund 3,6 s nach Ilars Tod, nach der Sterbe-Animation. „Ja“ verwandelt sofort, auch ohne Feuer in der Nähe. „Nein“ oder ✕: später am Aschenfeuer. Die Kamera gleitet dabei zum Helden zurück (`loesen` in `engine/bosse.js`).
+- Ilar kämpft man immer ohne Siegel, weil es erst durch ihn entsteht.
+- Werkzeuge: `_sicherung/figuren-werkstatt/splitter/`, Tests: `_sicherung/test-werkzeug/v0929/`.
+- Geprüft am PC: Schaden, Schutz, Rückkehr, Abbruch durch Ausweichen, Tod und Erwachen, Schnellreise, Heldenwechsel, alte Spielstände mit und ohne Siegel, Frage mit beiden Helden und nachgebautem Controller, Garran mit Siegel. Tempo mit vierfach gebremster CPU: gleich viele lange Bilder wie ohne Siegel (5 von rund 1.570), längstes durch Speicheraufräumen des Browsers.
+- **Nicht geprüft:** iPhone, echter Controller, Höreindruck der neun neuen Töne.
+- Bekannt und älter als dieser Auftrag: Südliche Gruften in Gebiet 1 (x -66, z 14) liegen mit 181 Zeichenaufrufen knapp über der Grenze von 180, gleich wie in V. 0.9.27. Vor einem Fragment dort in Etappe 4 senken.
+### Etappe 3: Plan für Funde und Belohnungen (freigegeben mit „bringe das update zuende“, gebaut in V. 0.9.30)
+
+**Grundregel:** Jeder Fund hat einen sichtbaren Grund, ihn dort zu suchen. Direkt am Hauptweg liegt nur Fragment 1, alles andere verlangt einen Abstecher. Alle Namen und Geschichten sind Entwurf. Alle Orte sind im Spiel angesehen und mit einer Flutfüllung über `blocked()` auf Erreichbarkeit geprüft (`wege.mjs`). Koordinaten sind x, z.
+
+**Was es schon gibt (bleibt, nichts doppelt bauen)**
+- Gebiet 1: Starttruhe (-163, -6), Grabtruhe (-80, 12), Kryptatruhe (-62.5, -14), 9 kleine Erinnerungen (`westernFinds`), Ewigkeitsfragment am Waldweg (-54, 4), Orens Andenken an Lysa.
+- Gebiet 2: 18 Verstecke (`caches700`), darin drei Waffen (camp, village, abbey2), Siegelstein der Wacht (relic) und Pilgeranhänger. Dazu Jorins Knoten, Dornkrones Geweih, Rauks Stulpen.
+- Der Heiltrank hat schon beide Regler im Spielstand: `flaskCount` (3 Ladungen) und `flaskPower` (0,38).
+
+**A · Ewigkeitsfragmente: 7 Stück, 3 im ersten und 4 im zweiten Gebiet**
+Jedes neue Fragment gibt dauerhaft 4 % mehr Leben und eine kurze Erinnerung im Buch. Aussehen: der vorhandene dunkelrote Splitter. In 9 m Nähe glimmt der Boden, dazu ein leiser tiefer Ton, der beim Näherkommen lauter wird. Kein neues Licht zur Laufzeit.
+
+| Nr. | Ort | x, z | Warum man dort sucht |
+|---|---|---|---|
+| 1 | Waldweg (vorhanden, +1 Ladung) | -54, 4 | liegt am Weg und zeigt, wie Fragmente klingen und glimmen |
+| 2 | Südliche Gruften, zwischen den Grabplatten | -66.5, 13.2 | zwei Knochenpilger bewachen eine Reihe, die sonst leer wäre |
+| 3 | Drei Gräber ohne Namen in Garrans Arena | 4, -4.4 | erst nach seinem Tod: drei Kerzen brennen vor den Gräbern |
+| 4 | Dornkrones Hain | 47, 30.5 | der Hirsch steht im Kreis und geht nicht weg |
+| 5 | Aquädukt, wo das Wasser abstürzt | 108, -2.7 | die Falter sammeln sich über der Stelle |
+| 6 | Grablege der Äbte, Gewölbe | 251.4, -17.6 | ein Sarkophag steht als einziger offen |
+| 7 | Oberer Umgang am Heiligtum | 286, -33 | man sieht das Glimmen von unten |
+
+**B · Heiltrank**
+
+| Fund | Ort | x, z | Wirkung | Warum man dort sucht |
+|---|---|---|---|---|
+| Glasflasche der Krankenpflege | Speisesaal der Abtei | 203, 17 | +1 Ladung (mit Fragment 1 also 5) | Glas blitzt auf dem Tisch, Namenlose und ein Grabhund davor |
+| Salz der Letzten Ruhe | Altar in der Kapelle | -120, -12.4 | heilt 48 statt 38 % | die Kapelle öffnet sich erst, zwei Kerzen brennen am Altar |
+| Bittere Tinktur | Schreibstube im Gewölbe | 231.2, 16.6 | füllt zusätzlich die Ausdauer und heilt 5 s nach | einziger warm beleuchteter Raum im Gewölbe |
+
+**C · Weitere Vorschläge**
+- **Siegel-Verbesserung, eine je Held:** in der gefallenen Glocke im Abteihof (neben 203, -9). Sie ist erst nach Ilar zu finden, dann summt die Glocke. Der Gebrochene: vierte Lage Schutz. Saren: Rückruf trifft drei statt zwei Ziele. Es ist kein neues Siegel, damit bleibt die Siegelregel der Lore gewahrt.
+- **Drei Amulette, die das Spielgefühl ändern:** „Dreizehnte Kerze“ (Kerzenfrau, wenn man nach Garran zu ihr zurückkehrt: Aschenzorn startet nach dem Rasten zu einem Drittel voll, Saren trägt mehr Blutreserve), „Ring der Wasserwarte“ (Versteck am Aquädukt, 98, 5.5: Ausweichen kostet weniger), „Namensband“ (Klausurgarten, 296, 28: überlebt einmal je Rast einen tödlichen Schlag mit 1 Leben).
+- **Zwei besondere Waffen, eine je Held:** „Letzter Dienst“, Garrans Klinge (liegt nach dem Sieg in der Arena, man muss zu den Gräbern gehen und sie aufheben), und „Stab des stummen Chors“ für Saren (Chorgestühl, 283, 18). Eigenes Aussehen. Keine besondere Rüstung: Die Helden sind ganze Figuren, sichtbare Rüstungsteile wären ein eigener großer Auftrag.
+- **Vier Seiten der Totenliste** (Krypta, Pilgergruft 40, -15, Versteck der Flüchtlinge 153, 18, Beinhaus 236, -19). Zusammen erzählen sie, wen Garran einschloss. Wer alle hat, bekommt bei der Kerzenfrau eine neue Zeile. Wer die Liste schreibt, bleibt offen, wie in der Lore.
+- **Vorhandene Funde aufwerten:** Die 9 Erinnerungen und 18 Verstecke bleiben an ihrem Platz und geben weiter Asche und Splitter. Kein Fund wird wertlos.
+
+**D · Regeln für den Einbau (Etappe 4)**
+- Neue Funde als eigene Einträge in `found700` (`ewig.2` bis `ewig.7`, `trank.glas`, `trank.salz`, `trank.tinktur`, `siegel.mehr`, `seite.1` bis `seite.4`). Fragment 1 bleibt an `secret` und `flaskFound`. So finden auch alte Spielstände alles Neue, bereits Geöffnetes bleibt offen.
+- Leben und Trank aus diesen Einträgen berechnen, nicht aufaddieren, damit nichts doppelt zählt. Achtung: `flaskPower` und `flaskCount` stehen auch im Spielstand.
+- Truhensorten: abgenutzt (Start, einfache Verstecke), eisenbeschlagen (Grabtruhe, camp, village, abbey, abbey2, wall750), selten mit Knochen oder Rune (Krypta, relic, cave, Grablege).
+- Hinweise durch Figuren: Kerzenfrau auf 2, Wachmann auf 3, Jorin auf 5 und die Glasflasche, Oren auf die Kapelle. Neue Zeilen als Entwurf in `NPC_DIALOGE.md`.
+- Keine Gegnerwerte anzeigen und keine Gegner stärker machen, nur weil etwas gefunden wurde.
+- Fragment 7 genau neben, nicht in die Brüstung bei x 288 setzen.
+
+### Etappe 4: Truhen, Funde, Fund-Anzeige (V. 0.9.30, gebaut, wartet auf Jeremys Test)
+- Neu: `engine/funde.js` (drei Truhensorten, Funde in der Welt, Spuren, Fund-Anzeige). Regeln und Werte stehen in index.html im Block „Funde und Belohnungen“.
+- Alle Truhen sind ersetzt, bleiben stehen und klappen auf. Die geschlossene Zier-Truhe und alte Speicherstände funktionieren wie bisher.
+- 19 Funde: 6 Fragmente (+4 % Leben), 1 Heilladung, Salz (48 % Heilung), Tinktur (Ausdauer und Nachheilen), 4 Seiten, 3 Amulette, 2 Waffen, 1 Siegel-Verbesserung.
+- Abweichungen vom Plan: Amulette wirken dauerhaft ohne Anlegen. Sarens Kerzen-Amulett macht die Lanze billiger. Die zwei neuen Waffen bleiben angelegt, bis man selbst wechselt. Seite 1 liegt bei x -70.3, weil x -68.4 in einem verschlossenen Raum lag.
+- Geprüft (Desktop, ohne Anzeige): alle Funde erreichbar und gespeichert, Werte mit beiden Helden, alter Spielstand, keine neuen Shader beim Öffnen und Aufheben. Zeichenaufrufe an den neuen Orten bis etwa 40 mehr je Bild (Truhen ~10 je Stück), an den Fundorten unter 180 außer in der Südgruft.
+- Offen: Südgruft bei Fragment 2 liegt schon seit V. 0.9.29 bei 182 Zeichenaufrufen (über 180), nicht verringert. Nicht geprüft: iPhone, echter Controller, Hören.
 
 ## 9. Zu diesem Ordner
 

@@ -44,7 +44,13 @@ export function totenwachtStory(T,Q){
  function versetzen(nachher){umgezogen=nachher;const [x,z,ry]=ORTE[nachher?'osttor':'wachmann'],g=F.wachmann.gruppe;g.position.set(x,0,z);g.rotation.y=ry;F.wachmann.wache(nachher);sperre[0].disabled=nachher;sperre[1].disabled=!nachher;licht.wachmann.position.set(x+.5,.9,z+.8);}
 
  // ---------- Gespräche ----------
- function zeilen(name,phase){const d=DIALOGE[name][phase];return [...(d.alle||[]),...(name==='oren'&&phase==='nach'?d[Q.quest()===3?'gelernt':'offen']:[]),...(d[held()]||[])];}
+ function zeilen(name,phase){const d=DIALOGE[name][phase];return [...(d.alle||[]),...(name==='oren'&&phase==='nach'?d[Q.quest()===3?'gelernt':'offen']:[]),...(d[held()]||[]),...hinweise(name,phase)];}
+ // Hinweise auf Funde abseits des Wegs (nur solange der Fund noch liegt)
+ function hinweise(name,phase){if(phase==='tuer')return [];const l=[];
+  if(name==='kerzenfrau'){if(!hat('ewig.2'))l.push('Südlich bei den Gruften glimmt etwas. Zwei halten dort Wache.');if(Q.bossTot()&&!hat('amulett.kerze'))l.push('Die dreizehnte Kerze steht neben mir. Nimm sie mit.');if(['seite.1','seite.2','seite.3','seite.4'].every(hat))l.push('Vier Seiten. Er hat sie alle eingeschlossen. Auch die Seinen.');}
+  if(name==='wachmann'&&Q.bossTot()&&!hat('ewig.3'))l.push('Vor den drei Gräbern brennt etwas, seit er schläft.');
+  if(name==='oren'&&!hat('trank.salz'))l.push('Am Altar der Kapelle liegt noch Salz. Die Toten brauchen es nicht mehr.');
+  return l;}
  const phase=n=>Q.bossTot()&&(n!=='wachmann'||umgezogen)?'nach':hat('npc.'+n)?'wieder':'erst';
  function beginne(name,ph=phase(name),{laut=true}={}){
   gespraech={name,ph,zeilen:zeilen(name,ph),i:0};letzte[name]=performance.now();if(laut)lautstark(name,.8);

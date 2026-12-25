@@ -27,19 +27,21 @@ export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=doc
  const kino={t:-1,art:'',ort:null},blick={t:0,dauer:0,ort:null,staerke:0},basis=V();let hatBasis=false,bebenW=0,bebenT=0;
  const bild=renderer.domElement;let farbe=null;
  function sterben(art,ort){
-  kino.t=0;kino.art=art;kino.ort=ort;blick.t=blick.dauer;koerper.classList.add('kino82');
+  kino.t=0;kino.frei=false;kino.art=art;kino.ort=ort;blick.t=blick.dauer;koerper.classList.add('kino82');
   farbe?.cancel();const ganz=KINO.halten+KINO.zurueck;
   farbe=farben()&&bild.animate?.([{filter:'saturate(1) brightness(1)',offset:0},{filter:'saturate(1) brightness(1)',offset:KINO.stille/ganz},{filter:'saturate(.18) brightness(.9)',offset:1.7/ganz},{filter:'saturate(.18) brightness(.9)',offset:(KINO.halten-.6)/ganz},{filter:'saturate(1) brightness(1)',offset:1}],{duration:ganz*1000})||null;
   if(farbe)farbe.onfinish=()=>farbe=null;
   const f=filter?.();if(f){const q=f.frequency,n=f.context.currentTime;q.cancelScheduledValues(n);q.setValueAtTime(20000,n);q.exponentialRampToValueAtTime(420,n+.45);q.setValueAtTime(420,n+KINO.halten-1.2);q.exponentialRampToValueAtTime(20000,n+KINO.halten+KINO.zurueck);}
  }
+ // Kamera gleitet zum Helden zurück, auch während ein Fenster offen ist
+ function loesen(){if(kino.t>=0){kino.t=Math.max(kino.t,KINO.halten);kino.frei=true;}}
  function abbrechen(){
   if(kino.t<0&&!farbe)return;kino.t=-1;koerper.classList.remove('kino82');farbe?.cancel();farbe=null;
   const f=filter?.();if(f){const n=f.context.currentTime;f.frequency.cancelScheduledValues(n);f.frequency.setTargetAtTime(20000,n,.1);}
  }
  // Nimmt die echte Zeit eines Bildes und gibt die Spielzeit zurück.
  function zeit(dt,laeuft=true){
-  bebenW=Math.max(0,bebenW-dt*(bebenW*3.4+.02));bebenT+=dt;if(!laeuft)return dt;if(blick.t<blick.dauer)blick.t+=dt;
+  bebenW=Math.max(0,bebenW-dt*(bebenW*3.4+.02));bebenT+=dt;if(!laeuft&&!(kino.frei&&kino.t>=0))return dt;if(blick.t<blick.dauer)blick.t+=dt;
   if(kino.t<0)return dt;kino.t+=dt;const t=kino.t;
   if(t>=KINO.halten+KINO.zurueck){kino.t=-1;koerper.classList.remove('kino82');return dt;}
   if(t>KINO.halten)koerper.classList.remove('kino82');
@@ -231,5 +233,5 @@ export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=doc
  // Im Ladebildschirm einmal sichtbar, damit Shader und Texturen bereit sind
  const alle=[buch,worte,stein,...risse,...Object.values(zeichen)];let sicht=null;
  function vorab(an,wo){if(an){sicht=alle.map(q=>[q,q.visible]);for(const q of alle)q.visible=true;risse[0].children[1].visible=true;if(wo)buch.position.copy(wo);}else if(sicht){for(const [q,v] of sicht)q.visible=v;sicht=null;}}
- return {sterben,abbrechen,zeit,hinsehen,beben,kameraVor,kamera,hieb,garran,einschlag,ilar,tick,neu,vorab,get laeuft(){return kino.t>=0;},get kinoZeit(){return kino.t;},buch:B};
+ return {sterben,abbrechen,loesen,zeit,hinsehen,beben,kameraVor,kamera,hieb,garran,einschlag,ilar,tick,neu,vorab,get laeuft(){return kino.t>=0;},get kinoZeit(){return kino.t;},buch:B};
 }

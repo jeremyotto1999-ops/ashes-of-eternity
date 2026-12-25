@@ -85,6 +85,8 @@ export function totenwegGegner(T,api){
  const fest=e=>!!e.art82&&LAUERN.has(zu(e).z);
  const still=e=>!!e.art82&&(z=>z.z==='lauer'||z.z==='schatten')(zu(e));
  const zielbar=(e,d)=>!e.art82||!still(e)&&!(e.art82==='ertrunkener'&&zu(e).z==='auftritt'&&zu(e).t<1.5)||e.art82==='pilger'&&d<2.5||['namenlos','glocke','chor'].includes(e.art82);
+ // Kurz vor dem Schlag und nah genug? Zählt für gutes Ausweichen.
+ const droht=(e,d)=>{const z=e.n82;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.name).schlag;return s-z.t<.42&&d<(z.a.r||0)+(z.a.l||0)+.5;};
  const imKampf=e=>e.art82&&!still(e)&&zu(e).gier>0;
  function abbruch(e){const z=e.n82;if(z?.ansage){z.ansage.visible=false;z.ansage=null;}if(z?.schatten){z.schatten.visible=false;z.schatten=null;}if(halt.e===e)halt.e=null;e.strike760=null;}
  function ruhe(e){if(!e.art82||!e.n82||e.n82.frisch)return;abbruch(e);e.n82=neu(e);e.n82.frisch=true;stellen(e);e.segen82=e.ruf82=0;}
@@ -102,9 +104,9 @@ export function totenwegGegner(T,api){
  const staerke=e=>e.segen82>0?1.25:1;
  function trifft(e,r,w,s,winkel=e.g.rotation.y){
   const a=e.g.position,q=api.held().position,dx=q.x-a.x,dz=q.z-a.z,d=hypot(dx,dz);
-  if(!api.treffbar()||Math.abs(a.y-q.y)>1.5||d>r||e.life<=0)return false;
+  if(Math.abs(a.y-q.y)>1.5||d>r||e.life<=0)return false;
   if(w<3&&d>.35&&(dx*sin(winkel)+dz*cos(winkel))/d<cos(w))return false;
-  if(!api.sicht(a.x,a.z,q.x,q.z))return false;return api.schaden(Math.round(s*staerke(e)),a);
+  if(!api.treffbar()||!api.sicht(a.x,a.z,q.x,q.z))return false;return api.schaden(Math.round(s*staerke(e)),a);
  }
  function ansage(e,z,a,schlag){
   const m=frei(ansagen);if(!m||!a.r)return;const [f,r]=form(a.l>1?.36:a.w);m.children[0].geometry=m.children[1].geometry=f;m.children[2].geometry=r;m.visible=true;m.scale.setScalar(a.r+a.l);z.ansage=m;z.schlag=schlag;zeige(e,z);
@@ -256,5 +258,5 @@ export function totenwegGegner(T,api){
  }
  function sterben(u){if(u.kerzen)for(const s of u.kerzen)s.scale.setScalar(.001);}
  const hoehe=e=>e?.art82?ART[e.art82].h+.45:0;
- return Object.assign(aus,{voraus,arten,orte,fertig,tick,fernTick,haltTick,wehr,lohn,laut,klaenge,fest,still,zielbar,imKampf,abbruch,ruhe,leer,einrichten,animieren,sterben,hoehe,probe,halt,hoeheVon:k=>ART[k].h,buehne});
+ return Object.assign(aus,{voraus,arten,orte,fertig,tick,fernTick,haltTick,wehr,lohn,laut,klaenge,fest,still,zielbar,droht,imKampf,abbruch,ruhe,leer,einrichten,animieren,sterben,hoehe,probe,halt,hoeheVon:k=>ART[k].h,buehne});
 }

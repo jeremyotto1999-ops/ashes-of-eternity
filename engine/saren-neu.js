@@ -11,6 +11,36 @@ export async function sarenBauen(T,laden,clips,klon){
  // Jede Figur bekommt eigene Stoffe, damit das Leuchten nicht auf andere übergreift.
  for(const n of [koerperNetz,handNetz]){n.material=n.material.clone();n.material.envMapIntensity=.6;}
  koerperNetz.material.side=T.DoubleSide;
+ // Rotvesper: Der dunkle Stoff wird von oben nach unten zu altem, fahlem Leinen mit Asche, schmutzigem Saum und laufendem Blut.
+ // Ein Wert steuert alles (0 = Grundform), damit bei der Verwandlung kein neuer Shader entsteht.
+ const fahl={value:0},fahlUhr={value:0};{const g=koerperNetz.geometry;g.computeBoundingBox();const unten=g.boundingBox.min.y,hoch=g.boundingBox.max.y-unten;
+  koerperNetz.material.onBeforeCompile=s=>{s.uniforms.fahl82=fahl;s.uniforms.fahlUhr=fahlUhr;
+   s.vertexShader=`varying vec3 vFahl;\n`+s.vertexShader.replace(`#include <begin_vertex>`,`#include <begin_vertex>\nvFahl=(position-vec3(0.,${unten.toFixed(5)},0.))/${hoch.toFixed(5)};`);
+   s.fragmentShader=`varying vec3 vFahl;uniform float fahl82,fahlUhr;
+   float fh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+   float fn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(fh(i),fh(i+vec3(1.,0.,0.)),f.x),mix(fh(i+vec3(0.,1.,0.)),fh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(fh(i+vec3(0.,0.,1.)),fh(i+vec3(1.,0.,1.)),f.x),mix(fh(i+vec3(0.,1.,1.)),fh(i+vec3(1.)),f.x),f.y),f.z);}
+   float fw(vec3 p){return fn(p)*.55+fn(p*2.3+5.)*.29+fn(p*5.1-3.)*.16;}\n`+s.fragmentShader.replace(`#include <color_fragment>`,`#include <color_fragment>
+   float nass82=0.;
+   if(fahl82>.001){vec3 f=diffuseColor.rgb;float hell=dot(f,vec3(.30,.55,.15)),gross=max(f.r,max(f.g,f.b)),satt=(gross-min(f.r,min(f.g,f.b)))/max(gross,.002);
+    float grob=fw(vFahl*vec3(9.,7.,9.)),fein=fw(vFahl*vec3(46.,40.,46.)),h=vFahl.y+(grob-.5)*.10;
+    // Front läuft bei der Verwandlung von den Schultern zum Saum
+    float an=smoothstep(0.,.12,fahl82*1.22-(1.-h)-.02);
+    // Nur grauer Stoff: Haut und Haar sind heller, Rot bleibt Blut
+    float stoff=(1.-smoothstep(.34,.60,satt*mix(smoothstep(.022,.060,gross),step(.012,gross),smoothstep(.50,.53,vFahl.y))))*(1.-smoothstep(.13,.22,hell));
+    float falten=mix(.30,1.,smoothstep(.003,.055,hell)),faden=.90+.10*sin(vFahl.y*900.)*sin((vFahl.x+vFahl.z)*900.);
+    vec3 leinen=mix(vec3(.105,.092,.076),vec3(.60,.55,.475),falten)*(.70+.42*grob)*(.86+.24*fein)*faden;
+    // Asche in Flecken, Schmutz am Saum und an den Ärmeln
+    leinen=mix(leinen,vec3(.15,.145,.14),smoothstep(.52,.74,fw(vFahl*vec3(17.,11.,17.)+9.))*.62);
+    float saum=1.-smoothstep(.13,.33,vFahl.y+(grob-.5)*.26);leinen=mix(leinen,vec3(.052,.040,.030),min(1.,saum*(.72+.45*fein)));
+    // Blut: alte Flecken und Bahnen, die langsam nach unten laufen
+    float bahn=fn(vec3(vFahl.x*34.,vFahl.y*3.2+fahlUhr*.05,vFahl.z*34.)),ab=fn(vec3(vFahl.x*13.,1.5,vFahl.z*13.)),fleck=fw(vFahl*vec3(8.,6.,8.)+21.);
+    float lauf=smoothstep(.56,.70,bahn)*smoothstep(.36,.58,ab)*smoothstep(.10,.30,vFahl.y),alt=smoothstep(.54,.64,fleck),blut=clamp(max(lauf,alt*.9),0.,1.);
+    vec3 rot=mix(vec3(.15,.012,.010),vec3(.32,.012,.010),lauf*(.4+.6*fein));leinen=mix(leinen,rot*(.6+.6*falten),blut*.94);nass82=max(lauf,alt*.45)*stoff*an;
+    // Vor der Front saugt sich der Stoff mit Blut voll
+    float rand=smoothstep(0.,.05,fahl82*1.22-(1.-h)+.07)*(1.-an)*step(fahl82,.985);
+    diffuseColor.rgb=mix(diffuseColor.rgb,leinen,stoff*an);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.008,.008),rand*stoff);nass82=max(nass82,rand*stoff);}`)
+   .replace(`#include <roughnessmap_fragment>`,`#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(.94,.30,nass82),step(.001,fahl82)*smoothstep(0.,.3,fahl82));`);};
+  koerperNetz.material.customProgramCacheKey=()=>`saren-fahl82`;}
  const stabStoffe=[];stab.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();stabStoffe.push(o.material);}});
  const knochen=n=>modell.getObjectByName(n),handR=knochen('hand_r'),handL=knochen('hand_l'),becken=knochen('pelvis');
  const griff=new T.Group();griff.name='Grip770';griff.position.set(-.012,.085,.028);griff.rotation.set(Math.PI/2,0,0);griff.add(stab);handR.add(griff);
@@ -84,8 +114,8 @@ export async function sarenBauen(T,laden,clips,klon){
  // ---------- Verwandlung "Die Rotvesper" (Entwurf): dieselbe Figur, Blutbänder kreisen, Adern und Augen brennen ----------
  const BAENDER=5,BT=26,bplatz=new Float32Array(BAENDER*BT*2*3),bg=new T.BufferGeometry(),bi=[];for(let k=0;k<BAENDER;k++)for(let i=0;i<BT-1;i++){const a=(k*BT+i)*2;bi.push(a,a+1,a+2,a+1,a+3,a+2);}bg.setAttribute('position',new T.BufferAttribute(bplatz,3).setUsage(T.DynamicDrawUsage));bg.setIndex(bi);
  const bandStoff=new T.MeshBasicMaterial({color:0x5c0a0a,side:T.DoubleSide,transparent:true,opacity:0,depthWrite:false}),band=new T.Mesh(bg,bandStoff);band.name='Rotvesper';band.frustumCulled=false;band.visible=false;gruppe.add(band);let vesper=0,vesperZiel=0;
- const verwandle=an=>{vesperZiel=an?1:0;};
- function bandSchritt(dt){vesper+=(vesperZiel-vesper)*(1-Math.exp(-dt*2.6));band.visible=vesper>.01;bandStoff.opacity=.85*vesper;if(!band.visible)return;let n=0;const at=band.geometry.attributes.position,bf=at.array;for(let k=0;k<BAENDER;k++){const w0=uhr*(.9+.13*k)*(k%2?-1:1)+k*1.257,h0=.35+.34*k;for(let i=0;i<BT;i++){const t=i/(BT-1),w=w0+t*2.3,r=(.62+.10*Math.sin(uhr*1.3+k*2+t*4))*(1.25-.45*vesper),y=h0+.16*Math.sin(w*1.5+uhr+k)+.10*Math.sin(t*9-uhr*2.4),d=.030*Math.sin(Math.PI*t)*(.75+.25*Math.sin(t*21+uhr*5));bf[n++]=Math.sin(w)*r;bf[n++]=y-d;bf[n++]=Math.cos(w)*r;bf[n++]=Math.sin(w)*(r+.012);bf[n++]=y+d;bf[n++]=Math.cos(w)*(r+.012);}}at.needsUpdate=true;}
+ const verwandle=an=>{vesperZiel=an?1:0;};let front=0;
+ function bandSchritt(dt){vesper+=(vesperZiel-vesper)*(1-Math.exp(-dt*2.6));front+=Math.max(-dt*1.4,Math.min(dt*.72,vesperZiel-front));fahl.value=front;fahlUhr.value+=dt;band.visible=vesper>.01;bandStoff.opacity=.85*vesper;if(!band.visible)return;let n=0;const at=band.geometry.attributes.position,bf=at.array;for(let k=0;k<BAENDER;k++){const w0=uhr*(.9+.13*k)*(k%2?-1:1)+k*1.257,h0=.35+.34*k;for(let i=0;i<BT;i++){const t=i/(BT-1),w=w0+t*2.3,r=(.62+.10*Math.sin(uhr*1.3+k*2+t*4))*(1.25-.45*vesper),y=h0+.16*Math.sin(w*1.5+uhr+k)+.10*Math.sin(t*9-uhr*2.4),d=.030*Math.sin(Math.PI*t)*(.75+.25*Math.sin(t*21+uhr*5));bf[n++]=Math.sin(w)*r;bf[n++]=y-d;bf[n++]=Math.cos(w)*r;bf[n++]=Math.sin(w)*(r+.012);bf[n++]=y+d;bf[n++]=Math.cos(w)*(r+.012);}}at.needsUpdate=true;}
  function schritt(dt,o){mixer.update(dt);nach(dt,o);}
  // Nach dem Mischer: Hand, Stab, Mantel, Fäden und Leuchten. Im Spiel führt das Spiel selbst den Mischer.
  function nach(dt,{name=schluessel,magie:ziel=0,wind=0,aufrecht=/Idle_Loop|Walk/.test(name)&&!/Spell/.test(name)?.8:/Jog/.test(name)?.3:0}={}){
@@ -94,5 +124,8 @@ export async function sarenBauen(T,laden,clips,klon){
   for(const s of stabStoffe)s.emissiveIntensity=.16+.12*puls+magie*(1.9+.3*Math.sin(uhr*13));
   koerperNetz.material.emissiveIntensity=.34+.10*puls+magie*.8;fadenStoff.color.setRGB(.19+.55*magie,.010+.02*magie,.010+.015*magie);
  }
- return {gruppe,modell,stab,griff,mixer,spiele,schritt,nach,vesperSofort(an){vesper=vesperZiel=an?1:0;},stoffe:[koerperNetz.material,handNetz.material,...stabStoffe,fadenStoff,bandStoff],verwandle,get aktion(){return aktion},neuBeginnen(){frisch=true;}};
+ const stabFarben=stabStoffe.map(m=>[m.color.clone(),m.emissive?.clone()]);let chor=false;
+ // Stab des stummen Chors: ausgeblichenes Holz, kaltes Glimmen
+ function stabArt(an){if(an===chor)return;chor=an;stabStoffe.forEach((m,i)=>{const [c,e]=stabFarben[i];m.color.copy(c);if(e)m.emissive.copy(e);if(an){m.color.multiplyScalar(1.7);m.color.b*=1.25;m.emissive?.setHex(0x5a5a9a);}});}
+ return {stabArt,gruppe,modell,stab,griff,mixer,spiele,schritt,nach,vesperSofort(an){vesper=vesperZiel=front=fahl.value=an?1:0;},stoffe:[koerperNetz.material,handNetz.material,...stabStoffe,fadenStoff,bandStoff],verwandle,get aktion(){return aktion},neuBeginnen(){frisch=true;}};
 }
