@@ -169,10 +169,10 @@ export function totenweg(T,Q){
    for(let x=76;x<122;x+=8)if(frei(x,-1)){setze('pillar',x,-9.2,{boden:0,s:[1.3,.95,1.3]});fest(x,-9.2,.8,.8);}
    fest(98,-9.5,48,.6);fest(88.4,9.6,29,.5);fest(115.6,9.6,12.8,.5);
    // Rinne: das Wasser läuft nur noch bis zum zweiten Bruch und stürzt dort ab
-   for(const [x0,x1] of [[74.6,107.8]]){const w=new T.Mesh(new T.PlaneGeometry(x1-x0,1.3),K.wasser);w.rotation.x=-Math.PI/2;w.position.set((x0+x1)/2,.1,-7.7);w.renderOrder=1;sektor(98).add(w);}
+   if(!K.wasserNeu)for(const [x0,x1] of [[74.6,107.8]]){const w=new T.Mesh(new T.PlaneGeometry(x1-x0,1.3),K.wasser);w.rotation.x=-Math.PI/2;w.position.set((x0+x1)/2,.1,-7.7);w.renderOrder=1;sektor(98).add(w);}
    for(let x=75.4;x<121.4;x+=1.9)if(frei(x,-1))for(const z of [-8.55,-6.75])if(z>-7||r()<.8)setze('wall_half',x,z+.2,{boden:0,s:[1.92,.62,1.2],ton:nah(.75,.95)});
    fest(91,-6.8,33.4,.3);fest(118.6,-6.8,6,.3);
-   const fall=new T.Mesh(new T.PlaneGeometry(1.25,7.4),K.wasser);fall.rotation.set(-.12,.9,0);fall.position.set(108.5,-3.5,-7.6);sektor(98).add(fall);
+   const fall=new T.Mesh(new T.PlaneGeometry(1.25,7.4),K.wasser);fall.rotation.set(-.12,.9,0);fall.position.set(108.5,-3.5,-7.6);if(!K.wasserNeu)sektor(98).add(fall);
    // Pfeiler und Bögen darunter, dahinter die zweite Brücke mit dem Pilgergang
    for(let x=78;x<122;x+=8)for(const z of [-7,7])setze('pillar',x,z,{boden:-8.4,s:[4.2,3.8,4.2],ton:.7});
    for(let x=76;x<124;x+=6)setze('wall_arch',x,-29.2,{boden:-8.4,s:[3.02,4,3],ton:.62});
@@ -351,7 +351,7 @@ export function totenweg(T,Q){
   function schlucht(){
    for(const [x,ry] of [[74,Math.PI/2],[122,-Math.PI/2]]){const g=new T.PlaneGeometry(112,11,56,4),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++){u.setXY(i,u.getX(i)*28,u.getY(i)*2.8);p.setZ(i,p.getY(i)>5.4?0:.5*Math.sin(p.getX(i)*.9+p.getY(i))+.4*Math.sin(p.getX(i)*2.3)+.5);}g.computeVertexNormals();const w=new T.Mesh(g,K.fels);w.rotation.y=ry;w.position.set(x,-5.55,0);w.name='Schlucht';sektor(98).add(w);}
    const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d'),z=zufall(5);for(let i=0;i<90;i++){const a=z()*128,b=z()*128,R=14+z()*26,al=.05+z()*.1;for(const dx of [-128,0,128])for(const dy of [-128,0,128]){const v=q.createRadialGradient(a+dx,b+dy,0,a+dx,b+dy,R);v.addColorStop(0,'rgba(255,255,255,'+al+')');v.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=v;q.fillRect(a+dx-R,b+dy-R,R*2,R*2);}}
-   for(const [y,o,k,v] of [[-6.4,1.5,1,.004],[-3.6,.62,.8,.009]]){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2*k,4*k);const m=new T.MeshBasicMaterial({map:t,color:0x5a7082,transparent:true,opacity:Math.min(1,o),depthWrite:false}),n=new T.Mesh(new T.PlaneGeometry(47.6,112),m);n.rotation.x=-Math.PI/2;n.position.set(98,y,0);n.name='Dunst';n.renderOrder=y;n.onBeforeRender=()=>{t.offset.x=performance.now()*.001*v%1;};sektor(98).add(n);}
+   for(const [y,o,k,v] of K.wasserNeu?[[-3.6,.3,.8,.009]]:[[-6.4,1.5,1,.004],[-3.6,.62,.8,.009]]){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2*k,4*k);const m=new T.MeshBasicMaterial({map:t,color:0x5a7082,transparent:true,opacity:Math.min(1,o),depthWrite:false}),n=new T.Mesh(new T.PlaneGeometry(47.6,112),m);n.rotation.x=-Math.PI/2;n.position.set(98,y,0);n.name='Dunst';n.renderOrder=y;n.onBeforeRender=()=>{t.offset.x=performance.now()*.001*v%1;};sektor(98).add(n);}
   }
 
   W.neuesFeld?.();
@@ -362,7 +362,9 @@ export function totenweg(T,Q){
    // Torflügel stehen im Schatten des Torbaus: hellere Bretter und Beschläge, damit sie nicht als schwarze Flächen wirken
    let wurzel=sektor(16);while(wurzel.parent)wurzel=wurzel.parent;wurzel.traverse(o=>{if(o.isMesh&&o.name==='zusammengefasst'&&o.parent?.parent&&Math.abs(o.parent.parent.position.x-13)<.01&&Math.abs(Math.abs(o.parent.position.z)-3.1)<.2&&!o.userData.hell82){o.userData.hell82=true;const holz=!!o.material.map;o.material=o.material.clone();if(holz){o.material.color.r*=6;o.material.color.g*=6.5;o.material.color.b*=7;}else o.material.color.multiplyScalar(4);if(!holz)o.material.metalness=.15;}});
   }
-  for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht,osttor}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
+  // Neues Wasser (engine/wasser.js) mit eigenem Zufall, deshalb bleibt alles andere an seinem Platz
+  function wasserflaechen(){K.wasserNeu?.aquaedukt({gruppe:sektor(98),tal:K.tal,lampen,felsMat:K.felsMat,felsen});}
+  for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht,osttor,wasserflaechen}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
   haeuserBuendeln();W.buendeln(x=>sektor(x),'bau2');fertig=true;
   return {lampen};
  }

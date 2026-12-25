@@ -313,6 +313,17 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - Gemessen auf dem PC (Hoch, 844 x 390) mit fünf gleichzeitig aktiven Gegnern, die für den Test zusammengeholt und am Leben gehalten wurden: Heiligtum längstes Bild 9,7 ms (Der Gebrochene) und 11,1 ms (Saren), höchstens 102 Zeichenaufrufe und 292k Dreiecke; Siedlung 7,9 und 7,4 ms, 117 und 242k. Beim Sterben aller fünf höchstens 11,6 ms.
 - Werkzeug: `_sicherung/test-werkzeug/gegner/fuenf2.mjs`.
 
+## 8g. Auftrag vom 25.12.2026: Wasser, Aschenfeuer, Seelenfalter, Klang
+
+### Block 1: Wasser (V. 0.9.21)
+- **Ursache:** Das Material der Rinne war eine glatte Farbe ohne Textur und ohne Wellen. Sichtbar waren nur Glanzpunkte und die Ascheflocken davor. In der Schlucht lag gar kein Wasser, dort schimmerte das kleinteilige Steinmuster des Talbodens durch den Dunst. Der Wasserschwall des Ertrunkenen bestand wirklich nur aus Punkten. Auffällig bunte Punkte ließen sich am PC nicht nachstellen.
+- **Neu:** `engine/wasser.js`. Ein eigener Shader für Rinne, übergelaufenes Wasser auf dem Deck (`LACHEN`, begehbar, drei Stellen) und den Fluss in der Schlucht (Höhe `FLUSS` = -4,9). Dazu Absturz am zweiten Bruch, Schwall des Ertrunkenen und nasse Steine am Ufer. `?wasser=alt` zeigt den alten Stand.
+- Die Spiegelung ist gerechnet (Himmel, Mond, Brüstung, Bögen, drei Lampen, sechs Figuren), die Szene wird nicht zweimal gezeichnet. Kein neues Licht. „Niedrig" nutzt eine kürzere Fassung (`EINFACH`), beide werden beim Laden übersetzt.
+- Pfützen im Pflaster (`friedhof-oberflaechen.js`) sind unverändert.
+- `wasserflaechen` läuft in `totenweg-welt.js` als letzte Funktion, mit eigenem Zufall.
+- **Gemessen** (PC, 844 x 390, beide Helden, Weg durch das zweite Gebiet): Mittel 6,5 ms, am Aquädukt längstes Bild 15,6 ms, höchstens 73 Zeichenaufrufe und 296k Dreiecke dort. Ein Bild von rund 85 ms direkt nach dem Umsetzen der Figur im Test gibt es mit altem Wasser genauso.
+- **Offen:** iPhone-Test.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

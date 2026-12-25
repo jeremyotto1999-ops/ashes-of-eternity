@@ -142,7 +142,7 @@ export function totenwegGegner(T,api){
   if(name==='Gelaeut'){klang(e,'schlag',.6);api.beben(.24);const m=frei(wellen);if(m){m.visible=true;m.position.set(a.x,a.y+.09,a.z);Object.assign(m.userData,{t:0,hat:false,s:Math.round(v.s*staerke(e)),e});}api.welle(a,0xa8977f,3);
    for(const o of api.gegner())if(o!==e&&o.life>0&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<17)o.ruf82=7;return;}
   const traf=trifft(e,v.r,v.w,v.s,z.winkel);
-  if(name==='Schwall'){klang(e,'schwall',.4);const w=z.winkel;for(let i=1;i<6;i++)api.funken(new V(a.x+sin(w+(i%3-1)*.22)*i*.7,a.y-.5,a.z+cos(w+(i%3-1)*.22)*i*.7),0x5f7480,5);api.welle(new V(a.x+sin(w)*1.9,a.y,a.z+cos(w)*1.9),0x6d8492,1.7);return;}
+  if(name==='Schwall'){klang(e,'schwall',.4);const w=z.winkel;if(api.wasser?.()){api.schwall(a.x,a.y,a.z,w);return;}for(let i=1;i<6;i++)api.funken(new V(a.x+sin(w+(i%3-1)*.22)*i*.7,a.y-.5,a.z+cos(w+(i%3-1)*.22)*i*.7),0x5f7480,5);api.welle(new V(a.x+sin(w)*1.9,a.y,a.z+cos(w)*1.9),0x6d8492,1.7);return;}
   klang(e,'hieb',art==='glocke'?.5:zweiter?.24:.32,zweiter?1.12:1);
   if(art==='glocke'){api.beben(.16);api.funken(new V(a.x+sin(z.winkel)*2,a.y-.7,a.z+cos(z.winkel)*2),0x6f675c,10);if(name==='Attack')api.welle(new V(a.x+sin(z.winkel)*2,a.y,a.z+cos(z.winkel)*2),0x8a8074,1.7);}
   if(art==='pilger'&&name==='Sturz'||art==='kriecher'&&name==='Sprung')api.welle(a,0x7d756a,1.2);
