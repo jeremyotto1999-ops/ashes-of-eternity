@@ -4,6 +4,10 @@
 // gleich viel, egal wie viele Feuer es gibt. Kein Licht kommt in die Szene: je Feuer ein Eintrag in logicalLights.
 // Blau leuchtet in der ganzen Welt nur ein entfachtes Aschenfeuer. Vergleich mit dem alten Stand: ?feuer=alt
 //
+// Flamme und Glutsaum kommen aus zwei Bilderbögen (assets/feuer), leuchtend eingeblendet: acht Karten in verschiedener
+// Tiefe, Phase und Geschwindigkeit, damit weder eine flache Karte noch die Schleife zu sehen ist. Fehlen die Dateien,
+// brennt die gerechnete Flamme weiter (auch mit ?flamme=gerechnet).
+//
 // Reihenfolge nie ändern, nur anhängen: Der Platz in der Liste steht in den Spielständen (discovered694, checkpointIndex).
 export const FEUER=[
  [-166,3.2,'Vergessener Friedhof'],
@@ -23,6 +27,10 @@ const BLAU=[.16,.42,1.],HELL=[.62,.82,1.],WEIT=30,DAUER=2.9;
 
 const RAUSCH=`float h21(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float rausch(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}`;
+
+// Karten: x, z (Meter), Breite, Höhe, Art (0 Flamme, 1 Glutsaum), Bilder je Sekunde, Startbild, gespiegelt
+const KARTEN=[[-.42,-.34,1.05,1.30,0,15.5,29,1],[.40,-.26,.98,1.42,0,19,13,0],[-.10,-.52,1.30,.62,1,15,41,1],[0,.02,1.50,2.12,0,17,0,0],
+ [-.62,.10,1.00,.58,1,17,8,0],[.62,.14,1.02,.55,1,14,52,1],[.20,.30,.92,1.02,0,21,37,1],[.02,.50,1.42,.60,1,16,23,0]];
 
 function haufen(T){
  let s=8123;const r=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296),nah=(a,b)=>a+(b-a)*r();
@@ -54,11 +62,38 @@ function haufen(T){
 export function aschenfeuer(T,Q){
  // Q: scene, boden(x,z), entfacht(i), lichter (logicalLights), wenig() = Stufe „Niedrig"
  const zeit={value:0},pixel={value:600},saetze=[],lichter=[],start=new Map();let hZeit=0;
+ const bilder={flamme:null,glut:null};let laden=null;
  const geo=haufen(T);
  const flaeche=(()=>{const g=new T.BufferGeometry(),p=[],u=[],n=[],ix=[];for(let i=0;i<3;i++){const o=p.length/3;for(const [x,y] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]){p.push(x,y,0);u.push(x+.5,y);n.push(i);}ix.push(o,o+1,o+2,o+2,o+1,o+3);}g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('lage',new T.Float32BufferAttribute(n,1));g.setIndex(ix);g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),2.6);return g;})();
  const punktGeo=n=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:n*3},()=>Math.random()),3));g.boundingSphere=new T.Sphere(new T.Vector3(0,1.5,0),3.4);return g;};
  const funkenGeo=punktGeo(34),rauchGeo=punktGeo(9),kreis=new T.CircleGeometry(3.5,28);kreis.rotateX(-Math.PI/2);
  const nebel=`float tiefe=-mv.z;sicht=1.-smoothstep(17.,34.,tiefe);`;
+ function karten(u){
+  const g=new T.BufferGeometry(),p=[],a=[],b=[],ix=[];for(const [x,z,w,h,art,takt,von,um] of KARTEN){const o=p.length/3;for(const [i,j] of [[-.5,0],[.5,0],[-.5,1],[.5,1]]){p.push(i,j,0);a.push(x,z,w,h);b.push(art,takt,von,um);}ix.push(o,o+1,o+2,o+2,o+1,o+3);}
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('karte',new T.Float32BufferAttribute(a,4));g.setAttribute('film',new T.Float32BufferAttribute(b,4));g.setIndex(ix);g.boundingSphere=new T.Sphere(new T.Vector3(0,1,0),2.8);
+  const m=new T.ShaderMaterial({uniforms:{...u,flamme:{value:bilder.flamme},saum:{value:bilder.glut}},transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,
+   vertexShader:`attribute vec4 karte,film;uniform float zeit,kraft,stoss,saat;varying vec2 vUv,vBild;varying float vArt,sicht,vHell;
+   void main(){
+    float art=film.x,ph=saat+film.z,k=max(.001,kraft),n=mix(48.,64.,art),bild=mod(zeit*film.y+film.z+saat*5.,n);vArt=art;vBild=vec2(floor(bild),fract(bild));vUv=vec2(mix(position.x,-position.x,film.w)+.5,position.y);
+    float atem=1.+.05*sin(zeit*5.3+ph)+.035*sin(zeit*9.1+ph*2.),b=karte.z*(.55+.45*k)*(1.+.28*stoss),h=karte.w*mix(k,min(1.,k*1.6),art)*(1.+mix(.80,.35,art)*stoss)*atem;
+    // Fuß auf dem Boden, oben zur Hälfte zur Kamera gelehnt. So bleibt die Flamme auch von oben gesehen hoch und tief.
+    vec4 mv=modelViewMatrix*vec4(karte.x*(.8+.2*k),mix(.10,.05,art),karte.y,1.);vec3 auf=normalize(mix(normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),vec3(0.,1.,0.),.45));
+    mv.xyz+=auf*position.y*h;mv.x+=position.x*b+.07*sin(zeit*1.7+ph)*position.y*position.y*h;float tiefe=-mv.z;sicht=1.-smoothstep(17.,34.,tiefe);
+    vHell=smoothstep(0.,.12,kraft)*mix(1.,.80,art)*(.93+.07*sin(zeit*11.+ph*3.));gl_Position=projectionMatrix*mv;}`,
+   fragmentShader:`uniform sampler2D flamme,saum;uniform float zeit,stoss;varying vec2 vUv,vBild;varying float vArt,sicht,vHell;
+   vec2 ort(vec2 u,float i,float z){return vec2((mod(i,8.)+u.x)/8.,1.-(floor(i/8.)+1.-u.y)/z);}
+   void main(){
+    // Leichte Verformung: gleiche Bilder sehen nie gleich aus
+    vec2 u=vUv;u.x+=(sin(u.y*7.+zeit*3.1+vArt*2.+vBild.x*.02)*.018+sin(u.y*13.-zeit*4.3)*.009)*u.y;u=clamp(u,.004,.996);float i=vBild.x,l;
+    if(vArt<.5){float j=mod(i+1.,48.);vec3 a=texture2D(flamme,ort(u,i,6.)).rgb,b=texture2D(flamme,ort(u,j,6.)).rgb;a=mix(a,b,vBild.y);l=max(a.b,a.g);}
+    else{float j=mod(i+1.,64.);vec3 a=texture2D(saum,ort(u,i,8.)).rgb,b=texture2D(saum,ort(u,j,8.)).rgb;a=mix(a,b,vBild.y);l=max(a.b,a.g)*smoothstep(.0,.22,u.y);}
+    l*=smoothstep(0.,.07,vUv.x)*(1.-smoothstep(.93,1.,vUv.x))*(1.-smoothstep(.90,1.,vUv.y));
+    if(l<.02)discard;
+    // Farbe aus der Helligkeit: tiefes Blau, klares Blau, heller Kern. So bleibt es in jeder Karte dasselbe Blau.
+    vec3 c=mix(vec3(.008,.045,.42),vec3(.05,.27,1.),smoothstep(.12,.70,l));c=mix(c,vec3(.50,.80,1.),smoothstep(.74,1.,l)*(.62+.38*stoss)*(1.-.55*vArt));
+    float al=l*l*(1.45-.45*l)*vHell*sicht*mix(.78,.62,vArt);gl_FragColor=vec4(c*al,al*.16);}`});m.name='Aschenfeuer Flamme';
+  const o=new T.Mesh(g,m);o.renderOrder=4;return o;
+ }
  function satz(){
   const u={zeit,pixel,kraft:{value:0},stoss:{value:0},glimmen:{value:1},saat:{value:0}},g=new T.Group();g.name='Aschenfeuer';g.visible=false;
   const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0});m.name='Aschenfeuer';
@@ -111,6 +146,12 @@ export function aschenfeuer(T,Q){
   Q.scene.add(g);return {g,u,i:-1,flamme,funken,rauch,schein,bett};
  }
  saetze.push(satz(),satz());
+ // Bilderbögen laden und in beide Sätze einsetzen. Der Ladebildschirm wartet darauf, ein Fehlschlag ändert nichts.
+ function vorab(){return laden??=(async()=>{if(new URLSearchParams(location.search).get('flamme')==='gerechnet')return;
+  try{const l=new T.TextureLoader(),[a,b]=await Promise.all(['flamme','glut'].map(n=>l.loadAsync('./assets/feuer/'+n+'.webp')));for(const t of [a,b]){t.colorSpace=T.NoColorSpace;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;}bilder.flamme=a;bilder.glut=b;
+   for(const s of saetze){const alt=s.flamme;s.flamme=karten(s.u);s.flamme.visible=alt.visible;s.g.add(s.flamme);alt.removeFromParent();alt.material.dispose();}
+  }catch(e){console.info('Aschenfeuer: Bilderbögen fehlen, die gerechnete Flamme brennt.');}})();}
+ vorab();
  FEUER.forEach(([x,z],i)=>{const l=new T.PointLight(0xff6a2a,0,6,2);l.position.set(x,1,z+.15);lichter.push(l);Q.lichter?.push(l);});
 
  // Kraft der Flamme: 0 = nur Glut, 1 = brennt. Beim Entfachen zieht sich die Glut zusammen, dann schlägt sie hoch.
@@ -133,7 +174,7 @@ export function aschenfeuer(T,Q){
   for(const s of saetze){if(s.i<0)continue;const v=lage(s.i);s.g.visible=Q.da(s.i);s.u.kraft.value=v.kraft;s.u.stoss.value=v.stoss;s.u.glimmen.value=v.glimmen;s.flamme.visible=v.kraft>.002;s.schein.visible=v.kraft>.02;s.funken.geometry.setDrawRange(0,Q.wenig?.()?16:34);s.rauch.visible=!Q.wenig?.()||v.kraft<.5;}
   FEUER.forEach(([x,z],i)=>{const l=lichter[i];if(Math.abs(x-ort.x)>25||!Q.da(i)){l.intensity=0;return;}const v=lage(i),t=hZeit+i;
    l.position.y=Q.boden(x,z)+.6+1.0*Math.min(1,v.kraft);
-   if(v.kraft>.06){l.color.setRGB(.13,.36,1.);l.distance=11+3*v.stoss;l.intensity=Math.min(1.3,v.kraft)*24*(1+.10*Math.sin(t*8.3)+.06*Math.sin(t*17.1)+.05*Math.sin(t*3.1))+v.stoss*30;}
+   if(v.kraft>.06){l.color.setRGB(.13,.36,1.);l.distance=11+3*v.stoss;l.intensity=Math.min(1.3,v.kraft)*24*(1+.11*Math.sin(t*8.3)+.08*Math.sin(t*17.1+Math.sin(t*2.7)*2)+.07*Math.sin(t*3.1)*Math.sin(t*1.3))+v.stoss*30;}
    else{l.color.setRGB(1.,.22,.05);l.distance=4.5;l.intensity=(.8+.25*Math.sin(t*1.3))*v.glimmen;}});
  }
 
@@ -163,7 +204,7 @@ export function aschenfeuer(T,Q){
   for(const [hz,ende,v,l] of [[88,34,.5,1.5],[58,41,.26,3.2]]){const q=ctx.createOscillator(),h=ctx.createGain();q.type='sine';q.frequency.setValueAtTime(hz,t+.6);q.frequency.exponentialRampToValueAtTime(ende,t+.6+l*.6);h.gain.setValueAtTime(.0001,t+.6);h.gain.exponentialRampToValueAtTime(v,t+.65);h.gain.exponentialRampToValueAtTime(.0001,t+.6+l);q.connect(h).connect(aus);q.start(t+.6);q.stop(t+.7+l);}
   setTimeout(()=>aus.disconnect(),4600);
  }
- return {tick,brennen,aufflammen,DAUER,
+ return {tick,brennen,aufflammen,DAUER,vorab,
   entfachen:i=>start.set(i,hZeit),laeuft:i=>start.has(i),neu(){start.clear();},
   // Beim Laden: beide Sätze ganz zeigen, damit nichts erst unterwegs entsteht
   probe(an,ort){for(const s of saetze){s.i=-1;s.g.visible=an;if(an){s.g.position.set(ort.x,ort.y,ort.z-2);s.u.kraft.value=1;s.flamme.visible=s.schein.visible=s.rauch.visible=true;}}},saetze};

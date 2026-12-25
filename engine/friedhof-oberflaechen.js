@@ -223,5 +223,9 @@ ${wege==='zwei'?`  // Kapitel II: Erde wie auf dem Friedhof, grau von Asche, mit
  async function vorab(){if(!ersetzt){ersetzt=true;await platzhalterErsetzen().catch(e=>console.warn('Friedhof-Modelle:',e));}if(!maleFertig)grabmale();}
  // Wege haben sich geändert: Karte neu zeichnen
  function wegeNeu(){U.fWege.value.dispose();U.fWege.value=wegeKarte();}
- return {tick,neu,vorab,ergaenzen,wegeNeu,kapitel2,werte:W};
+ // Liegt hier eine Pfütze? Dieselbe Rechnung wie im Boden-Shader (fNass, fWeg), für Schritte im Nassen.
+ const probe1=(k,u,v)=>{u=(u-Math.floor(u))*N-.5;v=(v-Math.floor(v))*N-.5;const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,q=(x,y)=>rd[(((y+N)%N)*N+(x+N)%N)*4+k]/255;return (q(i,j)*(1-a)+q(i+1,j)*a)*(1-b)+(q(i,j+1)*(1-a)+q(i+1,j+1)*a)*b;};
+ const amWeg=(x,z)=>{if(x>=74&&x<122)return 1;const zwei=x>=14,t=(zwei?U.fWege2:U.fWege).value?.image;if(!t)return 0;const i=Math.floor(zwei?(x-ZX)*ZP:(x-KX)*PX),j=Math.floor(zwei?(z-ZZ)*ZP:(z-KZ)*PX);return i<0||j<0||i>=t.width||j>=t.height?0:t.data[(j*t.width+i)*(zwei?1:4)]/255;};
+ const pfuetze=(x,z)=>amWeg(x,z)>.55&&probe1(1,x*.021,z*.021)*.50+probe1(0,x*.13+.31,z*.13+.17)*.55>.605;
+ return {tick,neu,vorab,ergaenzen,wegeNeu,kapitel2,pfuetze,werte:W};
 }

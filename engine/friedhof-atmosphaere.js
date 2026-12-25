@@ -11,6 +11,7 @@
 
 import {FLAMMEN} from './totenwacht-welt.js';
 import {stimmungGLSL,stimmungsGeber} from './totenweg-stimmung.js';
+import {bluetenGLSL,BLUETEN} from './neonblueten.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
 export const WERTE={
@@ -37,13 +38,39 @@ function shaderAnpassen(T,weiter){
   ['fog_fragment','float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );'],['fog_fragment','gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );']];
  if(!teile.every(([n,t])=>S[n].includes(t)))throw Error('Three.js-Shader passen nicht zur Friedhof-Atmosphäre');
  const tausche=(n,a,b)=>{S[n]=S[n].replace(a,()=>b);};
- tausche('fog_pars_vertex',teile[0][1],'varying float vFogDepth;\n\tvarying vec3 nebelOrt82;'+(weiter?'\n\tvarying vec4 stimmung82;\n\tvarying float dunst82;\n'+stimmungGLSL():''));
+ tausche('fog_pars_vertex',teile[0][1],'varying float vFogDepth;\n\tvarying vec3 nebelOrt82;'+(weiter?'\n\tvarying vec4 stimmung82;\n\tvarying vec2 dunst82;\n'+stimmungGLSL():''));
  // Weltposition aus der Kamerasicht zurückrechnen: gilt auch für Bündel und Figuren.
  tausche('fog_vertex',teile[1][1],'vFogDepth = - mvPosition.z;\n\tnebelOrt82 = mvPosition.xyz * mat3( viewMatrix ) + cameraPosition;'+(weiter?'\n\tstimmung82 = fernStimmung82( cameraPosition.x );\n\tdunst82 = hoeheStimmung82( cameraPosition.x );':''));
- tausche('fog_pars_fragment',teile[2][1],'uniform float fogNear;\n\t\tuniform float fogFar;\n\t\tvarying vec3 nebelOrt82;'+(weiter?'\n\t\tvarying vec4 stimmung82;\n\t\tvarying float dunst82;':''));
+ tausche('fog_pars_fragment',teile[2][1],'uniform float fogNear;\n\t\tuniform float fogFar;\n\t\tvarying vec3 nebelOrt82;'+(weiter?'\n\t\tvarying vec4 stimmung82;\n\t\tvarying vec2 dunst82;\n'+(BLUETEN?bluetenGLSL():''):''));
  // Kapitel II: Farben und Stärke kommen aus der Stimmung des Abschnitts, im Gewölbe zählt die Höhe ab seinem Boden
- const FERNE=weiter?'stimmung82.rgb':v3(W.ferneFarbe),DUNST=weiter?'mix( '+v3(W.nebelFarbe)+', stimmung82.rgb * 1.04, smoothstep( 10., 22., cameraPosition.x ) )':v3(W.nebelFarbe),STARK=weiter?'stimmung82.a':f(W.nebelStaerke),HOCH=weiter?'dunst82':f(W.nebelHoehe),Y=weiter?'( nebelOrt82.y + 3.2 * smoothstep( 219., 227., nebelOrt82.x ) * ( 1. - smoothstep( 256., 264., nebelOrt82.x ) ) )':'nebelOrt82.y';
- tausche('fog_fragment',teile[3][1],`float fogFactor = 1.0 - exp( - fogNear * fogNear * vFogDepth * vFogDepth );
+ const FERNE=weiter?'stimmung82.rgb':v3(W.ferneFarbe),DUNST=weiter?'mix( '+v3(W.nebelFarbe)+', stimmung82.rgb * 1.04, smoothstep( 10., 22., cameraPosition.x ) )':v3(W.nebelFarbe),STARK=weiter?'stimmung82.a':f(W.nebelStaerke),HOCH=weiter?'dunst82.x':f(W.nebelHoehe),Y=weiter?'( nebelOrt82.y + 3.2 * smoothstep( 219., 227., nebelOrt82.x ) * ( 1. - smoothstep( 256., 264., nebelOrt82.x ) ) )':'nebelOrt82.y';
+ // Orte mit einer einzigen satten Farbe: Stein, Moos, Holz und Figuren behalten gedämpfte natürliche Farben
+ // (grau = Anteil, der wegfällt) und bekommen mehr Kontrast. Kräftige Farben (Treffer, Augen, Blut), warmes Laternenlicht
+ // und die Umgebung des Aschenfeuers bleiben. Danach kommt der Schein der Blüten dazu.
+ // Nur beleuchtete Materialien: Flammen, Anzeigen und Angriffsflächen behalten ihre Farbe.
+ const GRAU=weiter?`#if ( defined( STANDARD ) || defined( LAMBERT ) || defined( PHONG ) ) && defined( TONE_MAPPING )
+	if ( dunst82.y > .003 && toneMappingExposure > 0. ) {
+		vec3 c82 = gl_FragColor.rgb;
+		float hell82 = dot( c82, vec3( .30, .59, .11 ) ), bunt82 = max( c82.r, max( c82.g, c82.b ) ) - min( c82.r, min( c82.g, c82.b ) );
+		float da82 = min( 1., dunst82.y * 2. ), warm82 = smoothstep( .10, .26, c82.r - c82.b ) * smoothstep( .20, .45, c82.r );
+		#ifdef STANDARD
+		float glas82 = smoothstep( .02, .20, totalEmissiveRadiance.r ) * step( totalEmissiveRadiance.b, totalEmissiveRadiance.r );
+		warm82 = max( warm82, glas82 );
+		c82 *= mix( vec3( 1. ), vec3( 1., .74, .36 ), glas82 * da82 );
+		#endif
+		float g82 = dunst82.y * ( 1. - warm82 ) * ( 1. - smoothstep( .34, .60, bunt82 ) ) * ( 1. - smoothstep( .015, .10, c82.b - max( c82.r, c82.g ) ) * ( 1. - smoothstep( 3.6, 7., distance( nebelOrt82.xz, vec2( 76.4, 2.9 ) ) ) ) );
+		// Laternenglas: überstrahltes Weiß bekommt den warmen Ton der Flamme zurück
+		float glut82 = da82 * smoothstep( .70, .92, hell82 ) * smoothstep( .01, .05, c82.r - c82.b ) * step( 1.2, nebelOrt82.y );
+		c82 *= mix( vec3( 1. ), vec3( 1., .77, .42 ), glut82 );
+		// Nasse Stellen am Boden spiegeln sonst bläulich, Blau gehört dem Aschenfeuer
+		g82 = max( g82, da82 * .86 * smoothstep( .012, .07, c82.b - max( c82.r, c82.g ) ) * step( nebelOrt82.y, .09 ) * smoothstep( 3.6, 7., distance( nebelOrt82.xz, vec2( 76.4, 2.9 ) ) ) );
+		g82 = max( g82, da82 * .80 * ( 1. - smoothstep( .07, .24, hell82 ) ) * step( nebelOrt82.y, .09 ) );
+		gl_FragColor.rgb = mix( c82, vec3( hell82 ), g82 ) * mix( 1., .80 + .62 * hell82, da82 * ( 1. - warm82 ) );
+		${BLUETEN?`float gelb82 = bluetenSchein82( nebelOrt82 ) * da82;\n\t\tgelb82 = min( gelb82, 1. );\n\t\tgl_FragColor.rgb = mix( gl_FragColor.rgb, vec3( 1., .76, .10 ) * ( .02 + hell82 * ( .95 + .55 * gelb82 ) ), gelb82 * .50 );`:''}
+	}
+	#endif
+	`:'';
+ tausche('fog_fragment',teile[3][1],GRAU+`float fogFactor = 1.0 - exp( - fogNear * fogNear * vFogDepth * vFogDepth );
 		vec3 nebelFarbe82 = fogColor;
 		#if defined( TONE_MAPPING )
 		float anteil82 = toneMappingExposure;

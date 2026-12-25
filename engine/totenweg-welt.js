@@ -344,14 +344,16 @@ export function totenweg(T,Q){
    Q.baeume(baeume,sektor);
    const zellen=new Map();for(const q of steine){const g=sektor(q[0]),k=g.uuid+(q[2]>0);if(!zellen.has(k))zellen.set(k,{g,l:[]});zellen.get(k).l.push(q);}
    const mitte=new T.Matrix4().makeTranslation(-felsen.center.x,-felsen.bounds.min.y,-felsen.center.z);
-   for(const {g,l} of zellen.values())for(const t of felsen.parts){const b=new T.InstancedMesh(t.geometry,K.felsMat(t.material),l.length);l.forEach(([x,y,z,h,a],i)=>{M.compose(V.set(x,y,z),D.setFromAxisAngle(S.set(0,1,0),a),new T.Vector3(1,.8+.4*Math.abs(Math.sin(a)),1).multiplyScalar(h/felsen.size.y)).multiply(mitte).multiply(t.matrixWorld);b.setMatrixAt(i,M);});b.computeBoundingSphere();b.receiveShadow=true;b.name='Felsrand';g.add(b);}
+   // Felsen am Rand stehen weit weg: gröbere Form, einmal gerechnet und überall geteilt
+   const grobe=new Map(),fern=q=>{if(!grobe.has(q))grobe.set(q,grob(T,q,13));return grobe.get(q);};
+   for(const {g,l} of zellen.values())for(const t of felsen.parts){const b=new T.InstancedMesh(fern(t.geometry),K.felsMat(t.material),l.length);l.forEach(([x,y,z,h,a],i)=>{M.compose(V.set(x,y,z),D.setFromAxisAngle(S.set(0,1,0),a),new T.Vector3(1,.8+.4*Math.abs(Math.sin(a)),1).multiplyScalar(h/felsen.size.y)).multiply(mitte).multiply(t.matrixWorld);b.setMatrixAt(i,M);});b.computeBoundingSphere();b.receiveShadow=true;b.name='Felsrand';g.add(b);}
   }
 
   // Schlucht unter dem Aquädukt: Felswände und zwei Lagen Dunst
   function schlucht(){
    for(const [x,ry] of [[74,Math.PI/2],[122,-Math.PI/2]]){const g=new T.PlaneGeometry(112,11,56,4),u=g.attributes.uv,p=g.attributes.position;for(let i=0;i<u.count;i++){u.setXY(i,u.getX(i)*28,u.getY(i)*2.8);p.setZ(i,p.getY(i)>5.4?0:.5*Math.sin(p.getX(i)*.9+p.getY(i))+.4*Math.sin(p.getX(i)*2.3)+.5);}g.computeVertexNormals();const w=new T.Mesh(g,K.fels);w.rotation.y=ry;w.position.set(x,-5.55,0);w.name='Schlucht';sektor(98).add(w);}
    const c=document.createElement('canvas');c.width=c.height=128;const q=c.getContext('2d'),z=zufall(5);for(let i=0;i<90;i++){const a=z()*128,b=z()*128,R=14+z()*26,al=.05+z()*.1;for(const dx of [-128,0,128])for(const dy of [-128,0,128]){const v=q.createRadialGradient(a+dx,b+dy,0,a+dx,b+dy,R);v.addColorStop(0,'rgba(255,255,255,'+al+')');v.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=v;q.fillRect(a+dx-R,b+dy-R,R*2,R*2);}}
-   for(const [y,o,k,v] of K.wasserNeu?[[-3.6,.3,.8,.009]]:[[-6.4,1.5,1,.004],[-3.6,.62,.8,.009]]){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2*k,4*k);const m=new T.MeshBasicMaterial({map:t,color:0x5a7082,transparent:true,opacity:Math.min(1,o),depthWrite:false}),n=new T.Mesh(new T.PlaneGeometry(47.6,112),m);n.rotation.x=-Math.PI/2;n.position.set(98,y,0);n.name='Dunst';n.renderOrder=y;n.onBeforeRender=()=>{t.offset.x=performance.now()*.001*v%1;};sektor(98).add(n);}
+   for(const [y,o,k,v] of K.wasserNeu?[[-3.6,.20,.8,.009]]:[[-6.4,1.5,1,.004],[-3.6,.62,.8,.009]]){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2*k,4*k);const m=new T.MeshBasicMaterial({map:t,color:K.wasserNeu?0x4b4f55:0x5a7082,transparent:true,opacity:Math.min(1,o),depthWrite:false}),n=new T.Mesh(new T.PlaneGeometry(47.6,112),m);n.rotation.x=-Math.PI/2;n.position.set(98,y,0);n.name='Dunst';n.renderOrder=y;n.onBeforeRender=()=>{t.offset.x=performance.now()*.001*v%1;};sektor(98).add(n);}
   }
 
   W.neuesFeld?.();
@@ -370,4 +372,5 @@ export function totenweg(T,Q){
  }
  function kiste(){const w=new T.Group();for(const t of dorf.get('kiste')){const g=t.g.clone(),p=g.attributes.position,f=new Float32Array(p.count);for(let i=0;i<p.count;i++)f[i]=p.getY(i)*.62;g.setAttribute('fuss82',new T.BufferAttribute(f,1));const o=new T.Mesh(g,t.m);o.receiveShadow=true;w.add(o);}w.scale.set(.86,.6,.66);return w;}
  return {vorab,bauen,kiste,tiefe,rand,GAENGE,WEGE,get bereit(){return !!dorf;},get fertig(){return fertig;}};
-}
+}import {grob} from './wasser.js';
+

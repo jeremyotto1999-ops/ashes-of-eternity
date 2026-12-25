@@ -5,6 +5,7 @@
 // Mit ?welt=alt zeigt das Spiel die Welt wie bis V. 0.9.7. Begründungen: MAP_PRUEFUNG.md
 
 import {schlankeGeometrie} from './totenwacht-schlank.js';
+import {kerzenKoerper} from './kerzenflamme.js';
 
 const ORDNER='./assets/totenwacht/';
 export const HUETTE=[-138,-11.4],GRAEBER=[4,-6.15];
@@ -18,7 +19,7 @@ function zufall(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0
 
 export function totenwachtWelt(T,Q){
  const {scene,obstacles,architecture,graveVisuals,treeVisuals,pathVisuals,newRoofs,zonen,fireSources,logicalLights,cryptTombs,finds,laden}=Q;let schutz=new Set();
- const teile=new Map();let huette=null,waechter=null,fertig=false,kitMat=null;const glutMat=new T.MeshBasicMaterial({color:0xffa04a});   // Kerzenflammen: von Anfang an da, nie null
+ const teile=new Map();let huette=null,waechter=null,fertig=false,kitMat=null;const glutMat=kerzenKoerper(T);   // Kerzenflammen: von Anfang an da, nie null
  const M=new T.Matrix4(),V=new T.Vector3(),D=new T.Quaternion(),S=new T.Vector3(),E=new T.Euler();
 
  // ---- Vor dem Laden der Zonen: unpassende Bepflanzung und Doppeltes streichen ----
@@ -80,17 +81,17 @@ export function totenwachtWelt(T,Q){
   const n3=new T.Matrix3();
   for(const [feld,paar] of felder)paar.forEach((liste,art)=>{
    if(!liste.length)return;let n=0;for(const q of liste)n+=q.g.index?q.g.index.count:q.g.attributes.position.count;
-   const p=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2),c=new Float32Array(n*3),fu=oberflaeche&&!art?new Float32Array(n):null;let k=0;
+   const p=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2),c=new Float32Array(n*3),fu=oberflaeche&&!art?new Float32Array(n):null,fl=art?new Float32Array(n*3):null;let k=0;
    // Die Kamera blickt immer nach Norden: Rückseiten und Unterseiten sind nie zu sehen
    const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();
-   for(const {g,m,ton,fuss=0} of liste){const a=g.attributes,ix=g.index,anz=ix?ix.count:a.position.count;n3.getNormalMatrix(m);const um=m.determinant()<0;
+   for(const {g,m,ton,fuss=0} of liste){const a=g.attributes,ix=g.index,anz=ix?ix.count:a.position.count;n3.getNormalMatrix(m);const um=m.determinant()<0;let f0=0,f1=1,fp=0;if(fl){g.computeBoundingBox();f0=g.boundingBox.min.y;f1=Math.max(.001,g.boundingBox.max.y-f0);fp=Math.abs(m.elements[12]*7+m.elements[14]*11)%62;}
     for(let i=0;i<anz;i++){
      if(i%3===0){const e=q=>ix?ix.getX(i+q):i+q;A.fromBufferAttribute(a.position,e(0)).applyMatrix4(m);B.fromBufferAttribute(a.position,e(1)).applyMatrix4(m).sub(A);C.fromBufferAttribute(a.position,e(2)).applyMatrix4(m).sub(A);B.cross(C).normalize();if(um)B.negate();if(B.z<-.42||B.y<-.55){i+=2;continue;}}
      let j=i;if(um)j=i-i%3+(2-i%3);if(ix)j=ix.getX(j);
      V.fromBufferAttribute(a.position,j).applyMatrix4(m).toArray(p,k*3);if(a.normal)V.fromBufferAttribute(a.normal,j).applyMatrix3(n3).normalize().toArray(nn,k*3);
      if(a.uv){uv[k*2]=a.uv.getX(j);uv[k*2+1]=a.uv.getY(j);}
-     const t=Array.isArray(ton)?ton:[ton,ton,ton];c.set(t,k*3);if(fu)fu[k]=p[k*3+1]-fuss;k++;}}
-   if(!k)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p.slice(0,k*3),3));g.setAttribute('normal',new T.BufferAttribute(nn.slice(0,k*3),3));g.setAttribute('uv',new T.BufferAttribute(uv.slice(0,k*2),2));if(!art)g.setAttribute('color',new T.BufferAttribute(c.slice(0,k*3),3));if(fu)g.setAttribute('fuss82',new T.BufferAttribute(fu.slice(0,k),1));
+     const t=Array.isArray(ton)?ton:[ton,ton,ton];c.set(t,k*3);if(fu)fu[k]=p[k*3+1]-fuss;if(fl)fl.set([(a.position.getY(j)-f0)/f1,fp,f1*Math.hypot(m.elements[4],m.elements[5],m.elements[6])],k*3);k++;}}
+   if(!k)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p.slice(0,k*3),3));g.setAttribute('normal',new T.BufferAttribute(nn.slice(0,k*3),3));g.setAttribute('uv',new T.BufferAttribute(uv.slice(0,k*2),2));if(!art)g.setAttribute('color',new T.BufferAttribute(c.slice(0,k*3),3));if(fl)g.setAttribute('flamme82',new T.BufferAttribute(fl.slice(0,k*3),3));if(fu)g.setAttribute('fuss82',new T.BufferAttribute(fu.slice(0,k),1));
    g.computeBoundingSphere();g.computeBoundingBox();const mi=g.boundingBox.getCenter(new T.Vector3());mi.y=0;g.translate(-mi.x,0,-mi.z);
    const o=new T.Mesh(g,art?glutMat:oberflaeche?stein2(oberflaeche):kitMat);o.position.copy(mi);o.receiveShadow=!art;o.userData.totenwacht=true;if(feld.endsWith(',ohne'))o.userData.ohneSchatten82=true;o.name='Totenwacht';(typeof ziel==='function'?ziel(mi.x):ziel).add(o);
   });felder.clear();

@@ -1,17 +1,15 @@
 // Wasser: ein eigener leichter Shader für jede Wasserfläche im zweiten Gebiet.
 //
-// Bis V. 0.9.20 war die Rinne eine glatte Farbfläche ohne Textur und ohne Wellen. Zu sehen waren nur Glanzpunkte der
-// Lampen und die Ascheflocken davor. In der Schlucht gab es gar kein Wasser. Vergleich: ?wasser=alt
+// Bis V. 0.9.25 waren auf der dunklen Fläche nur Punkte zu sehen: gespiegelte Falter, gelber Schimmer und spitze
+// Glanzlichter der Lampen. Diese drei sind weg. Vergleich mit dem Stand vor V. 0.9.21: ?wasser=alt
 //
-// Eine Fläche besteht aus: zwei Wellenbewegungen, dunkler Tiefe, gerechneter Spiegelung (Himmel, Mond, Mauern, Bögen,
-// Lampen, Figuren), weichem Ufer mit Schaum und nassem Rand, Ringen um Figuren. Nichts davon zeichnet die Szene ein
-// zweites Mal, es kommt kein Licht dazu. „Niedrig" nutzt eine kürzere Fassung desselben Shaders.
-
-export const FLUSS=-4.9;                                  // Wasserspiegel in der Schlucht
-const RINNE={x0:74.6,x1:107.8,z:-7.7,halb:.72,y:.13};     // Rinne auf dem Aquädukt
-// Übergelaufenes Wasser auf dem Deck: x, z, halbe Breite, halbe Tiefe. Man kann hindurchlaufen.
-export const LACHEN=[[103.6,-4.5,4.3,1.85],[80.6,-4.9,3.0,1.45],[116.2,-3.2,2.5,1.6]];
-const FIGUREN=6,LAMPEN=3;
+// Eine Fläche besteht aus: weichen Sinuswellen ohne Kachel, fast schwarzer Tiefe, gerechneter Spiegelung (Himmel, Mond
+// als breiter Lichtweg, Mauern, Bögen, Lampen als Streifen, Figuren, Blütenfelder), weichem Ufer und etwas Nebel.
+// Nichts davon zeichnet die Szene ein zweites Mal, es kommt kein Licht dazu. „Niedrig" nutzt eine kürzere Fassung.
+import {bluetenGLSL,BLUETEN} from './neonblueten.js';
+import {FLUSS,LACHEN,RINNE} from './wasser-orte.js';
+export {FLUSS,LACHEN};
+const FIGUREN=4,LAMPEN=2;
 
 function zufall(seed){return ()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);}
 // Kachelbare Wellen: RG Neigung, B Höhe, A feines Muster für Schaum
@@ -25,17 +23,16 @@ function wellenBild(T,n=128){
 }
 
 // Weniger Dreiecke für kleine Steine: Punkte, die nah beieinander liegen, fallen zusammen
-function grob(T,g,n){const p=g.attributes.position;g.computeBoundingBox();const b=g.boundingBox,s=b.getSize(new T.Vector3()),z=Math.max(s.x,s.y,s.z)/n,netz=new Map(),wer=[];
+export function grob(T,g,n){const p=g.attributes.position;g.computeBoundingBox();const b=g.boundingBox,s=b.getSize(new T.Vector3()),z=Math.max(s.x,s.y,s.z)/n,netz=new Map(),wer=[];
  for(let i=0;i<p.count;i++){const k=((p.getX(i)-b.min.x)/z|0)+((p.getY(i)-b.min.y)/z|0)*1024+((p.getZ(i)-b.min.z)/z|0)*1048576;if(!netz.has(k))netz.set(k,i);wer[i]=netz.get(k);}
  const ix=g.index,c=ix?ix.count:p.count,neu=[];for(let i=0;i<c;i+=3){const [a,d,e]=[0,1,2].map(k=>wer[ix?ix.getX(i+k):i+k]);if(a!==d&&d!==e&&a!==e)neu.push(a,d,e);}
  const o=new T.BufferGeometry();for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);o.setIndex(neu);return o;}
 
 export function wasser(T,{grafik,felsen}){
- const wellen=wellenBild(T),mond=new T.Vector3(-8,10,-2).normalize();
- const U={zeit:{value:0},wellen:{value:wellen},mond:{value:mond},
-  figuren:{value:Array.from({length:FIGUREN},()=>new T.Vector4(0,0,0,0))},   // x, z, Stärke der Ringe, Höhe des Spiegelbilds
-  lampen:{value:Array.from({length:LAMPEN},()=>new T.Vector4(0,-99,0,0))},   // Ort, Stärke
-  schein:{value:new T.Vector4(0,0,0,0)}};                                    // Seelenfalter: x, z, Stärke, Reichweite
+ const wellen=wellenBild(T);
+ const U={zeit:{value:0},wellen:{value:wellen},
+  figuren:{value:Array.from({length:FIGUREN},()=>new T.Vector4(0,0,0,0))},   // x, z, frei, Höhe des Spiegelbilds
+  lampen:{value:Array.from({length:LAMPEN},()=>new T.Vector4(0,-99,0,0))}}; // Ort, Stärke
  const nebel=()=>T.UniformsUtils.clone(T.UniformsLib.fog),fertig=[];
  const mach=(vertexShader,fragmentShader,einfach,o={})=>{const m=new T.ShaderMaterial({uniforms:{...nebel(),...U,...(o.eigen||{})},vertexShader,fragmentShader,fog:true,transparent:true,depthWrite:false,defines:einfach?{EINFACH:1}:{},side:o.side??T.FrontSide,forceSinglePass:true});m.name='Wasser';return m;};
 
@@ -46,66 +43,76 @@ export function wasser(T,{grafik,felsen}){
  #include <fog_vertex>
  }`;
  // vLauf: Strömung in x und z, dann die Art: 0 Lache, 1 Rinne, 2 Fluss
- const FRAGMENT=`uniform float zeit;uniform sampler2D wellen;uniform vec3 mond;uniform vec4 figuren[${FIGUREN}];uniform vec4 lampen[${LAMPEN}];uniform vec4 schein;
+ const FRAGMENT=`uniform float zeit;uniform sampler2D wellen;uniform vec4 figuren[${FIGUREN}];uniform vec4 lampen[${LAMPEN}];
  varying float vUfer;varying vec3 vLauf,vOrt;
  #include <common>
  #include <fog_pars_fragment>
+ ${BLUETEN?bluetenGLSL().replace('bluetenSchein82','bluetenWasser'):'float bluetenWasser(vec3 o){return 0.;}'}
+ // Neigung der Oberfläche: Sinuswellen, deren Längen in keinem festen Verhältnis stehen, durch eine langsame Verformung
+ // geführt. So gibt es keine Kachel, die sich wiederholen könnte. z ist die Höhe.
+ vec3 welle(vec2 p,float t){
+  p+=vec2(sin(p.y*.37+t*.21)+.5*sin(p.y*.83-t*.13),sin(p.x*.31-t*.17)+.5*sin(p.x*.71+t*.19))*.55;
+  vec3 s=vec3(0.);vec2 k;float w;
+  k=vec2(1.31,.83);w=dot(p,k)+t*.74;s+=vec3(k*cos(w),sin(w))*.30;
+  k=vec2(-1.07,2.09);w=dot(p,k)+t*1.03;s+=vec3(k*cos(w),sin(w))*.17;
+  k=vec2(3.37,1.19);w=dot(p,k)-t*1.29;s+=vec3(k*cos(w),sin(w))*.085;
+  #ifndef EINFACH
+  k=vec2(-2.71,-4.33);w=dot(p,k)+t*1.71;s+=vec3(k*cos(w),sin(w))*.045;
+  k=vec2(5.93,-3.61);w=dot(p,k)+t*2.17;s+=vec3(k*cos(w),sin(w))*.026;
+  #endif
+  return s;}
  void main(){
   vec2 p=vOrt.xz,l=vLauf.xy*zeit;float fluss=smoothstep(1.4,1.6,vLauf.z),rinne=smoothstep(.4,.6,vLauf.z)*(1.-fluss);
-  // Zwei Wellenzüge in verschiedener Größe und Richtung
-  float masz=mix(1.,.42,fluss);
-  vec4 a=texture2D(wellen,(p-l)*.31*masz+vec2(0.,zeit*.013));
-  #ifdef EINFACH
-  vec4 b=a.yxwz;
-  #else
-  vec4 b=texture2D(wellen,(vec2(.8*p.x+.6*p.y,.8*p.y-.6*p.x)-l*.55)*.83*masz-vec2(zeit*.021,zeit*.017));
-  #endif
-  vec2 n=((a.xy-.5)*1.1+(b.xy-.5)*.8)*mix(.20,mix(.34,.42,fluss),max(fluss,rinne));
-  float ufer=vUfer+(a.b-.5)*mix(.80,.12,rinne)*mix(1.,1.6,fluss)+(b.a-.5)*mix(.03,.12,fluss);
+  vec3 s=welle((p-l)*mix(1.15,.62,fluss),zeit*mix(.62,.85,fluss));
+  vec2 n=s.xy*mix(mix(.022,.120,rinne),.105,fluss);
+  // Ufer: die Linie ist unregelmäßig und atmet langsam. Die Textur dient nur dafür, nie für Glanz.
+  float rau=texture2D(wellen,p*.23).b-.5+(texture2D(wellen,p*.83+.31).a-.5)*.35;
+  float ufer=vUfer+rau*mix(.95,.10,rinne)*mix(1.,1.7,fluss)+s.z*mix(.035,.09,fluss);
   // Pfeiler und Bögen stehen im Fluss
-  if(fluss>.5){vec2 q=vec2(abs(mod(p.x-74.,8.)-4.)-.95,abs(abs(p.y)-7.)-.95);ufer=min(ufer,length(max(q,0.))+(a.b-.5)*.3);
-   vec2 g=vec2(abs(mod(p.x-73.,6.)-0.),0.);g=vec2(min(g.x,6.-g.x)-.75,abs(p.y+29.2)-.7);ufer=min(ufer,length(max(g,0.))+(a.b-.5)*.3);}
+  if(fluss>.5){vec2 q=vec2(abs(mod(p.x-74.,8.)-4.)-.95,abs(abs(p.y)-7.)-.95);ufer=min(ufer,length(max(q,0.))+rau*.3);
+   vec2 g=vec2(abs(mod(p.x-73.,6.)),0.);g=vec2(min(g.x,6.-g.x)-.75,abs(p.y+29.2)-.7);ufer=min(ufer,length(max(g,0.))+rau*.3);}
   if(ufer<-.55)discard;
-  vec3 V=normalize(cameraPosition-vOrt);float dunkel=0.,kamm=0.;
-  // Ringe um Figuren
-  for(int i=0;i<${FIGUREN};i++){vec4 f=figuren[i];if(f.z<=0.)continue;vec2 d=p-f.xy;float r=length(d);if(r>2.6)continue;
-   float w=sin(r*11.-zeit*7.)*exp(-r*1.15)*f.z*smoothstep(.10,.38,r);n+=d/max(r,.05)*w*.95;kamm+=max(0.,w-.10)*.9;}
-  vec3 N=normalize(vec3(n.x,1.,n.y)),R=reflect(-V,N);R.y=max(R.y,.03);
-  float fresnel=.045+.955*pow(1.-clamp(dot(N,V),0.,1.),4.);
-  // Spiegelung: dunkler Himmel mit Wolken
-  vec3 himmel=mix(vec3(.030,.044,.074),vec3(.012,.020,.040),clamp(R.y*1.2,0.,1.));
-  #ifndef EINFACH
-  float wolke=smoothstep(.42,.8,texture2D(wellen,R.xz/(R.y+.3)*.11+p*.004+zeit*.0011).b);himmel+=vec3(.105,.140,.205)*wolke;
+  vec3 V=normalize(cameraPosition-vOrt),N=normalize(vec3(-n.x,1.,-n.y)),R=reflect(-V,N);R.y=max(R.y,.05);
+  float lache=1.-smoothstep(.2,.4,vLauf.z),fresnel=.035+.965*pow(1.-clamp(dot(N,V),0.,1.),4.5),dunkel=0.;
+  // Himmel: nach oben fast schwarz, zum Horizont ein kaltes Grau
+  vec3 himmel=mix(vec3(.056,.058,.060),vec3(.0095,.0100,.0107),smoothstep(.10,.80,R.y));
   // Was im Norden steht, spiegelt sich dunkel: Brüstung an der Rinne, zweite Brücke am Fluss
   float ziel=mix(-9.05,-29.2,fluss),weg=(ziel-p.y)/min(R.z,-.02),hoch=vOrt.y+R.y*weg,quer=p.x+R.x*weg;
-  if(ziel<p.y){float zu=1.-smoothstep(.75,1.05,hoch);
-   if(fluss>.5){float bogen=abs(mod(quer-73.,6.)-3.);zu=(1.-smoothstep(-.6,.1,hoch))*(1.-smoothstep(.1,-.25,bogen-1.75)*(1.-smoothstep(-2.4,-2.,hoch+max(0.,bogen-.6)*.7)));}
+  if(ziel<p.y){float zu=1.-smoothstep(.65,1.25,hoch);
+   if(fluss>.5){float bogen=abs(mod(quer-73.,6.)-3.);zu=(1.-smoothstep(-.7,.2,hoch))*(1.-(1.-smoothstep(1.45,1.95,bogen))*(1.-smoothstep(-2.4,-1.9,hoch+max(0.,bogen-.6)*.7)));}
    else zu*=mix(1.-smoothstep(1.,3.,p.y+8.),1.,rinne);
-   dunkel=zu*.86;}
-  for(int i=0;i<${FIGUREN};i++){vec4 f=figuren[i];if(f.w<=0.)continue;vec2 d=f.xy-p,q=normalize(R.xz);float s=dot(d,q);if(s<0.||s>5.)continue;
-   float h=s*R.y/max(length(R.xz),.05);dunkel=max(dunkel,(1.-smoothstep(.18,.42,abs(d.x*q.y-d.y*q.x)))*(1.-smoothstep(f.w*.8,f.w,h))*.9);}
-  #endif
-  vec3 spiegel=himmel*(1.-dunkel);
-  float g=max(dot(R,mond),0.);spiegel+=vec3(.55,.72,1.)*(pow(g,60.)*.55+pow(g,260.)*.8)*(1.-dunkel);
+   dunkel=zu*.82;}
   #ifndef EINFACH
-  for(int i=0;i<${LAMPEN};i++){vec4 f=lampen[i];if(f.w<=0.)continue;vec3 d=f.xyz-vOrt;float s=max(dot(d,R),0.);vec3 e=d-R*s;spiegel+=vec3(1.,.46,.13)*f.w*(exp(-dot(e,e)*26.)*2.2+exp(-dot(e,e)*4.)*.10);}
+  for(int i=0;i<${FIGUREN};i++){vec4 f=figuren[i];if(f.w<=0.)continue;vec2 d=f.xy-p,q=normalize(R.xz);float a=dot(d,q);if(a<0.||a>5.)continue;
+   float h=a*R.y/max(length(R.xz),.05);dunkel=max(dunkel,(1.-smoothstep(.12,.48,abs(d.x*q.y-d.y*q.x)))*(1.-smoothstep(f.w*.7,f.w*1.05,h))*.9);}
   #endif
-  // Dunkle Tiefe, zum Ufer hin heller und durchsichtiger
-  float tief=smoothstep(0.,mix(.75,2.6,fluss),ufer);
-  vec3 farbe=mix(vec3(.013,.021,.022),vec3(.0022,.0055,.0085),tief)*(.8+.5*a.b);
-  farbe+=spiegel*(fresnel*2.1+.16);
-  // Seelenfalter werfen einen Schimmer aufs Wasser
-  vec2 u=p-schein.xy;farbe+=vec3(.42,.46,.05)*schein.z*exp(-dot(u,u)/max(schein.w*schein.w,.01))*(.045+.20*pow(clamp(1.-abs(a.b-b.b)*4.5,0.,1.),5.)*smoothstep(.35,.7,a.b));
-  // Schaum: feine Säume, die mit den Wellen vor und zurück laufen
-  float puls=.5+.5*sin(zeit*.9+p.x*.6+a.b*5.);float muster=smoothstep(.46,.72,b.a*.6+a.a*.5);
-  float saum=(1.-smoothstep(.01,.05+.05*puls,ufer))*smoothstep(-.03,.02,ufer)*(.25+.75*muster)+.5*smoothstep(.045,.0,abs(ufer-.20-.13*puls))*muster*fluss;
-  float schaum=clamp(saum*mix(mix(.10,.30,rinne),1.,fluss)+kamm*.42+rinne*.4*smoothstep(105.5,107.8,p.x)*muster,0.,1.);
-  farbe=mix(farbe,vec3(.105,.130,.150),schaum*.8);
+  // Mond: ein breiter, weicher Lichtweg. Quer schmal, längs lang gezogen, nie ein einzelner Punkt
+  float mq=R.x+.20,ml=R.y-.44;vec3 spiegel=himmel+vec3(.51,.52,.53)*(exp(-mq*mq*34.-ml*ml*9.)*.30+exp(-mq*mq*190.-ml*ml*22.)*.34);
+  spiegel*=1.-dunkel;
+  // Lampen: blasser Streifen, der unter der Lampe nach Süden läuft
+  #ifndef EINFACH
+  for(int i=0;i<${LAMPEN};i++){vec4 f=lampen[i];if(f.w<=0.)continue;vec3 d=normalize(f.xyz-vOrt);float a=d.x-R.x,b=d.y-R.y;spiegel+=vec3(.62,.54,.42)*f.w*exp(-a*a*70.-b*b*7.)*.34;}
+  #endif
+  // Tiefe: fast schwarz, nur am flachen Rand schimmert der Grund durch
+  float tief=smoothstep(0.,mix(.8,2.4,fluss),ufer);
+  vec3 farbe=mix(vec3(.0105,.0110,.0112),vec3(.0016,.0018,.0020),tief)*(1.+.25*s.z)+spiegel*(fresnel*2.0+.13+.10*lache)+lache*vec3(.0085,.0088,.0080);
+  // Die Blüten am gegenüberliegenden Ufer spiegeln sich: Ort, an dem der gespiegelte Blick in Blütenhöhe ankommt.
+  // Auf der Lache nur, wo dort wirklich Ufer ist. Das Bild zieht sich zum Betrachter hin in weiche Streifen.
+  vec2 bq=p+R.xz/R.y*mix(.42,.75,fluss);float gelb=bluetenWasser(vec3(bq.x,vOrt.y+.1,bq.y));
+  if(vLauf.z<.4){float innen=-9.;${LACHEN.map(q=>`innen=max(innen,(1.-length((bq-vec2(${q[0].toFixed(2)},${q[1].toFixed(2)}))/vec2(${q[2].toFixed(2)},${q[3].toFixed(2)})))*${Math.min(q[2],q[3]).toFixed(2)});`).join('')}gelb*=1.-smoothstep(-.12,.78,innen);}
+  float streif=.5+.5*sin(p.x*5.3+n.x*26.+2.*sin(p.x*1.9+p.y*.4));streif=.42+.58*streif*(.7+.3*sin(p.x*11.7+n.x*40.));
+  streif=mix(streif,.8,lache);farbe+=vec3(1.,.64,.012)*gelb*streif*(.10+fresnel*1.3)*mix(1.+.5*rinne,.5,fluss)*mix(1.,.62,lache);
+  // Ein Hauch Nebel, der über die Fläche zieht
+  float dunst=.5+.5*sin(p.x*.21+zeit*.05+1.6*sin(p.y*.27-zeit*.037));dunst*=.5+.5*sin(p.y*.33-p.x*.12+zeit*.043);
+  farbe=mix(farbe,vec3(.040,.042,.045),dunst*mix(.12,.16,fluss));
+  // Saum: eine schmale matte Linie, die mit der Welle kommt und geht
+  float saum=(1.-smoothstep(.0,.09+.05*s.z,ufer))*smoothstep(-.05,.02,ufer)*(.45+.55*smoothstep(-.1,.3,rau));
+  farbe=mix(farbe,vec3(.052,.055,.058),clamp(saum*mix(mix(.20,.35,rinne),.60,fluss)+rinne*.35*smoothstep(105.6,107.8,p.x)*smoothstep(-.1,.3,rau),0.,1.));
   // Nasser Rand auf den Steinen: nur dunkler, kein Wasser
-  float nass=1.-smoothstep(-.02,mix(.16,.03,max(fluss,rinne)),ufer);
-  float deck=mix(mix(mix(.66,.90,rinne),.95,tief),.98,fluss*tief);deck=max(deck*smoothstep(-.02,mix(.30,.07,max(fluss,rinne)),ufer),schaum*.7);
-  float feucht=nass*.46*smoothstep(-.55,-.10,ufer);
-  gl_FragColor=vec4(mix(farbe,vec3(.002,.003,.004),nass),max(deck*(1.-nass),feucht));
+  float eng=max(fluss,rinne),nass=1.-smoothstep(-.03,mix(.20,.04,eng),ufer);
+  float deck=mix(mix(mix(.55,.93,rinne),mix(.965,.88,lache),tief),.985,fluss*tief)*smoothstep(-.03,mix(.42,.09,eng),ufer);
+  float feucht=nass*.50*smoothstep(-.55,-.06,ufer);
+  gl_FragColor=vec4(mix(farbe,vec3(.002),nass),max(deck*(1.-nass),feucht));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   #include <fog_fragment>
@@ -126,7 +133,7 @@ export function wasser(T,{grafik,felsen}){
   float t=vUv.y,s=texture2D(wellen,vec2(vUv.x*fest.z,t*.35-zeit*fest.w)).b,f=texture2D(wellen,vec2(vUv.x*fest.z*2.3+.37,t*.8-zeit*fest.w*1.7)).a;
   float rand=smoothstep(0.,.16,vUv.x)*smoothstep(1.,.84,vUv.x),dicht=smoothstep(.22+.20*t,.56,s*.65+f*.42)*rand;
   float front=fest.x<0.?1.:smoothstep(fest.x*1.5,fest.x*1.5-.22,t)*smoothstep(fest.x*1.7-1.05,fest.x*1.7-.6,t);
-  vec3 farbe=mix(vec3(.020,.032,.042),vec3(.20,.25,.29),smoothstep(.34,.74,f)*(.5+.5*t));
+  vec3 farbe=mix(vec3(.026,.028,.030),vec3(.215,.225,.238),smoothstep(.34,.74,f)*(.5+.5*t));
   gl_FragColor=vec4(farbe,clamp(dicht*fest.y*front*(.55+.45*smoothstep(.4,.8,f))*(fest.x<0.?1.:smoothstep(1.,.72,t)),0.,1.));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -173,18 +180,17 @@ export function wasser(T,{grafik,felsen}){
  function muster(){const g=flaeche([{x0:0,x1:.2,z0:0,z1:.2,nx:1,nz:1,y:.1,ufer:()=>1,lauf:[0,0,0]}]);return wasserMat.map(m=>new T.Mesh(g,m));}
 
  grafik?.bei(()=>{for(const m of netze)m.material=wasserMat[grafik.art==='niedrig'?1:0];});
- const nass=(x,z)=>x>RINNE.x0&&x<RINNE.x1&&Math.abs(z-RINNE.z)<RINNE.halb||LACHEN.some(q=>Math.hypot((x-q[0])/q[2],(z-q[1])/q[3])<1.02);
- const alt=new WeakMap(),jetztNah=[];
+ const nass=(x,z)=>x>RINNE.x0&&x<RINNE.x1&&Math.abs(z-RINNE.z)<RINNE.halb||LACHEN.some(q=>Math.hypot((x-q[0])/q[2],(z-q[1])/q[3])<.90);
+ const jetztNah=[];
  // held und gegner: Gruppen mit position; nur in der Nähe des Aquädukts zu tun
  function tick(dt,held,figuren){
   for(const m of strahlen)if(m.visible){const f=m.material.uniforms.fest.value;f.x+=dt/.95;if(f.x>1)m.visible=false;}
   if(!bereit||held.x<56||held.x>140)  return;
   U.zeit.value=(U.zeit.value+dt)%2000;
   jetztNah.length=0;for(const g of figuren){if(jetztNah.length>=FIGUREN)break;const p=g.position;if(!g.visible||Math.abs(p.x-held.x)>15||p.y<-.8||p.y>1.5)continue;if(p.z>-1||p.z<-9.4)continue;jetztNah.push(g);}
-  const F=U.figuren.value;for(let i=0;i<FIGUREN;i++){const g=jetztNah[i],f=F[i];if(!g){f.set(0,0,0,0);continue;}const p=g.position;let a=alt.get(g);if(!a)alt.set(g,a={x:p.x,z:p.z,v:0});
-   const v=Math.min(1,Math.hypot(p.x-a.x,p.z-a.z)/Math.max(dt,.004)/2.2);a.x=p.x;a.z=p.z;a.v+=(v-a.v)*Math.min(1,dt*5);f.set(p.x,p.z,nass(p.x,p.z)?.28+.72*a.v:0,1.85);}
+  const F=U.figuren.value;for(let i=0;i<FIGUREN;i++){const g=jetztNah[i],f=F[i];if(g)f.set(g.position.x,g.position.z,0,1.85);else f.set(0,0,0,0);}
   // Die drei nächsten Lampen
-  lampenOrte.sort((a,b)=>Math.abs(a[0]-held.x)-Math.abs(b[0]-held.x));const L=U.lampen.value;for(let i=0;i<LAMPEN;i++){const q=lampenOrte[i];if(q)L[i].set(q[0],q[1],q[2],.9+.1*Math.sin(U.zeit.value*9+q[0]));}
+  lampenOrte.sort((a,b)=>Math.abs(a[0]-held.x)-Math.abs(b[0]-held.x));const L=U.lampen.value;for(let i=0;i<LAMPEN;i++){const q=lampenOrte[i];if(q)L[i].set(q[0],q[1],q[2],.92+.08*Math.sin(U.zeit.value*5+q[0]));}
  }
  return {aquaedukt,buehne,schwall,probe,muster,tick,uniforms:U,nass,get bereit(){return bereit;},RINNE};
 }

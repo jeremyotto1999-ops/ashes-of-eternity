@@ -1,92 +1,75 @@
-// Seelenfalter am Aquädukt (Lore: Entwurf). Schwärme über dem Wasser, gelbgrün in einer entsättigten Umgebung.
+// Seelenfalter am Aquädukt (Lore: Entwurf). Wenige kleine Falter in lockeren Schwärmen über Wasser und Blüten.
 //
-// Alle Falter samt Schein und Spiegelbild sind ein einziger Zeichenaufruf. Flug, Flügelschlag und Ausweichen rechnet
-// die Grafikkarte. Es kommt kein Licht dazu: Der Schimmer auf dem Wasser ist ein Wert im Wasser-Shader (wasser.js).
-// Das Spiegelbild wird auf die Wasserfläche gerechnet und nur dort gezeichnet, wo wirklich Wasser liegt.
-// Vergleich ohne Falter und mit der alten Farbstimmung: ?falter=aus
-import {FLUSS,LACHEN} from './wasser.js';
+// Alle Falter sind ein einziger Zeichenaufruf. Umriss, Flug, Flügelschlag und Ausweichen rechnet die Grafikkarte.
+// Vorder- und Hinterflügel sind echte Umrisse aus Dreiecken, dazu Leib und Fühler. Sie tragen das Gelb der Blüten,
+// nur gedämpft, und werfen weder Licht noch Punkte aufs Wasser. Ohne Falter und mit alter Farbstimmung: ?falter=aus
+import {FLUSS,RINNE} from './wasser-orte.js';
 
-const RINNE=.13,DECK=.034;
-// x, z, Höhe über dem Wasser, Breite, Tiefe, Anzahl, Wasserspiegel
+const DECK=.034;
+// x, z, Höhe über dem Boden, Breite, Tiefe, Anzahl, Boden
 export const SCHWAERME=[
- [68.5,-3.6,1.5,1.6,.9,5,DECK],      // Vorboten, noch vor dem Aquädukt
- [77.6,-7.5,1.25,2.2,.8,18,RINNE],
- [82.0,-5.6,1.35,2.0,1.1,20,DECK],
- [89.5,-7.6,1.3,3.0,.8,24,RINNE],
- [97.0,-7.4,1.4,2.6,.9,26,RINNE],
- [103.4,-5.4,1.45,2.8,1.2,30,DECK],
- [110.6,-9.2,3.6,2.2,1.8,24,FLUSS],  // über dem Bruch, tief in der Schlucht
- [116.2,-4.0,1.35,1.9,1.1,18,DECK]
+ [68.5,-3.6,1.3,1.6,.9,2,DECK],      // Vorboten, noch vor dem Aquädukt
+ [79.8,-6.2,1.1,2.4,1.0,5,RINNE.y],
+ [89.5,-7.2,1.15,2.8,.9,7,RINNE.y],
+ [97.2,-6.2,1.2,2.9,1.2,12,RINNE.y],
+ [103.4,-5.2,1.25,2.8,1.3,12,DECK],
+ [100.6,7.4,.9,2.6,.8,6,DECK],
+ [110.6,-9.2,3.6,2.2,1.8,5,FLUSS],   // über dem Bruch, tief in der Schlucht
+ [116.2,-4.0,1.1,1.9,1.1,5,DECK]
 ];
 const SCHEUCHER=5,WEIT=34;
+// Umrisse eines Flügels: x von der Wurzel nach außen, y nach vorn. Der Vorderflügel läuft spitz aus, der hintere ist rund.
+const VORN=[[.02,.10],[.20,.40],[.48,.70],[.80,.90],[1.0,.88],[.97,.66],[.84,.42],[.66,.20],[.36,.03],[.04,-.04]];
+const HINTEN=[[.03,.06],[.34,.04],[.60,.02],[.76,-.14],[.78,-.36],[.66,-.58],[.50,-.70],[.42,-.94],[.33,-.70],[.16,-.44],[.04,-.14]];
 
 export function seelenfalter(T,Q){
- // Q: scene, wasser (Uniforms aus wasser.js oder null), wenig() = Stufe „Niedrig"
+ // Q: scene, wenig() = Stufe „Niedrig"
  let s=4711;const r=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296);
- const U={zeit:{value:0},scheu:{value:Array.from({length:SCHEUCHER},()=>new T.Vector4(0,-99,0,0))},lachen:{value:LACHEN.map(q=>new T.Vector4(...q))}};
- // Ein Falter: Schein (0), zwei Flügel (1, -1), Leib (2)
- const p=[],u=[],a=[],ix=[],tafel=(ecken,art)=>{const o=a.length;for(const [x,y,z,h,v] of ecken){p.push(x,y,z);u.push(h,v);a.push(art);}ix.push(o,o+1,o+2,o+2,o+1,o+3);};
- tafel([[-1,-1,0,-1,-1],[1,-1,0,1,-1],[-1,1,0,-1,1],[1,1,0,1,1]],0);
- for(const q of [1,-1])tafel([[0,0,-1,0,-1],[1,0,-1,1,-1],[0,0,1,0,1],[1,0,1,1,1]],q);
- tafel([[-1,0,-1,-1,-1],[1,0,-1,1,-1],[-1,0,1,-1,1],[1,0,1,1,1]],2);
- const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('art',new T.Float32BufferAttribute(a,1));g.setIndex(ix);
+ const U={zeit:{value:0},scheu:{value:Array.from({length:SCHEUCHER},()=>new T.Vector4(0,-99,0,0))}};
+ // art: Flügelseite 1/-1, Leib 0. rand: 0 innen, 1 am Saum
+ const p=[],a=[],ix=[],punkt=(x,y,z,art,rand)=>{p.push(x,y,z);a.push(art,rand);return a.length/2-1;};
+ for(const seite of [1,-1])for(const [u,hoch] of [[HINTEN,-.03],[VORN,.02]]){
+  const mx=u.reduce((q,v)=>q+v[0],0)/u.length,my=u.reduce((q,v)=>q+v[1],0)/u.length,innen=u.map(([x,y])=>punkt(mx+(x-mx)*.70,hoch,my+(y-my)*.70,seite,.25+.2*x)),aussen=u.map(([x,y])=>punkt(x,hoch,y,seite,1)),m=punkt(mx*.8,hoch,my*.8,seite,0),n=u.length;
+  for(let i=0;i<n;i++){const j=(i+1)%n;ix.push(m,innen[i],innen[j],innen[i],aussen[i],aussen[j],innen[i],aussen[j],innen[j]);}}
+ {const l=[[0,.34],[.045,.20],[.05,0],[.035,-.30],[0,-.44],[-.035,-.30],[-.05,0],[-.045,.20]].map(([x,z])=>punkt(x,.05,z,0,0));for(let i=1;i<l.length-1;i++)ix.push(l[0],l[i],l[i+1]);
+  for(const v of [1,-1]){const A=punkt(v*.01,.05,.32,0,0),B=punkt(v*.03,.05,.32,0,0),C=punkt(v*.20,.12,.66,0,0);ix.push(A,B,C);}}
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('art',new T.Float32BufferAttribute(a,2));g.setIndex(ix);
  // Bunt gemischt, damit „Niedrig" einfach die zweite Hälfte weglässt und jeder Schwarm nur dünner wird
- const alle=[];SCHWAERME.forEach(([x,z,h,b,t,n,w])=>{for(let i=0;i<n;i++)alle.push({k:r(),mitte:[x+(r()+r()-1)*b*.7,w+h*(.55+.75*r()),z+(r()+r()-1)*t*.7,w],flug:[b*(.35+.5*r()),t*(.4+.6*r()),r()*100,.55+.6*r()],wuchs:.115+.075*r()*r()});});
- alle.sort((a,b)=>a.k-b.k);
- const mitte=[],flug=[],mehr=[];for(const f of alle)for(const spiegel of [1,0]){mitte.push(...f.mitte);flug.push(...f.flug);mehr.push(f.wuchs,spiegel);}
- g.setAttribute('mitte',new T.InstancedBufferAttribute(new Float32Array(mitte),4));g.setAttribute('flug',new T.InstancedBufferAttribute(new Float32Array(flug),4));g.setAttribute('mehr',new T.InstancedBufferAttribute(new Float32Array(mehr),2));
- g.instanceCount=alle.length*2;
- const m=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation,
-  vertexShader:`attribute float art;attribute vec4 mitte,flug;attribute vec2 mehr;uniform float zeit;uniform vec4 scheu[${SCHEUCHER}];
-  varying vec2 vUv,vNass;varying float vArt,vSicht,vSpiegel,vPuls,vStufe;
-  // Weg eines Falters: große ruhige Schleife, darüber das typische Taumeln
-  vec3 weg(float t){float o=flug.z;return mitte.xyz+vec3(sin(t*.43+o)*flug.x+sin(t*1.31+o*2.1)*.34+sin(t*4.7+o)*.06,sin(t*.61+o*1.7)*.30+sin(t*2.3+o)*.13+sin(t*7.9+o*3.)*.045,cos(t*.52+o*1.3)*flug.y+sin(t*1.57+o)*.24);}
+ const alle=[];SCHWAERME.forEach(([x,z,h,b,t,n,w],k)=>{for(let i=0;i<n;i++)alle.push({k:r(),mitte:[x+(r()+r()-1)*b*.8,w+h*(.45+.75*r()),z+(r()+r()-1)*t*.8,w],flug:[b*(.30+.45*r()),t*(.4+.6*r()),r()*100,.42+.34*r()],mehr:[.172+.062*r(),k]});});
+ alle.sort((a,b)=>a.k-b.k);const feld=(n,k)=>g.setAttribute(n,new T.InstancedBufferAttribute(new Float32Array(alle.flatMap(f=>f[n])),k));feld('mitte',4);feld('flug',4);feld('mehr',2);g.instanceCount=alle.length;
+ const m=new T.ShaderMaterial({uniforms:U,transparent:true,side:T.DoubleSide,forceSinglePass:true,
+  vertexShader:`attribute vec2 art,mehr;attribute vec4 mitte,flug;uniform float zeit;uniform vec4 scheu[${SCHEUCHER}];varying float vRand,vSicht,vLeib,vHell;varying vec2 vFl;
+  // Weg eines Falters: der Schwarm treibt gemeinsam, jeder zieht darin seine Schleife und taumelt ein wenig
+  vec3 weg(float t){float o=flug.z,k=mehr.y*1.9;return mitte.xyz+vec3(sin(zeit*.11+k)*1.1+sin(t*.43+o)*flug.x+sin(t*1.31+o*2.1)*.26,sin(t*.61+o*1.7)*.24+sin(t*2.3+o)*.10+sin(t*6.1+o*3.)*.022,sin(zeit*.09+k*2.)*.45+cos(t*.52+o*1.3)*flug.y+sin(t*1.57+o)*.20);}
   void main(){
-   float t=zeit*flug.w+flug.z,g=mehr.x;vec3 o=weg(t),v=weg(t+.12)-o;
+   float t=zeit*flug.w+flug.z,g=mehr.x;vec3 o=weg(t),v=weg(t+.10)-o;
    // Ausweichen: zur Seite und nach oben, je näher und schneller die Figur
    float angst=0.;for(int i=0;i<${SCHEUCHER};i++){vec2 d=o.xz-scheu[i].xy;float l=length(d),w=scheu[i].z*(1.-smoothstep(.5,3.1,l));o.xz+=d/max(l,.15)*w*1.55;o.y+=w*(.75+.5*sin(flug.z*5.));angst=max(angst,w);}
    o.y=max(o.y,mitte.w+.16);
-   vPuls=.72+.28*sin(zeit*1.1+flug.z*3.);vArt=art;vUv=uv;vSpiegel=mehr.y;vStufe=step(mitte.w,-1.);
-   vec3 w;
-   if(art<.5&&art>-.5){vec3 re=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),ho=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);w=o+(re*position.x+ho*position.y)*g*3.4;}
-   else{vec2 r=normalize(v.xz+vec2(1e-4,0.));vec3 vor=vec3(r.x,.0,r.y),seit=vec3(-r.y,0.,r.x);
-    // Schlagen, zwischendurch kurz gleiten
-    float ruhe=smoothstep(.55,.9,sin(zeit*.7+flug.z*7.))*(1.-angst),schlag=mix(.35+1.0*sin(zeit*(15.+6.*fract(flug.z))+flug.z*9.),.28,ruhe);
-    vec3 q;if(art>1.5)q=vec3(position.x*.07,.01,position.z*.62);else q=vec3(art*position.x*cos(schlag),position.x*sin(schlag),position.z*.92);
-    vec3 auf=normalize(vec3(0.,1.,0.)-vor*.45);vec3 v2=normalize(vor+vec3(0.,.45,0.));w=o+(seit*q.x+auf*q.y+v2*q.z)*g;}
-   if(mehr.y>.5){// an der Wasserfläche gespiegelt und entlang des Blicks auf sie gelegt
-    float h=mitte.w+.012;w.y=2.*h-w.y;vec3 c=cameraPosition;float f=(c.y-h)/max(c.y-w.y,.01);w=c+(w-c)*f;w.x+=(sin(w.z*17.+zeit*2.1)+sin(w.z*31.-zeit*3.3)*.5)*.03;}
-   vNass=w.xz;vec4 mv=viewMatrix*vec4(w,1.);vSicht=1.-smoothstep(19.,${WEIT}.,-mv.z);gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform vec4 lachen[${LACHEN.length}];uniform float zeit;varying vec2 vUv,vNass;varying float vArt,vSicht,vSpiegel,vPuls,vStufe;
+   vec2 r=normalize(v.xz+vec2(1e-4,0.));vec3 vor=normalize(vec3(r.x,.22,r.y)),seit=vec3(-r.y,0.,r.x),auf=normalize(cross(vor,seit));auf*=sign(auf.y);auf=normalize(auf+vec3(0.,0.,.28));
+   // Flügelschlag: schnell nach unten, weich nach oben, zwischendurch kurz gleiten. Der Leib wippt dagegen.
+   float ph=zeit*(7.6+3.4*fract(flug.z))*(1.+.5*angst)+flug.z*9.,ruhe=smoothstep(.45,.85,sin(zeit*.6+flug.z*7.))*(1.-angst),schlag=mix(.42+.88*sin(ph+.45*sin(ph)),.20+.08*sin(zeit*2.+flug.z),ruhe);
+   vec3 q=position;float seite=art.x;if(abs(seite)>.5){float x=q.x;q.z*=.92;q.x=seite*x*cos(schlag);q.y+=x*sin(schlag);}
+   vec3 w=o+(seit*q.x+auf*q.y+vor*q.z)*g;w.y-=sin(ph+.45*sin(ph))*g*.16*(1.-ruhe);
+   vFl=vec2(abs(position.x),position.z);vRand=art.y;vLeib=1.-abs(seite);vHell=.80+.20*cos(schlag);vec4 mv=viewMatrix*vec4(w,1.);vSicht=1.-smoothstep(21.,${WEIT}.,-mv.z);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying float vRand,vSicht,vLeib,vHell;varying vec2 vFl;
   void main(){
-   float da=vSicht;
-   if(vSpiegel>.5){float n=0.;
-    if(vStufe>.5)n=step(74.2,vNass.x)*step(vNass.x,121.8);
-    else{n=smoothstep(.0,.12,.70-abs(vNass.y+7.7))*step(74.7,vNass.x)*step(vNass.x,107.7);for(int i=0;i<${LACHEN.length};i++)n=max(n,1.-smoothstep(.72,.98,length((vNass-lachen[i].xy)/lachen[i].zw)));}
-    da*=n*(.62+.16*sin(vNass.x*23.+vNass.y*41.+zeit*2.7));}
-   if(da<.004)discard;
-   if(abs(vArt)<.5){float d=length(vUv),f=pow(max(0.,1.-d),2.4);gl_FragColor=vec4(vec3(.37,.42,.035)*f*.62*vPuls*da,0.);return;}
-   if(vArt>1.5){float d=length(vUv*vec2(1.,1.));float k=1.-smoothstep(.7,1.,d);gl_FragColor=vec4(vec3(.16,.17,.05)*k*da,k*da);return;}
-   // Vorder- und Hinterflügel aus zwei Ellipsen, dunkler Rand, feine Adern
-   vec2 q=vUv,a=(q-vec2(.50,.36))*mat2(.88,-.47,.47,.88),b=(q-vec2(.36,-.42))*mat2(.86,.5,-.5,.86);
-   float e=min(length(a/vec2(.56,.36)),length(b/vec2(.42,.36))),k=1.-smoothstep(.90,1.,e);if(k<.01)discard;
-   float ader=smoothstep(.80,1.,abs(sin(atan(q.y,q.x+.08)*9.)))*smoothstep(.18,.5,length(q)),rand=smoothstep(.66,.95,e);
-   vec3 c=mix(vec3(.80,.85,.20),vec3(.66,.74,.075),smoothstep(.05,.55,length(q)));c=mix(c,vec3(.31,.38,.04),max(rand*.85,ader*.45));
-   float s=k*da;gl_FragColor=vec4(c*(.74+.26*vPuls)*s,s*.94);}`});
+   // Flügel: helles Gelb an der Wurzel, tiefes Gold außen, dunkle Adern und ein breiter dunkler Saum mit hellen Flecken.
+   float win=atan(vFl.y,vFl.x+.02),weit=length(vFl),ader=smoothstep(.80,.97,abs(sin(win*5.2+.4)))*smoothstep(.22,.42,weit);
+   vec3 c=mix(vec3(.88,.64,.10),vec3(.62,.35,.006),smoothstep(.05,.95,weit));c*=1.-.72*ader;float saum=smoothstep(.58,.80,vRand);c=mix(c,vec3(.016,.013,.008),saum);c+=vec3(.50,.34,.05)*saum*smoothstep(.55,.95,sin(win*15.))*(1.-smoothstep(.80,.93,vRand));c=mix(c*vHell,vec3(.012,.011,.008),vLeib);
+   if(vSicht<.01)discard;gl_FragColor=vec4(c,vSicht);
+   #include <colorspace_fragment>
+  }`});
  m.name='Seelenfalter';
  const netz=new T.Mesh(g,m);netz.name='Seelenfalter';netz.frustumCulled=false;netz.renderOrder=7;netz.visible=false;netz.userData.ohneSchatten82=true;Q.scene.add(netz);
 
- const alt=new WeakMap(),schein=Q.wasser?.schein?.value;let bei=-1,stark=0;
+ const alt=new WeakMap();
  function tick(dt,held,figuren){
-  const da=held.x>44&&held.x<142;netz.visible=da;if(!da){if(schein)schein.z=0;stark=0;return;}
-  U.zeit.value=(U.zeit.value+dt)%3600;g.instanceCount=alle.length*2*(Q.wenig?.()?.5:1)|0;
+  const da=held.x>44&&held.x<142;netz.visible=da;if(!da)return;
+  U.zeit.value=(U.zeit.value+dt)%3600;g.instanceCount=Math.ceil(alle.length*(Q.wenig?.()?.5:1));
   let n=0;for(const f of figuren){if(n>=SCHEUCHER)break;const p=f.position;if(!f.visible||Math.abs(p.x-held.x)>14)continue;let a=alt.get(f);if(!a)alt.set(f,a={x:p.x,z:p.z,v:0});
    const v=Math.min(1,Math.hypot(p.x-a.x,p.z-a.z)/Math.max(dt,.004)/3);a.x=p.x;a.z=p.z;a.v+=(v-a.v)*Math.min(1,dt*(v>a.v?6:1.1));U.scheu.value[n++].set(p.x,p.z,.45+.55*a.v,0);}
   for(;n<SCHEUCHER;n++)U.scheu.value[n].set(0,-99,0,0);
-  // Schimmer auf dem Wasser: immer beim nächsten Schwarm, Wechsel nur im Dunkeln
-  if(schein){let b=0,d=1e9;SCHWAERME.forEach((q,i)=>{const e=Math.abs(q[0]-held.x);if(i&&e<d){d=e;b=i;}});
-   if(bei!==b){stark-=dt*1.4;if(stark<=0){stark=0;bei=b;}}else stark=Math.min(1,stark+dt*.9);
-   if(bei>=0){const q=SCHWAERME[bei];schein.set(q[0]+Math.sin(U.zeit.value*.4)*.5,q[1],stark*(.85+.15*Math.sin(U.zeit.value*1.7)),q[3]*1.35);}}
  }
 
  // ---- Leises Flüstern, gerechnet: Hauch in Silben, ohne verständliche Worte. Endgültiger Klang mit Block 4 ----

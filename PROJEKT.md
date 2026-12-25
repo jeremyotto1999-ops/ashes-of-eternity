@@ -369,6 +369,30 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - **Wichtig:** Die beiden Ursachen betreffen Chrome und Windows. Ob das iPhone vorher genauso hakte, ist nicht gemessen. iPhone-Test offen.
 - **Werkzeug:** `spur.mjs` und `spurlies.mjs` nehmen den Browser samt Grafikprozess auf, `wspur.mjs` und `wlies.mjs` die Verwandlung. Sicherung: `_sicherung/vor-ruckler-0.9.24/`.
 
+## 8h. Auftrag vom 25.12.2026: Stilregel, Wasser neu, Web-App, Feuer aus Video, Neongelb (V. 0.9.26)
+
+- **Stilregel fürs ganze Spiel** steht oben in `STIL.md`, mit Tabelle der Orte und Farben.
+- **Wasser, Ursache der bunten Punkte:** Die Fläche selbst war fast ohne Zeichnung, sichtbar waren nur die Falter, ihre gespiegelten Kopien, ein gelbes Schimmernetz und orange Glanzpunkte der Lampen. Der Shader in `wasser.js` ist neu: Wellen als verzerrte Sinusflächen, fast schwarze Tiefe, weicher Mondweg, Lampenstreifen, Blütenfarbe nur am gegenüberliegenden Ufer. Keine zweite Szenen-Spiegelung. Orte des Wassers: `wasser-orte.js`.
+- **Pfützen:** `pfuetzen.js`, 60 Plätze, ein Zeichenaufruf und nur solange Ringe da sind. Wo Pfützen liegen, rechnet `pfuetze(x,z)` in `friedhof-oberflaechen.js` wie der Bodenshader. Beide Formeln gemeinsam ändern.
+- **Web-App:** `manifest.webmanifest`, `assets/app/`, `engine/vollbild.js`. Kein Service Worker. Test am PC mit `?geraet=iphone` und `?geraet=app`. Spielstand als Datei oder Code (`AOE1.`), jeder Stand geht durch `validSave60`, der ersetzte bleibt als `.bak`.
+- **Neue Version:** `version.json` wird immer frisch gelesen. Sie muss zu `SPIELVERSION` in `index.html` passen. Beide bei jeder Version hochzählen. Neu geladen wird nur im Hauptmenü und höchstens einmal je Version.
+- **Feuer:** `assets/feuer/flamme.webp` (09 Blue, 8 x 6 Bilder) und `glut.webp` (07 Blue, 8 x 8). Fehlen die Dateien, brennt die gerechnete Flamme, auch mit `?flamme=gerechnet`. Kerzen: `kerzenflamme.js`.
+- **Aquädukt:** `grau:.94` in `totenweg-stimmung.js`, Entfärbung in `friedhof-atmosphaere.js` vor dem Nebel, Blüten in `neonblueten.js` (`FELDER`, `?blueten=aus`), Falter neu in `seelenfalter.js` (54 Stück).
+- **Ruckler:** Mit V. 0.9.24 nachgestellt, 177 ms bei x 79 im Kampf mit Saren (Lebensleiste, behoben in V. 0.9.25). Zusätzlich gefunden: Rehe und Fuchs wurden erst unterwegs geladen und ihr Fell mitten im Spiel gebaut (x 107). Jetzt im Ladebildschirm, ebenso ein Shader von Sarens Angriff.
+- **Gemessen** (PC, 844 x 390, einzeln, Weg über das Aquädukt mit Angriffen, längstes Bild): Saren 10,4 ms, Der Gebrochene 9,8 ms. Mit sechsfach gebremster CPU 84 ms statt 218 ms (V. 0.9.24). Aquädukt 54 bis 77 Zeichenaufrufe, bis 329k Dreiecke.
+- **Offen:** iPhone-Test in Safari und als Web-App. Vorschläge für weitere Farborte liegen bei Jeremy, nichts davon ist gebaut.
+- **Sicherung vor den Änderungen:** `_sicherung/arbeitsstand-0.9.25/`.
+
+### Nachbesserung am Aquädukt (V. 0.9.27)
+- **Farben:** `grau:.50` statt `.94`. Farbstärke des Pflasters im gleichen Bildausschnitt: V. 0.9.25 0,129, V. 0.9.26 0,046, jetzt 0,081, also gut 60 Prozent. Warmes Laternenlicht und Laternenglas sind ausgenommen (`warm82`, `glut82` in `friedhof-atmosphaere.js`).
+- **Blüten:** `bueschel()` mit fünf Blüten verschiedener Höhe, Größe und Öffnung, Stiellänge je Büschel (`art.w`), Ausreißer am Rand, Böen in `stand82`.
+- **Lachen:** helleres, flacheres Wasser. Zu jedem Büschel am Ufer liegen vier weiche Lichtstreifen dort, wo die Kamera das Spiegelbild sieht (ein Zeichenaufruf, keine zweite Szene).
+- **Falter:** Flügel rund 1,7-mal so groß, Adern, dunkler Saum, langsamerer Schlag.
+- **Dreiecke:** Felsen am Rand von Kapitel II mit `grob()` vereinfacht. Aquädukt höchstens 297k (Saren) und 291k (Der Gebrochene), an der Stelle des Vorschaubilds 259k. Vorher bis 329k.
+- **Gemessen** (PC, 844 x 390, einzeln): längstes Bild 10,1 ms (Saren) und 9,6 ms (Der Gebrochene), 0 Fehler. iPhone-Test offen.
+- **Feuervideos:** Quelle CGHEVEN geklärt, siehe `CREDITS_v0926.md`. Die MP4-Originale nie in ZIP oder Repository.
+- **Sicherung davor:** `_sicherung/arbeitsstand-0.9.26/`.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

@@ -1,5 +1,6 @@
 // Story-Figuren vom ersten Aschenfeuer bis zu Garran: Kerzenfrau, Oren, Küster, letzter Wachmann.
 // Je Figur ein Netz mit wenigen Gelenken. Ruhebewegung, Blick zum Spieler und kleine Gesten werden hier gerechnet.
+import {kerzenKoerper} from './kerzenflamme.js';
 export const NPC={
  kerzenfrau:{datei:'assets/figuren/kerzenfrau.glb',atem:[.020,2.1],wiegen:.012,blick:[.75,.30],licht:[0xffa050,6,5]},
  oren:{datei:'assets/figuren/oren.glb',atem:[.022,1.55],wiegen:.010,blick:[.70,.28],licht:[0xff9a45,9,6]},
@@ -58,8 +59,8 @@ float aK=uZ*1.62-(1.-clamp((vAsche.y-uBoden)/1.9,0.,1.))-(aN(vAsche*9.)*.65+aN(v
  wachmann(T,f){f.kopfGeste=[.12,-.10];let gerade=0,soll=0;f.wache=an=>{soll=an?1:0;};f.eigen=(dt,{uhr,at,wg,s,setze})=>{gerade+=(soll-gerade)*(1-Math.exp(-dt*1.6));if(gerade>.001){const b=f.gelenke.brust,k=f.gelenke.kopf;b.rotateX(-.085*gerade);k.rotateX(-.20*gerade);}};}
 };
 // ---------- Kerzen ----------
-function flammenNetz(T,n,name){const pr=[[0,-.004],[.0075,.004],[.0105,.013],[.0085,.025],[.0045,.039],[0,.054]].map(a=>new T.Vector2(...a)),g=new T.LatheGeometry(pr,6),p=g.attributes.position,c=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const h=Math.max(0,Math.min(1,(p.getY(i)+.004)/.058)),w=Math.sin(Math.min(1,h*1.35)*Math.PI);c[i*3]=1.0+.9*w;c[i*3+1]=.26+.85*w;c[i*3+2]=.05+.30*w;}g.setAttribute('color',new T.BufferAttribute(c,3));
- const m=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.92,depthWrite:false});m.name=name;const o=new T.InstancedMesh(g,m,n);o.name=name;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=false;return o;}
+function flammenNetz(T,n,name){const pr=[[0,-.004],[.0075,.004],[.0105,.013],[.0085,.025],[.0045,.039],[0,.054]].map(a=>new T.Vector2(...a)),g=new T.LatheGeometry(pr,6),p=g.attributes.position,f=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)f.set([Math.max(0,Math.min(1,(p.getY(i)+.004)/.058)),0,.058],i*3);g.setAttribute('flamme82',new T.BufferAttribute(f,3));
+ const m=kerzenKoerper(T);m.name=name;const o=new T.InstancedMesh(g,m,n);o.name=name;o.instanceMatrix.setUsage(T.DynamicDrawUsage);o.frustumCulled=false;o.castShadow=false;return o;}
 function flammeSetzen(o,netz,i,v,gr,uhr,s){const f=1+.13*Math.sin(uhr*(9.3+s*.7)+s*3)+.08*Math.sin(uhr*17.1+s*5);o.position.copy(v);o.rotation.set(Math.sin(uhr*2.1+s)*.09,0,Math.sin(uhr*1.7+s*2.3)*.11);o.scale.set(gr*(1.06-.06*f),gr*f,gr*(1.06-.06*f));o.updateMatrix();netz.setMatrixAt(i,o.matrix);}
 // Dreizehn Kerzen für zwölf Tote. Die letzte steht abseits. loesche(i) nimmt eine Flamme fort. Zwei Zeichenaufrufe.
 export function kerzenBauen(T,anzahl=13){const gruppe=new T.Group();gruppe.name='NPC_Kerzenkreis';let sa=7;const zu=()=>(sa=(sa*16807)%2147483647)/2147483647,orte=[];
