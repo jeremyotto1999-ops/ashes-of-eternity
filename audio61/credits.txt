@@ -10,7 +10,7 @@
 	License: (Creative Commons Zero, CC0)
 	http://creativecommons.org/publicdomain/zero/1.0/
 
-	This content is free to use in personal, educational and commercial projects.
+	This content is free to use in personal, educational and commercial projects.
 	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
 
 			------------------------------
@@ -56,7 +56,7 @@
 	License: (Creative Commons Zero, CC0)
 	http://creativecommons.org/publicdomain/zero/1.0/
 
-	This content is free to use in personal, educational and commercial projects.
+	This content is free to use in personal, educational and commercial projects.
 	Support us by crediting Kenney or www.kenney.nl (this is not mandatory)
 
 			------------------------------
@@ -67,38 +67,38 @@
 	Follow on Twitter for updates:
 	http://twitter.com/KenneyNL
 
-sword: 353708__samsterbirdies__sword-swings.wav https://freesound.org/s/353708/ — license not verified; private test only; trimmed, mono MP3.
+sword: 353708__samsterbirdies__sword-swings.wav https://freesound.org/s/353708/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-steel: 501720__thimblerig__sword-training-1.wav https://freesound.org/s/501720/ — license not verified; private test only; trimmed, mono MP3.
+steel: 501720__thimblerig__sword-training-1.wav https://freesound.org/s/501720/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-scrape: 815764__xkeril__fight-sword-scraping.wav https://freesound.org/s/815764/ — license not verified; private test only; trimmed, mono MP3.
+scrape: 815764__xkeril__fight-sword-scraping.wav https://freesound.org/s/815764/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-bones: 202102__spookymodem__rattling-bones.wav https://freesound.org/s/202102/ — license not verified; private test only; trimmed, mono MP3.
+bones: 202102__spookymodem__rattling-bones.wav https://freesound.org/s/202102/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-growl: 20208__ubecareful__growl1.wav https://freesound.org/s/20208/ — license not verified; private test only; trimmed, mono MP3.
+growl: 20208__ubecareful__growl1.wav https://freesound.org/s/20208/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-monster: 188026__ezcah__monster-growl-01.wav https://freesound.org/s/188026/ — license not verified; private test only; trimmed, mono MP3.
+monster: 188026__ezcah__monster-growl-01.wav https://freesound.org/s/188026/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-magic: 876167__assetsmith__soft-magic-spell-cast-whoosh-fantasy-rpg.wav https://freesound.org/s/876167/ — license not verified; private test only; trimmed, mono MP3.
+magic: 876167__assetsmith__soft-magic-spell-cast-whoosh-fantasy-rpg.wav https://freesound.org/s/876167/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-crow: 813115__qubodup__crow-caw.flac https://freesound.org/s/813115/ — license not verified; private test only; trimmed, mono MP3.
+crow: 813115__qubodup__crow-caw.flac https://freesound.org/s/813115/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-crow2: 536732__egomassive__caw.ogg https://freesound.org/s/536732/ — license not verified; private test only; trimmed, mono MP3.
+crow2: 536732__egomassive__caw.ogg https://freesound.org/s/536732/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-bell: 180329__aeonemi__creepy-church-bell.mp3 https://freesound.org/s/180329/ — license not verified; private test only; trimmed, mono MP3.
+bell: 180329__aeonemi__creepy-church-bell.mp3 https://freesound.org/s/180329/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-whisper: 194628__qubodup__ghostly-whispering.flac https://freesound.org/s/194628/ — license not verified; private test only; trimmed, mono MP3.
+whisper: 194628__qubodup__ghostly-whispering.flac https://freesound.org/s/194628/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-wind: 563571__cinetony__wind-in-forest-with-creaking-tree.wav https://freesound.org/s/563571/ — license not verified; private test only; trimmed, mono MP3.
+wind: 563571__cinetony__wind-in-forest-with-creaking-tree.wav https://freesound.org/s/563571/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-fire: 263864__ceich93__fire_crackling.wav https://freesound.org/s/263864/ — license not verified; private test only; trimmed, mono MP3.
+fire: 263864__ceich93__fire_crackling.wav https://freesound.org/s/263864/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-choir: 746780__numerocuatro__dark-choir-atmosphere.wav https://freesound.org/s/746780/ — license not verified; private test only; trimmed, mono MP3.
+choir: 746780__numerocuatro__dark-choir-atmosphere.wav https://freesound.org/s/746780/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-armor: 740037__itinerantmonk108__chainmail-on-metal.wav https://freesound.org/s/740037/ — license not verified; private test only; trimmed, mono MP3.
+armor: 740037__itinerantmonk108__chainmail-on-metal.wav https://freesound.org/s/740037/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-branch: 667575__yoyodaman234__bamboo-creaking-in-the-wind.flac https://freesound.org/s/667575/ — license not verified; private test only; trimmed, mono MP3.
+branch: 667575__yoyodaman234__bamboo-creaking-in-the-wind.flac https://freesound.org/s/667575/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-door: 104101__rutgermuller__wooden-door-squeaking-opened-slowly.aiff https://freesound.org/s/104101/ — license not verified; private test only; trimmed, mono MP3.
+door: 104101__rutgermuller__wooden-door-squeaking-opened-slowly.aiff https://freesound.org/s/104101/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.
 
-battle: 346455__airwolf89__epic_battle_music_1.mp3 https://freesound.org/s/346455/ — license not verified; private test only; trimmed, mono MP3.
+battle: 346455__airwolf89__epic_battle_music_1.mp3 https://freesound.org/s/346455/ — CC0 1.0 (Freesound page checked 2026-12-25); trimmed, mono MP3.

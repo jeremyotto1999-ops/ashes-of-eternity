@@ -140,16 +140,19 @@ export function aschenfeuer(T,Q){
  // ---- Klang: alles gerechnet, keine Datei ----
  let schleife=null;
  function rauschen(ctx,sek,f){const b=ctx.createBuffer(1,ctx.sampleRate*sek|0,ctx.sampleRate),d=b.getChannelData(0);f(d,ctx.sampleRate);return b;}
- function brennen(ctx,ziel,ort,an){
+ function brennen(ctx,ziel,ort,an,rohr=null){
   // Ruhiger Atem mit seltenem Knistern. Ende und Anfang überblenden, damit die Schleife nicht knackt.
   if(!an){if(schleife){try{schleife.o.stop();}catch{}schleife.g.disconnect();schleife=null;}return;}
   let laut=0,kalt=0,seite=0;FEUER.forEach(([x,z],i)=>{const d=Math.hypot(x-ort.x,z-ort.z);if(d>11||!Q.da(i))return;const v=Math.pow(1-d/11,1.4),k=Math.min(1,lage(i).kraft);laut=Math.max(laut,v*k);kalt=Math.max(kalt,v*(1-k));if(v>.02)seite=Math.max(-.7,Math.min(.7,(x-ort.x)/9));});
+  if(schleife&&rohr&&!schleife.rohr){try{schleife.o.stop();}catch{}schleife.g.disconnect();schleife=null;}
+  if(!schleife&&rohr){if(laut+kalt<.01)return;
+   const o=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),p=ctx.createStereoPanner?.();o.buffer=rohr.b;o.loop=true;o.loopStart=rohr.von;o.loopEnd=rohr.bis;f.type='lowpass';f.frequency.value=1500;g.gain.value=0;o.connect(f).connect(g);p?g.connect(p).connect(ziel):g.connect(ziel);o.start(0,rohr.von);schleife={o,f,g,p,rohr:true};}
   if(!schleife){if(laut+kalt<.01)return;
    const lang=7,rand=.6,b=rauschen(ctx,lang+rand,(d,sr)=>{let a=0,c=0;for(let i=0;i<d.length;i++){const t=i/sr,w=Math.random()*2-1;a+=(w-a)*.018;c+=(w-c)*.10;d[i]=a*3.4*(.72+.28*Math.sin(t*1.7952*2)*Math.sin(t*.8976))+c*.14*(.5+.5*Math.sin(t*4.488));}
     for(let n=0;n<46;n++){const s=Math.random()*(d.length-900)|0,l=60+Math.random()*420,v=Math.pow(Math.random(),2)*.5+.05;for(let i=0;i<l;i++)d[s+i]+=(Math.random()*2-1)*v*Math.exp(-i/l*5);}
     const n=lang*sr|0,m=rand*sr|0;for(let i=0;i<m;i++){const v=i/m;d[i]=d[i]*Math.sqrt(v)+d[n+i]*Math.sqrt(1-v);}});
    const o=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),p=ctx.createStereoPanner?.();o.buffer=b;o.loop=true;o.loopEnd=lang;f.type='lowpass';f.frequency.value=1500;g.gain.value=0;o.connect(f).connect(g);p?g.connect(p).connect(ziel):g.connect(ziel);o.start();schleife={o,f,g,p};}
-  const t=ctx.currentTime;schleife.g.gain.setTargetAtTime(laut*.30+kalt*.055,t,.25);schleife.f.frequency.setTargetAtTime(laut>kalt?1900:700,t,.3);schleife.p?.pan.setTargetAtTime(seite,t,.2);
+  const t=ctx.currentTime;schleife.g.gain.setTargetAtTime(schleife.rohr?laut*1.05+kalt*.22:laut*.30+kalt*.055,t,.25);schleife.f.frequency.setTargetAtTime(schleife.rohr?(laut>kalt?7000:750):laut>kalt?1900:700,t,.3);schleife.p?.pan.setTargetAtTime(seite,t,.2);
  }
  function aufflammen(ctx,ziel){
   const t=ctx.currentTime+.02,aus=ctx.createGain();aus.gain.value=.85;aus.connect(ziel);

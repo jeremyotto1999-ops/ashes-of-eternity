@@ -18,7 +18,7 @@ export function hiebZeit(h,laenge,rest,gesamt){
 }
 
 export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=document.body}){
- const {tone,noise,cue,probe,filter}=klang,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
+ const {tone,noise,cue,probe,filter,werk}=klang,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
  const boden=(farbe,deck,extra={})=>new T.MeshBasicMaterial({color:farbe,transparent:true,opacity:deck,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,...extra});
  const leinwand=(w,h,malen)=>{const c=document.createElement('canvas');c.width=w;c.height=h;malen(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
  let same=71;const zufall=()=>((same=(Math.imul(same,1664525)+1013904223)>>>0)/4294967296);
@@ -110,17 +110,22 @@ export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=doc
   return false;
  }
  // Jedes Bild mit Garrans Stand. Merkt selbst, wann ein Hieb beginnt und wann er trifft.
+ let hiebKlang=false,ilarKlang=false;
  function garran(g,zustand,zug,rest,phase2,dt){
   const vor=letzte;letzte=g?zustand:'';if(!g){if(vor)warnen(null,'');return;}
   if(zustand==='windup'&&vor!=='windup'){gesamt=Math.max(.2,rest);
    if(zug==='slam'){tone(gesamt*.9,.05,44,71,'sine');probe(['scrape'],.16,.55,g);}else if(zug==='bolt'){tone(gesamt,.07,37,92,'sawtooth');noise(gesamt,.05,160,900,'bandpass');}else if(zug==='charge'){probe(['armor'],.2,.6,g);noise(.5,.06,300,120,'lowpass');}else probe(['scrape'],.17,.7,g);}
   warnen(g,zustand==='windup'?zug:'',rest);
+  // Der gewählte Schlag beginnt so früh, dass seine lauteste Stelle genau auf den Aufprall fällt
+  if(zustand!=='windup'&&zustand!=='charging'&&zustand!=='recover')hiebKlang=false;
+  if(werk&&!hiebKlang&&(zustand==='windup'&&zug!=='charge'||zustand==='charging')&&rest<=(zug==='bolt'?.54:.47)){hiebKlang=!!werk.treffen('garran',Math.max(.01,rest),{ort:g,...(zug==='slash'?{laut:.68,tempo:1.12,dauer:1.1,aus:.6}:zug==='bolt'?{laut:1.1,tempo:.86}:zug==='charge'?{laut:.9,tempo:.95,dauer:2.2,aus:1}:{})});}
+  const neuK=hiebKlang;if(zustand==='recover')hiebKlang=false;
   if(zustand==='recover'&&vor==='windup'){const s=Math.sin(g.ry),c=Math.cos(g.ry);
-   if(zug==='slam'){einschlag(g.x+s*1.7,g.y,g.z+c*1.7,2.3,{glut:phase2?.9:0,steine:20,stark:.12});tone(.9,.17,62,24,'sine');noise(.5,.2,420,60,'lowpass');noise(.9,.05,1700,500,'bandpass',.12);}
-   else if(zug==='bolt'){einschlag(g.x,g.y,g.z,4,{glut:1,steine:24,stark:.13});tone(1.5,.16,71,26,'triangle');noise(1.1,.15,900,70,'lowpass');probe(['bones'],.12,.55,g);}
-   else{einschlag(g.x+s*1.9,g.y,g.z+c*1.9,1.05,{glut:phase2?.5:0,steine:6,stark:.035});noise(.3,.12,1500,220,'bandpass');tone(.3,.08,90,40,'triangle');}}
+   if(zug==='slam'){einschlag(g.x+s*1.7,g.y,g.z+c*1.7,2.3,{glut:phase2?.9:0,steine:20,stark:.12});if(!neuK){tone(.9,.17,62,24,'sine');noise(.5,.2,420,60,'lowpass');noise(.9,.05,1700,500,'bandpass',.12);}}
+   else if(zug==='bolt'){einschlag(g.x,g.y,g.z,4,{glut:1,steine:24,stark:.13});if(!neuK){tone(1.5,.16,71,26,'triangle');noise(1.1,.15,900,70,'lowpass');probe(['bones'],.12,.55,g);}}
+   else{einschlag(g.x+s*1.9,g.y,g.z+c*1.9,1.05,{glut:phase2?.5:0,steine:6,stark:.035});if(!neuK){noise(.3,.12,1500,220,'bandpass');tone(.3,.08,90,40,'triangle');}}}
   if(zustand==='charging'){if(vor!=='charging')tone(.5,.12,52,38,'triangle');if(Math.random()<dt*26)einzeln(g);}
-  if(zustand==='recover'&&vor==='charging'){einschlag(g.x,g.y,g.z,1.5,{glut:phase2?.6:0,steine:14,stark:.09});noise(.6,.16,600,80,'lowpass');probe(['armor'],.22,.6,g);}
+  if(zustand==='recover'&&vor==='charging'){einschlag(g.x,g.y,g.z,1.5,{glut:phase2?.6:0,steine:14,stark:.09});if(!neuK){noise(.6,.16,600,80,'lowpass');probe(['armor'],.22,.6,g);}}
   if(zustand==='phase'&&vor!=='phase'){einschlag(g.x,g.y,g.z,5.2,{glut:1,steine:30,stark:.15});tone(2.2,.15,49,31,'sawtooth');tone(1.6,.05,98,61,'sawtooth',.1);noise(1.7,.12,500,60,'lowpass');hinsehen(V(g.x,g.y,g.z),1.8,.5);}
   if(zustand==='awakening'&&vor!=='awakening'){hinsehen(V(g.x,g.y,g.z),2.6,.55);}
   // Schwere Schritte
@@ -211,10 +216,10 @@ export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=doc
  }
  const ilar={
   auftritt(e){verwehen(.6,true);hinsehen(e.g.position,2.4,.5);tone(2.2,.06,73,69,'sine');cue('read',.2,.62,e.g.position);fluestern(7,.03,.8);},
-  wind(e){const slash=e.kind===0;verwehen(.5);schreiben(e.at,e.radius,e.angle,slash?2.36:VOLL,e.total);fluestern(slash?3:e.phase===2?9:6,e.phase===2?.034:.026,slash?.7:1);if(e.kind===2||e.kind===3)fluestern(5,.02,1.5);tone(e.total,.035,e.phase===2?98:110,e.phase===2?92:110,'triangle');},
-  treffer(e){verwehen(1.5);beben(.03);noise(.12,.13,2600,700,'bandpass');tone(.5,.08,e.kind===0?92:138,46,'triangle');if(e.kind!==0){einschlag(e.at.x,e.at.y,e.at.z,e.radius*.8,{steine:0,glut:e.phase===2?.6:0,stark:.03});}for(let i=0;i<8;i++)flocke?.(e.at.x+(Math.random()-.5)*e.radius,e.at.y+.15,e.at.z+(Math.random()-.5)*e.radius,Math.random()<.4,1);},
+  wind(e){const slash=e.kind===0;verwehen(.5);schreiben(e.at,e.radius,e.angle,slash?2.36:VOLL,e.total);werk?.halt('ilar',.25);ilarKlang=!slash&&!!werk?.treffen('ilar',e.total,{ort:e.g.position,laut:e.phase===2?1.1:1,dauer:e.total+1.9,aus:1.1});if(ilarKlang)return;fluestern(slash?3:e.phase===2?9:6,e.phase===2?.034:.026,slash?.7:1);if(e.kind===2||e.kind===3)fluestern(5,.02,1.5);tone(e.total,.035,e.phase===2?98:110,e.phase===2?92:110,'triangle');},
+  treffer(e){verwehen(1.5);beben(.03);if(!ilarKlang){noise(.12,.13,2600,700,'bandpass');tone(.5,.08,e.kind===0?92:138,46,'triangle');}ilarKlang=false;if(e.kind!==0){einschlag(e.at.x,e.at.y,e.at.z,e.radius*.8,{steine:0,glut:e.phase===2?.6:0,stark:.03});}for(let i=0;i<8;i++)flocke?.(e.at.x+(Math.random()-.5)*e.radius,e.at.y+.15,e.at.z+(Math.random()-.5)*e.radius,Math.random()<.4,1);},
   wandel(e){B.rot=true;verwehen(1);ausbruch(46);B.blattT=0;hinsehen(e.g.position,1.75,.5);cue('read',.26,.55,e.g.position);cue('read',.2,1.28,e.g.position,.24,0);fluestern(16,.04,1.1);tone(1.7,.08,55,49,'sawtooth');einschlag(e.g.position.x,e.g.position.y,e.g.position.z,3.1,{steine:8,glut:.9,stark:.06});},
-  tod(e){verwehen(.8,true);B.ziel=0;B.rot=false;const a=e.g.position;tone(3,.05,110,104,'sine',.5);},
+  tod(e){werk?.halt('ilar',.5);verwehen(.8,true);B.ziel=0;B.rot=false;const a=e.g.position;tone(3,.05,110,104,'sine',.5);},
   fallen(){if(B.zustand==='schwebt'){B.zustand='faellt';B.v=0;}},
   weg(e){e.k.wrap.rotation.y=0;for(const l of lettern)l.art='aus';letternTick(0,null,false);if(e.mode==='dead'&&B.zustand!=='schwebt'){B.zustand='liegt';B.ruhe=e;buch.visible=true;}else{buch.visible=false;B.zustand='aus';}},
   // Nach dem Sieg bleibt das geschlossene Buch liegen.

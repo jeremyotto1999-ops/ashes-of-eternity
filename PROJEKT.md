@@ -60,7 +60,7 @@ Die Welt ist ein langer Weg von West nach Ost. Die Position wird im Code als `x`
 | Gegner | Neuere Gegner, Tiere und Gruppen | 302–520, 1790 |
 | Aufgabe „Die letzte Überfahrt“ | Jorin und das Weglicht | ab 524 |
 | Aufgabe „Der letzte Name“ | Oren, Stele, Schlüssel, Krypta, Lysas Fragment | 2569–2584 |
-| Aschenfeuer und Reise | 8 Feuer zum Rasten und Reisen | 702, 1998–2040 |
+| Aschenfeuer und Reise | 12 Feuer zum Rasten und Reisen, Plätze in `engine/aschenfeuer.js` | 702, 1998–2040 |
 | Kollision | Verhindert das Laufen durch Wände | 720–732 |
 | Seelensiegel und Ilar | Gestalten „Die letzte Bastion“ und „Die Rotvesper“ | 866–1380 |
 | Saren | Blutmagie und Rückfluss | 1502–1650 |
@@ -92,7 +92,7 @@ Die Welt ist ein langer Weg von West nach Ost. Die Position wird im Code als `x`
 6. **`index.html` ist sehr groß.** Bei jeder neuen Version müssen 22 MB neu geladen werden. Neuer Code überschreibt oft alte Funktionen in derselben Datei. Das macht Änderungen fehleranfällig.
 7. **Rund 218 MB wirken ungenutzt.** Diese Dateinamen kommen im Code nicht vor, darunter drei alte Spielversionen und viele Textur-ZIPs. Das ist nur eine Namenssuche. Vor dem Löschen bitte einzeln prüfen.
 8. **Bodennebel und schwebende Asche auf dem Friedhof sind abgeschaltet.** Die Nebelschleife in Zeile 2311 läuft null Mal, die Asche in Zeile 2313 steht hinter `if(false)`. Auch Efeu und Ziegel aus `environment52` werden nicht geladen. Der Pfad im Code passt zudem nicht zum Ordner.
-9. **Besiegte Gegner bleiben nach dem Rasten tot.** Ob das so gewollt ist, solltest du entscheiden.
+9. **Erledigt in V. 0.9.22:** Normale Gegner kehren nach dem Rasten zurück (siehe 8g, Block 2).
 10. **Alte Anleitungen sind irreführend.** `README.md` beschreibt noch v0.18.0 mit vier Klassen, `README.txt` nennt v0.69.
 
 ### Laut Testbericht noch offen
@@ -321,8 +321,45 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - Die Spiegelung ist gerechnet (Himmel, Mond, Brüstung, Bögen, drei Lampen, sechs Figuren), die Szene wird nicht zweimal gezeichnet. Kein neues Licht. „Niedrig" nutzt eine kürzere Fassung (`EINFACH`), beide werden beim Laden übersetzt.
 - Pfützen im Pflaster (`friedhof-oberflaechen.js`) sind unverändert.
 - `wasserflaechen` läuft in `totenweg-welt.js` als letzte Funktion, mit eigenem Zufall.
-- **Gemessen** (PC, 844 x 390, beide Helden, Weg durch das zweite Gebiet): Mittel 6,5 ms, am Aquädukt längstes Bild 15,6 ms, höchstens 73 Zeichenaufrufe und 296k Dreiecke dort. Ein Bild von rund 85 ms direkt nach dem Umsetzen der Figur im Test gibt es mit altem Wasser genauso.
+- **Gemessen** (PC, 844 x 390, beide Helden, Weg durch das zweite Gebiet): Mittel 6,5 ms, am Aquädukt längstes Bild 20,6 ms, höchstens 73 Zeichenaufrufe und 280k Dreiecke dort. Ein Bild von rund 85 ms direkt nach dem Umsetzen der Figur im Test gibt es mit altem Wasser genauso.
 - **Offen:** iPhone-Test.
+
+### Block 2: Aschenfeuer (V. 0.9.22)
+- **Neu:** `engine/aschenfeuer.js`. `FEUER` enthält 12 Plätze. Nur hinten anfügen, denn Spielstände merken sich die Nummern (`discovered694`, `checkpointIndex`). Neu sind Gräberfeld (8), Hinter der Krypta (9), Alte Terrasse (10) und Oberer Umgang (11). Die letzten drei liegen abseits. `?feuer=alt` zeigt die alten orangen Feuer an den neuen Plätzen.
+- Zwei Sätze (Haufen, Flamme, Funken, Rauch, Schein) wandern zu den zwei nächsten Feuern. Die Zahl der Lichter in der Szene bleibt gleich. Alles wird beim Laden übersetzt.
+- **Entfachen:** Der erste Druck entfacht, speichert, macht die Musik leise und zeigt „Aschenfeuer entdeckt". Erst der nächste Druck öffnet das Rasten.
+- **Rückkehr:** `rueckkehr82` merkt normale Gegner vor, `rueckTick82` stellt sie außer Sicht wieder hin. Im Spielstand gelten sie sofort als lebend. Besiegt bleiben Kryptawächter, Koloss, Dornkrone, Rauk, beide Glockenträger und die Bosse.
+- **Blau:** aus Jorins Schein, Klagekreis, Fundlichtern, Waffenschein und Chorzeichen entfernt. Ausgenommen sind Mondlicht, Wasser, die Leiste der Seelenenergie und die Farben der Seltenheit.
+- Die gerechneten Geräusche des Feuers spielen nur noch mit `?klang=alt`.
+- **Gemessen** (PC, 844 x 390): beim Entfachen längstes Bild 8,7 ms. Weg durch das zweite Gebiet und Kryptaweg einzeln gemessen: höchstens 22 ms. Liefen mehrere Tests gleichzeitig, gab es längere Bilder bis 427 ms. Allein wiederholt traten sie an den nachgemessenen Stellen nicht auf.
+- **Geprüft:** alle 12 Feuer zu Fuß erreichbar, drei alte Spielstände (Der Gebrochene), Reise, Rasten und Neuladen mit beiden Helden, „Niedrig".
+- **Offen:** iPhone-Test, Klänge nicht angehört. Die Kämpfe gegen Garran und Ilar sind mit V. 0.9.23 geprüft.
+
+### Block 3: Seelenfalter (V. 0.9.23, Lore-Entwurf)
+- **Neu:** `engine/seelenfalter.js`. `SCHWAERME` enthält acht Schwärme mit 165 Faltern von x 68 bis 116. Falter, Schein und Spiegelbild sind zusammen ein Zeichenaufruf. Kein neues Licht. `?falter=aus` zeigt den Stand davor samt alter Farbstimmung.
+- **Spiegelbild:** wird auf die Wasserfläche gerechnet und nur dort gezeichnet, wo Wasser liegt (Rinne, Lachen, Fluss). Der Schimmer auf dem Wasser steckt in `wasser.js` (`schein`).
+- **Ausweichen:** vor Figur und Gegnern in der Nähe, stärker bei schneller Bewegung.
+- **Stimmung:** `totenweg-stimmung.js`, Aquädukt dunkler und grauer.
+- **Flüstern** kommt seit V. 0.9.24 aus `assets/klang/falter.mp3`.
+- „Niedrig" zeigt die Hälfte der Falter.
+- **Gemessen** (PC, 844 x 390, einzeln): Weg über das Aquädukt mit Kampf längstes Bild 23 ms, höchstens 81 Zeichenaufrufe und 292k Dreiecke. Garran 24,6 ms (Der Gebrochene) und 24,7 ms (Saren), Ilar 17,8 und 19,6 ms. Beide Bosse mit beiden Helden besiegt, nach dem Rasten blieb Garran besiegt.
+- **Offen:** iPhone-Test, Flüstern nicht angehört, keine Referenzbilder erhalten.
+
+### Block 4: Klang (V. 0.9.24)
+- **Neu:** `engine/klang.js` und `assets/klang/` (17 MB). Jeremy hat auf der Hörseite gewählt, seine Liste steht in `ENTSCHEIDUNGEN.md`. `?klang=alt` spielt die früheren Klänge.
+- **Musik:** Titel, zwei Gebiete, Garran und Ilar. Jedes Stück liegt in Teilen von rund 20 s mit 0,4 s Überlappung vor, damit höchstens zwei Teile entpackt im Speicher stehen. Im Pausenmenü halb so laut, beim Tod, nach einem Boss und beim Entfachen still. Die Titelmusik ist jetzt voreingestellt an, die Wahl wird gespeichert.
+- **Zeitpunkte:** `akzent` in `EFFEKTE` ist die lauteste Stelle einer Datei. `treffen(name, sekunden)` legt sie auf den Treffer. So gemacht bei Hieb, Lanze, Garrans Schlägen, Ilars Zauber, Verwandlung und Aschenfeuer.
+- **Raum:** links und rechts, leiser und dumpfer mit der Entfernung. Räumlich sind Rufe, Bosse, Sarens Treffer, Türen, Feuer, Falter und die Krähe.
+- **Krypta:** Das Gitter senkt sich jetzt gut 3 s lang passend zum schleifenden Stein. Der Weg ist wie bisher sofort frei.
+- **Regler:** Musik, Effekte und Atmosphäre in den Einstellungen und im Pausenmenü.
+- **Lautstärke am Ausgang gemessen** (lauteste 400 ms, Regler auf Voreinstellung): schwerer Treffer -17, Garran etwa -18, Heilen -21, leichter Hieb -23, Menü -27, Schritte -34, Wind etwa -31. Musik im Gebiet etwa -26.
+- **Gemessen** (PC, 844 x 390, einzeln): Friedhof mit Kampf längstes Bild 15,5 ms, Garran 25,3 ms (Der Gebrochene), Ilar 19,9 ms (Der Gebrochene) und 18,3 ms (Saren, in einem früheren Lauf einmal 36,1 ms).
+- **Zeitpunkte gemessen:** lauteste Stelle bei Garran, Hieben, Sarens Treffern und Verwandlungen rund 0,1 s nach dem Einschlag oder davor, die Messung selbst verzögert um etwa 0,08 s. Sarens schwere Lanze -16.
+- **Verwandlung des Gebrochenen:** beim ersten An- und Ablegen einzelne Bilder von 50 bis 65 ms. Mit `?klang=alt` genauso (56 bis 114 ms), also älter als dieser Block. Danach höchstens 14 ms.
+- **Offen:** Am Aquädukt (x um 114) stand das Bild mit Saren in vielen Läufen einmal rund 100 ms. Das passiert auch mit `?klang=alt`, liegt also nicht am neuen Klang. Es hängt vom Zeitpunkt ab, der Prozessor wartet dabei. Ursache noch nicht gefunden.
+- **Offen:** iPhone-Test. Ich kann Klänge nur messen, nicht hören.
+- **Werkzeug:** `_sicherung/test-werkzeug/fertig.py` baut die Dateien, `ton1.mjs`, `ton3.mjs`, `wandel.mjs`, `saren.mjs` messen. Sicherungen: `_sicherung/vor-klang-0.9.23/` und `_sicherung/arbeitsstand-0.9.24/`.
+- **Lizenzen:** `CREDITS_v0924.md`. Die 18 früher ungeprüften Freesound-Dateien in `audio61/` sind CC0. Bei Sonniss bleibt offen, ob einzelne Dateien in einem öffentlichen Repository liegen dürfen.
 
 ## 9. Zu diesem Ordner
 

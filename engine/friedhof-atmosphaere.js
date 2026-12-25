@@ -62,7 +62,7 @@ function shaderAnpassen(T,weiter){
  tausche('fog_fragment',teile[4][1],'#ifdef FOG_EXP2\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, nebelFarbe82, fogFactor );\n\t#else\n\tgl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );\n\t#endif');
 }
 
-export function friedhofAtmosphaere(T,{scene,renderer,kapitel2=false}){
+export function friedhofAtmosphaere(T,{scene,renderer,kapitel2=false,altesFeuer=true}){
  shaderAnpassen(T,kapitel2);const stimmung=stimmungsGeber(T);let wind=1,windZeit=0,vorher=0;
  const W=WERTE,fog=scene.fog;let fern=0;fog.isFog=true;
  Object.defineProperties(fog,{near:{get(){return this.density;}},far:{get(){return fern;}}});
@@ -116,7 +116,7 @@ export function friedhofAtmosphaere(T,{scene,renderer,kapitel2=false}){
    wert=staerke*smoothstep(0.,.06,t)*(1.-smoothstep(.45,1.,t))*(.7+.3*sin(zeit*9.+a*7.));
    gl_PointSize=clamp((.05+.045*position.y)*pixel/-mv.z,1.5,8.);
   }`,`void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(1.,.42+.3*wert,.12,wert*(1.-smoothstep(.12,.5,d)));}`,T.AdditiveBlending);
- let leuchten=leuchtBauen(LICHTER);
+ if(!altesFeuer&&LICHTER[0][0]===FEUER[0])LICHTER.shift();let leuchten=leuchtBauen(LICHTER);
  function leuchtBauen(L){return punkte(L.length,{position:L.flatMap(l=>l.slice(0,3)),groesse:L.map(l=>l[3])},`attribute float groesse;
   void main(){vec4 mv=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;
    wert=staerke*(.93+.07*sin(zeit*5.+position.x*3.))*(1.-smoothstep(24.,40.,-mv.z));gl_PointSize=wert>0.?groesse*pixel/-mv.z:0.;}`,
@@ -130,7 +130,7 @@ export function friedhofAtmosphaere(T,{scene,renderer,kapitel2=false}){
   pixel.value=renderer.domElement.height*.5*kamera.projectionMatrix.elements[5];
   fern=(aktiv('nebel')?1000:0)+(aktiv('ferne')?2000:0);if(fern)fern+=jetzt%900;
   asche.visible=w>0&&aktiv('asche');asche.position.set(ort.x,kapitel2?ort.y:0,ort.z-2);asche.material.uniforms.staerke.value=w;
-  glut.visible=w>0&&aktiv('glut')&&Math.abs(ort.x-FEUER[0])<24;glut.material.uniforms.staerke.value=w;
+  glut.visible=altesFeuer&&w>0&&aktiv('glut')&&Math.abs(ort.x-FEUER[0])<24;glut.material.uniforms.staerke.value=w;
   leuchten.visible=w>0&&aktiv('leuchten');leuchten.material.uniforms.staerke.value=w*W.leuchten;
   const v=aktiv('vignette')?Math.round(w*20)/20:0;
   if(v!==randWert){randWert=v;rand.style.display=v?'block':'none';rand.style.opacity=v;}

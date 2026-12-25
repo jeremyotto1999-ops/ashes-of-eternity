@@ -95,7 +95,7 @@ export function wasser(T,{grafik,felsen}){
   vec3 farbe=mix(vec3(.013,.021,.022),vec3(.0022,.0055,.0085),tief)*(.8+.5*a.b);
   farbe+=spiegel*(fresnel*2.1+.16);
   // Seelenfalter werfen einen Schimmer aufs Wasser
-  vec2 u=p-schein.xy;farbe+=vec3(.42,.46,.05)*schein.z*exp(-dot(u,u)/max(schein.w*schein.w,.01))*(.05+.45*pow(clamp(a.b*b.b*2.4,0.,1.),3.));
+  vec2 u=p-schein.xy;farbe+=vec3(.42,.46,.05)*schein.z*exp(-dot(u,u)/max(schein.w*schein.w,.01))*(.045+.20*pow(clamp(1.-abs(a.b-b.b)*4.5,0.,1.),5.)*smoothstep(.35,.7,a.b));
   // Schaum: feine Säume, die mit den Wellen vor und zurück laufen
   float puls=.5+.5*sin(zeit*.9+p.x*.6+a.b*5.);float muster=smoothstep(.46,.72,b.a*.6+a.a*.5);
   float saum=(1.-smoothstep(.01,.05+.05*puls,ufer))*smoothstep(-.03,.02,ufer)*(.25+.75*muster)+.5*smoothstep(.045,.0,abs(ufer-.20-.13*puls))*muster*fluss;

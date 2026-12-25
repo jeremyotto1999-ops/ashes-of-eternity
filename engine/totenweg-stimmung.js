@@ -2,9 +2,12 @@
 // von/bis: Bereich in Metern mit voller Wirkung, dazwischen wird überblendet.
 // fern und dunst sind Bildschirmfarben 0..1, boden = Stärke des Bodennebels, hoehe = Meter, in denen er abnimmt.
 const F=(himmel,nebel,mond,mondStaerke,fuell,fuellStaerke,oben,unten,umgebung,spieler,flammen)=>({himmel,nebel,mond,mondStaerke,fuell,fuellStaerke,oben,unten,umgebung,spieler,flammen});
+// Düster und entsättigt rund um die Seelenfalter. ?falter=aus zeigt die blauere Stimmung bis V. 0.9.22.
+const FALTER=typeof location==='undefined'||new URLSearchParams(location.search).get('falter')!=='aus';
 export const STIMMUNGEN=[
  {name:'Totenwacht',von:-999,bis:10,...F(0x161f2e,.027,0x8fb4f6,5.2,0x6688c4,1.25,0x8ea6d2,0x34363d,.95,.62,1.6),fern:[.27,.32,.44],boden:.6,hoehe:.7,wind:1},
  {name:'Pilgerweg',von:22,bis:66,...F(0x1d2734,.036,0x8fabd8,4.1,0x67809f,1.35,0x90a3bd,0x35383a,1.02,.66,1.7),fern:[.29,.345,.41],boden:.86,hoehe:1.15,wind:.7},
+ FALTER?{name:'Aquädukt',von:78,bis:117,...F(0x14191d,.021,0xa3b1c2,4.7,0x6a7888,1.05,0x87929f,0x2b2e30,.84,.68,1.2),fern:[.185,.212,.240],boden:.2,hoehe:.6,wind:1.6}:
  {name:'Aquädukt',von:80,bis:116,...F(0x172740,.017,0x9cc2ff,6.3,0x5f8ad2,1.35,0x8fb0e6,0x2f3643,.95,.6,1.5),fern:[.23,.32,.47],boden:.14,hoehe:.5,wind:3.2},
  {name:'Siedlung',von:128,bis:165,...F(0x191d24,.029,0x96a9c8,4.3,0x6d7a90,1.15,0x8f9bb0,0x38352f,.9,.62,1.95),fern:[.255,.275,.315],boden:.5,hoehe:.8,wind:.8},
  {name:'Abtei',von:178,bis:212,...F(0x13213a,.024,0xa9caff,6,0x5f86cc,1.3,0x8cabe2,0x2d3542,.9,.58,1.5),fern:[.215,.30,.45],boden:.36,hoehe:.55,wind:1.3},

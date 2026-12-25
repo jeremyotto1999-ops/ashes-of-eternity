@@ -60,13 +60,13 @@ export function totenwegGegner(T,api){
  let saat=5;const zz=()=>(saat=(saat*16807)%2147483647)/2147483647;
  const rune=(c,x,y,s)=>{c.beginPath();c.moveTo(x,y-s);c.lineTo(x+(zz()-.5)*s*.3,y+s);for(let i=0;i<3;i++){const v=y-s*.8+i*s*.6,q=zz()<.5?-1:1;c.moveTo(x,v);c.lineTo(x+q*s*(.4+zz()*.4),v+(zz()-.4)*s*.7);if(zz()<.45)c.lineTo(x+q*s*.2,v+s*.55);}c.stroke();};
  const strich=(c,s)=>{c.strokeStyle='#fff';c.lineCap='round';c.lineJoin='round';c.lineWidth=s;c.shadowColor='#fff';c.shadowBlur=s*1.6;};
- const zeichen=[0,1,2,3].map(()=>new T.SpriteMaterial({map:bild(64,(c,n)=>{strich(c,4);rune(c,n/2,n/2,n*.33);}),color:0xa9bccb,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));
+ const zeichen=[0,1,2,3].map(()=>new T.SpriteMaterial({map:bild(64,(c,n)=>{strich(c,4);rune(c,n/2,n/2,n*.33);}),color:0xc4bdac,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));
  const kreis=bild(256,(c,n)=>{strich(c,2.5);for(const r of [.47,.36]){c.beginPath();c.arc(n/2,n/2,n*r,0,7);c.stroke();}for(let i=0;i<14;i++){c.save();c.translate(n/2,n/2);c.rotate(i/14*2*PI);rune(c,0,-n*.415,n*.032);c.restore();}});
  const flach=new T.PlaneGeometry(2,2);flach.rotateX(-PI/2);
  const schatten=Array.from({length:3},()=>{const m=new T.Mesh(flach,basis(0x000000,{map:weich}));m.visible=false;m.renderOrder=1;buehne.add(m);return m;});
- const segen=Array.from({length:6},()=>{const m=new T.Mesh(flach,basis(0x9fb4c8,{map:kreis}));m.visible=false;buehne.add(m);return m;});
+ const segen=Array.from({length:6},()=>{const m=new T.Mesh(flach,basis(0xb3ad9d,{map:kreis}));m.visible=false;buehne.add(m);return m;});
  const [,wRing]=form(PI),wellen=Array.from({length:2},()=>{const m=new T.Mesh(wRing,basis(0xb9a58a));m.visible=false;m.userData.t=-1;buehne.add(m);return m;});
- const flug=Array.from({length:6},(_,i)=>{const s=new T.Sprite(zeichen[i%4]),b=new T.Mesh(flach,basis(0x8fa6ba,{map:weich}));s.visible=b.visible=false;s.scale.setScalar(.78);b.scale.setScalar(.45);buehne.add(s,b);return {s,b,t:0,v:new V(),n:0};});
+ const flug=Array.from({length:6},(_,i)=>{const s=new T.Sprite(zeichen[i%4]),b=new T.Mesh(flach,basis(0xa8a291,{map:weich}));s.visible=b.visible=false;s.scale.setScalar(.78);b.scale.setScalar(.45);buehne.add(s,b);return {s,b,t:0,v:new V(),n:0};});
  const kerze=new T.SpriteMaterial({map:api.glanz(),color:0xff9a45,transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending});
  const frei=l=>l.find(m=>!m.visible);
  // Beim Vorladen einmal alles sichtbar, damit im Kampf kein Shader mehr entsteht
@@ -124,7 +124,7 @@ export function totenwegGegner(T,api){
  function fernTick(dt){
   const q=api.held().position;
   for(const f of flug){if(f.t<=0)continue;f.t-=dt;const o=f.s.position;o.addScaledVector(f.v,dt*5.6);const y=api.boden(o.x,o.z);o.y+=(y+1.15-o.y)*min(1,dt*4);f.s.material.rotation=sin(f.t*3)*.25;f.b.position.set(o.x,y+.06,o.z);f.b.material.opacity=.30;
-   const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),0x8fa3b5,7);}}
+   const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),0xa8a291,7);}}
   for(const m of wellen){if(!m.visible)continue;const u=m.userData;u.t+=dt;const r=.5+u.t*8.4,v=u.t/.72;m.scale.setScalar(r);m.material.opacity=.75*(1-v*v);
    const d=hypot(m.position.x-q.x,m.position.z-q.z);if(!u.hat&&Math.abs(d-r)<.42&&Math.abs(m.position.y-q.y)<1.5&&api.treffbar()&&u.e.life>0){u.hat=true;api.schaden(u.s,m.position);}if(v>=1)m.visible=false;}
   let i=0;for(const e of api.gegner()){if(!(e.segen82>0))continue;e.segen82=e.life>0?max(0,e.segen82-dt):0;if(i<segen.length&&e.g.visible&&e.segen82>0){const m=segen[i++];m.visible=true;m.position.set(e.g.position.x,e.g.position.y+.06,e.g.position.z);m.scale.setScalar(.95);m.rotation.y+=dt*.6;m.material.opacity=.55*min(1,e.segen82);}}
@@ -135,8 +135,8 @@ export function totenwegGegner(T,api){
   const a=e.g.position,{name}=z,art=e.art82,v=z.a;e.g.updateMatrixWorld();
   if(art==='chor'){
    if(name==='Attack'){klang(e,'hieb',.3);const w=atan2(api.held().position.x-a.x,api.held().position.z-a.z);for(const o of e.life<e.hp*.5?[-.34,0,.34]:[0])werfen(e,w+o);}
-   else if(name==='Segen'){let n=0;for(const o of api.gegner())if(o!==e&&o.life>0&&o.g.visible&&o.art82!=='chor'&&!still(o)&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<10&&n<5){o.segen82=9;n++;}api.welle(a,0x8fa6ba,2.4);}
-   else{klang(e,'hieb',.34,.8);api.welle(a,0x9fb4c8,2.6);if(trifft(e,v.r,v.w,v.s))api.stoss(a,2.4);}
+   else if(name==='Segen'){let n=0;for(const o of api.gegner())if(o!==e&&o.life>0&&o.g.visible&&o.art82!=='chor'&&!still(o)&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<10&&n<5){o.segen82=9;n++;}api.welle(a,0xa8a291,2.4);}
+   else{klang(e,'hieb',.34,.8);api.welle(a,0xb3ad9d,2.6);if(trifft(e,v.r,v.w,v.s))api.stoss(a,2.4);}
    return;
   }
   if(name==='Gelaeut'){klang(e,'schlag',.6);api.beben(.24);const m=frei(wellen);if(m){m.visible=true;m.position.set(a.x,a.y+.09,a.z);Object.assign(m.userData,{t:0,hat:false,s:Math.round(v.s*staerke(e)),e});}api.welle(a,0xa8977f,3);
