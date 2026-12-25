@@ -12,6 +12,7 @@ export const EFFEKTE={
  splitter_schutz:{laut:.50,akzent:.01},splitter_form:{laut:.24,akzent:.05},splitter_an:{laut:.42,akzent:.95},splitter_zorn:{laut:.60,akzent:.02},
  fund_gross:{laut:.55,akzent:.01},fund_klein:{laut:.30,akzent:.01,pause:.12},truhe:{laut:.45,akzent:.86},fragment:{laut:.30,pause:1.2},
  angriff_s:{laut:.31,akzent:.65},treffer_s:{laut:.34,akzent:.08,pause:.06},
+ blutschritt:{laut:.34,akzent:.02},rolle:{laut:.30,akzent:.10},
  heilen:{laut:.28},wandel_g:{laut:.36,akzent:.25},wandel_s:{laut:.55,akzent:2.3},
  ruf:{laut:.30,pause:.35},garran:{laut:.50,akzent:.45},ilar:{laut:.50,akzent:2.65},
  tod:{laut:.38},beute:{laut:.21,pause:.15},tuer:{laut:.40,akzent:4.35},feuer_an:{laut:.39,akzent:.95},kraehe:{laut:.10,pause:6}

@@ -24,7 +24,7 @@ export function speicher(T,{renderer:R,scene,wache=()=>null}){
   q.blob??=await (await fetch(q.url)).blob();let d;
   if(q.art==='bitmap')d=await createImageBitmap(q.blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'});
   else{const u=URL.createObjectURL(q.blob);try{d=await new Promise((ja,nein)=>{const b=new Image();b.onload=()=>ja(b);b.onerror=()=>nein(Error('Bild'));b.src=u;});}finally{URL.revokeObjectURL(u);}}
-  if(d.width!==q.w||d.height!==q.h){const c=document.createElement('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(d,0,0,q.w,q.h);d.close?.();d=c;}
+  if(q.w&&(d.width!==q.w||d.height!==q.h)){const c=document.createElement('canvas');c.width=q.w;c.height=q.h;c.getContext('2d').drawImage(d,0,0,q.w,q.h);d.close?.();d=c;}
   return d;
  }
  function holen(s){
@@ -45,14 +45,23 @@ export function speicher(T,{renderer:R,scene,wache=()=>null}){
  }
  // Schon hochgeladene Bilder freigeben. hoechstens begrenzt die Arbeit im laufenden Spiel.
  function raeumen(hoechstens=1e9){let n=0;for(const r of liste){const s=r.deref();if(!s){liste.delete(r);continue;}if(ablegen(s)&&++n>=hoechstens)break;}return n;}
+ async function verkleinern(s,q,n){
+  const d=s.data,f=n/Math.max(d.width,d.height),c=document.createElement('canvas');c.width=Math.round(d.width*f);c.height=Math.round(d.height*f);
+  const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(d,0,0,c.width,c.height);
+  let e=c;if(q.art==='bitmap')try{e=await createImageBitmap(c,{premultiplyAlpha:'none',colorSpaceConversion:'none'});c.width=c.height=0;}catch{e=c;}
+  if(s.data!==d){e.close?.();return;}s.data=e;s.needsUpdate=true;q.w=e.width;q.h=e.height;d.close?.();
+ }
  async function ernten(g){
   const P=g.parser,J=P?.json;if(!J)return;
+  // Relief, Rauheit und Schattenkarte von Gegenständen reichen mit 512 Punkten, Farbe und Figuren bleiben voll aufgelöst
+  const klein=new Set();if(!J.skins)for(const m of J.materials||[])for(const x of [m.normalTexture,m.occlusionTexture,m.pbrMetallicRoughness?.metallicRoughnessTexture])if(x)klein.add(x.index);if(!J.skins)for(const m of J.materials||[])for(const x of [m.pbrMetallicRoughness?.baseColorTexture,m.emissiveTexture])if(x)klein.delete(x.index);
   for(const [t,wo] of P.associations){
    if(!t?.isTexture||wo?.textures===undefined||t.isCompressedTexture||info.has(t.source))continue;
    const D=J.textures[wo.textures],b=J.images?.[D.extensions?.EXT_texture_webp?.source??D.source],d=t.source.data;if(!b||!d)continue;
    const q={art:typeof ImageBitmap!=='undefined'&&d instanceof ImageBitmap?'bitmap':'bild'};
    if(b.bufferView!==undefined)q.blob=new Blob([await P.getDependency('bufferView',b.bufferView)],{type:b.mimeType});
    else if(b.uri)q.url=/^(data:|blob:|https?:)/.test(b.uri)?b.uri:new URL((P.options.path||'')+b.uri,document.baseURI).href;else continue;
+   if(klein.has(wo.textures)&&Math.max(d.width,d.height)>512)await verkleinern(t.source,q,512);
    info.set(t.source,q);liste.add(new WeakRef(t.source));
   }
   delete g.parser;   // hielt die ganze Datei samt Bildern im Speicher

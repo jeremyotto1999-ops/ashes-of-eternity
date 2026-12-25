@@ -541,8 +541,43 @@ Auftrag in vier Etappen. Stand nach jeder Etappe steht hier.
 - **Saren:** Blutstoß (`blutstoss82`), Schaden nach Abstand, weniger Blutreserve. Wer aus der Ferne getroffen wird, rennt los (`hetze82`).
 - **Zeichenaufrufe:** Gleiche Felsen, Stümpfe, Ruinen und Bäume im Friedhof werden nach dem Laden je 32 m ein Objekt (`fasseSzene`). Bei über 146 Aufrufen verlieren die entferntesten Gegenstände zuerst ihren Schatten (`sparen` in `friedhof-licht.js`). Winziges in der Ferne wird gar nicht gezeichnet (`kleinesPruefen`, unter 24 Bildpunkten und über 24 m weg, nie Personen oder Lichter). Gemessen im Stand: Friedhof höchstens 148 (vorher bis 170), kurze Spitzen beim Betreten bis 156. Kapitel II 64 bis 93.
 - **Ilar** erstarrte, wenn man genau an der Grenze ihres Raums stand (x 291,5). Jetzt gibt es im laufenden Kampf 2,3 m Spielraum (`room80(…,'rand')`), und andere Gegner halten sich heraus.
-- **Speicher beim Gebietswechsel:** Das alte Gebiet geht weiterhin zuerst. Gemessen: 540 MB, dann 167 MB, dann 527 MB, Spitze 553 MB.
+- **Speicher beim Gebietswechsel:** Das alte Gebiet geht weiterhin zuerst. In V. 0.9.33 steckte hier ein Fehler (527 MB im zweiten Gebiet), behoben in V. 0.9.34, siehe 8k.
 - **Probekämpfe** laufen mit einem Testspieler, der nur drei von vier Angriffen ausweicht. Er ersetzt keinen Menschen, zeigt aber, ob ein Kampf kippt. Ergebnisse in `BALANCE.md`.
+
+
+## 8k. V. 0.9.34: Ausweichen, Todesbildschirm, Speicher (25.12.2026)
+
+Zweiter Auftrag vom 25.12.2026. Etappe 1 bis 4 waren mit V. 0.9.33 schon gebaut, dazu kamen Etappe 5 und 6 und eine Nachprüfung von Etappe 1.
+
+### Nachprüfung Etappe 1 (fertig, iPhone-Test offen)
+
+- **Fehler aus V. 0.9.33 behoben:** `kleinesPruefen` in `friedhof-licht.js` weckte Gegenstände des entladenen Gebiets wieder auf, dadurch luden ihre Texturen neu. Versteckt wird jetzt mit der eigenen Maske `1<<31`. Schlafende Objekte (`layers.mask===0`, `speicher.js`) fasst es nicht mehr an. **Regel:** Wer `layers.mask` ändert, muss die 0 in Ruhe lassen.
+- **Kleinere Hilfstexturen:** Relief, Rauheit und Schattenkarte von Gegenständen werden beim Laden auf 512 Punkte verkleinert (`verkleinern` in `speicher.js`). Farbe und Figuren bleiben voll aufgelöst.
+- **Gemessen** (PC, Grafikspeicher): Start 418 MB (vorher 509), Spitze beim Wechsel 478 MB (vorher 553), zweites Gebiet 374 MB (vorher 527).
+- `fitted` (Truhen) ist geprüft, der Fehler tritt nicht mehr auf.
+
+### Etappe 5: Ausweichen (fertig, iPhone-Test offen)
+
+- **`engine/ausweichen.js`** zeichnet nur. Weite (9 m/s über 0,27 s), Unverwundbarkeit (0,32 s) und Ausdauer stehen unverändert in `dodge()`. `?ausweichen=alt` zeigt die frühere Drehung.
+- **Ursache der steifen Drehung:** Der Clip „Roll“ dauert 1,47 s und beginnt mit einem Hechtsprung. Auf 0,27 s gepresst sah man nur den Sprung.
+- **Bodenrolle:** Der Sprung fehlt, die Rolle läuft 0,5 s nach einer eigenen Zeitkurve (`ROLLE.kurve`). `vermessen()` misst einmal je Figur, wie hoch der tiefste Knochen liegt, danach liegt immer ein Körperteil auf. Läuft man weiter, geht es nach 0,4 s in 0,17 s weich ins Laufen über. Ein Schlag bricht die Rolle sofort ab. Staub an Schulter und Füßen.
+- **Blutschritt:** Körper, Hände und Stab lösen sich im Shader auf (`fliessen()` in `saren-neu.js`), dazu Schleier, Fäden, Nebel. Zusammen 2 Zeichenaufrufe, solange die Figur weg ist, fallen ihre eigenen weg. Gilt auch für die Rotvesper.
+- **Klänge:** `blutschritt` und `rolle` in `klang.js`, Quellen in `CREDITS_v0934.md`.
+- **Gemessen** (PC, 844 x 390): höchstens 149 Zeichenaufrufe, längstes Bild beim ersten Ausweichen 12 ms, kein neuer Shader.
+
+### Etappe 6: Todesbildschirm (fertig, iPhone-Test offen)
+
+- **`engine/todesbild.js`**: Das Bild verliert in 1,9 s Farbe und Licht, dann „Du bist gestorben“ in Pirata One, mattes Dunkelrot, darunter, was mit der Asche ist. Zeiten in `TOD`. `?tod=alt` zeigt das frühere Fenster.
+- **Ton:** `tod.mp3`, Jeremys Auswahl „Tod A“ von der Hörseite.
+- **Zurück zum Aschenfeuer:** von selbst nach 4,2 s, ab 1,3 s auch durch Tippen, Taste oder Controller. Am PC steht man 1,3 s nach dem Tippen wieder im Spiel (vorher rund 3 s). Der Ladebildschirm kommt nur, wenn es länger als 2,6 s dauert. „Hauptmenü“ steht unten rechts.
+- Auf „Niedrig“ entfällt das Entfärben, das Dunkelwerden bleibt.
+
+
+### Prüfung V. 0.9.34
+
+- Testspieler: Gebiet 1 mit beiden Helden bis hinter Garran, Gebiet 2 mit Spielständen aus einer früheren Fassung bis vor Ilar, Ilar einzeln. Ergebnis gegen Ilar wie in V. 0.9.33 (Gebrochener verliert bei 8 %, Saren gewinnt), das Ausweichen hat die Balance nicht verschoben.
+- Laufen durch Gebiet 1 (PC): im Mittel 6,5 ms je Bild, 2 von 8019 Bildern über 17 ms, höchstens 148 Zeichenaufrufe.
+- **Bekannt, nicht behoben:** An der Mauerecke der Krypta (um x −62, z −7) können sich Saren und ein Gegner über die Ecke gegenüberstehen, ohne sich zu treffen („Kein freies Ziel“). Die Zielsuche `clearRay780` prüft feiner als die Wegsuche der Gegner. Ein Schritt zur Seite löst es.
 
 
 ## 9. Zu diesem Ordner

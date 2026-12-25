@@ -151,16 +151,17 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  let kapitelTeil=new Set(),kinderListe=[],kinderZeit=-1e9;
  function kinder(jetzt){if(!weiter)return scene.children;if(jetzt-kinderZeit>700){kinderZeit=jetzt;kapitelTeil=new Set();kinderListe=scene.children.filter(o=>!o.userData.kapitel2);for(const o of scene.children)if(o.userData.kapitel2&&o.visible)for(const g of o.children)if(g.visible)for(const t of g.children){kapitelTeil.add(t);kinderListe.push(t);}}return kinderListe;}
  // Winziges in der Ferne (unter 24 Bildpunkten, bei vollem Bild bis 44, über 24 m weg) nicht zeichnen. Personen, Lichter und Bewegliches bleiben immer.
- let kleine=[],kleinZeit=-1e9,viele=0,sparen=0;const kugel=new T.Sphere();
+ // Ausgeblendet heißt Ebene 31. Ebene 0 leer (Maske 0) gehört speicher.js: Diese Teile schlafen im anderen Gebiet und dürfen hier nie geweckt werden.
+ const WEG=1<<31;let kleine=[],kleinZeit=-1e9,viele=0,sparen=0;const kugel=new T.Sphere();
  function kleinesPruefen(jetzt,figuren){
   if(jetzt-kleinZeit>4000){kleinZeit=jetzt;const alt=new Set(kleine);kleine=[];
    const geh=o=>{if(o.isSkinnedMesh||figuren.has(o)||o.userData.beweglich||/^(NPC|Aufgaben|Weglicht|Aschenfeuer|Gruftring|Totenwacht-Hieb)/.test(o.name))return;
     if(o.isMesh&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial&&!(o.material.emissive?.getHex()&&o.material.emissiveIntensity>.3)){const g=o.isInstancedMesh?o:o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere?.radius>0){kleine.push(o);alt.delete(o);}}
     for(const k of o.children)geh(k);};
-   for(const o of scene.children)geh(o);for(const o of alt)o.layers.enable(0);}
+   for(const o of scene.children)geh(o);for(const o of alt)if(o.layers.mask===WEG)o.layers.mask=1;}
   const f=innerHeight/Math.tan(camera.fov*Math.PI/360),c=camera.position;
-  for(const o of kleine){kugel.copy((o.isInstancedMesh?o:o.geometry).boundingSphere).applyMatrix4(o.matrixWorld);const d=kugel.center.distanceTo(c),px=kugel.radius/d*f,weg=!o.layers.isEnabled(0);
-   const g=24+Math.min(20,sparen);if(weg?px>g+5||d<22:px<g&&d>24)weg?o.layers.enable(0):o.layers.disable(0);}
+  for(const o of kleine){const maske=o.layers.mask;if(maske!==1&&maske!==WEG)continue;kugel.copy((o.isInstancedMesh?o:o.geometry).boundingSphere).applyMatrix4(o.matrixWorld);const d=kugel.center.distanceTo(c),px=kugel.radius/d*f,weg=maske===WEG;
+   const g=24+Math.min(20,sparen);if(weg?px>g+5||d<22:px<g&&d>24)o.layers.mask=weg?1:WEG;}
  }
  function umgebungPruefen(ort,jetzt,figuren){
   const k=kinder(jetzt);for(let i=0;i<(info.size?14:k.length)&&k.length;i++){zeiger=(zeiger+1)%k.length;erfassen(k[zeiger],figuren);}
