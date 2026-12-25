@@ -18,9 +18,9 @@ export const EFFEKTE={
  tod:{laut:.38},beute:{laut:.21,pause:.15},tuer:{laut:.40,akzent:4.35},feuer_an:{laut:.39,akzent:.95},kraehe:{laut:.10,pause:6}
 };
 // lang: Länge der nahtlosen Schleife; die Datei trägt vorn und hinten je .5 s Wiederholung
-export const SCHLEIFEN={wasser:{lang:24,laut:.62},feuer:{lang:22,laut:.55},falter:{lang:19,laut:.42},wind:{lang:29,laut:.42},gewoelbe:{lang:40,laut:.50}};
+export const SCHLEIFEN={wasser:{lang:24,laut:.62},feuer:{lang:22,laut:.55},falter:{lang:19,laut:.42},wind:{lang:29,laut:.42},gewoelbe:{lang:40,laut:.50},waldwind:{lang:29,laut:.55}};
 // Musik liegt in Stücken von rund 20 s, damit nie mehr als zwei davon entpackt im Speicher stehen
-export const MUSIK={titel:{n:20,lang:20.283537,laut:.76},gebiet1:{n:7,lang:19.330091,laut:.46},gebiet2:{n:18,lang:19.968413,laut:.46},garran:{n:9,lang:19.444444,laut:.74},ilar:{n:8,lang:19.374989,laut:.74}};
+export const MUSIK={titel:{n:20,lang:20.283537,laut:.76},gebiet1:{n:7,lang:19.330091,laut:.46},gebiet2:{n:18,lang:19.968413,laut:.46},garran:{n:9,lang:19.444444,laut:.74},ilar:{n:8,lang:19.374989,laut:.74},wald:{n:7,lang:20,laut:.52},jagd:{n:6,lang:20,laut:.74}},BOSSMUSIK=['garran','ilar','jagd'];
 
 export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  const puffer=new Map(),wartet=[],stimmen=new Set(),zuletzt={},wieder={};let holt=0;
@@ -41,10 +41,10 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
 
  // Alles mit einem Ort in der Welt braucht nur einen Kanal: halber Speicher, gleicher Klang. Stereo bleibt, was den ganzen Raum füllt.
- const STEREO=['wind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','garran','ilar'];
+ const STEREO=['wind','waldwind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','garran','ilar'];
  function mono(b){if(b.numberOfChannels<2)return b;const m=audio().createBuffer(1,b.length,b.sampleRate),z=m.getChannelData(0),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<z.length;i++)z[i]=(l[i]+r[i])*.5;return m;}
  // Das Rauschen der Gewölbe (40 s, 15 MB) kommt erst, wenn es gebraucht wird, und geht danach wieder.
- const SPAET=['gewoelbe'];
+ const SPAET=['gewoelbe','waldwind'];
  // ---- Laden: Effekte zuerst, höchstens zwei zugleich ----
  function laden(){
   if(!audio()||wartet.fertig)return;wartet.fertig=true;
@@ -105,7 +105,8 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  // x, z: Held · innen: 0 bis 1 · feuer: Nähe gewöhnlicher Feuer · wasser: Nähe des Wassers
  function atmo({x,innen,feuer,feuerPan,wasser,still}){
   const offen=1-innen,leise=still?.45:1;
-  schleife('wind',(x>14?.85:1)*(offen*.88+.12)*leise);schleife('gewoelbe',innen*leise);schleife('wasser',wasser);schleife('feuer',feuer*.75,feuerPan);
+  const wald=x>380; // Der Rote Wald hat eigenen Wind mit knarrendem Holz
+  schleife('wind',wald&&laeuft.waldwind?0:(x>14?.85:1)*(offen*.88+.12)*leise);schleife('waldwind',wald?leise:0);schleife('gewoelbe',innen*leise);schleife('wasser',wasser);schleife('feuer',feuer*.75,feuerPan);
   const t=audio().currentTime;if(!kraeheT)kraeheT=t+7+Math.random()*9;
   if(t>kraeheT){kraeheT=t+16+Math.random()*30;if(x<14&&offen>.7&&!still){const h=held(),w=Math.random()*6.28,r=6+Math.random()*5;spiel('kraehe',{ort:{x:h.x+Math.cos(w)*r,z:h.z+Math.sin(w)*r},tempo:.94+Math.random()*.14,weit:20});}}
  }
@@ -127,11 +128,11 @@ function legen(m,b,i){
  }
  function weg(m,s){const t=audio().currentTime;m.ende=true;m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,s/3);for(const o of m.quellen)try{o.stop(t+s+.1);}catch{}setTimeout(()=>m.g.disconnect(),(s+.6)*1000);}
  function musik(id,regler){
-  const ctx=audio();if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,boss=id==='garran'||id==='ilar';
+  const ctx=audio();if(!ctx||ctx.state!=='running')return;const t=ctx.currentTime,boss=BOSSMUSIK.includes(id);
   if(!bus){bus=ctx.createGain();bus.gain.value=0;bus.connect(ausgang());}
   if(bus.wert!==regler){bus.gain.setTargetAtTime(regler,t,.12);bus.wert=regler;}
   if(id!==wunsch){wunsch=id;seit=t;}
-  if(jetztM&&jetztM.id!==id&&(boss||!id||t-seit>.5)){const b=jetztM.id==='garran'||jetztM.id==='ilar';weg(jetztM,boss?1.1:b?3.2:2.2);jetztM=null;}
+  if(jetztM&&jetztM.id!==id&&(boss||!id||t-seit>.5)){const b=BOSSMUSIK.includes(jetztM.id);weg(jetztM,boss?1.1:b?3.2:2.2);jetztM=null;}
   if(!id)return;
   if(!jetztM&&t-seit>(boss?0:.35)){
    const g=ctx.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSIK[id].laut,t+.05,boss?.22:1.1);g.connect(bus);

@@ -163,7 +163,7 @@ ${wege==='zwei'?`  // Kapitel II: Erde wie auf dem Friedhof, grau von Asche, mit
   b.count=n;b.instanceMatrix.needsUpdate=true;if(b.instanceColor)b.instanceColor.needsUpdate=true;if(!n)b.visible=false;else b.computeBoundingSphere();return raus;
  }
  function streuen(teile,liste,matrix,duenn){ // je 24 m und Wegseite ein Bündel, damit nur sichtbare Bereiche gezeichnet werden
-  const felder=new Map();for(const q of liste){const k=Math.floor(q[0]/24)+(q[2]>0?1000:0);if(!felder.has(k))felder.set(k,[]);felder.get(k).push(q);}
+  const felder=new Map(),breit=duenn?24:48;for(const q of liste){const k=Math.floor(q[0]/breit)+(q[2]>0?1000:0);if(!felder.has(k))felder.set(k,[]);felder.get(k).push(q);}
   if(duenn&&grafik)for(const f of felder.values())grafik.mischen(f,0,2);
   for(const f of felder.values())for(const t of teile){const b=new T.InstancedMesh(t.geometry,t.material,f.length);
    f.forEach((q,i)=>{matrix(q,mat4);if(t.vor)mat4.multiply(t.vor);b.setMatrixAt(i,mat4);});b.computeBoundingSphere();b.receiveShadow=true;b.userData.friedhof=true;if(duenn)grafik?.klein(b);scene.add(b);}

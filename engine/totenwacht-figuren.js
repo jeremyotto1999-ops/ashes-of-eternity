@@ -48,7 +48,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  const maximum=g=>{if(!g.boundingBox)g.computeBoundingBox();const s=g.boundingBox.getSize(new T.Vector3());return 1/Math.max(1e-6,s.x,s.y,s.z);};
  function ergaenzen(wurzel,alt=.8,grau=0){wurzel.traverse(o=>{if(o.isMesh)for(const m of liste(o.material))material(m,maximum(o.geometry)*1.9,alt,grau);});}
  // Gegnermodell direkt nach dem Laden
- function modell(k,a){if(k==='runner')a.scene.traverse(o=>{if(o.isMesh)for(const m of liste(o.material))m?.color?.multiply(new T.Color(.52,.47,.42));});ergaenzen(a.scene,k==='boss'?.7:.85,k==='elite'?.82:k==='runner'?.4:.12);}
+ function modell(k,a,eigen=false){if(eigen){ergaenzen(a.scene,.5,.0);return;}if(k==='runner')a.scene.traverse(o=>{if(o.isMesh)for(const m of liste(o.material))m?.color?.multiply(new T.Color(.52,.47,.42));});ergaenzen(a.scene,k==='boss'?.7:.85,k==='elite'?.82:k==='runner'?.4:.12);}
  const west=g=>g.position.x<14||kapitel2();
  function neu(g,u){
   if(!west(g))return;ergaenzen(u.wrap,.7);

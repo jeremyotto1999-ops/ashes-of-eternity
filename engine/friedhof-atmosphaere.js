@@ -14,13 +14,15 @@ import {stimmungGLSL,stimmungsGeber} from './totenweg-stimmung.js';
 import {bluetenGLSL,BLUETEN} from './neonblueten.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
+const HELL=!BISHER&&new URLSearchParams(location.search).get('hell')!=='alt';
 export const WERTE={
  voll:BISHER?-87:10.5,osten:BISHER?-81:14,
  nebelStaerke:.6,nebelHoehe:.7,       // Anteil am Boden, Höhe in Metern, in der er auf 1/e fällt
  nebelFarbe:[.27,.35,.44],          // Bildschirmfarbe 0..1
  ferneFarbe:[.27,.32,.44],ferneAb:14,ferneBis:36,ferneStaerke:.9,
  asche:80,glut:30,
- leuchten:.2,vignette:.42
+ leuchten:.2,vignette:.42,
+ ...(HELL?{nebelStaerke:.30,nebelHoehe:.6,nebelFarbe:[.25,.23,.27],ferneFarbe:[.215,.195,.235],vignette:.26}:{})
 };
 const EFFEKTE=[['nebel','Bodennebel'],['ferne','Fernnebel'],['asche','Fallende Asche'],['glut','Glut'],['leuchten','Leuchten'],['vignette','Vignette']];
 // x, Höhe, z, Größe des Scheins

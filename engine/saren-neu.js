@@ -80,9 +80,9 @@ export async function sarenBauen(T,laden,clips,klon){
  const beine=['l','r'].map(s=>[knochen('thigh_'+s),knochen('calf_'+s),knochen('foot_'+s)]),beinPunkte=beine.map(()=>[new T.Vector3(),new T.Vector3(),new T.Vector3()]);
  const anker=new T.Vector3(),mitte=new T.Vector3(),figurQ=new T.Quaternion(),beckenJetzt=new T.Quaternion(),kipp=new T.Quaternion();let rest=0,frisch=true;
  const schubKapsel=(p,a,b,r)=>{w.subVectors(b,a);const l=w.lengthSq(),t=Math.max(0,Math.min(1,v.subVectors(p,a).dot(w)/l));v.copy(a).addScaledVector(w,t);const dx=p.x-v.x,dy=p.y-v.y,dz=p.z-v.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<r&&d>1e-5){const s=(r-d)/d;p.x+=dx*s;p.y+=dy*s;p.z+=dz*s;}};
- const ruhe=[new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()],fuss=new T.Vector3();
+ let senk=0;const ruhe=[new T.Vector3(),new T.Vector3(),new T.Vector3(),new T.Vector3()],fuss=new T.Vector3();
  function mantel(dt,wind=0){
-  modell.updateWorldMatrix(true,true);const mass=gruppe.getWorldScale(v).x*modell.scale.x,grund=gruppe.getWorldPosition(fuss).y+.02*mass;
+  modell.updateWorldMatrix(true,true);const mass=gruppe.getWorldScale(v).x*modell.scale.x,grund=gruppe.getWorldPosition(fuss).y+senk+.02*mass;
   beine.forEach((b,i)=>b.forEach((k,j)=>k.getWorldPosition(beinPunkte[i][j])));
   // Ruhelage folgt dem Becken nur in Drehung um die Hochachse und zu einem Drittel in der Neigung
   modell.getWorldQuaternion(figurQ);becken.getWorldQuaternion(beckenJetzt);q.copy(figurQ).multiply(beckenQ);kipp.copy(q).slerp(beckenJetzt,.55);becken.getWorldPosition(anker);
@@ -112,12 +112,18 @@ export async function sarenBauen(T,laden,clips,klon){
  }
  const a=new T.Vector3(),b=new T.Vector3();
  // Stab beim Stehen und Gehen aufrechter tragen; er gleitet durch die Hand, statt in den Boden zu stechen.
- const griffRuhe=griff.quaternion.clone(),hoch=new T.Vector3(0,1,0);let auf=0;
+ let lieg=0;const griffRuhe=griff.quaternion.clone(),hoch=new T.Vector3(0,1,0);let auf=0;
+ // Im Tod kippt der Stab aus der Hand flach auf den Boden.
+ function stabLegen(){
+  const f=Math.min(1,Math.max(0,(lieg-.95)/.45)),k=f*f*(3-2*f);griff.quaternion.copy(griffRuhe);stab.position.y=0;if(k<=0)return;
+  handR.updateWorldMatrix(true,false);handR.getWorldQuaternion(q);q2.copy(q).multiply(griffRuhe);v.copy(hoch).applyQuaternion(q2);gruppe.getWorldQuaternion(q3);w.set(.55,.02,.84).normalize().applyQuaternion(q3);
+  q3.setFromUnitVectors(v,w).multiply(q2);griff.quaternion.copy(q.invert().multiply(q3)).slerp(griffRuhe,1-k);
+ }
  function stabHalten(dt,ziel){
   auf+=(ziel-auf)*(1-Math.exp(-dt*9));griff.quaternion.copy(griffRuhe);stab.position.y=0;if(auf<.01)return;
   handR.updateWorldMatrix(true,false);handR.getWorldQuaternion(q);q2.copy(q).multiply(griffRuhe);v.copy(hoch).applyQuaternion(q2);gruppe.getWorldQuaternion(q3);w.set(-.10,1,.16).normalize().applyQuaternion(q3);
   q3.setFromUnitVectors(v,w).multiply(q2);griff.quaternion.copy(q.invert().multiply(q3)).slerp(griffRuhe,1-auf);
-  griff.updateWorldMatrix(false,false);const s=gruppe.getWorldScale(a).x*modell.scale.x;a.set(0,-1.05,0).applyMatrix4(griff.matrixWorld);const tief=a.y-gruppe.getWorldPosition(b).y;if(tief<.01)stab.position.y=(.01-tief)/s;
+  griff.updateWorldMatrix(false,false);const s=gruppe.getWorldScale(a).x*modell.scale.x;a.set(0,-1.05,0).applyMatrix4(griff.matrixWorld);const tief=a.y-gruppe.getWorldPosition(b).y-senk;if(tief<.01)stab.position.y=(.01-tief)/s;
  }
  // ---------- Blutfäden zwischen den Fingern ----------
  const paare=[['index_03_l','thumb_03_l'],['middle_03_l','thumb_03_l'],['index_03_l','middle_03_l'],['ring_03_l','middle_02_l'],['pinky_03_l','ring_03_l'],['ring_03_l','thumb_02_l']].map(p=>p.map(knochen)),TEIL=7,platz=new Float32Array(paare.length*TEIL*2*3),geo=new T.BufferGeometry(),idx=[];
@@ -139,8 +145,8 @@ export async function sarenBauen(T,laden,clips,klon){
  function bandSchritt(dt){vesper+=(vesperZiel-vesper)*(1-Math.exp(-dt*2.6));front+=Math.max(-dt*1.4,Math.min(dt*.72,vesperZiel-front));fahl.value=front;fahlUhr.value+=dt;band.visible=vesper>.01;bandStoff.opacity=.85*vesper;if(!band.visible)return;let n=0;const at=band.geometry.attributes.position,bf=at.array;for(let k=0;k<BAENDER;k++){const w0=uhr*(.9+.13*k)*(k%2?-1:1)+k*1.257,h0=.35+.34*k;for(let i=0;i<BT;i++){const t=i/(BT-1),w=w0+t*2.3,r=(.62+.10*Math.sin(uhr*1.3+k*2+t*4))*(1.25-.45*vesper),y=h0+.16*Math.sin(w*1.5+uhr+k)+.10*Math.sin(t*9-uhr*2.4),d=.030*Math.sin(Math.PI*t)*(.75+.25*Math.sin(t*21+uhr*5));bf[n++]=Math.sin(w)*r;bf[n++]=y-d;bf[n++]=Math.cos(w)*r;bf[n++]=Math.sin(w)*(r+.012);bf[n++]=y+d;bf[n++]=Math.cos(w)*(r+.012);}}at.needsUpdate=true;}
  function schritt(dt,o){mixer.update(dt);nach(dt,o);}
  // Nach dem Mischer: Hand, Stab, Mantel, Fäden und Leuchten. Im Spiel führt das Spiel selbst den Mischer.
- function nach(dt,{name=schluessel,magie:ziel=0,wind=0,aufrecht=/Idle_Loop|Walk/.test(name)&&!/Spell/.test(name)?.8:/Jog/.test(name)?.3:0}={}){
-  uhr+=dt;bandSchritt(dt);ziel=Math.max(ziel,vesper*.55);magie+=(ziel-magie)*(1-Math.exp(-dt*(ziel>magie?14:4)));for(const f of offen)f.b.quaternion.slerp(f.q,f.k);stabHalten(dt,aufrecht);mantel(dt,wind);fadenSchritt();
+ function nach(dt,{name=schluessel,senkung=0,magie:ziel=0,wind=0,aufrecht=/Idle_Loop|Walk/.test(name)&&!/Spell/.test(name)?.8:/Jog/.test(name)?.3:0}={}){
+  uhr+=dt;senk=senkung;bandSchritt(dt);ziel=Math.max(ziel,vesper*.55);magie+=(ziel-magie)*(1-Math.exp(-dt*(ziel>magie?14:4)));for(const f of offen)f.b.quaternion.slerp(f.q,f.k);lieg=name==='Death01'?lieg+dt:0;if(lieg>0){auf=0;stabLegen();}else stabHalten(dt,aufrecht);mantel(dt,wind);fadenSchritt();
   const puls=.5+.5*Math.sin(uhr*2.1);handNetz.material.emissiveIntensity=.10+.10*puls+magie*(1.35+.25*Math.sin(uhr*17));
   for(const s of stabStoffe)s.emissiveIntensity=.16+.12*puls+magie*(1.9+.3*Math.sin(uhr*13));
   koerperNetz.material.emissiveIntensity=.34+.10*puls+magie*.8;fadenStoff.color.setRGB(.19+.55*magie,.010+.02*magie,.010+.015*magie);

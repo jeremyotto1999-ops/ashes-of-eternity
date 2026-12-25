@@ -26,6 +26,27 @@ export function vermessen(T,k){
  return zeit=>{const x=Math.min(N,Math.max(0,(zeit-von)/(bis-von)*N)),i=Math.min(N-1,Math.floor(x));return hoch[i]+(hoch[i+1]-hoch[i])*(x-i);};
 }
 
+// Bodenhaftung für alle übrigen Bewegungen ab V. 0.9.41. Die Clips kennen nur Drehungen, die Hüfte bleibt immer auf Standhöhe:
+// Saren lief dadurch 13 bis 26 cm über dem Weg und lag im Tod fast einen Meter hoch in der Luft, der Gebrochene sank beim Hieb 11 cm ein.
+// Gibt je Clip und Zeit an, wie weit die Figur abgesenkt werden muss (negativ: angehoben).
+const GLIED=[[/toe|ball(?!_leaf)/i,.03],[/foot|an(k|kl)e/i,.07],[/calf|knee/i,.06],[/thigh/i,.09],[/pelvis|hips|spine/i,.13],[/head/i,.11],[/hand|wrist/i,.04],[/lowerarm|elbow/i,.05],[/upperarm|shoulder/i,.07]];
+const gemessen=new Map();
+export function boden(T,k,saren){
+ const key=saren?'saren':(k.kind79||'ranger')+k.clips.length;if(gemessen.has(key))return gemessen.get(key);
+ const ruhe=k.clips.find(c=>c.name==='Idle_Loop'),teile=[];k.model.traverse(o=>{if(!o.isBone)return;const d=GLIED.find(([r])=>r.test(o.name));if(d)teile.push([o,d[1]]);});if(!ruhe||teile.length<8)return null;
+ const v=new T.Vector3(),N=18,kurven={};k.mixer.stopAllAction();
+ const tief=()=>{k.mixer.update(0);k.wrap.updateWorldMatrix(true,true);let y=9;for(const [o,d] of teile){o.getWorldPosition(v);k.wrap.worldToLocal(v);y=Math.min(y,v.y*k.wrap.scale.y-d);}return y;};
+ const messen=(c,n)=>{const a=k.mixer.clipAction(c),r=[];a.reset().setEffectiveWeight(1).play();for(let i=0;i<=n;i++){a.time=c.duration*Math.min(.999,i/n);r.push(tief());}a.stop();return r;};
+ const stand=messen(ruhe,1)[0];
+ for(const c of k.clips){if(!(saren?/^(Walk_Loop|Jog_Fwd_Loop|Death01|Hit_Chest)$/:/^(Hit_Chest|Consume|Death01|Sword_Regular_A|Sword_Regular_B|Sword_Attack)$/).test(c.name))continue;
+  kurven[c.name]=messen(c,N).map((y,i)=>{y-=stand;if(!saren)return Math.min(0,y);
+   // Beim Laufen darf die Figur zwischen zwei Schritten kurz fliegen, die Hüfte wippt dabei weich.
+   return c.name==='Jog_Fwd_Loop'?Math.min(y,.17+.045*Math.cos(i/N*4*Math.PI)):y;});}
+ k.mixer.stopAllAction();
+ const wert=a=>{if(!a?.isScheduled())return 0;const c=a.getClip(),w=kurven[c.name];if(!w)return 0;const x=Math.min(N,Math.max(0,a.time/c.duration*N)),i=Math.min(N-1,Math.floor(x));return (w[i]+(w[i+1]-w[i])*(x-i))*Math.min(1,a.getEffectiveWeight());};
+ gemessen.set(key,wert);return wert;
+}
+
 const RAUSCH=`float hz(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
 float rs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hz(i),hz(i+vec2(1.,0.)),f.x),mix(hz(i+vec2(0.,1.)),hz(i+vec2(1.,1.)),f.x),f.y);}
 float fb(vec2 p){return rs(p)*.55+rs(p*2.13+7.1)*.30+rs(p*4.31-3.7)*.15;}`;

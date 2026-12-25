@@ -3,6 +3,8 @@
 import {rigLesen,bewegungen} from './totenweg-bewegung.js';
 import {PLAN} from './totenweg-gegner-plan.js';
 import {SAREN} from './balance.js';
+import {PLAN as WALDPLAN,TIER,umspielen} from './wald-plan.js';
+import {WALD_ART,WALD_ANGRIFF,WALD_ORTE,KLANGART,GROSSE,waldVerhalten} from './wald-gegner.js';
 
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random}=Math;
 // h Höhe im Spiel (Ruhehaltung), v Tempo, vz Tempo des Gang-Clips bei normaler Geschwindigkeit, steht Haltung bis zum Taumeln
@@ -17,9 +19,13 @@ export const ART={
  hueter:{name:'Der bleiche Hüter',hp:1650,h:2.62,v:1.75,vz:1.12,steht:7,asche:900},
  // Steht vor Garrans Tor (Gebiet 1), ersetzt den Verfallenen Koloss
  torknecht:{name:'Garrans Torknecht',hp:400,h:2.72,v:1.7,vz:1.02,steht:6,asche:240},
+ // Krypta auf dem Friedhof (Gebiet 1), bewacht die Truhe hinter dem Gitter
+ gruftwacht:{name:'Kryptawächter',hp:190,h:2.58,v:1.55,vz:1.0,steht:4,asche:150},
 };
+Object.assign(ART,WALD_ART); // Gebiet 3, Verhalten in wald-gegner.js
+const IM_WALD=new Set(Object.keys(WALD_ART));
 // Im Gewölbe ist es dunkel: helle, kalte Haut, damit man ihn kommen sieht
-const HELL={kriecher:1.9,pilger:1.25,torknecht:1.4};
+const HELL={kriecher:1.9,pilger:1.25,torknecht:1.4,gruftwacht:1.15};
 // r Reichweite, w halber Winkel, s Schaden, l Vorstoß in Metern, ab/bis Abstand für den Einsatz, k Pause danach
 const ANGRIFF={
  pilger:{Attack:{r:1.85,w:.72,s:11,l:.45,bis:2.1,k:1.1,rat:'Doppelfaust · zur Seite!'},Sturz:{r:1.35,w:.62,s:14,l:2.2,ab:2.1,bis:3.3,k:1.6,rat:'Sturz · seitlich ausweichen!'}},
@@ -30,7 +36,9 @@ const ANGRIFF={
  chor:{Attack:{r:0,w:0,s:11,l:0,bis:10,k:1.9,rat:'Schriftzeichen · ausweichen!',fern:true},Segen:{r:0,w:0,s:0,l:0,bis:12,k:2,rat:'Er stärkt die anderen!',fern:true},Stoss:{r:2.5,w:PI,s:8,l:0,bis:2.3,k:1.6,rat:'Rückstoß · Kreis verlassen!'}},
  hueter:{Attack:{r:2.9,w:1.1,s:50,l:.7,bis:3.2,k:.7,rat:'Weiter Hieb · nah heran oder weit weg!'},Ernte:{r:3.2,w:PI,s:48,l:0,bis:2.9,k:1.05,rat:'Rundschnitt · Abstand!'},Sturz:{r:1.8,w:.5,s:58,l:3.2,ab:2.9,bis:5.6,k:1.1,rat:'Sensensturz · zur Seite!'},Klingen:{r:0,w:0,s:34,l:0,ab:4.6,bis:18,k:1.4,rat:'Bleiche Klingen · zwischen ihnen hindurch!',fern:true},Gelaeut:{r:6.2,w:PI,s:42,l:0,bis:7,k:1.2,rat:'Welle · hindurch ausweichen!'}},
  torknecht:{Attack:{r:2.6,w:1.0,s:20,l:.4,bis:2.9,k:.8,rat:'Breiter Hieb · zurückweichen!'},Hieb:{r:2.9,w:.42,s:30,l:.3,bis:3,k:.9,rat:'Bodenhieb · zur Seite!'},Sturm:{r:1.5,w:.5,s:26,l:5,ab:3.2,bis:8.5,k:1.1,rat:'Sturmangriff · seitlich ausweichen!'}},
+ gruftwacht:{Attack:{r:2.4,w:1.0,s:14,l:.3,bis:2.7,k:.8,rat:'Weiter Axthieb · zurückweichen!'},Hieb:{r:2.6,w:.42,s:22,l:.3,bis:2.8,k:1.0,rat:'Schlag von oben · zur Seite!'},Sturm:{r:1.45,w:.5,s:18,l:3.6,ab:3.1,bis:6,k:1.3,rat:'Sturmangriff · seitlich ausweichen!'}},
 };
+Object.assign(ANGRIFF,WALD_ANGRIFF);
 // Jeder zuerst allein, später gemischt. Reihenfolge nie ändern, nur anhängen (Spielstände).
 export const ORTE=[
  ['pilger',55,-3,{ry:PI*.5}],['pilger',69,-3.4,{ry:PI*.6}],
@@ -44,21 +52,32 @@ export const ORTE=[
  ['hueter',342,-83.4,{ry:0}],
  ['torknecht',-19.2,.45,{ry:-PI/2}],
  ['chor',196.4,-8.6,{ry:-PI/2}],['kriecher',226.6,-7.55,{hoch:.62}],['namenlos',286.6,-5.4,{gr:'c',ry:-1.6}],['namenlos',288.2,-3.6,{gr:'c',ry:-1.6}],
+ ...WALD_ORTE,
 ];
 
 export function totenwegGegner(T,api){
  const arten=new Set(Object.keys(ART)),V=T.Vector3,aus={},clips=new Map();
- const orte=ORTE.map(([art,x,z,o={}],i)=>({x,z,name:ART[art].name,hp:ART[art].hp,elite:false,chapter750:true,key750:art,role760:art,art82:art,id750:'neu82-'+i,scale750:1,phase750:x*.14,patrol750:0,speed750:ART[art].v,o82:o}));
+ const eintrag=([art,x,z,o={}],i)=>({x,z,name:ART[art].name,hp:ART[art].hp,elite:false,chapter750:true,key750:art,role760:art,art82:art,id750:'neu82-'+i,scale750:1,phase750:x*.14,patrol750:0,speed750:ART[art].v,o82:o}),orte=ORTE.map(eintrag);
 
  // ---- Modell und Bewegungen ----
  async function fertig(art,a){
+  if(TIER[art])return tier(art,a);if(art==='seele')seelenstoff(a.scene);
   const rig=rigLesen(T,a.scene);await new Promise(r=>setTimeout(r,0));
   let zeit=performance.now();const takt=()=>performance.now()-zeit<3?undefined:new Promise(r=>setTimeout(()=>{zeit=performance.now();r();},0));
-  const l=await bewegungen(T,rig,PLAN[art](T,rig),takt);clips.set(art,new Map(l.map(c=>[c.name,c])));
+  const l=await bewegungen(T,rig,(PLAN[art]||WALDPLAN[art])(T,rig),takt);clips.set(art,new Map(l.map(c=>[c.name,c])));
   a.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(a.scene,true);b.min.set(-1,0,-1);b.max.set(1,b.max.y,1);
-  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});api.stoff?.(a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:b};
+  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});api.stoff?.(a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:b};
  }
 
+ // Spinnen und Hirsch bringen eigene Bewegungen mit. Gemessen wird in der Ruhehaltung
+ async function tier(art,a){
+  const l=umspielen(T,a.animations,TIER[art]);clips.set(art,new Map(l.map(c=>[c.name,c])));await new Promise(r=>setTimeout(r,0));
+  const m=new T.AnimationMixer(a.scene);m.clipAction(l.find(c=>c.name==='Idle')).play();m.update(0);a.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(a.scene,true);m.stopAllAction();m.uncacheRoot(a.scene);b.min.set(-1,0,-1);b.max.set(1,b.max.y,1);
+  api.stoff?.(a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:b};
+ }
+ // Verlorene Seele: blass und durchscheinend, unten löst sie sich auf
+ function seelenstoff(s){s.traverse(o=>{if(!o.isMesh)return;const alt=[].concat(o.material)[0],m=new T.MeshStandardMaterial({map:alt.map,normalMap:alt.normalMap,color:0xffe9e6,emissive:0xe9a7a4,emissiveMap:alt.map,emissiveIntensity:1.25,roughness:.9,transparent:true,opacity:.86,name:'Seele'});
+  m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying float hoch82;').replace('#include <project_vertex>','#include <project_vertex>\nhoch82=(modelMatrix*vec4(transformed,1.)).y;');q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying float hoch82;').replace('#include <opaque_fragment>','{float r8=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);outgoingLight=mix(outgoingLight,vec3(dot(outgoingLight,vec3(.4)))*vec3(1.12,1.,.99),.8)*1.35+vec3(.95,.70,.69)*r8*.75;diffuseColor.a*=smoothstep(.05,1.15,hoch82)*(.55+.45*r8+.25);}\n#include <opaque_fragment>');};m.customProgramCacheKey=()=>'seele82';o.material=m;});}
  // ---- Zeichen am Boden und in der Luft, alles vorab gebaut ----
  const buehne=new T.Group();buehne.name='Kapitel-II-Gegner';api.scene.add(buehne);
  const basis=(farbe,o={})=>new T.MeshBasicMaterial({color:farbe,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,...o});
@@ -80,31 +99,31 @@ export function totenwegGegner(T,api){
  const kerze=new T.SpriteMaterial({map:api.glanz(),color:0xff9a45,transparent:true,opacity:.85,depthWrite:false,blending:T.AdditiveBlending});
  const sichel=new T.SpriteMaterial({map:bild(64,(c,n)=>{strich(c,5);c.beginPath();c.arc(n*.36,n/2,n*.34,-1.1,1.1);c.arc(n*.20,n/2,n*.40,.86,-.86,true);c.fillStyle='#fff';c.fill();}),color:0x58c795,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending});
  const frei=l=>l.find(m=>!m.visible);
- const GROSS=new Set(['glocke','hueter','torknecht']);
+ const GROSS=new Set(['glocke','hueter','torknecht','gruftwacht',...GROSSE]),GLOCKIG=new Set(['hueter','torknecht','gruftwacht']);
  // Beim Vorladen einmal alles sichtbar, damit im Kampf kein Shader mehr entsteht
- function probe(an,o){for(const m of [...ansagen,...schatten,...segen,...wellen,...flug.flatMap(f=>[f.s,f.b])]){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}}
+ function probe(an,o){for(const m of [...ansagen,...schatten,...segen,...wellen,...flug.flatMap(f=>[f.s,f.b])]){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}if(!an||o.x>380)W.probe(an,o);}
 
  // ---- Zustand ----
  const neu=e=>{const o=e.o82||{};return {z:'lauer',t:0,id:1,clip:e.art82==='pilger'?'Gebet':'Lauer',tempo:1,kalt:.4,immun:0,haltung:0,gier:0,runde:0,hx:e.x,hz:e.z,ansage:null};};
  const zu=e=>{if(!e.n82){e.n82=neu(e);stellen(e);}return e.n82;};
  function stellen(e){const g=e.g,z=e.n82,o=e.o82||{};g.position.set(e.x,api.boden(e.x,e.z),e.z);g.rotation.y=o.ry??0;
-  if(e.art82==='kriecher')g.position.y+=o.hoch||.6;if(e.art82==='ertrunkener'){z.hz=-5.3;}}
+  if(e.art82==='kriecher')g.position.y+=o.hoch||.6;else if(o.hoch)g.position.y+=o.hoch;if(e.art82==='ertrunkener'){z.hz=-5.3;}}
  function setze(z,art,clip,tempo=1){z.z=art;z.t=0;z.clip=clip;z.tempo=tempo;z.id++;}
  const geh=(z,clip,tempo)=>{if(z.clip!==clip){z.clip=clip;z.id++;}z.tempo=tempo;};
  const dauer=(e,c)=>clips.get(e.art82)?.get(c)?.duration||1;
  const daten=(e,c)=>clips.get(e.art82)?.get(c)?.userData||{};
  const LAUERN=new Set(['lauer','schatten','auftritt']);
- const fest=e=>!!e.art82&&LAUERN.has(zu(e).z);
+ const fest=e=>!!e.art82&&(LAUERN.has(zu(e).z)||IM_WALD.has(e.art82)&&['kino','decke','faden','fall','weg','phase'].includes(zu(e).z));
  const still=e=>!!e.art82&&(z=>z.z==='lauer'||z.z==='schatten')(zu(e));
  const zielbar=(e,d)=>!e.art82||!still(e)&&!(e.art82==='ertrunkener'&&zu(e).z==='auftritt'&&zu(e).t<1.5)||e.art82==='pilger'&&d<2.5||['namenlos','glocke','chor'].includes(e.art82);
  // Kurz vor dem Schlag und nah genug? Zählt für gutes Ausweichen.
  const droht=(e,d)=>{const z=e.n82;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.name).schlag;return s-z.t<.42&&d<(z.a.r||0)+(z.a.l||0)+.5;};
  const imKampf=e=>e.art82&&!still(e)&&zu(e).gier>0;
  function abbruch(e){const z=e.n82;if(z?.ansage){z.ansage.visible=false;z.ansage=null;}if(z?.schatten){z.schatten.visible=false;z.schatten=null;}if(halt.e===e)halt.e=null;e.strike760=null;}
- function ruhe(e){if(!e.art82||!e.n82||e.n82.frisch)return;abbruch(e);e.n82=neu(e);e.n82.frisch=true;stellen(e);e.segen82=e.ruf82=0;}
- function leer(){for(const f of flug){f.t=0;f.s.visible=f.b.visible=false;}for(const m of [...ansagen,...schatten,...segen,...wellen]){m.visible=false;m.userData.t=-1;}halt.e=null;}
- const klang=(e,n,l=.3,r=1)=>api.klang('neu82_'+(e.art82==='hueter'||e.art82==='torknecht'?'glocke':e.art82)+'_'+n,l,r*(e.art82==='hueter'?.8:e.art82==='torknecht'?1.16:1)*(.96+random()*.08),e.g.position);
- const klaenge=a=>{const art=a==='hueter'||a==='torknecht'?'glocke':a;return [...['ruf','hieb','weh','tod'],...({ertrunkener:['schwall'],glocke:['schlag'],kriecher:['landung'],chor:['segen']}[art]||[])].map(n=>'neu82_'+art+'_'+n);};
+ function ruhe(e){if(!e.art82||!e.n82||e.n82.frisch)return;abbruch(e);if(IM_WALD.has(e.art82))W.ruhe(e);e.n82=neu(e);e.n82.frisch=true;stellen(e);e.segen82=e.ruf82=0;}
+ function leer(){for(const f of flug){f.t=0;f.s.visible=f.b.visible=false;}for(const m of [...ansagen,...schatten,...segen,...wellen]){m.visible=false;m.userData.t=-1;}halt.e=null;W.leer();}
+ const klang=(e,n,l=.3,r=1)=>IM_WALD.has(e.art82)?api.klang('neu82_'+KLANGART[e.art82][0]+'_'+n,l,r*KLANGART[e.art82][1]*(.96+random()*.08),e.g.position):api.klang('neu82_'+(GLOCKIG.has(e.art82)?'glocke':e.art82)+'_'+n,l,r*(e.art82==='hueter'?.8:e.art82==='torknecht'?1.16:e.art82==='gruftwacht'?1.3:1)*(.96+random()*.08),e.g.position);
+ const klaenge=a=>{if(IM_WALD.has(a))return [...['ruf','hieb','weh','tod'].map(n=>KLANGART[a][0]+'_'+n),...({jaegermeister:['horn','hund','fluestern'],jaegerin:['netz'],webmutter:['netz'],seele:['fluestern'],wurzeltraeger:['wurzel']}[a]||[])].map(n=>'neu82_'+n);const art=GLOCKIG.has(a)?'glocke':a;return [...['ruf','hieb','weh','tod'],...({ertrunkener:['schwall'],glocke:['schlag'],kriecher:['landung'],chor:['segen']}[art]||[])].map(n=>'neu82_'+art+'_'+n);};
  function laut(e,ev){if(ev==='hit')klang(e,'weh',.26);else if(ev==='death')klang(e,'tod',GROSS.has(e.art82)?.42:.32);return true;}
 
  // ---- Festhalten (Ertrunkener) ----
@@ -121,9 +140,9 @@ export function totenwegGegner(T,api){
   if(!api.treffbar()||!api.sicht(a.x,a.z,q.x,q.z))return false;return api.schaden(Math.round(s*staerke(e)),a);
  }
  function ansage(e,z,a,schlag){
-  const m=frei(ansagen);if(!m||!a.r)return;const [f,r]=form(a.l>1?.36:a.w);m.children[0].geometry=m.children[1].geometry=f;m.children[2].geometry=r;m.visible=true;m.scale.setScalar(a.r+a.l);z.ansage=m;z.schlag=schlag;zeige(e,z);
+  const m=frei(ansagen);if(!m||!a.r)return;const hell=e.g.position.x>380;for(let i=0;i<3;i++)m.children[i].material.color.setHex(i<2?hell?0xd9cbbb:0x82210f:hell?0xff2618:0xbd4720);const [f,r]=form(a.l>1?.36:a.w);m.children[0].geometry=m.children[1].geometry=f;m.children[2].geometry=r;m.visible=true;m.scale.setScalar(a.r+a.l);z.ansage=m;z.schlag=schlag;zeige(e,z);
  }
- function zeige(e,z){const m=z.ansage;if(!m)return;const v=min(1,z.t/z.schlag),a=e.g.position;if(!z.los)m.position.set(a.x,a.y+.075,a.z);m.rotation.y=z.winkel;m.children[1].scale.setScalar(.12+.88*v);const gr=z.a?.w>3?.45:1;m.children[0].material.opacity=.15*gr;m.children[1].material.opacity=(.14+.30*v)*gr;m.children[2].material.opacity=.32+.45*v;}
+ function zeige(e,z){const m=z.ansage;if(!m)return;const v=min(1,z.t/z.schlag),a=e.g.position;if(!z.los)m.position.set(a.x,a.y+(a.x>380?.40:.075),a.z);m.rotation.y=z.winkel;m.children[1].scale.setScalar(.12+.88*v);const gr=z.a?.w>3?.45:1;m.children[0].material.opacity=.15*gr;m.children[1].material.opacity=(.14+.30*v)*gr;m.children[2].material.opacity=.32+.45*v;}
  function schritt(e,x,z){const a=e.g.position;if(!api.schrittFrei(e,x,z))return false;a.x=x;a.z=z;return true;}
  function lauf(e,x,z,v,dt){ // weicht seitlich aus, wenn etwas im Weg steht
   const a=e.g.position,dx=x-a.x,dz=z-a.z,l=hypot(dx,dz);if(l<.08)return 0;const s=min(l,v*dt),w=atan2(dx,dz);
@@ -136,6 +155,7 @@ export function totenwegGegner(T,api){
  // ---- Fernes: Schriftzeichen, Druckwelle, Segen ----
  function werfen(e,winkel){const f=flug.find(f=>f.t<=0);if(!f)return;const a=e.g.position,boss=e.art82==='hueter';f.t=2.3;f.boss=boss;f.v0=boss?8.2:5.6;f.n=Math.round((boss?ANGRIFF.hueter.Klingen:ANGRIFF.chor.Attack).s*staerke(e));f.s.material=boss?sichel:zeichen[Math.floor(random()*4)];f.s.scale.setScalar(boss?1.35:.78);f.s.position.set(a.x+sin(winkel)*.7,a.y+1.35,a.z+cos(winkel)*.7);f.v.set(sin(winkel),0,cos(winkel));f.s.visible=f.b.visible=true;f.von=a.clone();}
  function fernTick(dt){
+  W.weltTick(dt);
   const q=api.held().position;
   for(const f of flug){if(f.t<=0)continue;f.t-=dt;const o=f.s.position;o.addScaledVector(f.v,dt*(f.v0||5.6));const y=api.boden(o.x,o.z);o.y+=(y+1.15-o.y)*min(1,dt*4);f.s.material.rotation=f.boss?f.t*9:sin(f.t*3)*.25;f.b.position.set(o.x,y+.06,o.z);f.b.material.opacity=.30;
    const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),f.s.material===rot?0xc23a22:f.boss?0x58c795:0xa8a291,7);}}
@@ -146,7 +166,7 @@ export function totenwegGegner(T,api){
  }
  // ---- Augenblick des Treffers ----
  function schlag(e,z,zweiter){
-  const a=e.g.position,{name}=z,art=e.art82,v=z.a;e.g.updateMatrixWorld();
+  const a=e.g.position,{name}=z,art=e.art82,v=z.a;e.g.updateMatrixWorld();if(IM_WALD.has(art))return W.schlag(e,z,zweiter);
   if(art==='chor'){
    if(name==='Attack'){klang(e,'hieb',.3);const w=atan2(api.held().position.x-a.x,api.held().position.z-a.z);for(const o of e.life<e.hp*.5?[-.34,0,.34]:[0])werfen(e,w+o);}
    else if(name==='Segen'){let n=0;for(const o of api.gegner())if(o!==e&&o.life>0&&o.g.visible&&o.art82!=='chor'&&!still(o)&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<10&&n<5){o.segen82=9;n++;}api.welle(a,0xa8a291,2.4);}
@@ -159,7 +179,7 @@ export function totenwegGegner(T,api){
   const traf=trifft(e,v.r,v.w,v.s,z.winkel);
   if(name==='Schwall'){klang(e,'schwall',.4);const w=z.winkel;if(api.wasser?.()){api.schwall(a.x,a.y,a.z,w);return;}for(let i=1;i<6;i++)api.funken(new V(a.x+sin(w+(i%3-1)*.22)*i*.7,a.y-.5,a.z+cos(w+(i%3-1)*.22)*i*.7),0x5f7480,5);api.welle(new V(a.x+sin(w)*1.9,a.y,a.z+cos(w)*1.9),0x6d8492,1.7);return;}
   klang(e,'hieb',art==='glocke'?.5:zweiter?.24:.32,zweiter?1.12:1);
-  if(art==='torknecht'){api.beben(name==='Attack'?.08:.18);if(name!=='Attack')api.welle(new V(a.x+sin(z.winkel)*1.6,a.y,a.z+cos(z.winkel)*1.6),0x8a8074,name==='Hieb'?2:1.5);if(name==='Hieb')api.funken(new V(a.x+sin(z.winkel)*2,a.y-.7,a.z+cos(z.winkel)*2),0x6f675c,10);}
+  if(art==='torknecht'||art==='gruftwacht'){api.beben(name==='Attack'?.08:.18);if(name!=='Attack')api.welle(new V(a.x+sin(z.winkel)*1.6,a.y,a.z+cos(z.winkel)*1.6),0x8a8074,name==='Hieb'?2:1.5);if(name==='Hieb')api.funken(new V(a.x+sin(z.winkel)*2,a.y-.7,a.z+cos(z.winkel)*2),0x6f675c,10);}
   if(art==='glocke'){api.beben(.16);api.funken(new V(a.x+sin(z.winkel)*2,a.y-.7,a.z+cos(z.winkel)*2),0x6f675c,10);if(name==='Attack')api.welle(new V(a.x+sin(z.winkel)*2,a.y,a.z+cos(z.winkel)*2),0x8a8074,1.7);}
   if(art==='pilger'&&name==='Sturz'||art==='kriecher'&&name==='Sprung')api.welle(a,0x7d756a,1.2);
   if(art==='ertrunkener'&&traf){halt.e=e;halt.t=.86;z.griff=true;}
@@ -170,12 +190,13 @@ export function totenwegGegner(T,api){
 
  // ---- Entscheidungen je Art ----
  const gruppen=new Map();
- function wecken(e,z){z.gier=3;if(e.art82==='kriecher'){z.z='schatten';z.t=0;z.schatten=frei(schatten)||null;if(z.schatten)z.schatten.visible=true;klang(e,'ruf',.34);return;}
+ function wecken(e,z){if(IM_WALD.has(e.art82))return W.wecken(e,z);z.gier=3;if(e.art82==='kriecher'){z.z='schatten';z.t=0;z.schatten=frei(schatten)||null;if(z.schatten)z.schatten.visible=true;klang(e,'ruf',.34);return;}
   setze(z,'auftritt','Auftritt');if(e.art82!=='glocke'&&e.art82!=='chor')klang(e,'ruf',e.art82==='ertrunkener'?.36:.28);else klang(e,'ruf',.36);
   if(e.art82==='ertrunkener')api.welle(new V(e.x,.05,e.z),0x7f95a2,1.5);
   const gr=e.o82?.gr;if(gr)for(const o of api.gegner())if(o!==e&&o.o82?.gr===gr&&o.life>0&&still(o)){const y=zu(o);y.z='lauer';y.warte=.25+random()*.6;}}
  function bemerkt(e,z,d,aggro){
   if(z.warte!==undefined){z.warte-=.016;return z.warte<=0;}
+  if(IM_WALD.has(e.art82))return W.bemerkt(e,z,d,aggro);
   if(e.ruf82>0&&d<16)return true;
   // Der erste Chorsänger tritt allein auf: Die Gruppe hinter ihm regt sich erst nach seinem Tod oder aus nächster Nähe
   if(e.o82?.nach!==undefined&&d>3.2&&api.gegner().some(o=>o.id750==='neu82-'+e.o82.nach&&o.life>0))return false;
@@ -184,7 +205,7 @@ export function totenwegGegner(T,api){
   if(e.art82==='ertrunkener')return d<6&&q.z>-6.4;
   if(e.art82==='hueter')return d<6.6;
   if(e.art82==='kriecher')return d<8.2&&api.sicht(a.x,a.z+1.1,q.x,q.z);
-  return aggro&&d<({namenlos:7.4,glocke:8,chor:8.4,torknecht:8.2}[e.art82]);
+  return aggro&&d<({namenlos:7.4,glocke:8,chor:8.4,torknecht:8.2,gruftwacht:7}[e.art82]);
  }
  function waehle(e,z,d,busy){ // Name des Angriffs oder null
   const A=ANGRIFF[e.art82],geht=n=>d<A[n].bis&&d>=(A[n].ab||0);if(z.kalt>0)return null;
@@ -195,15 +216,15 @@ export function totenwegGegner(T,api){
    if(wild&&!(z.laeuten>0)&&d<5.5){z.laeuten=11;return 'Gelaeut';}if(geht('Klingen')&&(d>5.6||z.runde%2===0))return 'Klingen';if(geht('Sturz'))return 'Sturz';
    if(d<2.9)return z.runde%3===2||wild&&z.runde%2?'Ernte':'Attack';return geht('Attack')?'Attack':null;}
   if(busy)return null;
-  if(e.art82==='torknecht')return geht('Sturm')&&(d>4.4||z.runde%3===2)?'Sturm':geht('Attack')?z.runde%2?'Hieb':'Attack':null; // wer Abstand hält, bekommt Garrans Sturm
+  if(e.art82==='torknecht'||e.art82==='gruftwacht')return geht('Sturm')&&(d>4.4||z.runde%3===2)?'Sturm':geht('Attack')?z.runde%2?'Hieb':'Attack':null; // wer Abstand hält, bekommt Garrans Sturm
   if(e.art82==='glocke'){if(!(z.laeuten>0)&&d<6.2&&z.runde%3===0){z.laeuten=9;return 'Gelaeut';}if(!geht('Attack'))return null;return z.runde%2||d<1.5?'Schwung':'Attack';}
   if(e.art82==='ertrunkener')return geht('Attack')?'Attack':geht('Schwall')&&z.runde%2===0?'Schwall':null;
   const [n,w]=Object.keys(A);return geht(n)?n:geht(w)?w:null;
  }
  function gang(e,z,dt,t,busy,aggro,d,heim){
-  const g=e.g,a=g.position,q=api.held().position,art=e.art82,v=ART[art].v,jagd=z.gier>0&&!api.ilarKampf?.()&&heim<(art==='hueter'?19:art==='torknecht'?13:12);
+  const g=e.g,a=g.position,q=api.held().position,art=e.art82,v=ART[art].v,jagd=z.gier>0&&!api.ilarKampf?.()&&heim<(art==='hueter'?19:art==='torknecht'?13:art==='gruftwacht'?9:12);
   if(!jagd){const l=hypot(z.hx-a.x,z.hz-a.z);if(l>.5){api.dreh(g,z.hx,z.hz,dt*.6);const s=lauf(e,z.hx,z.hz,v*.6,dt);geh(z,s>.1?'Walk':'Idle',s>.1?s/ART[art].vz:1);}else geh(z,'Idle',1);return busy;}
-  api.dreh(g,q.x,q.z,dt*(art==='glocke'?.32:art==='torknecht'?.45:art==='ertrunkener'?.35:.8));
+  api.dreh(g,q.x,q.z,dt*(art==='glocke'?.32:art==='torknecht'||art==='gruftwacht'?.45:art==='ertrunkener'?.35:.8));
   if(d<.8){const w=d>.05?atan2(a.x-q.x,a.z-q.z):g.rotation.y+PI,s=dt*1.6;schritt(e,a.x+sin(w)*s,a.z+cos(w)*s);}
   const vorn=d<.45?1:((q.x-a.x)*sin(g.rotation.y)+(q.z-a.z)*cos(g.rotation.y))/d,w=aggro&&vorn>.9?waehle(e,z,d,busy):null;
   if(w){beginne(e,z,w);return !z.a.fern||busy;}
@@ -224,9 +245,10 @@ export function totenwegGegner(T,api){
  }
 
  function tick(e,dt,t,busy,aggro,d,heim){
-  const z=zu(e),g=e.g,a=g.position,q=api.held().position,art=e.art82;z.frisch=false;z.t+=dt;for(const k of ['kalt','immun','gier','gebet','laeuten'])if(z[k]>0)z[k]=max(0,z[k]-dt);z.haltung=max(0,z.haltung-dt*.22);
+  const z=zu(e),g=e.g,a=g.position,q=api.held().position,art=e.art82;z.frisch=false;z.t+=dt*(z.eil||1);for(const k of ['kalt','immun','gier','gebet','laeuten'])if(z[k]>0)z[k]=max(0,z[k]-dt);z.haltung=max(0,z.haltung-dt*.22);
   if(e.ruf82>0){e.ruf82-=dt;if(!api.amFeuer())aggro=aggro||d<18;}if(api.ilarKampf?.())aggro=false;if(aggro)z.gier=2.6;e.wind=false;e.recover541=false;e.strike760=null;heim=hypot(a.x-z.hx,a.z-z.hz);
-  if(z.z==='lauer'){if(bemerkt(e,z,d,aggro)&&api.aktive()<5)wecken(e,z);return busy;}
+  if(IM_WALD.has(art)){const v=W.vor(e,z,dt,busy,aggro,d);if(v!==undefined)return v;if(z.z==='gang')return W.gang(e,z,dt,busy,aggro,d,heim);}
+  if(z.z==='lauer'){if(bemerkt(e,z,d,aggro)&&(api.aktive()<5||e.o82?.ruf))wecken(e,z);return busy;}
   if(z.z==='schatten'){ // der Schatten sucht den Helden, bleibt stehen, dann der Sprung
    const v=z.t/1.15,m=z.schatten;if(v<.62||!z.ziel){z.ziel=z.ziel||new V();const lx=a.x-q.x,lz=e.z+1-q.z,ll=max(.01,hypot(lx,lz));let x=q.x+lx/ll*.95,zz=q.z+lz/ll*.95;for(let i=0;i<14&&!api.wegFrei(e,x,zz);i++){x+=(e.x-x)*.08;zz+=(e.z+1.6-zz)*.08;}z.ziel.set(x,api.boden(x,zz),zz);}
    if(m){m.position.set(z.ziel.x,z.ziel.y+.05,z.ziel.z);m.scale.setScalar(.5+.75*min(1,v));m.material.opacity=.25+.6*min(1,v);}
@@ -253,7 +275,7 @@ export function totenwegGegner(T,api){
  }
  // Schwere Hiebe werfen kleine Gegner aus dem Angriff, der Glockenträger braucht mehrere
  function wehr(e,n,schwer){
-  const z=zu(e);z.gier=3.5;if(e.segen82>0)n*=.7;
+  const z=zu(e);z.gier=3.5;if(e.segen82>0)n*=.7;if(IM_WALD.has(e.art82)){const s=W.schutz(e);if(!s)return 0;n*=s;if(z.z==='sturm'||z.z==='fall'||z.z==='faden'||z.z==='halt'||z.z==='weg')return n*(z.z==='halt'?1.2:1);}
   if(z.z==='lauer'){z.z='lauer';wecken(e,z);return n;}if(z.z==='auftritt'||z.z==='schatten')return n;
   if(z.z==='taumel')return n*1.15;z.haltung+=schwer?1:.34;
   if(z.haltung>=ART[e.art82].steht-.01&&(schwer||e.art82!=='namenlos')){abbruch(e);z.haltung=0;z.griff=false;setze(z,'taumel','Taumel');}
@@ -275,11 +297,12 @@ export function totenwegGegner(T,api){
     if(!rund)neuA.time=min(z.t,c.duration);if(u.retiring&&u.retiring!==alt&&u.retiring!==neuA)u.retiring.stop();u.retiring=null;
     if(alt&&alt!==neuA){alt.stopFading();alt.setEffectiveWeight(1);const w=z.z==='gang'?.20:z.z==='treffer'?.07:z.clip==='Auftritt'?.05:.13;alt.crossFadeTo(neuA,w,false);u.retiring=alt;u.retireIn=w;}}
    u.action=neuA;u.name='neu:'+z.clip;}
-  if(c.userData.rund)u.action.setEffectiveTimeScale(z.tempo);
+  if(c.userData.rund)u.action.setEffectiveTimeScale(z.tempo);else if(IM_WALD.has(e.art82))u.action.setEffectiveTimeScale(z.eil||1);
   if(u.kerzen){const an=z.z==='lauer'?0:z.z==='auftritt'?max(0,min(1,(z.t-.7)/.9)):1,t=performance.now()*.001;u.kerzen.forEach((s,i)=>s.scale.setScalar(max(.001,an*(.20+.035*sin(t*11+i*2.1)+.02*sin(t*23+i)))));}
   return true;
  }
- function sterben(u){if(u.kerzen)for(const s of u.kerzen)s.scale.setScalar(.001);}
+ function sterben(u){if(IM_WALD.has(u.key))W.gefallen(u.key,u.wrap.position);if(u.kerzen)for(const s of u.kerzen)s.scale.setScalar(.001);}
+ const W=waldVerhalten(T,{api,setze,geh,lauf,schritt,beginne,trifft,klang,zu,still,daten,dauer,abbruch});
  const hoehe=e=>e?.art82?ART[e.art82].h+.45:0;
- return Object.assign(aus,{klingen,voraus,arten,orte,fertig,tick,fernTick,haltTick,wehr,lohn,laut,klaenge,fest,still,zielbar,droht,imKampf,abbruch,ruhe,leer,einrichten,animieren,sterben,hoehe,probe,halt,hoeheVon:k=>ART[k].h,buehne});
+ return Object.assign(aus,{wald:W,klingen,voraus,arten,orte,eintrag,fertig,tick,fernTick,haltTick,wehr,lohn,laut,klaenge,fest,still,zielbar,droht,imKampf,abbruch,ruhe,leer,einrichten,animieren,sterben,hoehe,probe,halt,hoeheVon:k=>ART[k].h,buehne});
 }

@@ -155,7 +155,7 @@ export function neonblueten(T,Q,dorf=false){
  const alt=new WeakMap();
  function tick(dt,held,figuren){
   const da=dorf?held.x>100&&held.x<196:held.x>46&&held.x<146;gruppe.visible=da;if(!da)return;U.zeit.value=(U.zeit.value+dt)%3600;
-  const teil=Q.wenig?.()?.5:1;for(const m of netze)m.geometry.instanceCount=Math.ceil(m.userData.alle*teil);
+  const teil=Q.wenig?.()?.5:1;for(const m of netze){const s=m.geometry.boundingSphere,fern=s?Math.max(0,Math.abs(s.center.x-held.x)-s.radius-1):0;m.geometry.instanceCount=Math.ceil(m.userData.alle*teil*Math.max(.34,1-fern*.1));} // weit entfernte Nester etwas lichter
   let n=0;const F=U.figur.value;for(const g of figuren){if(n>=3)break;const p=g.position;if(!g.visible||Math.abs(p.x-held.x)>13||p.y<-.8||p.y>1.2)continue;F[n++].set(p.x,p.z,1,0);}for(;n<3;n++)F[n].set(0,-99,0,0);
  }
  function probe(an){gruppe.visible=an;}

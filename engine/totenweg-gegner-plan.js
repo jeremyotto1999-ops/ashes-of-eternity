@@ -64,6 +64,9 @@ export const PLAN={
    }};
  },
 
+ // 9. Kryptawächter (Entwurf): gehörnter Ritter mit Axt vor der Truhe in der Krypta. Steht wie der Torknecht, holt weiter aus.
+ gruftwacht(T,rig){const l=PLAN.torknecht(T,rig);l.palm=[.85,-.53,-.04];return l;},
+
  // 1. Kniender Pilger: betet, bis jemand vorbeigeht. Schlurft mit gefalteten Händen, ein Bein zieht nach.
  pilger(T,rig){
   const p=rig.l('pelvis').y,fx=rig.l('foot_l').x,fy=rig.l('foot_l').y,fz=rig.l('foot_l').z;

@@ -91,7 +91,7 @@ export function speicher(T,{renderer:R,scene,wache=()=>null}){
  // vorlagen: geladene Figuren, die gerade nicht in der Szene stehen und nur im anderen Gebiet vorkommen.
  function ruhen(jenseits,schonen=new Set(),vorlagen=[]){
   scene.updateMatrixWorld();
-  const pruefen=o=>{if(schonen.has(o))return;if(zeichenbar(o)&&!ruhend.has(o)){const b=bereich(o);if(b&&jenseits(...b)){const e=o.matrixWorld.elements;ruhend.set(o,{maske:o.layers.mask,x:e[12],z:e[14],v:stempel(o)});o.layers.mask=0;}}for(const k of o.children)pruefen(k);};
+  const pruefen=o=>{if(schonen.has(o))return;if(zeichenbar(o)&&!ruhend.has(o)){const b=bereich(o);if(b&&jenseits(...b,o)){const e=o.matrixWorld.elements;ruhend.set(o,{maske:o.layers.mask,x:e[12],z:e[14],v:stempel(o)});o.layers.mask=0;}}for(const k of o.children)pruefen(k);};
   pruefen(scene);
   const da=satz(),weg=satz(),teile=new Set();
   scene.traverse(o=>{if(!ruhend.has(o))sammeln(o,da);});for(const t of [scene.background,scene.environment])if(t?.isTexture)da.tex.add(t);

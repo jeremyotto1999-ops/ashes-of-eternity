@@ -29,6 +29,20 @@ export function grafik({renderer,scene}){
  }
  hoerer.push(s=>renderer.setPixelRatio(Math.min(devicePixelRatio,s.bild)));renderer.setPixelRatio(Math.min(devicePixelRatio,STUFEN[art].bild));
 
+ // Gleitende Auflösung: Kommt die Grafikkarte nicht nach, sinkt die Bildschärfe in kleinen Schritten, höchstens um 13 %.
+ // Bringt ein Schritt nichts (dann bremst etwas anderes, z. B. der Stromsparmodus), geht sie zurück und bleibt drei Minuten fest.
+ // ?schaerfe=fest schaltet das ab.
+ const FEST=new URLSearchParams(location.search).get('schaerfe')==='fest';let abzug=0,sek=0,bilder=0,rechnen=0,schlecht=0,gut=0,sperre=0,vorher=0;
+ const setzen=()=>renderer.setPixelRatio(Math.min(devicePixelRatio,STUFEN[art].bild)*(1-abzug));
+ hoerer.push(()=>{abzug=0;schlecht=gut=vorher=0;});
+ q.takt=(dt,js)=>{
+  if(FEST||!(dt>0)||dt>.25)return;sek+=dt;bilder++;rechnen+=js;if(sek<2)return;
+  const fps=bilder/sek,last=rechnen/bilder/(1000/fps);q.last=last;sek=bilder=rechnen=0;if(sperre>0){sperre-=2;return;}
+  if(vorher){if(fps<vorher*1.04){abzug=Math.max(0,abzug-.045);sperre=180;setzen();}vorher=0;return;}
+  if(fps<56&&last<.7){gut=0;if(++schlecht>=2&&abzug<.13){schlecht=0;vorher=fps;abzug=Math.min(.13,abzug+.045);setzen();}}
+  else{schlecht=0;if(fps>=59&&abzug>0){if(++gut>=20){gut=0;abzug=Math.max(0,abzug-.045);setzen();}}else gut=0;}
+ };
+
  const stil=document.createElement('style');stil.textContent=`#settingsPanel .settingsBody611{scrollbar-width:thin;scrollbar-color:#82704c transparent}.grafik82{font:12px Georgia;color:#ebdaba;text-align:center;margin:4px 0}.grafik82>div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:5px 0}
 .grafik82 button{margin:0!important;min-height:40px!important;padding:4px!important;touch-action:manipulation;border:1px solid #6d5f43;border-radius:2px;background:#1b1f1e;color:#b9ab96;font:13px Georgia}
 .grafik82 button[aria-pressed=true]{background:linear-gradient(#5c4a2f,#3a2f20)!important;border-color:#d0ad72!important;color:#f3e2bd!important}.grafik82 small{display:block;font:11px Georgia!important;letter-spacing:0!important;color:#a99b80;min-height:14px;margin:0!important}`;document.head.append(stil);

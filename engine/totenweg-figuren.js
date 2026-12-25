@@ -17,7 +17,7 @@ function stoffShader(m){
   float stoffA=0.,fellA=0.;
   if(vStoff82.a>.5){float g=sN(vRuhe82*vec3(16.,9.,16.)),k=sN(vRuhe82*vec3(46.,20.,46.));
    if(vStoff82.a-1.<.13*(g*.65+k*.35)-.012||sN(vRuhe82*13.+7.)>.80)discard;   // zerrissener Saum und Löcher
-   stoffA=1.;float gewebe=.82+.18*sin(vRuhe82.y*620.)*sin((vRuhe82.x+vRuhe82.z)*620.);
+   stoffA=1.;float gewebe=.82+.18*sin(vRuhe82.y*620.)*sin((vRuhe82.x+vRuhe82.z)*620.)*clamp(1.6-fwidth(vRuhe82.y)*500.,0.,1.);
    diffuseColor.rgb=vStoff82.rgb*(.62+.95*g)*gewebe*(1.-.45*smoothstep(.30,.0,vStoff82.a-1.));}
   else if(vStoff82.a<-1.5){diffuseColor.rgb=vec3(.02);}
   else if(vStoff82.a<-.5){float a=sN(vRuhe82*vec3(52.,17.,52.)),b=sN(vRuhe82*vec3(120.,38.,120.)),c=sN(vRuhe82*4.);fellA=a*.6+b*.4;
@@ -25,7 +25,7 @@ function stoffShader(m){
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n if(stoffA>0.||vStoff82.a<-.5)roughnessFactor=.94;')
    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n if(stoffA>0.||vStoff82.a<-.5)metalnessFactor=0.;')
    .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n if(fellA>0.||stoffA>0.){vec3 q=vec3(dFdx(fellA+stoffA*sN(vRuhe82*30.)),dFdy(fellA+stoffA*sN(vRuhe82*30.)),0.);normal=normalize(normal-clamp(q*2.6,-.6,.6));}')
-   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n if(vStoff82.a<-1.5)totalEmissiveRadiance+=vec3(.30,.27,.20)*vStoff82.r;');};
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n if(vStoff82.a<-2.5)totalEmissiveRadiance+=vec3(3.2,.62,.10);else if(vStoff82.a<-1.5)totalEmissiveRadiance+=vec3(.30,.27,.20)*vStoff82.r;');};
  m.customProgramCacheKey=function(){return key.call(this)+'-stoff82';};m.needsUpdate=true;return m;
 }
 const hex=n=>[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
@@ -33,10 +33,12 @@ const hex=n=>[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255].map(v=>v<=.04045?v/12.
 export function totenwegFiguren(T,{klon,ergaenzen}){
  const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 
+ // Verschachtelte Punktdaten (gepackte GLB-Dateien) in einzelne Felder legen, sonst fehlt getComponent
+ function einzeln(g){if(!Object.values(g.attributes).some(a=>a.isInterleavedBufferAttribute))return g;const h=new T.BufferGeometry();for(const [n,a] of Object.entries(g.attributes)){if(!a.isInterleavedBufferAttribute){h.setAttribute(n,a);continue;}const l=n==='skinIndex'?new Uint16Array(a.count*a.itemSize):new Float32Array(a.count*a.itemSize);for(let i=0;i<a.count;i++)for(let c=0;c<a.itemSize;c++)l[i*a.itemSize+c]=a[['getX','getY','getZ','getW'][c]](i);h.setAttribute(n,new T.BufferAttribute(l,a.itemSize));}h.setIndex(g.index);h.userData={...g.userData};return h;}
  // ---- Körper lesen: Ruhelage in Metern, Hauptgelenk je Punkt ----
  function koerper(wurzel){
   wurzel.updateMatrixWorld(true);let o=null;wurzel.traverse(n=>{if(n.isSkinnedMesh&&(!o||n.geometry.attributes.position.count>o.geometry.attributes.position.count))o=n;});
-  const g=schlankeGeometrie(T,o.geometry),n=g.attributes.position.count,B=o.skeleton.bones,ort=[],norm=[],haupt=[],gew=[],v=V(),box=new T.Box3();
+  const g=einzeln(schlankeGeometrie(T,o.geometry)),n=g.attributes.position.count,B=o.skeleton.bones,ort=[],norm=[],haupt=[],gew=[],v=V(),box=new T.Box3();
   const M=B.map((b,i)=>new T.Matrix4().multiplyMatrices(o.matrixWorld,o.bindMatrixInverse).multiply(b.matrixWorld).multiply(o.skeleton.boneInverses[i]).multiply(o.bindMatrix));
   for(let i=0;i<n;i++){let m=0,h=0;const w=[];for(let c=0;c<4;c++){const q=g.attributes.skinWeight.getComponent(i,c),b=g.attributes.skinIndex.getComponent(i,c);if(q>0)w.push([b,q]);if(q>m){m=q;h=b;}}
    v.fromBufferAttribute(g.attributes.position,i).applyMatrix4(M[h]);ort.push(v.clone());box.expandByPoint(v);norm.push(V().fromBufferAttribute(g.attributes.normal,i).transformDirection(M[h]));haupt.push(B[h].name);gew.push(w);}
@@ -59,7 +61,7 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
  const RUMPF=/chest|spine|hips|pelvis|clavicle|neck|shoulder/i,BEIN=/leg|knee|thigh|calf|hips|pelvis/i,ARM=/arm|elbow|wrist|hand/i,KOPF=/head|jaw|eye/i;
  // Rock: Ring für Ring um den Körper, schwingt mit den Oberschenkeln
  function rock(k,{oben,unten,farbe,weit=.10,rand=.028,offen=0,ringe=7,seiten=18}){
-  const t=leer(),c=hex(farbe),be=k.gelenk('hips_01','pelvis'),l=k.gelenk('L_leg_02','thigh_l'),r=k.gelenk('R_leg_07','thigh_r'),kl=k.gelenk('L_knee_03','calf_l'),kr=k.gelenk('R_knee_08','calf_r'),hy=k.lage(be).y,kn=k.lage(kl).y,mitte=k.lage(be),vor=Array(seiten).fill(0);
+  const t=leer(),c=hex(farbe),be=k.gelenk('hips_01','pelvis','mixamorigHips'),l=k.gelenk('L_leg_02','thigh_l','mixamorigLeftUpLeg'),r=k.gelenk('R_leg_07','thigh_r','mixamorigRightUpLeg'),kl=k.gelenk('L_knee_03','calf_l','mixamorigLeftLeg'),kr=k.gelenk('R_knee_08','calf_r','mixamorigRightLeg'),hy=k.lage(be).y,kn=k.lage(kl).y,mitte=k.lage(be),vor=Array(seiten).fill(0);
   for(let y=0;y<=ringe;y++){const h=oben+(unten-oben)*y/ringe,a0=(oben-unten)/ringe*.75;
    const roh=Array(seiten).fill(0);k.ort.forEach((p,i)=>{if(Math.abs(p.y-h)>a0||!(BEIN.test(k.haupt[i])||RUMPF.test(k.haupt[i])))return;const a=Math.atan2(p.x-mitte.x,p.z-mitte.z),d=Math.hypot(p.x-mitte.x,p.z-mitte.z);for(let s=0;s<seiten;s++){const w=s/seiten*Math.PI*2,u=Math.cos(w-a);if(u>.5)roh[s]=Math.max(roh[s],d*u);}});
    for(let s=0;s<seiten;s++){const w=s/seiten*Math.PI*2,x=Math.sin(w),z=Math.cos(w),falte=1+.05*Math.sin(s*2.7+y*.35)*Math.min(1,y/2),d=Math.max(vor[s]*(y?1:.9),roh[s]+rand)*falte+weit/ringe*(y?1:0);vor[s]=Math.max(vor[s],d/falte);
@@ -70,7 +72,7 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
  }
  // Ärmel entlang des Arms, zur Hand hin weiter
  function aermel(k,{farbe,bis=.8,weit=.05,rand=.022}){
-  const t=leer(),c=hex(farbe),S=9;for(const [sch,ell,han] of [[['L_arm_015','upperarm_l'],['L_elbow_016','lowerarm_l'],['L_wrist_017','hand_l']],[['R_arm_039','R_arm_00','upperarm_r'],['R_elbow_040','R_elbow_039','lowerarm_r'],['R_wrist_041','R_wrist_040','hand_r']]]){
+  const t=leer(),c=hex(farbe),S=9;for(const [sch,ell,han] of [[['L_arm_015','upperarm_l','mixamorigLeftArm'],['L_elbow_016','lowerarm_l','mixamorigLeftForeArm'],['L_wrist_017','hand_l','mixamorigLeftHand']],[['R_arm_039','R_arm_00','upperarm_r','mixamorigRightArm'],['R_elbow_040','R_elbow_039','lowerarm_r','mixamorigRightForeArm'],['R_wrist_041','R_wrist_040','hand_r','mixamorigRightHand']]]){
    const a=k.lage(k.gelenk(...sch)),b=k.lage(k.gelenk(...ell)),h=k.lage(k.gelenk(...han)),R=8,start=t.p.length,seite=Math.sign(a.x);
    for(let y=0;y<=R;y++){const q=y/R*bis*2,m=q<1?a.clone().lerp(b,q):b.clone().lerp(h,q-1),dir=(q<1?b.clone().sub(a):h.clone().sub(b)).normalize(),u=V(0,0,1).addScaledVector(dir,-dir.z).normalize(),w=dir.clone().cross(u);let rad=0;k.ort.forEach((p,i)=>{if(!ARM.test(k.haupt[i])||p.x*seite<0)return;const d=p.clone().sub(m),e=d.dot(dir);if(Math.abs(e)<.035)rad=Math.max(rad,d.addScaledVector(dir,-e).length());});rad=Math.min(rad,.13)+rand+weit*Math.max(0,q-.7)/1.3;
     for(let s=0;s<S;s++){const x=s/S*Math.PI*2,p=m.clone().addScaledVector(u,Math.cos(x)*rad).addScaledVector(w,Math.sin(x)*rad*(1+(q>.9?.3:0)));if(q>.9)p.y-=.02*(q-.9);t.p.push(p);t.f.push([...c,1+(bis*2-q)*.28]);t.w.push(k.gew[naechster(k,p,n=>ARM.test(n)||/shoulder|clavicle/i.test(n))]);}
@@ -79,7 +81,7 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
  }
  // Kapuze mit Schulterkragen, vorn offen
  function kapuze(k,{farbe,rand=.035,tief=.16,spitze=.05,kragen=.10}){
-  const t=leer(),c=hex(farbe),box=new T.Box3();k.ort.forEach((p,i)=>{if(KOPF.test(k.haupt[i]))box.expandByPoint(p);});const m=box.getCenter(V()),g=box.getSize(V()),he=k.gelenk('head_062','Head'),na=k.gelenk('neck_061','neck_01'),S=20,R=9,rx=Math.min(.125,g.x/2)+rand,rz=Math.min(.14,g.z/2)+rand,o=box.max.y+rand*.8,u=k.lage(na).y-kragen;m.x=0;m.y=box.max.y-.11;
+  const t=leer(),c=hex(farbe),box=new T.Box3();k.ort.forEach((p,i)=>{if(KOPF.test(k.haupt[i]))box.expandByPoint(p);});const m=box.getCenter(V()),g=box.getSize(V()),he=k.gelenk('head_062','Head','mixamorigHead'),na=k.gelenk('neck_061','neck_01','mixamorigNeck'),S=20,R=9,rx=Math.min(.125,g.x/2)+rand,rz=Math.min(.14,g.z/2)+rand,o=box.max.y+rand*.8,u=k.lage(na).y-kragen;m.x=0;m.y=box.max.y-.11;
   for(let y=0;y<=R;y++){const q=y/R,h=o+(u-o)*q;for(let s=0;s<S;s++){const w=s/S*Math.PI*2,x=Math.sin(w),z=Math.cos(w);let r=q<.42?Math.sqrt(Math.max(0,1-(1-q/.42)**2)):1;const kr=T.MathUtils.smoothstep(q,.60,1);const p=V(x*rx*r*(1+kr*.95),h-(z<0?0:.0)-kr*.02,m.z+z*rz*r*(1+kr*.30)-(z<0?spitze*Math.sin(Math.min(1,q/.6)*Math.PI)*-z:0)+(z>0?.03*r*(1-kr):0));
     t.p.push(p);t.f.push([...c,1+(q>.6?(1-q)*(o-u):.4)]);t.w.push(q<.55?[[he,1]]:q<.8?[[he,.35],[na,.65]]:k.gew[naechster(k,p,n=>RUMPF.test(n))]);}
    if(y)for(let s=0;s<S;s++){const a=(y-1)*S+s,b=(y-1)*S+(s+1)%S,w=((s+.5)/S*2+1)%2-1,q=(y-.5)/R;if(Math.abs(w)<.235&&q>.20&&q<.20+tief/(o-u)+.16)continue;t.i.push(a,a+S,b,b,a+S,b+S);}}
@@ -98,7 +100,12 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
  // ---- Kleidung je Gegner ----
  const L={erde:0x6b5640,leinen:0x8d8372,asche:0x77716a,ruß:0x3f3b3c,rost:0x734a38,blau:0x4a5360,rot:0x6b332b,sack:0x9a8868,eisen:0x4c4a49,leder:0x4c3a2b};
  const saumBis=y=>p=>p.y-y,brust=(k,ab=1.0)=>(n,p)=>RUMPF.test(n)&&p.y>ab&&!(/neck/i.test(n)&&p.y>k.box.max.y-.24);
+ // Glimmende Augen: zwei kleine Körner am Kopf
+ function augen(k,{y,x=.032,z=.0,r=.011}){const t=leer(),he=k.gelenk('mixamorigHead','head_062','Head');for(const s of [-1,1]){let m=null;k.ort.forEach((p,i)=>{if(KOPF.test(k.haupt[i])&&Math.abs(p.x-s*x)<.016&&Math.abs(p.y-y)<.016&&(!m||p.z>m.z))m=p;});if(!m)continue;const c=V(s*x,y,m.z+z),b=t.p.length;for(const [a,h,v] of [[1,0,0],[-1,0,0],[0,.7,0],[0,-.7,0],[0,0,1]]){t.p.push(V(c.x+a*r,c.y+h*r,c.z+v*r*.8));t.n.push(V(a,h,v).normalize());t.w.push([[he,1]]);t.f.push([1,0,0,-3]);}t.i.push(b,b+2,b+4,b+2,b+1,b+4,b+1,b+3,b+4,b+3,b,b+4);}return t;}
  const TRACHT={
+  // Friedhof: wer kein Grab bekam, trägt noch die Reste seines Leichentuchs
+  grablos:(k,s)=>[rock(k,{oben:.98,unten:[.42,.55,.36][s],farbe:[0xa08c66,0x6e2620,0x8a7a5c][s],weit:.06,offen:.12}),...(s===1?[huelle(k,{wo:(n,p)=>(RUMPF.test(n)||/shoulder|arm$/i.test(n))&&p.y>.95&&p.y<1.46&&p.y-p.x*1.5>1.12,farbe:0x9a8560,saum:p=>p.y-p.x*1.5-1.12,dicke:.016})]:s===2?[kapuze(k,{farbe:0x5a4630,kragen:.14,spitze:.03})]:[huelle(k,{wo:(n,p)=>/ForeArm|Hand$/i.test(n),farbe:0xb39d74,dicke:.008,saum:()=>.10})])],
+  altgrab:k=>[huelle(k,{wo:(n,p)=>RUMPF.test(n)&&p.y>.92&&p.y<1.47,farbe:0xb29c74,dicke:.026}),rock(k,{oben:1.08,unten:.14,farbe:0xb29c74,weit:.15,offen:.07,ringe:9}),kapuze(k,{farbe:0x7a2a20,kragen:.17,spitze:.08}),aermel(k,{farbe:0xb29c74,bis:.72,weit:.07}),augen(k,{y:k.box.max.y-.118})],
   hunger:(k,s)=>[rock(k,{oben:1.02,unten:.60,farbe:L.asche,weit:.05,offen:.14}),...(s%2?[huelle(k,{wo:(n,p)=>(RUMPF.test(n)||/arm_/i.test(n))&&p.y>1.0&&p.y+(s%4>1?1:-1)*p.x*1.5>1.28&&p.y<1.52,farbe:L.leinen,saum:p=>p.y+(s%4>1?1:-1)*p.x*1.5-1.28})]:[])],
   blind:k=>[rock(k,{oben:1.04,unten:.42,farbe:L.erde,weit:.08}),huelle(k,{wo:(n,p)=>KOPF.test(n)&&p.y>1.585&&p.y<1.70,farbe:0x81776a,dicke:.010,saum:()=>.12}),huelle(k,{wo:(n,p)=>/elbow|wrist/.test(n),farbe:L.leinen,dicke:.008,saum:()=>.10})],
   pilger:k=>[huelle(k,{wo:(n,p)=>RUMPF.test(n)&&p.y>.98,farbe:L.erde,dicke:.026}),rock(k,{oben:1.10,unten:.30,farbe:L.erde,weit:.14}),kapuze(k,{farbe:L.erde}),aermel(k,{farbe:L.erde,bis:.66})],
@@ -110,13 +117,13 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
   vogt:k=>[huelle(k,{wo:(n,p)=>/Head|neck/.test(n)&&!(p.z>.05&&p.y>1.595&&p.y<1.625&&Math.abs(p.x)>.010&&Math.abs(p.x)<.055),farbe:0x1b1719,dicke:.030,saum:p=>p.y-1.38,weite:p=>Math.max(0,1.52-p.y)*.35}),rock(k,{oben:1.12,unten:.30,farbe:0x2a1f1a,weit:.10,offen:.07}),huelle(k,{wo:(n,p)=>/spine|pelvis/.test(n)&&p.y>.98,farbe:0x2a1f1a,dicke:.016})]
  };
  const NAME=[[/^Seelenhungriger/,'hunger'],[/^Blind/,'blind'],[/Pilger/,'pilger'],[/Bewohner/,'bewohner'],[/Büßer/,'buesser'],[/Wächter/,'waechter']];
- const ROLLE={vow:'bruder',pike:'spiess',reeve:'vogt'};
+ const ROLLE={vow:'bruder',pike:'spiess',reeve:'vogt'},FRIEDHOF=new Set(['grablos','altgrab']);
  const fertig=new Map();
  const HAUT={hunger:0x8d8a86,blind:0x7d7f86,pilger:0x857a70,bewohner:0x8a8078,buesser:0x9a9288,waechter:0x7f7a78};
  function anziehen(asset,art,sorte){
   const scene=klon(asset.scene),k=koerper(scene),teile=TRACHT[art](k,sorte);
   k.o.geometry=verbinden(k,teile);scene.traverse(o=>{if(!o.isMesh)return;const neu=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const c=m.clone();c.userData={...m.userData};if(HAUT[art])c.color.multiply(new T.Color(HAUT[art]));if(o===k.o)stoffShader(c);return c;});o.material=Array.isArray(o.material)?neu:neu[0];});
-  ergaenzen?.(scene,.75,{vogt:.85,spiess:.55,bruder:.35}[art]??.38);return {scene,animations:asset.animations};
+  ergaenzen?.(scene,FRIEDHOF.has(art)?.45:.75,FRIEDHOF.has(art)?.04:{vogt:.85,spiess:.55,bruder:.35}[art]??.38);return {scene,animations:asset.animations};
  }
 
  // ---- Tiere: weiche Form, Fell, ein Netz ----
@@ -160,8 +167,8 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
  const TIER={hound:'hound',hart:'hart'};
  // e = Eintrag des Gegners (Name, Nummer). Jede Tracht entsteht einmal und wird dann nur noch kopiert.
  function variante(k,asset,e){
-  if(!asset)return asset;let art=ROLLE[k]||TIER[k]||(/750$/.test(k)&&e?NAME.find(([r])=>r.test(e.name750||e.name||''))?.[1]:null);if(!art)return asset;
-  const sorte=art==='hunger'?(e.i||0)%4:art==='bewohner'||art==='waechter'?(e.i||0)%2:0,s=k+'|'+art+'|'+sorte;if(fertig.has(s))return fertig.get(s);
+  if(!asset)return asset;let art=ROLLE[k]||TIER[k]||(k==='runner'&&asset.eigen82&&e?(/^Alter/.test(e.name||'')?'altgrab':'grablos'):null)||(/750$/.test(k)&&e?NAME.find(([r])=>r.test(e.name750||e.name||''))?.[1]:null);if(!art)return asset;
+  const sorte=art==='grablos'?(e.i||0)%3:art==='hunger'?(e.i||0)%4:art==='bewohner'||art==='waechter'?(e.i||0)%2:0,s=k+'|'+art+'|'+sorte;if(fertig.has(s))return fertig.get(s);
   let a=asset;try{a=TIER[k]?tier(asset,art):anziehen(asset,art,sorte);}catch(err){console.warn('Totenweg-Figuren:',s,err);}fertig.set(s,a);return a;
  }
  return {variante,tier,koerper,huelle,rock,aermel,kapuze,verbinden,stoffShader,L,fertig};

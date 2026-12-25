@@ -68,7 +68,7 @@ Rüstung kostet weniger als eine Waffe (etwa 60 %). Über +6 geht es nur beim Zw
 | Gegner | Leben | Schaden | Asche |
 |---|---|---|---|
 | Grablose, Skelette | 35 bis 60 | 9 | 55 |
-| Kryptawächter | 68 | 16 | 150 |
+| Kryptawächter | 190 | 16 | 150 |
 | Ruheloser | 80 | 16 / 24 | 90 |
 | Aschenhetzer | 105 | 18 / 25 | 130 |
 | **Garrans Torknecht** (neu, Entwurf) | 400 | Hieb 20, Bodenhieb 30, Sturm 26 | 240 und 3 Splitter |
@@ -126,3 +126,22 @@ Ein Testspieler weicht nur drei von vier Angriffen rechtzeitig aus und heilt unt
 | Ilar, 90 % ausgewichen | Saren, 13, +6 | verloren, Ilar bei 2 % | 61 s | 464 | 3 |
 
 Ist Garran zu schwer: zuerst `GARRAN.leben` auf 850 senken, dann `pause` auf `[1.5,1.05]`. Ist er zu leicht: `ausholen` um 10 % kürzen. Für Ilar gilt dasselbe mit `ILAR.leben` und `ILAR.ausholen`.
+
+## 8. Roter Wald (V. 0.9.39)
+
+Gedacht für Level 15 bis 18 und Waffe +6 bis +8. Werte in `engine/wald-gegner.js`: `WALD_ART` (Leben, Tempo, Asche) und `WALD_ANGRIFF` (`s` Schaden, `k` Pause danach). Hier gelten **keine** Gebietsfaktoren, die Zahlen sind die echten.
+
+| Gegner | Leben | stärkster Treffer | Asche |
+|---|--:|--:|--:|
+| Spinnenbrut | 72 | 26 | 45 |
+| Verlorene Seele | 135 | 34 | 95 |
+| Dornhirsch | 270 | 44 | 150 |
+| Große Jägerin | 430 | 48 | 230 |
+| Wurzelträger | 540 | 46 | 240 |
+| Die Webmutter | 2100 | 58 | 1000 |
+| Der Rote Jägermeister | 2600 | 54 | 1700 |
+
+- **Druck auf Saren:** Netze und Fährte treffen, wer weit weg bleibt. Seelen tauchen hinter dem auf, der flieht. Der Hirsch stürmt immer wieder neu an.
+- **Zu schwer?** Zuerst beim Jägermeister `hp` auf 2200 senken, dann `k` um 0,2 erhöhen.
+- **Hilfe im Spiel:** Wer „Der Bruder“ löst, bekommt im Bosskampf längere Pausen, in denen der Jägermeister stillsteht.
+- Noch von keinem Menschen durchgespielt.

@@ -50,7 +50,7 @@ export function totenwachtWelt(T,Q){
  function weg(o){o.removeFromParent();const i=architecture.indexOf(o);if(i>=0)architecture.splice(i,1);}
  function raeumen(r,{objekte=()=>true,buendel=()=>true,sperren=()=>true}={}){
   for(const o of [...scene.children]){
-   if(schutz.has(o)||o.isLight||o.isPoints||o.isSprite)continue;
+   if(schutz.has(o)||o.isLight||o.isPoints||o.isSprite||o.userData.eigen82)continue;
    if(o.isInstancedMesh){
     if(!buendel||o.userData.totenwacht)continue;let n=0,neu=false;const farbe=new T.Color();
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.decompose(V,D,S);if(im(V.x,V.z,r)&&buendel(V,S,o)){neu=true;continue;}
@@ -60,6 +60,8 @@ export function totenwachtWelt(T,Q){
    }
    if(!objekte||o.userData.totenwacht||!im(o.position.x,o.position.z,r))continue;
    kiste.setFromObject(o);if(kiste.isEmpty())continue;kiste.getSize(mass);if(mass.x>14||mass.z>14)continue;
+   // Zusammengefasste Netze und Effekte stehen auf dem Ursprung, ihr Bild liegt woanders: dann zählt die Mitte ihrer Form
+   if(o.position.x===0&&o.position.z===0&&(o.frustumCulled===false||o.geometry?.isInstancedBufferGeometry||!im((kiste.min.x+kiste.max.x)/2,(kiste.min.z+kiste.max.z)/2,r)))continue;
    if(objekte(o,mass))weg(o);
   }
   if(sperren)for(const q of obstacles)if(!q.totenwacht&&im(q.x,q.z,r)&&sperren(q))q.disabled=true;
@@ -68,15 +70,19 @@ export function totenwachtWelt(T,Q){
 
  // ---- Setzen ----
  const felder=new Map();
- function setze(name,x,z,{y=0,ry=0,rx=0,rz=0,s=1,ton=1,fuss,wurf=true}={}){
+ function setze(name,x,z,{y=0,ry=0,rx=0,rz=0,s=1,ton=1,fuss,wurf=true,krumm=0}={}){
   const t=teile.get(name);if(!t){console.warn('Bauteil fehlt:',name);return;}
   const k=fuss===undefined?Math.floor(x/12)+(z>2?',s':',n'):Math.floor((x-14)/16)+(z>13?',t':z>2?',s':z>-12?',n':',m')+(wurf?'':',ohne');if(!felder.has(k))felder.set(k,[[],[]]);
   M.compose(V.set(x,y,z),D.setFromEuler(E.set(rx,ry,rz,'YXZ')),Array.isArray(s)?S.set(...s):S.setScalar(s));
-  for(const q of t)felder.get(k)[q.flamme?1:0].push({g:q.g,m:M.clone(),ton,fuss});
+  for(const q of t)felder.get(k)[q.flamme?1:0].push({g:q.g,m:M.clone(),ton,fuss,krumm});
  }
  const fest=(x,z,w,d)=>obstacles.push({x,z,w,d,totenwacht:true});
  // ziel: Gruppe oder Funktion x -> Gruppe. Mit art bekommt der Stein die Höhe über dem Boden mit (Kapitel II).
  let kitMat2=null;const stein2=art=>{if(!kitMat2){kitMat2=kitMat.clone();kitMat2.name='totenweg-stein';stein(kitMat2,art);}return kitMat2;};
+ // Mauern sind keine Kästen: Die Krone sinkt und steigt, der Verband verschiebt sich. Nach Weltort gerechnet, Nachbarstücke passen also zusammen.
+ const GLATT=new URLSearchParams(location.search).get('mauern')==='alt';
+ function verwittern(v,fuss,kraft){if(GLATT)return;const h=Math.max(0,v.y-fuss),t=Math.min(1,h/1.35),x=v.x,z=v.z,a=.5+.5*Math.sin(x*.93+z*.71+1.7*Math.sin(x*.37-z*.29)),b=.5+.5*Math.sin(x*2.9-z*2.3+Math.sin(x*1.7+z*1.9)*1.4),c=Math.sin(x*6.1+z*5.3);
+  v.y-=kraft*t*t*(.44*a*a+.17*b+.035*c)*Math.min(1,h/.9);v.x+=kraft*t*.085*Math.sin(z*1.9+x*.8+h*1.6);v.z+=kraft*t*(.10*Math.sin(x*1.3+h*1.1)+.05*Math.sin(x*3.7+h*3.1));}
  function buendeln(ziel=scene,oberflaeche=null){
   const n3=new T.Matrix3();
   for(const [feld,paar] of felder)paar.forEach((liste,art)=>{
@@ -84,11 +90,11 @@ export function totenwachtWelt(T,Q){
    const p=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2),c=new Float32Array(n*3),fu=oberflaeche&&!art?new Float32Array(n):null,fl=art?new Float32Array(n*3):null;let k=0;
    // Die Kamera blickt immer nach Norden: Rückseiten und Unterseiten sind nie zu sehen
    const A=new T.Vector3(),B=new T.Vector3(),C=new T.Vector3();
-   for(const {g,m,ton,fuss=0} of liste){const a=g.attributes,ix=g.index,anz=ix?ix.count:a.position.count;n3.getNormalMatrix(m);const um=m.determinant()<0;let f0=0,f1=1,fp=0;if(fl){g.computeBoundingBox();f0=g.boundingBox.min.y;f1=Math.max(.001,g.boundingBox.max.y-f0);fp=Math.abs(m.elements[12]*7+m.elements[14]*11)%62;}
+   for(const {g,m,ton,fuss=0,krumm} of liste){const a=g.attributes,ix=g.index,anz=ix?ix.count:a.position.count;n3.getNormalMatrix(m);const um=m.determinant()<0;let f0=0,f1=1,fp=0;if(fl){g.computeBoundingBox();f0=g.boundingBox.min.y;f1=Math.max(.001,g.boundingBox.max.y-f0);fp=Math.abs(m.elements[12]*7+m.elements[14]*11)%62;}
     for(let i=0;i<anz;i++){
      if(i%3===0){const e=q=>ix?ix.getX(i+q):i+q;A.fromBufferAttribute(a.position,e(0)).applyMatrix4(m);B.fromBufferAttribute(a.position,e(1)).applyMatrix4(m).sub(A);C.fromBufferAttribute(a.position,e(2)).applyMatrix4(m).sub(A);B.cross(C).normalize();if(um)B.negate();if(B.z<-.42||B.y<-.55){i+=2;continue;}}
      let j=i;if(um)j=i-i%3+(2-i%3);if(ix)j=ix.getX(j);
-     V.fromBufferAttribute(a.position,j).applyMatrix4(m).toArray(p,k*3);if(a.normal)V.fromBufferAttribute(a.normal,j).applyMatrix3(n3).normalize().toArray(nn,k*3);
+     V.fromBufferAttribute(a.position,j).applyMatrix4(m);if(krumm)verwittern(V,fuss,krumm);V.toArray(p,k*3);if(a.normal)V.fromBufferAttribute(a.normal,j).applyMatrix3(n3).normalize().toArray(nn,k*3);
      if(a.uv){uv[k*2]=a.uv.getX(j);uv[k*2+1]=a.uv.getY(j);}
      const t=Array.isArray(ton)?ton:[ton,ton,ton];c.set(t,k*3);if(fu)fu[k]=p[k*3+1]-fuss;if(fl)fl.set([(a.position.getY(j)-f0)/f1,fp,f1*Math.hypot(m.elements[4],m.elements[5],m.elements[6])],k*3);k++;}}
    if(!k)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p.slice(0,k*3),3));g.setAttribute('normal',new T.BufferAttribute(nn.slice(0,k*3),3));g.setAttribute('uv',new T.BufferAttribute(uv.slice(0,k*2),2));if(!art)g.setAttribute('color',new T.BufferAttribute(c.slice(0,k*3),3));if(fl)g.setAttribute('flamme82',new T.BufferAttribute(fl.slice(0,k*3),3));if(fu)g.setAttribute('fuss82',new T.BufferAttribute(fu.slice(0,k),1));
@@ -127,8 +133,8 @@ export function totenwachtWelt(T,Q){
    for(let i=0;i<n;i++){const v=(i+.5)*b-laenge/2,px=quer?x:x+v,pz=quer?z+v:z,w=q(),h=q(),welle=.5+.5*Math.sin(px*.31+pz*.2);
     let hoch=(sued?.62:1.12)+welle*(sued?.22:.42)+h*.14,ry=(quer?Math.PI/2:0)+(q()-.5)*.05+(sued||quer&&q()<.5?Math.PI:0);
     const name=w<.13?'wall_broken':w<.36?'wall_cracked':'wall';const ton=1.02+.26*q();
-    if(w>.93&&!quer){setze('rubble',px,pz,{ry:h*6,s:[b*1.15,1.5,1.3],ton});setze('wall_broken',px,pz,{s:[b,.5,1.4],ry,ton});continue;}
-    const c=Math.cos(ry),s=Math.sin(ry);setze(name,px+s*.18,pz+c*.18,{s:[b*1.015,hoch,1.45],ry,rz:(q()-.5)*.015,ton});
+    if(w>.93&&!quer){setze('rubble',px,pz,{ry:h*6,s:[b*1.15,1.5,1.3],ton});setze('wall_broken',px,pz,{s:[b,.5,1.4],ry,ton,krumm:1});continue;}
+    const c=Math.cos(ry),s=Math.sin(ry);setze(name,px+s*.18,pz+c*.18,{s:[b*1.015,hoch,1.45],ry,rz:(q()-.5)*.015,ton,krumm:1});
     if(w<.13)setze('rubble',px+s*.5,pz+c*.55,{ry:h*6,s:.7+h*.7,ton});
    }
    if(hof)fest(x,z,2,.8);

@@ -1,6 +1,7 @@
 // Story-Figuren vom ersten Aschenfeuer bis zu Garran: Kerzenfrau, Oren, Küster, letzter Wachmann.
 // Je Figur ein Netz mit wenigen Gelenken. Ruhebewegung, Blick zum Spieler und kleine Gesten werden hier gerechnet.
 import {kerzenKoerper} from './kerzenflamme.js';
+import {schlankeGeometrie} from './totenwacht-schlank.js';
 export const NPC={
  kerzenfrau:{datei:'assets/figuren/kerzenfrau.glb',atem:[.020,2.1],wiegen:.012,blick:[.75,.30],licht:[0xffa050,6,5]},
  oren:{datei:'assets/figuren/oren.glb',atem:[.022,1.55],wiegen:.010,blick:[.70,.28],licht:[0xff9a45,9,6]},
@@ -10,7 +11,7 @@ export const NPC={
 };
 export async function npcBauen(T,name,laden,klon){
  const d=NPC[name],a=await laden(d.datei),modell=klon?klon(a.scene):a.scene,gruppe=new T.Group();gruppe.name='NPC_'+name;gruppe.add(modell);const stoffe=[],netze=[];
- modell.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=false;o.frustumCulled=true;o.material=o.material.clone();stoffe.push(o.material);netze.push(o);}});
+ modell.traverse(o=>{if(o.isMesh){o.geometry=schlankeGeometrie(T,o.geometry);o.castShadow=true;o.receiveShadow=false;o.frustumCulled=true;o.material=o.material.clone();stoffe.push(o.material);netze.push(o);}});
  modell.updateMatrixWorld(true);for(const n of netze)if(n.isSkinnedMesh){n.computeBoundingSphere();n.boundingSphere.radius*=1.15;}
  const g={},ruhe={};modell.traverse(o=>{if(o.isBone){g[o.name]=o;ruhe[o.name]=o.quaternion.clone();}});
  const e=new T.Euler(),q=new T.Quaternion(),v=new T.Vector3(),w=new T.Vector3();let uhr=Math.random()*9,yaw=0,pitch=0,naechste=6+Math.random()*5,geste=0,rede=0;

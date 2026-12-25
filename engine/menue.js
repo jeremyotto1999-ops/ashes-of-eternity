@@ -109,7 +109,7 @@ export function menue({$,Q}){
  const farbe=i=>i?Q.farben[i.tier]||'#bbb':'#4a4539';
  let wahlSlot='Waffe',wahlDing=null,filter='',esseDing=null,plan=null,tab='';
 
- function kopfZeile(titel,neben=''){const s=Q.s();kopf.innerHTML=`<h2>${titel}</h2><div class="rest82">${neben}</div><div class="chip82">Stufe ${s.level}</div><div class="chip82" aria-label="Seelenasche">${bild('asche')}${de(s.ash)}</div><div class="chip82" aria-label="Schmiedesplitter">${bild('splitter')}${de(s.materials)}</div>`;}
+ function kopfZeile(titel,neben=''){const s=Q.s();kopf.innerHTML=`<h2>${titel}</h2><div class="rest82">${neben}</div><div class="chip82">Stufe ${s.level}</div><div class="chip82" aria-label="Asche">${bild('asche')}${de(s.ash)}</div><div class="chip82" aria-label="Schmiedesplitter">${bild('splitter')}${de(s.materials)}</div>`;}
  const WERTE=[['Leben','leben',0,''],['Schaden je Treffer','schaden',0,''],['Schutz','schutz',0,' %'],['Angriffstempo','tempo',2,'']];
  // Tabelle der Werte, mit Vergleich, wenn b gegeben ist
  function tabelle(a,b=null,nur=null){return '<table>'+WERTE.filter(w=>!nur||nur.includes(w[1])).map(([n,k,s,e])=>{const x=+a[k].toFixed(s),y=b?+b[k].toFixed(s):x,d=y-x;return `<tr><td>${n}</td><td>${de(x,s)}${e}${b&&d?` → <span class="${d>0?'plus':'minus'}">${de(y,s)}${e}</span>`:''}</td></tr>`;}).join('')+'</table>';}
@@ -166,7 +166,7 @@ export function menue({$,Q}){
  }
 
  function schmiede(feier=false){
-  const s=Q.s(),beim=Q.beimSchmied();kopfZeile(beim?'Die Esse des Schmieds':'Schmiede',beim?'Glut der Gewölbe · ein Fünftel weniger Asche':s.dev?'Testmodus · Stufen frei wählbar':'Verbesserungen gelingen immer');
+  const s=Q.s(),beim=Q.beimSchmied();kopfZeile(beim?'Die Esse des Schmieds':'Schmiede',beim?'Volle Glut · ein Fünftel weniger Asche':s.dev?'Testmodus · Stufen frei wählbar':'Verbesserungen gelingen immer');
   if(!Q.schmiedeOffen()){M.replaceChildren(el('p','leise','Geschmiedet wird am Aschenfeuer.'));return;}
   const dinge=Q.slots.map(x=>Q.gear(x)).filter(i=>i&&Q.schmiedbar(i));if(!dinge.length){M.replaceChildren(el('p','leise','Lege zuerst eine Waffe oder Rüstung an.'));return;}
   if(!dinge.some(i=>i.id===esseDing))esseDing=dinge[0].id;const i=dinge.find(i=>i.id===esseDing),u=i.up||0,k=kosten(i,beim),grenze=u>=FEUERGRENZE&&!Q.volleGlut();

@@ -27,7 +27,7 @@ export function gruftring(T,Q){
   g.add(boden,zeichen,tor,dunst);
   lichter.push(Q.licht(FARBE,0,13,X,2.1,Z-1.5),Q.licht(0xa9c4b4,0,12,X,3.4,Z+5),Q.licht(FARBE,0,5.5,RING.sarg[0],Q.boden(...RING.sarg)+1.2,RING.sarg[1]+.6));
  }
- const amSarg=q=>gebaut&&Math.hypot(q.x-RING.sarg[0],q.z-RING.sarg[1]-1.1)<2.2;
+ const amSarg=q=>gebaut&&Math.hypot(q.x-RING.sarg[0],q.z-RING.sarg[1]-1.1)<2.8;
  const frei=()=>Q.besiegt()||!Q.hueter()||drin&&!Q.geladen()&&!wechsel;   // ohne Gegner nie einsperren
  const amTor=q=>drin&&frei()&&Math.hypot(q.x-X,q.z-Z+6.9)<2.1;
  async function hinein(){

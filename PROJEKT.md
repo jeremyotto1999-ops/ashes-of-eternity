@@ -580,6 +580,115 @@ Zweiter Auftrag vom 25.12.2026. Etappe 1 bis 4 waren mit V. 0.9.33 schon gebaut,
 - **Bekannt, nicht behoben:** An der Mauerecke der Krypta (um x −62, z −7) können sich Saren und ein Gegner über die Ecke gegenüberstehen, ohne sich zu treffen („Kein freies Ziel“). Die Zielsuche `clearRay780` prüft feiner als die Wegsuche der Gegner. Ein Schritt zur Seite löst es.
 
 
+## 8l. Acht Etappen: Absturz bis Roter Wald (ab 25.12.2026)
+
+Grundlage ist V. 0.9.34. Sicherung davor: `_sicherung/vor-acht-etappen-0.9.34/`. Offene Fragen stehen in `FRAGEN.md` (nicht öffentlich).
+
+| Etappe | Stand | Version |
+|---|---|---|
+| 1 Absturz | geprüft, war in 0.9.32 behoben | 0.9.35 |
+| 2 Leistung | fertig | 0.9.35 |
+| 3 Pausemenü | fertig | 0.9.35 |
+| 4 Friedhof und Spiel | fertig | 0.9.36 |
+| 5 Startbildschirm | fertig | 0.9.37 |
+| 6 WALD.md | fertig, nur Plan | keine neue Version |
+| 7 Testfläche | fertig, iPhone-Test offen | 0.9.38 |
+| 8 Roter Wald | fertig, iPhone-Test offen | 0.9.39 |
+
+### Etappe 1: Absturz (nur geprüft)
+
+- Drei Runden Friedhof, Gebiet 2 mit Brücke und zurück, mit beiden Helden: kein Fehler. Grafikspeicher ab Runde 2 gleich (Gebrochener 375/479 MB, Saren 392/496 MB). Kein Fehler `fitted`, alle Truhen laden.
+- **Nur am PC geprüft, nicht auf dem iPhone.**
+
+### Etappe 2: Leistung (V. 0.9.35)
+
+Gemessen mit 844×390, Bildfaktor 1,15, „Hoch", RX 6700 XT, ohne Drosselung.
+
+- **Was bremst:** am PC die CPU mit den Zeichenaufrufen. Vierfache Auflösung ändert die Zeit je Bild nicht. Für das iPhone ist das nicht bewiesen. Darum sagt die Anzeige im TEST-Modus jetzt unter 56 FPS selbst „CPU bremst" oder „GPU bremst".
+- **`engine/ruhe-lagen.js`** (`?lagen=alt`): Three.js rechnete jedes Bild die Lage aller 4500 Teile neu, davon bewegen sich höchstens 311. Jetzt rechnet nur, was sich bewegt: 0,82 auf 0,40 ms je Bild.
+- **Dreiecke:** neue Listen für Ruine, kahlen Baum und Baumstumpf in `schlanke-modelle.js`, Punkte und Dateien unverändert.
+- **Ruckler vor Garran:** Der Torknecht wurde bei x −35 zum ersten Mal gezeichnet, das dauerte 52 ms. Er liegt jetzt im Ladebildschirm bereit.
+- **Gleitende Schärfe** (`grafik.js`, `takt`; `?schaerfe=fest`): sinkt nur, wenn die GPU bremst, höchstens um 13 %, und nur, wenn es hilft.
+
+| Stelle (Gebrochener, Hoch) | vorher | nachher |
+|---|--:|--:|
+| x −150 | 146 DC, 332k | 143 DC, 287k |
+| x −138 | 316k | 270k |
+| Saren, x −150 | | 144 DC, 293k |
+| Längstes Bild beim Durchlaufen | 52 ms | unter 18 ms |
+| Mittel, höchstens | | 144 DC, 283k |
+| Niedrig, höchstens | | 131 DC, 252k |
+| Gebiet 2, höchstens | | 93 DC, 290k |
+
+### Etappe 3: Pausemenü (V. 0.9.35)
+
+- **Ursache:** Der Kasten war mit Grafik und drei Reglern höher als das Bild, und `touch-action:none` verbot das Wischen darin. „Speichern & Hauptmenü" lag darunter.
+- **Neu:** `engine/pausemenue.js` (`?pause=alt`). Links Weiter, Ausrüstung & Journal, Speichern & zum Hauptmenü. Rechts Ort, Ziel, Asche, Klang, Grafik. Passt ohne Wischen bei 844×390, 932×430, 750×331, 667×375 und 568×280.
+- **Nebenbei behoben:** Derselbe Fingertipp auf „Hauptmenü" löste danach noch eine Taste im Hauptmenü aus. Die Taste reagiert jetzt auf `click`.
+- Mit echten Berührungsereignissen in Chrome geprüft, nicht auf dem iPhone.
+
+### Etappe 4: Friedhof und Spiel (V. 0.9.36)
+
+- **Alter Grabloser** (`assets/gegner/grabloser.glb`) mit Textur, Leichentuch und Kapuze. **Kryptawächter** (`gruftwacht.glb`) mit Streitaxt, Leben 190 statt 68. Beide greifen mit roter Fläche am Boden an. `?gegner=alt`
+- **Wege** (`engine/friedhof-gegner.js`, `?wege=alt`): Ein Flussfeld führt die Gegner um Mauern. An der Kryptaecke (−62, −7) stehen sie nicht mehr fest.
+- **Licht** (`?hell=alt`): silberner Mond, warmer Boden, stärkeres Licht am Helden. Pilgerweg und Heiligtum sind nicht mehr blaugrau.
+- **Pflanzen** (`engine/wildwuchs.js`, `?pflanzen=alt`): trockene Gräser, Farne, Stauden, Heide, ohne Texturen, mit Wind. Kupfer auf der Alten Terrasse, Altrosa am Oberen Umgang.
+- **Mauern** (`verwittern` in `totenwacht-welt.js`, `?mauern=alt`): Kronen sinken und steigen, der Verband verschiebt sich.
+- **Funde** (`engine/funde.js`): große Truhen mit Sprungdeckel und Licht. **Herzsplitter** (Leben) und **Träne der Ewigkeit** (Heilung) schweben groß und rot. Eine Anzeige für alles, das Spiel hält an. Beute von Gegnern erscheint als schmaler Streifen ohne Pause. Bilder selbst in Blender gerendert.
+- **Scherbenkranz:** Er war seit dem neuen Licht fast überall unsichtbar. `kleinesPruefen` maß den Ursprung des Netzes statt der Splitter, und `raeumen` löschte ihn beim Aufbau. Regel: Netze mit `frustumCulled=false` werden nie ausgeblendet oder geräumt. Jetzt zwei geneigte Bahnen, Glut auf den Innenseiten, Schatten am Boden.
+
+| Prüfung am PC (Hoch) | Ergebnis |
+|---|---|
+| Friedhof, beide Helden | höchstens 135 DC, 288k Dreiecke, kein Bild über 7 ms |
+| Gebiet 2, beide Helden | höchstens 95 DC, rund 301k Dreiecke (vorher 317k am Ende der Brücke) |
+| Alte Spielstände | vier Fälle laden, die Träne wird nicht doppelt vergeben |
+| Schalter | 12 Vergleichsschalter ohne Fehler |
+
+- **Offen:** Nach einem Sprung quer durch Gebiet 2 gibt es einmal ein Bild von rund 200 ms, beim Laufen nicht. Nichts davon ist auf dem iPhone geprüft.
+
+### Etappe 5: Startbildschirm (V. 0.9.37)
+
+- **Zwei eigene Bilder**, in Blender gebaut und gerendert (2048×1024, ohne Körnung, je rund 70 KB, dazu je eine Tiefenkarte mit 4 KB). **a: Ruine unter dem Mond** ist eingebaut. **b: Thron im Kirchenschiff** steht unter Einstellungen → „TEST · Startbild" oder `?start=b`. Bisheriges Bild: `?start=alt`
+- **`engine/startbild.js`:** eine kleine eigene Zeichnung mit Raumtiefe, ziehendem Dunst, flackernden Kerzen, wehenden Fahnen und Glut. Sie wird beim Spielstart ganz freigegeben. Ohne WebGL bleibt das Standbild.
+- **Farben:** Grau und Dunkelrot, Violett nur in Nebel, Himmel und Mond. Kein schwarzer Balken mehr, nur eine weiche Abdunklung hinter der Schrift.
+- **Menü:** Heldenwahl und Einstellungen passen dazu. Der Gebrochene steht in der Heldenwahl nicht mehr schwarz vor Schwarz.
+- Geprüft am PC bei 844×390, 667×375, 568×280 und 1024×768, mit und ohne Spielstand, ohne Fehler. Nicht auf dem iPhone geprüft.
+
+### Etappe 6: Plan für den Roten Wald
+
+- `WALD.md` (nicht öffentlich): Karte, Gegner mit Werten, Webmutter, Boss, Personen, Aufgaben, Modellliste. Alles Entwurf.
+- `ROADMAP.md`: Der Rote Wald ist Gebiet 3, die übrigen rücken um eins weiter. 12 Bosse, 8 Gebiete und 3 Siegel bleiben.
+
+### Etappe 7: Testfläche Roter Wald (V. 0.9.38)
+
+- **Hinkommen:** an einem Aschenfeuer rasten → Schnellreise → „Roter Wald, Waldrand · Vorschau". Es wird nichts gespeichert.
+- **`engine/roter-wald.js`:** x 396 bis 456, noch ohne Gegner. Boden, Weg, Bäume, Wurzelbögen, 27.000 Blütenbüschel, Seelenlichter, fallende und wirbelnde Blätter, Glühen der Blüten (`gluehen`, wird beim Tod eines Gegners aufgerufen).
+- **Lilien:** Bilder der echten Blume aus genau dem Winkel der Spielkamera (34 Grad), zwei bis vier Dreiecke je Büschel. Sie teilen sich vor Held und Gegnern und richten sich hinter ihm langsam auf.
+- **Drei Gebiete statt zwei:** `gebiet82(x)` liefert 0, 1 oder 2. Der Wald wird beim Betreten gebaut (`bauen`) und beim Verlassen ganz freigegeben (`abbauen`). Texturen auf der Grafikkarte: Wald 76 bis 103 MB, Friedhof und Kapitel II 260 bis 330 MB.
+- **Bäume vor der Kamera** lösen sich im Shader auf, sie verdecken den Helden nicht.
+- Am PC gemessen: 67 bis 82 Zeichenaufrufe, 196k bis 276k Dreiecke, 52 m Lauf, längstes Bild 8 ms. Fünf Gebietswechsel ohne Fehler, zwei alte Spielstände laden. **Nicht auf dem iPhone geprüft.**
+
+### Etappe 8: Roter Wald fertig (V. 0.9.39)
+
+- **Hinkommen:** nach dem Sieg über Ilar steht hinter seinem Pult ein Riss aus rotem Nebel, „Hindurchgehen“. Zurück geht es am Waldrand. Im TEST-Modus weiter über Aschenfeuer → Schnellreise → „Vorschau“ (speichert nichts, dort fehlt der Nebel).
+- **Dateien:** `engine/roter-wald.js` (Karte), `wald-orte.js` (Bauten und Orte), `wald-plan.js` (Bewegungen), `wald-gegner.js` (Verhalten, Angriffe, Bosse), `wald-leben.js` (Personen, Aufträge, Truhen, Tor, große Schrift).
+- **Reihenfolgen nie ändern, nur anhängen:** `WALD_ORTE`, `TRUHEN_WALD`, `FUNDE_WALD`, `FEUER` (12 Waldrand, 13 Lichtung der Namen, 14 Waldsaum).
+- **Merker im Spielstand (`found700`):** `link-wald` (Baumstamm offen), `wald.webmutter`, `wald.jaegermeister`, `q.lichter`, `q.licht.1–3`, `q.bruder`, `q.bruder.frei`, `q.harz`, `q.harz.1–3`, je `….fertig`. Schließt jemand das Spiel zwischen Bosstod und Belohnung, kommt sie beim nächsten Betreten nach.
+- **Klang:** 25 Gegnerklänge `audio61/neu82_*`, Waldwind, Musik `wald` (140 s) und `jagd` (120 s, Boss). Alles aus Sonniss GDC 2026 und CC0-Quellen geschnitten und gemischt, dazu gerechnete Töne. Bauskript: Arbeitsordner `wald.py`, Kopie in `_sicherung/test-werkzeug/v0939/`.
+- **Am PC gemessen (844 × 390, „Hoch“):** 155 FPS, 68 bis 136 Zeichenaufrufe, 121k bis 279k Dreiecke. Der Hain lag erst bei 336k, die Wegsteine waren zu fein gebaut.
+- **Speicher:** Texturen auf der Grafikkarte im Wald 105 bis 115 MB, beim Zurückgehen ist der Wald ganz entladen. Fünf Gebietswechsel hintereinander ohne Fehler.
+- **Durchgespielt (automatisch):** Tor hin und zurück, alle Personen und Aufträge, beide Bosse mit Tod des Helden, Wiedererwachen, Sieg, Lohn, Speichern und Laden, mit Saren und dem Gebrochenen. Vier alte Spielstände laden.
+- **Nicht geprüft:** iPhone, Klang mit echten Ohren, Schwierigkeit mit einem Menschen.
+
+### Nachbesserung (V. 0.9.40)
+
+- **Waffenbilder:** Neun Bilder `assets/funde/w-*.webp` (zusammen 33 KB), gerendert aus den Waffenmodellen des Spiels. Fundanzeige, Truhen und Belohnungen zeigen damit die Waffe, die man wirklich bekommt. Zuordnung in `bildVon82`.
+- **Kryptawächter:** Das Axtblatt ist jetzt Stahl statt fast Schwarz (`totenweg-gegner.js`, nur sehr dunkle Flächen).
+- **Dorfbrunnen:** 10.500 statt 20.500 Dreiecke (Liste in `schlanke-modelle.js`, die Datei bleibt gleich). Das zweite Gebiet erreicht jetzt höchstens 290k statt 301k.
+- **Ruck von 0,2 s im unteren Gang (x 51, z −31), einmal je Start:** Eine Aufzeichnung der Grafikkarte zeigt, dass Chrome unter Windows dort zum ersten Mal ein Stück der Anzeige (HTML) zeichnet und dafür übersetzt. Es ist nicht die 3D-Szene. Ob Safari auf dem iPhone dort stockt, ist offen.
+- **Hinweis „Texture marked for update but image is incomplete“** ist gewollt: Entladene Bilder kommen erst zurück, wenn sie gebraucht werden (`speicher.js`, `Platz`).
+- **Ortswechsel** am PC einzeln gemessen: längstes Bild 78 ms direkt nach dem Start, sonst höchstens etwa 40 ms.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

@@ -6,7 +6,7 @@ const HEFT=20,RUHE=1.7915,MASS=1/115.676,PLATTEN=[218,126,108];
 
 export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
  const V=T.Vector3,Q=T.Quaternion,oben=new V(0,1,0),m4=new T.Matrix4(),v=new V(),w=new V(),q=new Q(),q2=new Q(),eu=new T.Euler();
- const uhr={value:0};let netz=null,spur=null,teile=[],N=0,versprechen=null,figur=null,sichtbar=false;
+ const uhr={value:0},kern={value:new V(0,-50,0)},grund={value:0};let netz=null,spur=null,fleck=null,teile=[],N=0,versprechen=null,figur=null,sichtbar=false;
  const U={P:{value:[]},D:{value:[]},X:{value:[]},A:{value:[]},uhr};
  // ---- Risse in der Rüstung: ein Stoff für beide Gestalten, nur ein Wert ändert sich ----
  const RISS=`vec3 hz3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}
@@ -60,19 +60,28 @@ export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
   const ring=teile.filter(t=>t.nr!==HEFT);ring.sort((a,b)=>(a.nr*7)%26-(b.nr*7)%26);for(const klingen of [true,false]){const l=ring.filter(t=>t.klinge===klingen);l.forEach((t,j)=>t.platz=j/l.length);}teile.filter(t=>!t.klinge&&t.nr!==HEFT).forEach((t,j)=>t.lage=j%4===3?-1:Math.floor(j/4)%3);
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));geo.setAttribute('normal',new T.BufferAttribute(nor,3));geo.setAttribute('teil',new T.BufferAttribute(z,3));
   const stoff=new T.MeshStandardMaterial({color:0xffffff,roughness:.46,metalness:.62});stoff.name='Splitter';
-  stoff.onBeforeCompile=s=>{Object.assign(s.uniforms,{sP:U.P,sD:U.D,sX:U.X,uhr82:uhr});
-   s.vertexShader=`attribute vec3 teil;uniform vec4 sP[${N}],sD[${N}],sX[${N}];varying vec3 vT,vO;varying vec4 vX;vec3 drehe(vec4 q,vec3 p){return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);}\n`+s.vertexShader.replace('#include <beginnormal_vertex>','int nr=int(teil.x+.5);vec3 objectNormal=drehe(sD[nr],normal);').replace('#include <begin_vertex>','vec3 transformed=drehe(sD[nr],position*sP[nr].w)+sP[nr].xyz;vT=teil;vX=sX[nr];vO=position*sP[nr].w;');
-   s.fragmentShader='uniform float uhr82;varying vec3 vT,vO;varying vec4 vX;'+RISS+'\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  stoff.onBeforeCompile=s=>{Object.assign(s.uniforms,{sP:U.P,sD:U.D,sX:U.X,uhr82:uhr,kern82:kern});
+   s.vertexShader=`attribute vec3 teil;uniform vec4 sP[${N}],sD[${N}],sX[${N}];varying vec3 vT,vO;varying vec4 vX;varying vec2 vTief;uniform vec3 kern82;vec3 drehe(vec4 q,vec3 p){return p+2.*cross(q.xyz,cross(q.xyz,p)+q.w*p);}\n`+s.vertexShader.replace('#include <beginnormal_vertex>','int nr=int(teil.x+.5);vec3 objectNormal=drehe(sD[nr],normal);').replace('#include <begin_vertex>','vec3 transformed=drehe(sD[nr],position*sP[nr].w)+sP[nr].xyz;vT=teil;vX=sX[nr];vO=position*sP[nr].w;vec3 zk=kern82-transformed;float lk=length(zk);vTief=vec2(max(0.,dot(objectNormal,zk/max(lk,.01)))*(1.-smoothstep(.5,1.9,lk)),clamp(dot(sP[nr].xyz-kern82,normalize(cameraPosition-kern82)),-1.,1.));');
+   s.fragmentShader='uniform float uhr82;varying vec3 vT,vO;varying vec4 vX;varying vec2 vTief;'+RISS+'\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
     float korn=hz3(floor(vO*230.)+vT.x*7.).x,kratz=hz3(vec3(floor(vO.y*320.+vO.x*60.),vT.x,3.)).y;
     diffuseColor.rgb=mix(vec3(.050,.052,.058),vec3(.30,.31,.33),clamp(vT.z*1.15+.18*(kratz-.5)+.12*(korn-.5),0.,1.))*(1.-.75*smoothstep(.55,1.,vT.y));`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     float bruch=smoothstep(.30,.92,vT.y),rand=smoothstep(.02,.5,vT.y)*(1.-bruch),fl=.80+.20*sin(uhr82*5.+vT.x*2.4+vO.y*30.);
     float heiss=bruch*(.62+.38*korn)+rand*.30;
-    totalEmissiveRadiance+=mix(vec3(.50,.040,.005),vec3(1.9,.58,.13),clamp(heiss*(.45+vX.x*.75),0.,1.))*heiss*(.55+1.5*vX.x)*fl;`)
-   .replace('#include <opaque_fragment>',`float kante82=1.-saturate(dot(normalize(vViewPosition),normal));outgoingLight+=vec3(.10,.13,.19)*kante82*kante82*(.6+.4*normal.y);
+    totalEmissiveRadiance+=mix(vec3(.50,.040,.005),vec3(1.9,.58,.13),clamp(heiss*(.45+vX.x*.75),0.,1.))*heiss*(.55+1.5*vX.x)*fl*(.78+.30*vTief.y);
+    // Die Glut in seiner Brust beleuchtet die Innenseiten: so liest sich der Kranz als Raum um ihn herum
+    totalEmissiveRadiance+=vec3(.62,.155,.030)*vTief.x*vTief.x*(1.-bruch)*(.55+.12*sin(uhr82*2.3)+vX.x*.5);`)
+   .replace('#include <opaque_fragment>',`float kante82=1.-saturate(dot(normalize(vViewPosition),normal));outgoingLight*=.80+.26*vTief.y;outgoingLight+=vec3(.15,.145,.16)*kante82*kante82*(.6+.4*normal.y)*(.7+.5*vTief.y);
     #include <opaque_fragment>`);};
   stoff.customProgramCacheKey=()=>'splitter82';
   netz=new T.Mesh(geo,stoff);netz.name='Splitter';netz.frustumCulled=false;netz.visible=false;netz.userData.eigen82=true;scene.add(netz);
+  // Weicher Schatten unter jedem Teil: Er zeigt, wie hoch es schwebt
+  const fp=[],fi=[];for(let k=0;k<N;k++){const o=k*4;fp.push(k,-1,-1,k,1,-1,k,1,1,k,-1,1);fi.push(o,o+2,o+1,o,o+3,o+2);}
+  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.Float32BufferAttribute(fp,3));fg.setIndex(fi);
+  const fm=new T.ShaderMaterial({uniforms:{sP:U.P,grund},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+   vertexShader:`uniform vec4 sP[${N}];uniform float grund;varying vec2 q;varying float an;void main(){int k=int(position.x+.5);float h=max(0.,sP[k].y-grund);q=position.yz;an=step(.0005,sP[k].w)*(1.-smoothstep(.2,2.6,h))*step(-20.,sP[k].y);gl_Position=an<.01?vec4(3.,3.,3.,1.):projectionMatrix*viewMatrix*vec4(sP[k].x+q.x*(.13+.05*h),grund+.03,sP[k].z+q.y*(.10+.04*h),1.);}`,
+   fragmentShader:`varying vec2 q;varying float an;void main(){float r=1.-smoothstep(.1,1.,length(q));gl_FragColor=vec4(0.,0.,0.,r*an*.62);}`});fm.name='Splitterschatten';
+  fleck=new T.Mesh(fg,fm);fleck.name='Splitterschatten';fleck.frustumCulled=false;fleck.renderOrder=2;fleck.visible=false;fleck.userData.eigen82=true;scene.add(fleck);
   // Leuchtspur: je Teil ein Band vom alten zum neuen Ort, zur Kamera gedreht
   const sp=[],ix=[];for(let k=0;k<N;k++){const o=k*8;for(let j=0;j<4;j++)sp.push(k,j/3,-1,k,j/3,1);for(let j=0;j<3;j++){const a=o+j*2;ix.push(a,a+1,a+2,a+1,a+3,a+2);}}
   const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(sp,3));sg.setIndex(ix);
@@ -80,7 +89,7 @@ export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
    vertexShader:`uniform vec4 sP[${N}],sA[${N}],sX[${N}];varying vec2 q;varying float an;void main(){int k=int(position.x+.5);vec3 a=sP[k].xyz,b=sA[k].xyz,m=mix(a,b,position.y),d=a-b;float l=length(d);vec3 s=normalize(cross(l>.0001?d:vec3(0.,1.,0.),cameraPosition-m)+vec3(1e-5));an=smoothstep(.10,.55,l)*sA[k].w;q=vec2(position.y,position.z);
     gl_Position=an<.01?vec4(3.,3.,3.,1.):projectionMatrix*viewMatrix*vec4(m+s*position.z*.055*(1.-.75*position.y),1.);}`,
    fragmentShader:`varying vec2 q;varying float an;void main(){float r=1.-q.y*q.y,l=pow(1.-q.x,1.6),a=r*l*an;gl_FragColor=vec4((mix(vec3(.55,.05,.008),vec3(1.7,.52,.12),r*r*l)*.85+vec3(.05))*a,a*.45);}`});sm.name='Splitterspur';
-  spur=new T.Mesh(sg,sm);spur.name='Splitterspur';spur.frustumCulled=false;spur.renderOrder=7;spur.visible=false;scene.add(spur);
+  spur=new T.Mesh(sg,sm);spur.name='Splitterspur';spur.frustumCulled=false;spur.renderOrder=7;spur.visible=false;spur.userData.eigen82=true;scene.add(spur);
  }
  // ---- Heimatplatz am Körper oder am Schwert ----
  function binden(k){
@@ -104,7 +113,7 @@ export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
  function bersten(){jeder(t=>{heim(t,t.x,t.d);v.copy(t.x).sub(mitte);v.y*=.6;v.normalize();t.v.copy(v).multiplyScalar(5.5+3.5*Math.random());t.v.y+=1.2+Math.random()*2.2;setz(t,'bersten',{glut:1.4});},()=>true);}
  // Zurück an den Körper (Siegel lösen)
  function heilen(){jeder(t=>setz(t,'heim',{om:7}),()=>true);}
- function aus(){sichtbar=false;if(netz)netz.visible=spur.visible=false;if(figur){figur.bruch82.value=0;if(figur.blade)figur.blade.visible=true;figur=null;}for(const t of teile)t.modus='aus';}
+ function aus(){sichtbar=false;if(netz)netz.visible=spur.visible=fleck.visible=false;if(figur){figur.bruch82.value=0;if(figur.blade)figur.blade.visible=true;figur=null;}for(const t of teile)t.modus='aus';}
  const da=t=>t.modus==='ring'||t.modus==='klinge'||t.modus==='faust'||t.modus==='schild';
  // Klinge oder Faust für einen Hieb. dauer: bis die Teile wieder in den Ring gehen
  function klinge(dauer){jeder((t,j)=>{if(t.modus==='klinge'){t.ende=t.t+dauer;t.glut=1;}else setz(t,'klinge',{ende:dauer,glut:1});},t=>t.klinge&&(da(t)||t.modus==='rueck'));jeder((t,j)=>setz(t,'dorn',{ende:dauer,glut:.7,schub:j}),t=>!t.klinge&&t.lage<0&&da(t));}
@@ -157,9 +166,10 @@ export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
       if(t.t>t.ende){if(t.faellt){t.v.set(Math.sin(a)*(1+Math.random()*2.4)+(Math.random()-.5)*2,1.4+Math.random()*2,Math.cos(a)*(1+Math.random()*2.4)+(Math.random()-.5)*2);setz(t,'faellt',{glut:1.2,bleibt:false});}else setz(t,'ring',{om:9});}break;}
     case 'faellt':t.v.y-=dt*11;t.x.addScaledVector(t.v,dt);{const y=boden(t.x.x,t.x.z)+.06;if(t.x.y<y){t.x.y=y;t.v.y*=-.3;t.v.x*=.4;t.v.z*=.4;}}q.setFromAxisAngle(t.taumel,dt*Math.min(12,t.v.length()*4));t.d.premultiply(q);t.glut=Math.max(0,1-t.t*1.3);if(t.t>.7&&!t.bleibt){t.gr=Math.max(0,1-(t.t-.7)*2.2);if(t.gr<=0)setz(t,'weg');}break;
     default:{ // Ring: zwei gegenläufig geneigte Bahnen
-     const innen=t.klinge?1:0,a=t.platz*6.2832+drehung*(innen?-1.25:1),r=(innen?1.16:.94)-.14*ziehen+.05*Math.sin(zeit*1.3+t.phase),n=innen?-.30:.24;
-     ziel.set(mitte.x+Math.sin(a)*r,mitte.y+n*Math.sin(a+drehung*.23+1.)+.09*Math.sin(zeit*1.7+t.phase*3.)-.06,mitte.z+Math.cos(a)*r).addScaledVector(fahrt,.022);
-     t.om=Math.min(24,t.om+dt*16);feder(t,ziel,t.om,dt);q2.setFromAxisAngle(oben,a+(innen?0:1.57)).multiply(q.setFromAxisAngle(v.set(0,0,1),1.25+.45*Math.sin(zeit*.9+t.phase))).multiply(dz.setFromAxisAngle(oben,zeit*(.5+.3*Math.sin(t.phase))+t.phase)).multiply(t.legen);t.d.slerp(q2,1-Math.exp(-dt*7));t.glut+=(.16+.10*Math.sin(zeit*2.2+t.phase)-t.glut)*(1-Math.exp(-dt*2.6));t.gr=Math.min(1,t.gr+dt*2.2);}
+     const innen=t.klinge?1:0,a=t.platz*6.2832+drehung*(innen?-1.25:1),r=(innen?1.24:1.0)-.14*ziehen+.035*Math.sin(zeit*1.1+t.phase),n=innen?-.52:.36,neig=a+(innen?-.21:.17)*drehung+(innen?2.2:.6);
+     ziel.set(mitte.x+Math.sin(a)*r,mitte.y+n*Math.sin(neig)+.045*Math.sin(zeit*1.4+t.phase*3.)+(innen?.10:-.04),mitte.z+Math.cos(a)*r).addScaledVector(fahrt,.022);
+     t.om=Math.min(24,t.om+dt*16);feder(t,ziel,t.om,dt);// Platten zeigen nach außen und wiegen sich nur, Klingen liegen in ihrer Bahn. Kein Taumeln.
+     q2.setFromAxisAngle(oben,a).multiply(q.setFromAxisAngle(v.set(0,0,1),(innen?1.57:.35*Math.sin(t.phase*5.))+(innen?-1:1)*Math.atan(n*Math.cos(neig)/r)+.10*Math.sin(zeit*.8+t.phase))).multiply(dz.setFromAxisAngle(v.set(1,0,0),(innen?.5:-.22)+.16*Math.sin(zeit*.9+t.phase*2.))).multiply(t.legen);t.d.slerp(q2,1-Math.exp(-dt*9));t.glut+=(.24+.10*Math.sin(zeit*2.2+t.phase)-t.glut)*(1-Math.exp(-dt*2.6));t.gr=Math.min(1,t.gr+dt*2.2);}
    }
    if(t.modus!=='aus'&&t.modus!=='weg'&&t.modus!=='faellt'&&t.modus!=='ring')t.gr=Math.min(1,t.gr+dt*4);
    t.s+=(s-t.s)*(1-Math.exp(-dt*14));if(t.modus==='heft'||t.modus==='koerper')t.s=1;
@@ -167,8 +177,8 @@ export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
    U.P.value[nr].set(t.x.x,t.x.y,t.x.z,g);U.D.value[nr].set(t.d.x,t.d.y,t.d.z,t.d.w);U.X.value[nr].x=Math.max(0,t.glut);
    const A=U.A.value[nr],lauf=t.v.length(),z=1-Math.exp(-dt*15);if(!A.w||t.modus==='heft'||t.modus==='koerper')A.set(t.x.x,t.x.y,t.x.z,.0001);A.x+=(t.x.x-A.x)*z;A.y+=(t.x.y-A.y)*z;A.z+=(t.x.z-A.z)*z;const st=t.modus==='ring'||t.modus==='heft'||t.modus==='schild'?.0:Math.min(1,Math.max(0,(lauf-3)/7));A.w=Math.max(.0001,A.w+(st-A.w)*(1-Math.exp(-dt*(st>A.w?30:9))));
   }
-  netz.visible=true;spur.visible=true;
+  netz.visible=true;spur.visible=true;fleck.visible=true;kern.value.copy(mitte);grund.value=boden(held.x,held.z);
  }
- function probe(an,o){if(!netz)return;if(an){for(let i=0;i<N;i++){U.P.value[i].set(o.x,(o.y||0)+1,o.z,.0001);U.A.value[i].set(o.x+.5,(o.y||0)+1,o.z,1);}netz.visible=spur.visible=true;}else if(!sichtbar)netz.visible=spur.visible=false;}
+ function probe(an,o){if(!netz)return;if(an){for(let i=0;i<N;i++){U.P.value[i].set(o.x,(o.y||0)+1,o.z,.0001);U.A.value[i].set(o.x+.5,(o.y||0)+1,o.z,1);}netz.visible=spur.visible=fleck.visible=true;}else if(!sichtbar)netz.visible=spur.visible=fleck.visible=false;}
  return {laden,ruestung,an,aus,frei,fallen,bersten,heilen,klinge,faust,sammeln,wurf,rueck,schutz,wachsen,zornAn,zornLos,zornAus,tick,probe,get aktiv(){return sichtbar},get bereit(){return !!netz},teile:()=>teile,uhr:dt=>{if(!sichtbar)uhr.value+=dt;}};
 }

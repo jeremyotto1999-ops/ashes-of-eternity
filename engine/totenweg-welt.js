@@ -82,7 +82,7 @@ export function totenweg(T,Q){
     let hh=h*(1-stufe*.5+stufe*(.5+.5*Math.sin(x*.41+z*.33)))*(1+(u-.5)*.12);const s=Math.sin(ry),c=Math.cos(ry),px=x+s*.18,pz=z+c*.18,kaputt=w<wild*.45;
     if(kaputt)hh*=.55+u*.25;
     const reihen=hh>2.3?2:1,rh=hh/reihen;
-    for(let k=0;k<reihen;k++)setze(k===reihen-1&&kaputt?'wall_broken':r()<.25?'wall_cracked':'wall',px,pz,{boden:g,y:k*rh*.99,s:[b*1.02,rh,dick],ry,ton:t});
+    for(let k=0;k<reihen;k++)setze(k===reihen-1&&kaputt?'wall_broken':r()<.25?'wall_cracked':'wall',px,pz,{boden:g,y:k*rh*.99,s:[b*1.02,rh,dick],ry,ton:t,krumm:boden===undefined?1:0});
     if(kaputt)setze('rubble',px+s*.55,pz+c*.55,{boden:g+.03,ry:u*6,s:.8+u*.8,ton:t});}
    if(sperre)fest((ax+bx)/2,(az+bz)/2,quer?.75:l+.1,quer?l+.1:.75);
   }

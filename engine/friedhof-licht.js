@@ -10,6 +10,7 @@ import {FLAMMEN} from './totenwacht-welt.js';
 import {stimmungsGeber} from './totenweg-stimmung.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
+const HELL=!BISHER&&new URLSearchParams(location.search).get('hell')!=='alt';   // Friedhof ab V. 0.9.36, passend zu STIMMUNGEN[0]
 export const WERTE={
  voll:BISHER?-87:10.5,osten:BISHER?-81:14,            // volles Licht bis x=voll, ab x=osten wieder wie bisher
  belichtung:1.12,
@@ -20,7 +21,8 @@ export const WERTE={
  spielerLicht:.62,
  laterne:0xff9a45,laterneStaerke:17,laterneWeite:8.5,flammen:1.6,
  rand:0xa9c8ff,randStaerke:.6,
- schattenRadius:13,schattenKarte:1024,schattenDreiecke:60000,schattenObjekte:30
+ schattenRadius:13,schattenKarte:1024,schattenDreiecke:60000,schattenObjekte:30,
+ ...(HELL?{himmel:0x17151e,nebel:.021,mond:0xc4cfe6,mondStaerke:6.6,fuell:0x7d6f86,fuellStaerke:1.35,umgebungOben:0x8c8a9c,umgebungUnten:0x574534,umgebungStaerke:1.12,spielerLicht:1.25,laterneStaerke:22,flammen:1.9,rand:0xe6e2ea,randStaerke:1.15}:{})
 };
 // Vorhandene Laternen ohne eigenes Licht. Die Lichter laufen über den Vorrat von drei
 // Punktlichtern im Spiel, es kommt also kein zusätzliches Licht in die Shader.
@@ -155,7 +157,8 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  const WEG=1<<31;let kleine=[],kleinZeit=-1e9,viele=0,sparen=0;const kugel=new T.Sphere();
  function kleinesPruefen(jetzt,figuren){
   if(jetzt-kleinZeit>4000){kleinZeit=jetzt;const alt=new Set(kleine);kleine=[];
-   const geh=o=>{if(o.isSkinnedMesh||figuren.has(o)||o.userData.beweglich||/^(NPC|Aufgaben|Weglicht|Aschenfeuer|Gruftring|Totenwacht-Hieb)/.test(o.name))return;
+   // Ohne Sichtprüfung (frustumCulled=false) steht das Bild woanders als der Ursprung des Netzes, etwa beim Scherbenkranz: nie ausblenden
+   const geh=o=>{if(o.isSkinnedMesh||o.frustumCulled===false||figuren.has(o)||o.userData.beweglich||/^(NPC|Aufgaben|Weglicht|Aschenfeuer|Gruftring|Totenwacht-Hieb)/.test(o.name))return;
     if(o.isMesh&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial&&!(o.material.emissive?.getHex()&&o.material.emissiveIntensity>.3)){const g=o.isInstancedMesh?o:o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere?.radius>0){kleine.push(o);alt.delete(o);}}
     for(const k of o.children)geh(k);};
    for(const o of scene.children)geh(o);for(const o of alt)if(o.layers.mask===WEG)o.layers.mask=1;}

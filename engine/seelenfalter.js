@@ -66,9 +66,10 @@ export function seelenfalter(T,Q){
  const netz=new T.Mesh(g,m);netz.name='Seelenfalter';netz.frustumCulled=false;netz.renderOrder=7;netz.visible=false;netz.userData.ohneSchatten82=true;Q.scene.add(netz);
 
  const alt=new WeakMap();
+ let enge=0; // Kämpfen viele, verziehen sich die Falter
  function tick(dt,held,figuren){
   const da=held.x>44&&held.x<194;netz.visible=da;if(!da)return;
-  U.zeit.value=(U.zeit.value+dt)%3600;g.instanceCount=Math.ceil(alle.length*(Q.wenig?.()?.5:1));
+  U.zeit.value=(U.zeit.value+dt)%3600;let nahe=0;for(const f of figuren)if(f.visible&&Math.abs(f.position.x-held.x)<17&&Math.abs(f.position.z-held.z)<17)nahe++;enge+=(Math.min(1,Math.max(0,nahe-1)*.22)-enge)*Math.min(1,dt*2);g.instanceCount=Math.ceil(alle.length*(Q.wenig?.()?.5:1)*(1-.55*enge));
   let n=0;for(const f of figuren){if(n>=SCHEUCHER)break;const p=f.position;if(!f.visible||Math.abs(p.x-held.x)>14)continue;let a=alt.get(f);if(!a)alt.set(f,a={x:p.x,z:p.z,v:0});
    const v=Math.min(1,Math.hypot(p.x-a.x,p.z-a.z)/Math.max(dt,.004)/3);a.x=p.x;a.z=p.z;a.v+=(v-a.v)*Math.min(1,dt*(v>a.v?6:1.1));U.scheu.value[n++].set(p.x,p.z,.45+.55*a.v,0);}
   for(;n<SCHEUCHER;n++)U.scheu.value[n].set(0,-99,0,0);

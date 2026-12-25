@@ -1,6 +1,8 @@
 // Aufgaben (V. 0.9.33): alle Nebenaufträge an einer Stelle. Jeder hat eine Person, ein Ziel in einem Satz und einen Lohn.
 // Fortschritt steht als "q.…" in found700, bei Oren und Jorin in den alten Merkern. Alte Spielstände laufen deshalb weiter.
 // Neue Worte und Orte: Entwurf. Lichtschein = nächstes Ziel, Zeichen über dem Kopf = hier gibt es etwas.
+import {SEELEN} from './wald-leben.js';
+import {DURNHELM,STIMME,ATEM,SCHMIED} from './wald-orte.js';
 export const KERZEN=[[-157.4,-8.2],[-127.2,-9.8],[-113.6,8.6]];
 export const SCHERBEN=[[40,-12.6],[57,-16.4],[48,14.9]];
 export const WANDERER=[30.6,-3.9,.12];
@@ -29,9 +31,18 @@ export function aufgaben(T,Q){
    ziel:s=>s===2?'Bring dem Schmied das Glockenerz.':`Besiege die zwei Glockenträger im Abteihof und im Heiligtum. ${Q.glocken().filter(g=>g.tot).length} von 2 gefallen.`,
    orte:s=>s===2?[Q.ort('schmied')]:Q.glocken().filter(g=>!g.tot).map(g=>[g.x,g.z])},
   {id:'ring',name:'Der Sarg ohne Namen',wer:'Ein Hinweis',gebiet:2,lohn:'Unbekannt',versteckt:true,
-   stand:()=>Q.hueterTot()?3:hat('q.ring')?1:0,ziel:()=>'Such in der Grablege der Äbte den offenen Sarg ohne Namen.',orte:()=>[[251.6,-18.4]]}
+   stand:()=>Q.hueterTot()?3:hat('q.ring')?1:0,ziel:()=>'Such in der Grablege der Äbte den offenen Sarg ohne Namen.',orte:()=>[[251.6,-18.4]]},
+  // Roter Wald (Gebiet 3, Entwurf), Gespräche in wald-leben.js
+  {id:'lichter',name:'Drei Lichter',wer:'Durnhelm, der Laternenwächter',bei:'durnhelm',gebiet:3,lohn:'Durnhelms Funke · 3 Schmiedesplitter · 300 Asche',
+   stand:()=>hat('q.lichter.fertig')?3:!hat('q.lichter')?0:zahl('q.licht.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Lichter zu Durnhelm in sein Versteck im Süden.':`Berühre die drei verlaufenen Lichter: bei den Netzen, bei den Käfigen und auf dem Jagdpfad. ${zahl('q.licht.',3)} von 3 folgen dir.`,
+   orte:s=>s===2?[DURNHELM]:SEELEN.filter((_,i)=>!hat('q.licht.'+(i+1)))},
+  {id:'bruder',name:'Der Bruder',wer:'Die Stimme am Weg',bei:'stimme',gebiet:3,lohn:'600 Asche',
+   stand:()=>hat('q.bruder.fertig')?3:!hat('q.bruder')?0:hat('q.bruder.frei')?2:1,ziel:s=>s===2?'Bring den Bruder zur Stimme am Weg im Meer der Lilien.':'Such in der Weberschlucht im Norden nach dem Kokon, der noch atmet.',orte:s=>[s===2?STIMME:ATEM]},
+  {id:'harz',name:'Schwarzes Harz',wer:'Der zweite Schmied',bei:'waldschmied',gebiet:3,lohn:'Eine Schmiedestufe umsonst',
+   stand:()=>hat('q.harz.fertig')?3:!hat('q.harz')?0:zahl('q.harz.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Harzherzen zum Schmied auf der Lichtung der Namen.':`Besiege Wurzelträger. Sie stehen zwischen den Bäumen im Hängenden Hain und am Jagdpfad. ${zahl('q.harz.',3)} von 3 Harzherzen.`,
+   orte:s=>s===2?[SCHMIED]:Q.wurzeln?.()||[]}
  ];
- const von=id=>L.find(a=>a.id===id),aktiv=()=>L.filter(a=>{const s=a.stand();return s===1||s===2;});
+ const gegend=q=>q.x<14?1:q.x>380?3:2,von=id=>L.find(a=>a.id===id),aktiv=()=>L.filter(a=>{const s=a.stand();return s===1||s===2;});
 
  // ---- Kleine Dinge in der Welt ----
  const welt=new T.Group();welt.name='Aufgaben';Q.scene.add(welt);const kerzen=[],scherben=[];let schein=null,marke=null,F=null,mixerUhr=0,licht=null,bereit=false,lauf=null,uhr=0,ziel=null,sucht=0;const kn={},V=new T.Vector3();
@@ -55,7 +66,7 @@ export function aufgaben(T,Q){
  const willReden=n=>L.some(a=>a.bei===n&&(a.stand()===0||a.stand()===2)&&(a.gebiet===1||Q.gebiet2()));
  function schilder(q,kamera){
   let best=null,bd=9.5;for(const p of Q.personen()){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<bd){bd=d;best=p;}}
-  marke.visible=false;let fern=null,fd=26;for(const p of Q.personen()){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<fd&&willReden(p.id)){fd=d;fern=p;}}
+  marke.visible=false;let fern=null,fd=26;for(const p of Q.personen()){const d=Math.hypot(p.x-q.x,p.z-q.z);if(d<fd&&!p.still&&willReden(p.id)){fd=d;fern=p;}}
   if(fern&&fern!==best){marke.visible=true;marke.position.set(fern.x,Q.boden(fern.x,fern.z)+fern.h+.42+.05*Math.sin(uhr*2.4),fern.z);}
   if(!best||Q.redet()){schild.classList.remove('an');return;}
   V.set(best.x,Q.boden(best.x,best.z)+best.h+.12,best.z).project(kamera);if(V.z>1||Math.abs(V.x)>1||V.y>.93){schild.classList.remove('an');return;}
@@ -109,13 +120,13 @@ export function aufgaben(T,Q){
   if(bereit){const d=Math.hypot(q.x-WANDERER[0],q.z-WANDERER[1]);F.visible=!west&&Q.gebiet2()&&d<24;licht.intensity=F.visible?13+1.2*Math.sin(uhr*8.1)+.8*Math.sin(uhr*13.7):0;
    if(F.visible){const o=(n,x,y,z)=>{const k=kn[n];if(k)k.rotation.set(k.userData.r.x+x,k.userData.r.y+y,k.userData.r.z+z);};const b=Math.sin(uhr*1.15);o('brust',.018*b,.02*Math.sin(uhr*.43),.012*Math.sin(uhr*.7));let w=0;if(d<7){w=Math.atan2(q.x-WANDERER[0],q.z-WANDERER[1])-WANDERER[2];w=Math.max(-.7,Math.min(.7,Math.atan2(Math.sin(w),Math.cos(w))));}mixerUhr+=(w-mixerUhr)*(1-Math.exp(-dt*3));o('kopf',.05+.02*b,mixerUhr,0);o('laterne',.06*Math.sin(uhr*1.7),0,.09*Math.sin(uhr*1.31));}}
   // Lichtschein am nächsten Ziel
-  if((sucht-=dt)<=0){sucht=.25;ziel=null;let bd=70;if(!Q.kampf())for(const a of aktiv()){if((a.gebiet===1)!==west)continue;for(const [x,z] of a.orte(a.stand())){const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;ziel=[x,z];}}}}
+  if((sucht-=dt)<=0){sucht=.25;ziel=null;let bd=70;if(!Q.kampf())for(const a of aktiv()){if(a.gebiet!==gegend(q))continue;for(const [x,z] of a.orte(a.stand())){const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;ziel=[x,z];}}}}
   const u=schein.material.uniforms,d=ziel?Math.hypot(q.x-ziel[0],q.z-ziel[1]):99,soll=ziel&&d>1.6?Math.min(1,(d-1.6)/2)*.62:0;if(ziel&&(schein.position.x!==ziel[0]||schein.position.z!==ziel[1])&&u.k.value<.03){schein.position.set(ziel[0],Q.boden(ziel[0],ziel[1]),ziel[1]);}
   const passt=ziel&&schein.position.x===ziel[0]&&schein.position.z===ziel[1];u.k.value+=((passt?soll:0)-u.k.value)*(1-Math.exp(-dt*(passt?2:7)));u.t.value=uhr;schein.visible=u.k.value>.01&&Math.hypot(q.x-schein.position.x,q.z-schein.position.z)<34;
   if(an)schilder(q,kamera);else{schild.classList.remove('an');marke.visible=false;}
  }
  // Ein Satz für die Zielanzeige: der nächste laufende Auftrag dieses Gebiets
- function satz(q){const l=aktiv().filter(a=>(a.gebiet===1)===(q.x<14));if(!l.length)return '';const w=a=>Math.min(...a.orte(a.stand()).map(([x,z])=>Math.hypot(q.x-x,q.z-z)),999);l.sort((a,b)=>w(a)-w(b));return l[0].name+': '+l[0].ziel(l[0].stand());}
+ function satz(q){const l=aktiv().filter(a=>a.gebiet===gegend(q));if(!l.length)return '';const w=a=>Math.min(...a.orte(a.stand()).map(([x,z])=>Math.hypot(q.x-x,q.z-z)),999);l.sort((a,b)=>w(a)-w(b));return l[0].name+': '+l[0].ziel(l[0].stand());}
  const journal=()=>L.map(a=>{const s=a.stand();return {name:a.name,wer:a.wer,stand:s,text:s===3?'Abgeschlossen':s?a.ziel(s):'',lohn:a.lohn};}).filter(a=>a.stand>0);
  function probe(an,q){if(an){schein.visible=marke.visible=true;schein.position.set(q.x,q.y,q.z);marke.position.set(q.x,q.y+1,q.z);schein.material.uniforms.k.value=.02;for(const k of kerzen)k.k.gruppe.visible=true;if(F){F.visible=true;}}else{schein.visible=marke.visible=false;schein.material.uniforms.k.value=0;ziel=null;for(const k of kerzen)k.k.gruppe.visible=false;if(F)F.visible=false;}}
  return {L,von,aktiv,nahe,nutze,tick,satz,journal,zusatz,schmied,vorab,probe,KERZEN,SCHERBEN,WANDERER,get bereit(){return bereit;},get figuren(){return F?.visible?[F]:[];},get ziel(){return ziel;}};

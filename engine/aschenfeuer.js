@@ -22,6 +22,9 @@ export const FEUER=[
  [-61.4,12.6,'Hinter der Krypta'],    // abseits
  [44.6,-33.4,'Alte Terrasse'],        // abseits
  [285.6,-33.6,'Oberer Umgang'],       // abseits
+ [403.6,-1.2,'Roter Wald, Waldrand'], // Gebiet 3 (Entwurf)
+ [515.2,-3.4,'Lichtung der Namen'],
+ [613.2,-2,'Waldsaum'],               // hinter dem Roten Jägermeister
 ];
 const BLAU=[.16,.42,1.],HELL=[.62,.82,1.],WEIT=30,DAUER=2.9;
 
