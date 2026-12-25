@@ -355,11 +355,19 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - **Lautstärke am Ausgang gemessen** (lauteste 400 ms, Regler auf Voreinstellung): schwerer Treffer -17, Garran etwa -18, Heilen -21, leichter Hieb -23, Menü -27, Schritte -34, Wind etwa -31. Musik im Gebiet etwa -26.
 - **Gemessen** (PC, 844 x 390, einzeln): Friedhof mit Kampf längstes Bild 15,5 ms, Garran 25,3 ms (Der Gebrochene), Ilar 19,9 ms (Der Gebrochene) und 18,3 ms (Saren, in einem früheren Lauf einmal 36,1 ms).
 - **Zeitpunkte gemessen:** lauteste Stelle bei Garran, Hieben, Sarens Treffern und Verwandlungen rund 0,1 s nach dem Einschlag oder davor, die Messung selbst verzögert um etwa 0,08 s. Sarens schwere Lanze -16.
-- **Verwandlung des Gebrochenen:** beim ersten An- und Ablegen einzelne Bilder von 50 bis 65 ms. Mit `?klang=alt` genauso (56 bis 114 ms), also älter als dieser Block. Danach höchstens 14 ms.
-- **Offen:** Am Aquädukt (x um 114) stand das Bild mit Saren in vielen Läufen einmal rund 100 ms. Das passiert auch mit `?klang=alt`, liegt also nicht am neuen Klang. Es hängt vom Zeitpunkt ab, der Prozessor wartet dabei. Ursache noch nicht gefunden.
+- **Ruckler am Aquädukt und bei der Verwandlung:** behoben mit V. 0.9.25, siehe unten.
 - **Offen:** iPhone-Test. Ich kann Klänge nur messen, nicht hören.
 - **Werkzeug:** `_sicherung/test-werkzeug/fertig.py` baut die Dateien, `ton1.mjs`, `ton3.mjs`, `wandel.mjs`, `saren.mjs` messen. Sicherungen: `_sicherung/vor-klang-0.9.23/` und `_sicherung/arbeitsstand-0.9.24/`.
 - **Lizenzen:** `CREDITS_v0924.md`. Die 18 früher ungeprüften Freesound-Dateien in `audio61/` sind CC0. Bei Sonniss bleibt offen, ob einzelne Dateien in einem öffentlichen Repository liegen dürfen.
+
+### Ruckler behoben (V. 0.9.25)
+- **Aquädukt mit Saren (rund 100 ms):** kam aus der HTML-Anzeige. Die Lebensleiste des Gegners wurde bei jedem Treffer neu gemalt, und Chrome baute dafür mitten im Kampf ein neues Grafikprogramm. `#bh` hat jetzt `will-change:transform` und wird nur noch verschoben.
+- **Verwandlung des Gebrochenen (50 bis 64 ms):** `skinIndex` lag als Bytes vor. Windows (ANGLE, D3D11) baut den Shader dann beim ersten Zeichnen ein zweites Mal, trotz Shader-Wache. `knochenZahl82` wandelt beim Laden in Kommazahlen um. Gilt für alle Figuren, die über `capScene5313` laufen.
+- **Nachladen im Spiel:** `bilderVerteilt82` prüft je Schritt nur eine Textur auf Doppelte (vorher rund 40 ms am Stück).
+- **Kampfhinweis:** wurde in jedem Bild zweimal ins HTML geschrieben, jetzt nur bei Änderung.
+- **Gemessen** (PC, 844 x 390, einzeln, längstes Bild): Aquädukt mit Saren 11 bis 12 ms, erste Verwandlung 29 ms (Der Gebrochene) und 19 ms (Saren), beide Gebiete mit beiden Helden höchstens 15,5 ms, Garran 26 und 28 ms, Ilar 24 und 22 ms.
+- **Wichtig:** Die beiden Ursachen betreffen Chrome und Windows. Ob das iPhone vorher genauso hakte, ist nicht gemessen. iPhone-Test offen.
+- **Werkzeug:** `spur.mjs` und `spurlies.mjs` nehmen den Browser samt Grafikprozess auf, `wspur.mjs` und `wlies.mjs` die Verwandlung. Sicherung: `_sicherung/vor-ruckler-0.9.24/`.
 
 ## 9. Zu diesem Ordner
 
