@@ -67,9 +67,9 @@ export function totenwachtWelt(T,Q){
 
  // ---- Setzen ----
  const felder=new Map();
- function setze(name,x,z,{y=0,ry=0,rx=0,rz=0,s=1,ton=1,fuss}={}){
+ function setze(name,x,z,{y=0,ry=0,rx=0,rz=0,s=1,ton=1,fuss,wurf=true}={}){
   const t=teile.get(name);if(!t){console.warn('Bauteil fehlt:',name);return;}
-  const k=fuss===undefined?Math.floor(x/12)+(z>2?',s':',n'):Math.floor((x-14)/16)+(z>13?',t':z>2?',s':z>-12?',n':',m');if(!felder.has(k))felder.set(k,[[],[]]);
+  const k=fuss===undefined?Math.floor(x/12)+(z>2?',s':',n'):Math.floor((x-14)/16)+(z>13?',t':z>2?',s':z>-12?',n':',m')+(wurf?'':',ohne');if(!felder.has(k))felder.set(k,[[],[]]);
   M.compose(V.set(x,y,z),D.setFromEuler(E.set(rx,ry,rz,'YXZ')),Array.isArray(s)?S.set(...s):S.setScalar(s));
   for(const q of t)felder.get(k)[q.flamme?1:0].push({g:q.g,m:M.clone(),ton,fuss});
  }
@@ -78,7 +78,7 @@ export function totenwachtWelt(T,Q){
  let kitMat2=null;const stein2=art=>{if(!kitMat2){kitMat2=kitMat.clone();kitMat2.name='totenweg-stein';stein(kitMat2,art);}return kitMat2;};
  function buendeln(ziel=scene,oberflaeche=null){
   const n3=new T.Matrix3();
-  for(const paar of felder.values())paar.forEach((liste,art)=>{
+  for(const [feld,paar] of felder)paar.forEach((liste,art)=>{
    if(!liste.length)return;let n=0;for(const q of liste)n+=q.g.index?q.g.index.count:q.g.attributes.position.count;
    const p=new Float32Array(n*3),nn=new Float32Array(n*3),uv=new Float32Array(n*2),c=new Float32Array(n*3),fu=oberflaeche&&!art?new Float32Array(n):null;let k=0;
    // Die Kamera blickt immer nach Norden: Rückseiten und Unterseiten sind nie zu sehen
@@ -92,7 +92,7 @@ export function totenwachtWelt(T,Q){
      const t=Array.isArray(ton)?ton:[ton,ton,ton];c.set(t,k*3);if(fu)fu[k]=p[k*3+1]-fuss;k++;}}
    if(!k)return;const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p.slice(0,k*3),3));g.setAttribute('normal',new T.BufferAttribute(nn.slice(0,k*3),3));g.setAttribute('uv',new T.BufferAttribute(uv.slice(0,k*2),2));if(!art)g.setAttribute('color',new T.BufferAttribute(c.slice(0,k*3),3));if(fu)g.setAttribute('fuss82',new T.BufferAttribute(fu.slice(0,k),1));
    g.computeBoundingSphere();g.computeBoundingBox();const mi=g.boundingBox.getCenter(new T.Vector3());mi.y=0;g.translate(-mi.x,0,-mi.z);
-   const o=new T.Mesh(g,art?glutMat:oberflaeche?stein2(oberflaeche):kitMat);o.position.copy(mi);o.receiveShadow=!art;o.userData.totenwacht=true;o.name='Totenwacht';(typeof ziel==='function'?ziel(mi.x):ziel).add(o);
+   const o=new T.Mesh(g,art?glutMat:oberflaeche?stein2(oberflaeche):kitMat);o.position.copy(mi);o.receiveShadow=!art;o.userData.totenwacht=true;if(feld.endsWith(',ohne'))o.userData.ohneSchatten82=true;o.name='Totenwacht';(typeof ziel==='function'?ziel(mi.x):ziel).add(o);
   });felder.clear();
  }
 

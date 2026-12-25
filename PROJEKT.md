@@ -300,6 +300,19 @@ Alles steht in `engine/bosse.js`, mit `?bosse=alt` läuft der Kampf wie in V. 0.
 - Gemessen auf dem PC, ganzer Weg durch das zweite Gebiet: höchstens 97 Zeichenaufrufe, 293k Dreiecke, längstes Bild 17 ms. Schlusskampf mit vier aktiven Gegnern, die nicht sterben: 87 Zeichenaufrufe, 304k Dreiecke, längstes Bild 32 ms.
 - Geprüft mit beiden Helden: jede Art besiegt, Zerfall, Blutzeichen, Griff, Heldentod, alte Spielstände mit 43 Einträgen, Jorins Quest. Die Klänge sind nur nach Länge und Pegel geprüft, nicht angehört.
 
+### Teil 4: Grafikmenü und Prüfung (V. 0.9.19)
+- Grafikmenü (`engine/grafik.js`) mit den neuen Gegnern geprüft: Hoch, Mittel, Niedrig wirken sofort und bleiben nach dem Neuladen gespeichert. Hoch ist Standard.
+- Verbesserte Stellen: Torflügel am Osttor (Holz statt schwarzer Flächen) und Mauer über der Bodenkante dahinter (`osttor` in `totenweg-welt.js`, kommt absichtlich zuletzt, damit der Zufall der übrigen Bauten gleich bleibt); Gewölbetreppen ohne schwarze Streifen (`wurf:false`); gefallene Glocke dunkel statt golden; Angriffsflächen der älteren Gegner dunkelrot wie bei den neuen; Startwiese leichter.
+- `einfacher` in `friedhof-licht.js`: Schatten entstehen aus einer einfacheren Form desselben Körpers. Sichtbar gleich, spart bis 24k Dreiecke. `?schatten=voll` schaltet das ab.
+- Ruckler beim Anlegen von Claymore, Elfendolch und Streitaxt (bis 49 ms): Texturen waren 2048 groß und wurden im Spiel verkleinert. Jetzt liegen sie gleich in 1024 im Ordner, höchstens 13 ms.
+- Gemessen auf dem PC (Hoch, 844 x 390), beide Helden: erstes Gebiet höchstens 163 Zeichenaufrufe, 269k Dreiecke; zweites Gebiet 97 und 280k; Kampf mit vier aktiven Gegnern 90, 270k, längstes Bild 33 ms; Garran 32 ms, Ilar 12 ms. Letzter ganzer Lauf durch das zweite Gebiet: längstes Bild 16 ms. Vor der Verkleinerung der Waffen gab es einzelne Bilder bis 57 ms.
+
+### Nachprüfung mit fünf Gegnern (V. 0.9.20)
+- Geprüfte Helden sind Der Gebrochene (`sel` 0) und Saren (`sel` 4). Oren ist der Totengräber und nicht spielbar.
+- Der rote Rand bei einem Treffer (`damageShade513`) wurde erst beim ersten Treffer im Kampf gezeichnet und kostete ein Bild von rund 32 ms (einzeln bis 38 ms). `anzeigeVorab82` zeichnet ihn jetzt beim Laden einmal fast unsichtbar vor.
+- Gemessen auf dem PC (Hoch, 844 x 390) mit fünf gleichzeitig aktiven Gegnern, die für den Test zusammengeholt und am Leben gehalten wurden: Heiligtum längstes Bild 9,7 ms (Der Gebrochene) und 11,1 ms (Saren), höchstens 102 Zeichenaufrufe und 292k Dreiecke; Siedlung 7,9 und 7,4 ms, 117 und 242k. Beim Sterben aller fünf höchstens 11,6 ms.
+- Werkzeug: `_sicherung/test-werkzeug/gegner/fuenf2.mjs`.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

@@ -221,7 +221,7 @@ export function totenweg(T,Q){
    mauer(178.6,-10.2,186.4,-10.2,{h:1.2,wild:.5});mauer(190.8,-10.2,200.4,-10.2,{h:1.2,wild:.45});
    for(const [x,s] of [[180.4,1],[184,.9],[192.4,1],[196.6,1.05]]){setze('stone_bench',x,-9.2,{s:1.1*s,ton:.85});fest(x,-9.3,1.3,.6);}
    // Der Glockenturm ist gefallen, die Glocke liegt gesprungen im Hof
-   const g=kopie(glocke,205.6,-6.2,2.3,{rz:.95,ry:.5,y:.35,farbe:.34});g.name='Glocke';fest(205.7,-6.2,2.3,1.9);
+   const g=kopie(glocke,205.6,-6.2,2.3,{rz:.95,ry:.5,y:.35,farbe:.34});g.name='Glocke';g.traverse(n=>{if(n.isMesh){n.material.color.setHex(0x35342f);n.material.metalness=0;n.material.emissive?.setHex(0);}});fest(205.7,-6.2,2.3,1.9);
    for(const [x,z,s] of [[203.8,-7.8,2.4],[206.4,-8.6,2.8],[208,-7,1.8],[204,-4.8,1.4],[207.4,-4.9,1.2],[202.8,-9.6,2]])schutt(x,z,s);setze('block_cracked',203.6,-9.2,{ry:.4,s:[1.5,1.2,1.4],ton:.8});setze('block_cap',206.6,-10,{ry:1.2,s:[1.6,.9,1.3],ton:.75});setze('pillar_broken',208.4,-9.2,{s:1.5,ry:2});fest(205.6,-9.2,7,2.2);
    mauer(201.2,-12,201.2,-10.2,{h:1.8,blick:'w'});
    // Friedhof der Brüder
@@ -245,7 +245,7 @@ export function totenweg(T,Q){
   // ---- Treppen: Stufen, Wangen, Brüstung ----
   function treppe(x0,x1,abwaerts){ // x0 oben, x1 unten
    const n=6,t=Math.abs(x1-x0)/n,ri=Math.sign(x1-x0),h=TIEF/n;
-   for(let i=0;i<n;i++)for(let k=0;k<4;k++)setze('stairs_low',x0+ri*(i+1)*t,-2.34+k*1.56,{boden:-(i+1)*h-.02,s:[1.57,h*2,t*1.02],ry:ri>0?-Math.PI/2:Math.PI/2,ton:.95});
+   for(let i=0;i<n;i++)for(let k=0;k<4;k++)setze('stairs_low',x0+ri*(i+1)*t,-2.34+k*1.56,{boden:-(i+1)*h-.02,s:[1.57,h*2,t*1.02],ry:ri>0?-Math.PI/2:Math.PI/2,ton:.95,wurf:false}); // die Stufen werfen keinen Schatten aufeinander, sonst wird jede zweite Fläche schwarz
    // Nordwange, zur Kamera hin sichtbar
    for(let i=0;i<5;i++){const x=x0+ri*(i+.5)*Math.abs(x1-x0)/5;for(let k=0;k<2;k++)setze(r()<.3?'wall_cracked':'wall',x,-3.12,{boden:-TIEF-.1+k*1.66,s:[1.63,1.68,1.2],ton:.75+.1*k});setze(r()<.3?'railing_stone_broken':'wall_half',x,-3.3,{boden:0,s:[1.64,1.5,1.5],ton:.95});setze('wall_half',x,3.95,{boden:0,s:[1.64,.7,1.5],ton:.9});}
    const m=(x0+x1)/2,l=Math.abs(x1-x0);fest(m,-3.5,l+.4,.7);fest(m,3.8,l+.4,.9);
@@ -355,7 +355,14 @@ export function totenweg(T,Q){
   }
 
   W.neuesFeld?.();
-  for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
+  // Kommt zuletzt, damit der Zufall der übrigen Bauten gleich bleibt
+  function osttor(){
+   // Mauer beiderseits des Osttors: Sie verdeckt die harte Kante zwischen den Böden der beiden Gebiete
+   mauer(14.1,-19,14.1,-4.7,{h:2.3,blick:'o',wild:.3,sperre:false});mauer(14.1,4.7,14.1,17.5,{h:1.25,blick:'o',wild:.4,sperre:false});
+   // Torflügel stehen im Schatten des Torbaus: hellere Bretter und Beschläge, damit sie nicht als schwarze Flächen wirken
+   let wurzel=sektor(16);while(wurzel.parent)wurzel=wurzel.parent;wurzel.traverse(o=>{if(o.isMesh&&o.name==='zusammengefasst'&&o.parent?.parent&&Math.abs(o.parent.parent.position.x-13)<.01&&Math.abs(Math.abs(o.parent.position.z)-3.1)<.2&&!o.userData.hell82){o.userData.hell82=true;const holz=!!o.material.map;o.material=o.material.clone();if(holz){o.material.color.r*=6;o.material.color.g*=6.5;o.material.color.b*=7;}else o.material.color.multiplyScalar(4);if(!holz)o.material.metalness=.15;}});
+  }
+  for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht,osttor}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
   haeuserBuendeln();W.buendeln(x=>sektor(x),'bau2');fertig=true;
   return {lampen};
  }

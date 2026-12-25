@@ -98,19 +98,43 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   const k=(o.isSkinnedMesh?1:0)|(o.isInstancedMesh?2:0)|(o.instanceColor?4:0)|(m.map?8:0)|m.side<<4|(g.uv1?64:0)|(g.uv2?128:0)|(g.uv3?256:0)|(o.geometry.morphAttributes.position?512:0);
   if(!tiefen.has(k))tiefen.set(k,new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking}));return tiefen.get(k);
  }
+ // Schatten aus einer einfacheren Form desselben Körpers: Punkte im Abstand weniger Zentimeter fallen zusammen.
+ // Im Schatten ist das nicht zu sehen (ein Bildpunkt der Schattenkarte ist etwa gleich groß), es spart über die Hälfte der Dreiecke.
+ // Tauscht nur für den Schatten die Reihenfolge der Punkte aus, Form und Bewegung bleiben gemeinsam. Mit ?schatten=voll aus.
+ const einfach=new WeakMap(),voll=new URLSearchParams(location.search).get('schatten')==='voll',ohne=T.Object3D.prototype.onBeforeShadow;let rest=0;
+ function einfacher(o,figur){
+  if(voll||o.isInstancedMesh||o.onBeforeShadow!==ohne||Array.isArray(o.material)||o.material.alphaTest>0||o.material.wireframe)return;
+  const g=o.geometry,p=g.attributes.position;if(!p||g.groups.length>1||g.morphAttributes.position)return;
+  if(!einfach.has(g)){
+   const alt=g.index,n=alt?alt.count:p.count;if(n<1500||g.drawRange.count!==Infinity){einfach.set(g,null);return;}
+   if(rest<=0)return;rest-=n;
+   if(!g.boundingBox)g.computeBoundingBox();const s=g.boundingBox.getSize(mass),lang=Math.max(s.x,s.y,s.z),z=figur?lang/46:Math.min(lang/46,.055/Math.max(.001,o.matrixWorld.getMaxScaleOnAxis()));
+   const netz=new Map(),wer=new Uint32Array(p.count),b=g.boundingBox.min;
+   for(let i=0;i<p.count;i++){const k=((p.getX(i)-b.x)/z|0)+((p.getY(i)-b.y)/z|0)*2048+((p.getZ(i)-b.z)/z|0)*4194304,v=netz.get(k);if(v===undefined){netz.set(k,i);wer[i]=i;}else wer[i]=v;}
+   const neu=[];for(let i=0;i<n;i+=3){const x=wer[alt?alt.getX(i):i],y=wer[alt?alt.getX(i+1):i+1],w=wer[alt?alt.getX(i+2):i+2];if(x!==y&&y!==w&&x!==w)neu.push(x,y,w);}
+   einfach.set(g,neu.length&&neu.length<n*.8?new T.BufferAttribute(p.count>65535?new Uint32Array(neu):new Uint16Array(neu),1):null);
+  }
+  const kurz=einfach.get(g);if(!kurz)return;
+  let alt;o.onBeforeShadow=(r,ob,c,sc,geo)=>{alt=undefined;if(geo===g){alt=g.index;g.index=kurz;}};o.onAfterShadow=(r,ob,c,sc,geo)=>{if(alt!==undefined){g.index=alt;alt=undefined;}};
+ }
  let figurMeshes=[],figurZeit=-1e9;
+ // Was weit außerhalb des Bildes steht, wirft auch keinen sichtbaren Schatten
+ const blick=new T.Frustum(),blickM=new T.Matrix4(),blickK=new T.Sphere();
+ const blickNeu=()=>blick.setFromProjectionMatrix(blickM.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+ const imBlick=(x,y,z,r)=>{blickK.center.set(x,y,z);blickK.radius=r;return blick.intersectsSphere(blickK);};
  function figurenPruefen(liste,ort,jetzt){
   if(jetzt-figurZeit<250)return;figurZeit=jetzt;
-  for(const o of figurMeshes)o.castShadow=false;figurMeshes=[];
-  for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R*.86; // dahinter sind die Schatten schon ausgeblendet
+  for(const o of figurMeshes)o.castShadow=false;figurMeshes=[];blickNeu();rest=aktiv?45000:1e9;
+  for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R*.86&&imBlick(g.position.x,g.position.y+1,g.position.z,5); // dahinter sind die Schatten schon ausgeblendet
    g.traverseVisible(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])randAn(m);
-    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent){o.castShadow=true;o.customDepthMaterial=tiefe(o);figurMeshes.push(o);}});}
+    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent){o.castShadow=true;o.customDepthMaterial=tiefe(o);einfacher(o,true);figurMeshes.push(o);}});}
  }
 
  // ---- Umgebung: wenige Objekte je Bild prüfen, nur nahe Objekte werfen Schatten ----
  const info=new Map(),box=new T.Box3(),mass=new T.Vector3();let zeiger=0,werfer=[],werferZeit=-1e9;
  function erfassen(o,figuren){
   if(o.isLight||o.isSprite||o.isPoints||figuren.has(o)||!imGebiet(o))return;
+  if(o.userData.ohneSchatten82){o.receiveShadow=true;return;}
   const meshes=[];let tri=0,figur=false;
   o.traverse(n=>{if(n.isSkinnedMesh)figur=true;if(!n.isMesh||!n.geometry?.attributes.position)return;
    const m=Array.isArray(n.material)?n.material[0]:n.material;if(!m||m.isMeshBasicMaterial||m.isShaderMaterial)return;
@@ -129,11 +153,11 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  function umgebungPruefen(ort,jetzt,figuren){
   const k=kinder(jetzt);for(let i=0;i<(info.size?14:k.length)&&k.length;i++){zeiger=(zeiger+1)%k.length;erfassen(k[zeiger],figuren);}
   if(jetzt-werferZeit<200)return;werferZeit=jetzt;
-  const nah=[];if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
-   const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible)nah.push([d,q]);}
+  blickNeu();const nah=[];if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
+   const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible&&imBlick((q.x0+q.x1)/2,1.5,(q.z0+q.z1)/2,Math.hypot(q.x1-q.x0,q.z1-q.z0)/2+6))nah.push([d,q]);}
   nah.sort((a,b)=>a[0]-b[0]);const neu=[];let tri=0,n=0;
   for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke||n+q.meshes.length>W.schattenObjekte)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
-  for(const m of werfer)m.castShadow=false;for(const m of neu){m.castShadow=true;m.customDepthMaterial=tiefe(m);}werfer=neu;
+  for(const m of werfer)m.castShadow=false;rest=aktiv?45000:1e9;for(const m of neu){m.castShadow=true;m.customDepthMaterial=tiefe(m);einfacher(m,false);}werfer=neu;
  }
  function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}
 
