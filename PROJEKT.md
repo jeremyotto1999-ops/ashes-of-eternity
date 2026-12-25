@@ -473,9 +473,16 @@ Jedes neue Fragment gibt dauerhaft 4 % mehr Leben und eine kurze Erinnerung im B
 - Neu: `engine/funde.js` (drei Truhensorten, Funde in der Welt, Spuren, Fund-Anzeige). Regeln und Werte stehen in index.html im Block „Funde und Belohnungen“.
 - Alle Truhen sind ersetzt, bleiben stehen und klappen auf. Die geschlossene Zier-Truhe und alte Speicherstände funktionieren wie bisher.
 - 19 Funde: 6 Fragmente (+4 % Leben), 1 Heilladung, Salz (48 % Heilung), Tinktur (Ausdauer und Nachheilen), 4 Seiten, 3 Amulette, 2 Waffen, 1 Siegel-Verbesserung.
-- Abweichungen vom Plan: Amulette wirken dauerhaft ohne Anlegen. Sarens Kerzen-Amulett macht die Lanze billiger. Die zwei neuen Waffen bleiben angelegt, bis man selbst wechselt. Seite 1 liegt bei x -70.3, weil x -68.4 in einem verschlossenen Raum lag.
+- Abweichungen vom Plan: Amulette wirken dauerhaft ohne Anlegen. Sarens Kerzen-Amulett macht die Lanze billiger. Die zwei neuen Waffen bleiben angelegt, bis man selbst wechselt. Seite 1 liegt in der Krypta bei x -67.5 (x -68.4 steckte in der Wand; in V. 0.9.30 lag sie versehentlich draußen bei x -70.3).
 - Geprüft (Desktop, ohne Anzeige): alle Funde erreichbar und gespeichert, Werte mit beiden Helden, alter Spielstand, keine neuen Shader beim Öffnen und Aufheben. Zeichenaufrufe an den neuen Orten bis etwa 40 mehr je Bild (Truhen ~10 je Stück), an den Fundorten unter 180 außer in der Südgruft.
 - Offen: Südgruft bei Fragment 2 liegt schon seit V. 0.9.29 bei 182 Zeichenaufrufen (über 180), nicht verringert. Nicht geprüft: iPhone, echter Controller, Hören.
+
+### Zum Schluss: Durchspielen und Fehler (V. 0.9.31)
+- Ein Testprogramm (`_sicherung/test-werkzeug/v0931/ganz.mjs`) läuft mit Wegsuche zu Fuß durch beide Gebiete, kämpft, weicht aus, heilt, rastet und hebt alles auf. Vier Läufe: neues Spiel und alter Spielstand, je Held. Kein Tod, alle Funde und Verstecke erreicht, nach dem Neuladen alles da.
+- Behoben, alles Fehler aus V. 0.9.30: Sarens Rückruf blieb mit „Nachhall der gefallenen Glocke“ nach zwei Treffern hängen und war danach gesperrt (Schleife prüfte fest auf 2 statt `ziele82()`). Das Namensband wirkte nicht gegen die Schläge in `boss()` (Garran und die drei Gegner am Waldweg). Der Controller konnte die Fund-Anzeige nicht überspringen. Seite 1 lag außerhalb der Krypta. Garrans Klinge wird vorab geladen (`klinge82()`).
+- Älterer Fehler, auch behoben: Etwa acht Sekunden nach Garrans Tod entfernte `retireForest692()` ein Licht aus dem festen Vorrat (`localPool`). Dadurch änderte sich die Lichterzahl, fast alle Shader entstanden neu und das Bild stand am PC 4,5 s. In V. 0.9.29 nachgewiesen. Jetzt bleiben die Vorratslichter, längstes Bild an der Stelle 40 ms.
+- Im Kampf geprüft: vierte Schutzlage (vier echte Treffer abgefangen, der fünfte voll), Rückruf trifft drei von vier Gegnern, Kerzen-Amulett (nach der Rast 33, voll nach 7 statt 12 Treffern), Lanze kostet 18.
+- Nicht geprüft: iPhone, echter Controller (nur nachgestellt), Hören.
 
 ## 9. Zu diesem Ordner
 

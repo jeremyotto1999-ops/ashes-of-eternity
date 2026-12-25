@@ -12,7 +12,7 @@ export const FUNDE=[
  {id:'trank.salz',art:'salz',x:-120,z:-12.4},
  {id:'trank.glas',art:'flasche',x:204.4,z:15.2},
  {id:'trank.tinktur',art:'tinktur',x:231.2,z:16.6},
- {id:'seite.1',art:'seite',x:-70.3,z:-12.2},
+ {id:'seite.1',art:'seite',x:-67.5,z:-12.2},
  {id:'seite.2',art:'seite',x:40,z:-13.4},
  {id:'seite.3',art:'seite',x:155,z:18.8},
  {id:'seite.4',art:'seite',x:236,z:-19},
@@ -220,5 +220,5 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
   if(an){muster=new T.Group();muster.position.set(pos.x,0,pos.z-2);for(const a of ['alt','eisen','selten']){const P=plan(a);for(const [geo,m] of [...P.korpus,...P.deckel])muster.add(new T.Mesh(geo,m));}for(const art of Object.keys(FARBE))if(art!=='glocke')muster.add(form(art));scene.add(muster);staub.visible=true;for(const o of orte)o.g.visible=true;}
   else{muster?.removeFromParent();muster=null;staub.visible=false;for(const o of orte)o.g.visible=false;}
  }
- return {truhe,tick,zeigen,weg,probe,orte,objekte:[spur,staub,...orte.map(o=>o.g)],get karte(){return karte;}};
+ return {truhe,tick,zeigen,weg,ueberspringen:tippen,probe,orte,objekte:[spur,staub,...orte.map(o=>o.g)],get karte(){return karte;}};
 }
