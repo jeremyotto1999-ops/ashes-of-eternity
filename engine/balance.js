@@ -1,0 +1,43 @@
+// Alle Stellschrauben für die Schwierigkeit an einem Ort (V. 0.9.33). Erklärung und Rechnung: BALANCE.md
+// Werte für Schmieden stehen in schmiede.js, Angriffe der Gegner aus Kapitel II in totenweg-gegner.js.
+
+// Kapitel II wird von West nach Ost schwerer. bis = x, an dem der Abschnitt endet. leben, schaden, asche = Faktoren.
+export const ZONEN=[
+ {name:'Pilgerweg',bis:74,leben:1.20,schaden:1.25,asche:1.15},
+ {name:'Aquädukt',bis:122,leben:1.35,schaden:1.45,asche:1.25},
+ {name:'Pilgerdorf',bis:173,leben:1.50,schaden:1.60,asche:1.35},
+ {name:'Vorhof der Abtei',bis:219,leben:1.70,schaden:1.80,asche:1.50},
+ {name:'Gewölbe',bis:264,leben:1.90,schaden:2.00,asche:1.65},
+ {name:'Heiligtum',bis:313,leben:2.10,schaden:2.20,asche:1.80},
+];
+export const EINS={name:'',leben:1,schaden:1,asche:1};
+export const zone=x=>x<14?EINS:ZONEN.find(z=>x<z.bis)||EINS;   // der Ring (x > 312) hat eigene feste Werte
+
+// Friedhof bis Garran
+export const WEST={
+ ruheloser:{leben:80,asche:90,hieb:16,wucht:24},
+ hetzer:{leben:105,asche:130,hieb:18,wucht:25},
+ klein:9,elite:16,           // Schaden der Grablosen und des Kryptawächters
+};
+export const GARRAN={
+ leben:960,asche:700,
+ hieb:33,boden:45,sturm:42,zorn:55,welle:28,
+ ausholen:{hieb:[.98,.70],boden:[1.32,1.0],sturm:[1.15,.86],zorn:[1.35,1.25]},   // Sekunden, [Phase I, Phase II]
+ pause:[1.35,.90],
+ tempo:[2.0,2.7],fern:1.7,  // läuft schneller, wenn der Held weiter als 5 m weg ist
+ sicht:12,                    // so weit greift er an (früher 8)
+};
+export const ILAR={leben:1400,asche:1100,hieb:44,ruf:38,hall:34,ausholen:.86};
+
+// Saren: aus der Nähe stark, aus der Ferne schwach
+export const SAREN={
+ nah:3.2,fern:5.2,            // Meter
+ schaden:{nah:1.18,mittel:1,fern:.74},
+ reserve:{nah:9,mittel:6,fern:3},   // Blutreserve je Treffer mit Puls (früher immer 8)
+ nachfluss:.5,                // Blutreserve je Sekunde (früher 2)
+ rast:60,                     // Blutreserve nach Rasten und Tod (früher 100)
+ blutpreis:9,                 // Lebenspunkte für eine Lanze ohne Reserve (früher 6)
+ stoss:{reichweite:2.7,schaden:22,wucht:3.4,pause:5,reserve:6},   // Blutstoß: Puls, wenn jemand direkt vor ihr steht
+ hetze:{ab:4.4,dauer:2.6,tempo:1.7},   // wer aus der Ferne getroffen wird, rennt los
+};
+export const naehe=d=>d<SAREN.nah?'nah':d>SAREN.fern?'fern':'mittel';

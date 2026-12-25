@@ -94,8 +94,8 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  // offen: Funktion, die sagt, ob die Truhe geleert ist. Der Deckel folgt ihr.
  function truhe(art,offen=()=>false){
   const P=plan(art),g=new T.Group(),deckel=new T.Group();g.name='truhe-'+art;deckel.position.set(0,.405,-.285);
-  for(const [geo,m] of P.korpus){const o=new T.Mesh(geo,m);o.castShadow=m===W82(art);o.receiveShadow=true;g.add(o);}
-  for(const [geo,m] of P.deckel){const o=new T.Mesh(geo,m);o.castShadow=m===W82(art);o.receiveShadow=true;deckel.add(o);}
+  for(const [geo,m] of P.korpus){const o=new T.Mesh(geo,m);o.castShadow=m===W82(art);o.userData.keinSchatten=m!==W82(art);o.receiveShadow=true;g.add(o);}
+  for(const [geo,m] of P.deckel){const o=new T.Mesh(geo,m);o.castShadow=m===W82(art);o.userData.keinSchatten=m!==W82(art);o.receiveShadow=true;deckel.add(o);}
   g.add(deckel);const t={g,deckel,offen,k:null,ziel:0};truhen.push(t);return g;
  }
 

@@ -138,7 +138,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   const meshes=[];let tri=0,figur=false;
   o.traverse(n=>{if(n.isSkinnedMesh)figur=true;if(!n.isMesh||!n.geometry?.attributes.position)return;
    const m=Array.isArray(n.material)?n.material[0]:n.material;if(!m||m.isMeshBasicMaterial||m.isShaderMaterial)return;
-   n.receiveShadow=true;if(!n.visible||m.transparent&&m.opacity<.2)return;
+   n.receiveShadow=true;if(!n.visible||n.userData.keinSchatten||m.transparent&&m.opacity<.2)return;
    meshes.push(n);tri+=(n.geometry.index?.count??n.geometry.attributes.position.count)/3*(n.isInstancedMesh?n.count:1);});
   if(figur||!meshes.length){info.delete(o);return;}
   box.setFromObject(o);if(box.isEmpty()){info.delete(o);return;}box.getSize(mass);
@@ -150,13 +150,27 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  // Kapitel II hängt in Abschnitten unter einer Wurzel: deren Teile einzeln betrachten
  let kapitelTeil=new Set(),kinderListe=[],kinderZeit=-1e9;
  function kinder(jetzt){if(!weiter)return scene.children;if(jetzt-kinderZeit>700){kinderZeit=jetzt;kapitelTeil=new Set();kinderListe=scene.children.filter(o=>!o.userData.kapitel2);for(const o of scene.children)if(o.userData.kapitel2&&o.visible)for(const g of o.children)if(g.visible)for(const t of g.children){kapitelTeil.add(t);kinderListe.push(t);}}return kinderListe;}
+ // Winziges in der Ferne (unter 24 Bildpunkten, bei vollem Bild bis 44, über 24 m weg) nicht zeichnen. Personen, Lichter und Bewegliches bleiben immer.
+ let kleine=[],kleinZeit=-1e9,viele=0,sparen=0;const kugel=new T.Sphere();
+ function kleinesPruefen(jetzt,figuren){
+  if(jetzt-kleinZeit>4000){kleinZeit=jetzt;const alt=new Set(kleine);kleine=[];
+   const geh=o=>{if(o.isSkinnedMesh||figuren.has(o)||o.userData.beweglich||/^(NPC|Aufgaben|Weglicht|Aschenfeuer|Gruftring|Totenwacht-Hieb)/.test(o.name))return;
+    if(o.isMesh&&!Array.isArray(o.material)&&!o.material.transparent&&!o.material.isMeshBasicMaterial&&!o.material.isShaderMaterial&&!(o.material.emissive?.getHex()&&o.material.emissiveIntensity>.3)){const g=o.isInstancedMesh?o:o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();if(g.boundingSphere?.radius>0){kleine.push(o);alt.delete(o);}}
+    for(const k of o.children)geh(k);};
+   for(const o of scene.children)geh(o);for(const o of alt)o.layers.enable(0);}
+  const f=innerHeight/Math.tan(camera.fov*Math.PI/360),c=camera.position;
+  for(const o of kleine){kugel.copy((o.isInstancedMesh?o:o.geometry).boundingSphere).applyMatrix4(o.matrixWorld);const d=kugel.center.distanceTo(c),px=kugel.radius/d*f,weg=!o.layers.isEnabled(0);
+   const g=24+Math.min(20,sparen);if(weg?px>g+5||d<22:px<g&&d>24)weg?o.layers.enable(0):o.layers.disable(0);}
+ }
  function umgebungPruefen(ort,jetzt,figuren){
   const k=kinder(jetzt);for(let i=0;i<(info.size?14:k.length)&&k.length;i++){zeiger=(zeiger+1)%k.length;erfassen(k[zeiger],figuren);}
-  if(jetzt-werferZeit<200)return;werferZeit=jetzt;
+  if(jetzt-werferZeit<200)return;werferZeit=jetzt;kleinesPruefen(jetzt,figuren);
+  // Wird das Bild zu voll (über 146 Zeichenaufrufe), verlieren die entferntesten Gegenstände zuerst ihren Schatten
+  if(viele>146)sparen=Math.min(26,sparen+Math.min(6,viele-146));else if(viele<130&&sparen>0)sparen--;viele=0;
   blickNeu();const nah=[];if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
    const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible&&imBlick((q.x0+q.x1)/2,1.5,(q.z0+q.z1)/2,Math.hypot(q.x1-q.x0,q.z1-q.z0)/2+6))nah.push([d,q]);}
   nah.sort((a,b)=>a[0]-b[0]);const neu=[];let tri=0,n=0;
-  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke||n+q.meshes.length>W.schattenObjekte)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
+  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke||n+q.meshes.length>W.schattenObjekte-sparen)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
   for(const m of werfer)m.castShadow=false;rest=aktiv?45000:1e9;for(const m of neu){m.castShadow=true;m.customDepthMaterial=tiefe(m);einfacher(m,false);}werfer=neu;
  }
  function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}
@@ -168,7 +182,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  function stufe(s){W.schattenDreiecke=s.dreiecke;W.schattenObjekte=s.objekte;W.umgebungSchatten=s.umgebung;W.schattenJedes=s.jedes;warten=0;werferZeit=-1e9;
   if(s.karte!==W.schattenKarte){W.schattenKarte=s.karte;sch.mapSize.set(s.karte,s.karte);sch.map?.dispose();sch.map=null;}}
  const misch=(a,b,w)=>a+(b-a)*w;
- function zeichnen(){renderer.info.reset();renderer.render(scene,camera);}
+ function zeichnen(){renderer.info.reset();renderer.render(scene,camera);viele=Math.max(viele,renderer.info.render.calls);}
 
  // lichter: der Vorrat an Punktlichtern im Spiel; figuren: Wurzeln aller Figuren
  function render(ort,innen,lichter,figuren){

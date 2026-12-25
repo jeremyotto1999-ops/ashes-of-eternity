@@ -47,3 +47,27 @@ export function fasseZusammen(T,teile,{zelle=0,farben=false,min=2}={}){
  }
  return gespart;
 }
+
+// Wie oben, aber über die ganze Szene: gleiche Felsen, Stümpfe, Ruinen und Bäume im selben Abschnitt werden ein Objekt.
+// Zählt als gleich, was dieselben Texturen, dieselbe Farbe und denselben Shader hat. namen: nur diese Modelle, nie Bewegliches.
+const HOL=["getX","getY","getZ","getW"];
+export function fasseSzene(T,scene,namen,bis=14,zelle=32){
+ const gruppen=new Map(),v=new T.Vector3(),q=o=>{for(let a=o;a;a=a.parent)if(!a.visible||a.userData.beweglich)return false;return true;};
+ scene.updateMatrixWorld();
+ scene.traverse(o=>{
+  if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.children.length||Array.isArray(o.material)||!namen.test(o.name)||o.material.transparent||!o.layers.isEnabled(0)||Object.keys(o.geometry.morphAttributes).length||!q(o))return;
+  v.setFromMatrixPosition(o.matrixWorld);if(v.x>=bis)return;const m=o.material;
+  const k=[o.name,m.type,m.color?.getHex(),m.emissive?.getHex(),m.roughness,m.metalness,m.side,m.vertexColors,m.map?.source.uuid,m.normalMap?.source.uuid,m.roughnessMap?.source.uuid,m.customProgramCacheKey(),o.castShadow,o.receiveShadow,Object.keys(o.geometry.attributes).sort().join(),Math.floor(v.x/zelle)].join('|');
+  if(!gruppen.has(k))gruppen.set(k,[]);gruppen.get(k).push(o);
+ });
+ let gespart=0;const N=new T.Matrix3();
+ for(const l of gruppen.values()){
+  if(l.length<2)continue;const e=l[0],daten={},index=[];let start=0;for(const [n,a] of Object.entries(e.geometry.attributes))daten[n]={n:a.itemSize,a:[]};
+  for(const o of l){const g=o.geometry,anzahl=g.attributes.position.count,M=o.matrixWorld,spiegel=M.determinant()<0;N.getNormalMatrix(M);
+   for(const [n,d] of Object.entries(daten)){const a=g.attributes[n];for(let i=0;i<anzahl;i++){if(n==='position')v.fromBufferAttribute(a,i).applyMatrix4(M);else if(n==='normal')v.fromBufferAttribute(a,i).applyMatrix3(N).normalize();else if(n==='tangent')v.fromBufferAttribute(a,i).transformDirection(M);else{for(let j=0;j<d.n;j++)d.a.push(a[HOL[j]](i));continue;}d.a.push(v.x,v.y,v.z);if(d.n===4)d.a.push(a.getW(i)*(spiegel?-1:1));}}
+   const n=g.index?g.index.count:anzahl;for(let i=0;i<n;i+=3){const t=[0,1,2].map(j=>start+(g.index?g.index.getX(i+j):i+j));if(spiegel)t.reverse();index.push(...t);}start+=anzahl;}
+  const g=new T.BufferGeometry();for(const [n,d] of Object.entries(daten))g.setAttribute(n,new T.Float32BufferAttribute(d.a,d.n));g.setIndex(index);g.computeBoundingSphere();
+  const neu=new T.Mesh(g,e.material);neu.castShadow=e.castShadow;neu.receiveShadow=e.receiveShadow;neu.name='gefasst '+e.name;scene.add(neu);for(const o of l)o.removeFromParent();gespart+=l.length-1;
+ }
+ return gespart;
+}

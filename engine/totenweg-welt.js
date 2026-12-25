@@ -366,7 +366,26 @@ export function totenweg(T,Q){
   }
   // Neues Wasser (engine/wasser.js) mit eigenem Zufall, deshalb bleibt alles andere an seinem Platz
   function wasserflaechen(){K.wasserNeu?.aquaedukt({gruppe:sektor(98),tal:K.tal,lampen,felsMat:K.felsMat,felsen});}
-  for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht,osttor,wasserflaechen}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
+  // Schmiede des Zwergs an der Nordwand der Halle (engine/zwergenschmied.js), eigener Zufall ist nicht nötig
+  function glutschmiede(){
+   const U=-TIEF-.08,B={boden:U};
+   setze('wall_arch',246,-7.05,{...B,s:[1.75,1.42,1.9],ton:[.62,.50,.46]});for(const v of [-1,1]){setze("block_cap",246+v*1.28,-6.62,{...B,s:[.62,.72,1.5],ton:[.55,.44,.40]});setze('pillar',246+v*1.95,-6.95,{...B,s:[1.15,1.36,1.15],ton:[.66,.54,.50]});}
+   setze('block_cap',246,-6.30,{...B,s:[2.1,.62,.30],ton:[.50,.38,.34]});setze('stairs_low',246,-7.5,{...B,y:2.45,s:[3.1,1.2,1.1],ry:Math.PI,ton:[.5,.42,.4]});setze('wall',246,-7.8,{...B,y:2.7,s:[1.7,1.3,1.1],ton:[.42,.36,.35]});
+   setze('block_cracked',248.1,-5.6,{...B,s:[.7,.45,.6],ry:.3,ton:.5});setze('plank_stack',248.9,-4.7,{...B,s:.7,ry:1.4,ton:.3});
+   fest(246,-7,4.6,1.7);fest(248.1,-5.6,1,.8);fest(248.9,-4.7,.9,1.1);fest(244.15,-4.75,.8,.8);
+  }
+  // Der Ring unter den Gräbern: runder Raum weit abseits, erreichbar nur durch den Sarg ohne Namen (engine/gruftring.js)
+  function kammer(){
+   const X=342,Z=-80,B={boden:0};
+   for(let i=0;i<11;i++){const w=(-90+i*18)*Math.PI/180,x=X+Math.sin(w)*9.1,z=Z-Math.cos(w)*9.1,ry=-w;setze(i%2?'wall':i===3?'wall_broken':'wall_cracked',x,z,{...B,s:[2.98,3.1,1.9],ry,ton:.62});
+    if(i%2&&i!==5)setze('wall_niche',X+Math.sin(w)*8.75,Z-Math.cos(w)*8.75,{...B,s:[1.1,1.7,.7],ry,ton:.8});}
+   for(let i=0;i<10;i++){const w=(-81+i*18)*Math.PI/180;setze('pillar',X+Math.sin(w)*8.75,Z-Math.cos(w)*8.75,{...B,s:[1.25,1.75,1.25],ton:.85});}
+   setze('wall_arch',X,Z-8.6,{...B,s:[1.7,1.5,1.5],ton:.9});
+   for(let i=0;i<9;i++){const w=(108+i*18)*Math.PI/180;setze(i%3===1?'pillar_broken':'railing_stone_post',X+Math.sin(w)*8.9,Z-Math.cos(w)*8.9,{...B,s:i%3===1?.8:[1.6,.8,1.6],ry:w,ton:.7});}
+   for(const w of [-72,-36,36,72]){const a=w*Math.PI/180;kerzen(X+Math.sin(a)*7.7,Z-Math.cos(a)*7.7,1.25,B);}
+   setze('skeleton',X-6.6,Z+2.4,{...B,ry:1.9,s:.95,ton:.75});setze('skeleton',X+6.4,Z-2.9,{...B,ry:-1.1,s:.95,ton:.7});schutt(X-7.2,Z-2.4,1.4,B);setze('bone_pile',X+7.1,Z+1.8,{...B,s:.9,ton:.7});
+  }
+  for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht,osttor,wasserflaechen,glutschmiede,kammer}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
   haeuserBuendeln();W.buendeln(x=>sektor(x),'bau2');fertig=true;
   return {lampen};
  }

@@ -498,6 +498,53 @@ Jedes neue Fragment gibt dauerhaft 4 % mehr Leben und eine kurze Erinnerung im B
 - Der Chrome-Grafikprozess wuchs über die Runden noch langsam weiter, obwohl das Spiel gleich viel belegt. Vermutlich Zwischenspeicher des Treibers, nicht nachgewiesen.
 - Nicht geprüft: iPhone.
 
+## 8j. V. 0.9.33: Fehler, Menüs und Schmiede, Quests, Balance (25.12.2026)
+
+Auftrag in vier Etappen. Stand nach jeder Etappe steht hier.
+
+### Etappe 1: Fehler (fertig, iPhone-Test offen)
+
+- **Musik bricht ab:** drei Ursachen gefunden. (1) Der Takt der Musik hing am Bildtakt, im Ladebildschirm und bei langen Bildern lief er nicht, nach spätestens 20 s war Stille. (2) Eine hängende Leitung hielt das nächste Stück für immer fest. (3) Nach dem Wechsel aus Safari heraus blieb der Ton in `interrupted` stehen. Jetzt führt `engine/tonwache.js` die Musik in eigenem Takt (400 ms), hält den Ton beim Verlassen an und weckt ihn beim Zurückkommen, startet ihn neu, wenn die Tonuhr steht. `engine/klang.js` lädt 13 s vor dem Ende nach, bricht nach 12 s ab und wiederholt notfalls das letzte Stück, statt still zu werden.
+- **Musik leiser:** rund 30 % (`MUSIK` in `klang.js`).
+- **Stummschalter:** `navigator.audioSession.type='playback'` (Safari ab 16.4), sonst eine lautlose Schleife. Abschaltbar in den Einstellungen, „Ton trotz Stummschalter“ (`aoeStumm82`). Nebenwirkung: Musik aus anderen Apps hält an, solange das Spiel tönt.
+- **Absturz auf der Brücke:** Laufen, Kämpfen und Warten auf x 74 bis 122 geprüft, kein Fehler, kein Anwachsen (Grafikkarte gleichbleibend 372 bis 376 MB). Wahrscheinlichste Ursache bleibt der Speicher von Safari, weil kurz vor der Brücke Gegner, Wasser, Falter und Klänge dazukommen. Entpackter Ton sinkt von 95 auf 54 MB (Klänge mit Ort sind mono, Gewölberauschen lädt erst bei Bedarf, doppelter Chor entfällt).
+- **Quest-Bereiche:** Flutfüllung über `blocked()`/`walkable701()` mit 131 Orten: alle erreichbar, auch mit breitem Körper. Das Hindernis waren einseitig verriegelte Tore. Der Wartungsgang (Jorins Laterne) öffnet jetzt von beiden Seiten, die übrigen melden „Von der anderen Seite verriegelt“.
+- **Neongelb im Pilgerdorf:** `DORF` in `neonblueten.js` (18 Felder, 4 Netze), 8 Falterschwärme mehr, Siedlung entsättigt (`grau:.46`). 84 bis 134 DC.
+- Versionsnummer steht nur noch im Hauptmenü.
+
+
+### Etappe 2: Menüs und Schmiede (fertig, iPhone und Controller offen)
+
+- **Menüs neu:** `engine/menue.js` zeichnet Ausrüstung, Tasche, Attribute, Schmiede, Händler und Journal auf der ganzen Fläche. Werte stehen als „vorher, nachher“ da, bevor man Asche ausgibt. Alte Fassung bleibt als Rückfall in `renderRpg`.
+- **Schmieden bis +10:** Zahlen in `engine/schmiede.js` (Kraft, Kosten, Nachglut). An Aschenfeuern bis +6, darüber nur beim Zwergenschmied, dort auch 20 % weniger Asche. Ab +3 brennen Treffer nach.
+- **Waffenglut:** ab +3 leicht, ab +6 mit Funken, +10 weißglühend. Im TEST-Modus lassen sich alle Stufen umschalten, das wird nicht gespeichert.
+- **Früh nutzbar:** Die erste Truhe gibt drei Splitter, damit reicht es am ersten Feuer für die ersten Stufen.
+- **Zwergenschmied (Entwurf):** `engine/zwergenschmied.js`, Gewölbe bei x 246, z −7. Lava, Risse und Klinge sind ein Netz, ein Licht in Lavarot. 53 bis 66 DC. Der Bau heißt `glutschmiede()` in `totenweg-welt.js`.
+
+### Etappe 3: Aufgaben, Personen, versteckter Boss (fertig, iPhone-Test offen)
+
+- **`engine/aufgaben.js`** hält alle Nebenaufträge: ein Satz Ziel, ein Ort, ein Lohn. Kerzenfrau (drei Kerzen), Oren (Schlüssel, Krypta, zurück, die Gedenkplatte ist jetzt freiwillig), der Wanderer (drei Scherben), Jorin (nur noch Laterne und zurück), Zwergenschmied (Glockenerz), Sarg ohne Namen. Neue Merker beginnen mit `q.`, Oren und Jorin nutzen die alten.
+- **Führung:** Lichtschein am nächsten Ziel (1 DC), ◆ und Name über Personen, Auftrag im Zielknopf, neues Journal. Der Schein verschwindet im Kampf.
+- **Personen:** Der Wanderer ist neu (`assets/figuren/wanderer.glb`, bei x 30,6, z −3,9) und handelt auch ohne Feuer. Jorin steht jetzt nördlich des Weges an der Laterne (127,6, −3,9) und schaut zum Spieler.
+- **Der Ring unter den Gräbern:** `engine/gruftring.js`, Mauern `kammer()` in `totenweg-welt.js`, Raum um x 342, z −80. Eingang ist der offene Sarg in der Grablege (251,6, −19,6). Boss `hueter` in `totenweg-gegner.js` (Index 61, letzter Platz), Modell `assets/gegner/hueter.glb`, wird erst beim Hinabsteigen geladen. Ab halbem Leben kommt die Welle dazu. Wer dort fällt, findet seine Asche vor dem Sarg. Fehlt das Modell, steht der Ausgang offen.
+- **Gemessen** (PC, 844 x 390): Ring 20 bis 29 DC, längstes Bild 7 ms. Alle Aufgabenorte erreichbar (Flutfüllung, 140 von 145 Orten, der Rest liegt hinter Kapellentür, Kryptatür und Sarg).
+- **`ROADMAP.md`** neu: 12 Bosse, 8 Gebiete, 3 Siegel.
+
+
+### Etappe 4: Balance (fertig, Jeremys Test offen)
+
+- **`engine/balance.js`** sammelt alle Stellschrauben, **`BALANCE.md`** erklärt sie mit Tabellen und Aschenrechnung.
+- **Garrans Torknecht (Entwurf)** ersetzt den Verfallenen Koloss: `assets/gegner/torknecht.glb`, Bewegungen in `totenweg-gegner-plan.js`, Verhalten wie die Gegner aus Kapitel II (Index 62 in `ORTE`). Drei Angriffe, der Sturm ist von Garran. Alte Spielstände mit besiegtem Koloss: der Knecht ist auch besiegt (Merker `torknecht`).
+- `walkable701` gilt jetzt auch im Friedhof, damit diese Gegner dort laufen können.
+- **Garran:** mehr Leben und Schaden, zweiter Hieb ab halbem Leben, greift ab 12 m an, wirft drei Klingen gegen Abstand.
+- **Kapitel II:** Leben, Schaden und Asche steigen je Abschnitt. Vier neue Gegner an den Stellen 63 bis 66.
+- **Saren:** Blutstoß (`blutstoss82`), Schaden nach Abstand, weniger Blutreserve. Wer aus der Ferne getroffen wird, rennt los (`hetze82`).
+- **Zeichenaufrufe:** Gleiche Felsen, Stümpfe, Ruinen und Bäume im Friedhof werden nach dem Laden je 32 m ein Objekt (`fasseSzene`). Bei über 146 Aufrufen verlieren die entferntesten Gegenstände zuerst ihren Schatten (`sparen` in `friedhof-licht.js`). Winziges in der Ferne wird gar nicht gezeichnet (`kleinesPruefen`, unter 24 Bildpunkten und über 24 m weg, nie Personen oder Lichter). Gemessen im Stand: Friedhof höchstens 148 (vorher bis 170), kurze Spitzen beim Betreten bis 156. Kapitel II 64 bis 93.
+- **Ilar** erstarrte, wenn man genau an der Grenze ihres Raums stand (x 291,5). Jetzt gibt es im laufenden Kampf 2,3 m Spielraum (`room80(…,'rand')`), und andere Gegner halten sich heraus.
+- **Speicher beim Gebietswechsel:** Das alte Gebiet geht weiterhin zuerst. Gemessen: 540 MB, dann 167 MB, dann 527 MB, Spitze 553 MB.
+- **Probekämpfe** laufen mit einem Testspieler, der nur drei von vier Angriffen ausweicht. Er ersetzt keinen Menschen, zeigt aber, ob ein Kampf kippt. Ergebnisse in `BALANCE.md`.
+
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

@@ -19,12 +19,16 @@ export const EFFEKTE={
 // lang: Länge der nahtlosen Schleife; die Datei trägt vorn und hinten je .5 s Wiederholung
 export const SCHLEIFEN={wasser:{lang:24,laut:.62},feuer:{lang:22,laut:.55},falter:{lang:19,laut:.42},wind:{lang:29,laut:.42},gewoelbe:{lang:40,laut:.50}};
 // Musik liegt in Stücken von rund 20 s, damit nie mehr als zwei davon entpackt im Speicher stehen
-export const MUSIK={titel:{n:20,lang:20.283537,laut:1.10},gebiet1:{n:7,lang:19.330091,laut:.66},gebiet2:{n:18,lang:19.968413,laut:.66},garran:{n:9,lang:19.444444,laut:1.02},ilar:{n:8,lang:19.374989,laut:1.02}};
+export const MUSIK={titel:{n:20,lang:20.283537,laut:.76},gebiet1:{n:7,lang:19.330091,laut:.46},gebiet2:{n:18,lang:19.968413,laut:.46},garran:{n:9,lang:19.444444,laut:.74},ilar:{n:8,lang:19.374989,laut:.74}};
 
 export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  const puffer=new Map(),wartet=[],stimmen=new Set(),zuletzt={},wieder={};let holt=0;
  const klemme=(v,a,b)=>Math.max(a,Math.min(b,v)),version=new URL(import.meta.url).search;
- async function datei(n){const r=await fetch(ORDNER+n+'.mp3'+version);if(!r.ok)throw Error('Klang '+n+' '+r.status);return audio().decodeAudioData(await r.arrayBuffer());}
+ // Hängt die Leitung, wird nach zwölf Sekunden abgebrochen und neu versucht. Sonst wartet die Musik für immer.
+ async function datei(n){
+  const ab=new AbortController(),uhr=setTimeout(()=>ab.abort(),12000);
+  try{const r=await fetch(ORDNER+n+'.mp3'+version,{signal:ab.signal});if(!r.ok)throw Error('Klang '+n+' '+r.status);return await audio().decodeAudioData(await r.arrayBuffer());}finally{clearTimeout(uhr);}
+ }
 
  // Wasser und Falter gibt es nur im zweiten Gebiet, entpackt sind das rund 17 MB.
  const ohne=new Set(),NUR_OST=['wasser','falter'];
@@ -35,17 +39,22 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
   }
  }
 
+ // Alles mit einem Ort in der Welt braucht nur einen Kanal: halber Speicher, gleicher Klang. Stereo bleibt, was den ganzen Raum füllt.
+ const STEREO=['wind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','garran','ilar'];
+ function mono(b){if(b.numberOfChannels<2)return b;const m=audio().createBuffer(1,b.length,b.sampleRate),z=m.getChannelData(0),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<z.length;i++)z[i]=(l[i]+r[i])*.5;return m;}
+ // Das Rauschen der Gewölbe (40 s, 15 MB) kommt erst, wenn es gebraucht wird, und geht danach wieder.
+ const SPAET=['gewoelbe'];
  // ---- Laden: Effekte zuerst, höchstens zwei zugleich ----
  function laden(){
   if(!audio()||wartet.fertig)return;wartet.fertig=true;
-  for(const n of [...Object.keys(EFFEKTE),...Object.keys(SCHLEIFEN)])if(!ohne.has(n))wartet.push(n);naechste();naechste();
+  for(const n of [...Object.keys(EFFEKTE),...Object.keys(SCHLEIFEN)])if(!ohne.has(n)&&!SPAET.includes(n))wartet.push(n);naechste();naechste();
  }
  function naechste(){
   if(holt>=2||!wartet.length)return;if(document.hidden){setTimeout(naechste,800);return;}
   const n=wartet.shift();holt++;
   datei(n).then(b=>{ // stiller Vorlauf durch das MP3-Format wird übersprungen, damit jeder Einsatz sitzt
    const d=b.getChannelData(0);let i=0;const bis=Math.min(d.length,b.sampleRate*.12);while(i<bis&&Math.abs(d[i])<.004)i++;
-   puffer.set(n,{b,ab:SCHLEIFEN[n]?0:Math.max(0,i/b.sampleRate-.002)});
+   puffer.set(n,{b:STEREO.includes(n)?b:mono(b),ab:SCHLEIFEN[n]?0:Math.max(0,i/b.sampleRate-.002)});
   }).catch(e=>{wieder[n]=(wieder[n]||0)+1;if(wieder[n]<4)setTimeout(()=>{wartet.push(n);naechste();},4000*wieder[n]);else console.warn(e);}).finally(()=>{holt--;setTimeout(naechste,40);});
  }
  const bereit=n=>puffer.has(n)&&audio()?.state==='running'&&!document.hidden;
@@ -81,14 +90,14 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  function schritt({laut=1,tempo=1,weich=false}={}){fuss=fuss%4+1;return spiel('schritt'+fuss,{laut,tempo,streu:.045,dumpf:weich?1700:0});}
 
  // ---- Schleifen der Atmosphäre ----
- const laeuft={};
+ const laeuft={},spaet={};
  function schleife(n,v,pan=0,ziel=umgebung,sanft=.5){
-  const ctx=audio();let a=laeuft[n];if(!a){if(v<.004||!bereit(n))return;
+  const ctx=audio();let a=laeuft[n];if(!a){if(v<.004)return;if(SPAET.includes(n)&&!puffer.has(n)&&wartet.fertig&&!wartet.includes(n)&&!(spaet[n]>performance.now())){spaet[n]=performance.now()+20000;wartet.unshift(n);naechste();}if(!bereit(n))return;
    const q=puffer.get(n),S=SCHLEIFEN[n],o=ctx.createBufferSource(),g=ctx.createGain(),p=ctx.createStereoPanner?.();o.buffer=q.b;o.loop=true;o.loopStart=.3;o.loopEnd=.3+S.lang;g.gain.value=0;o.connect(g);if(p)g.connect(p).connect(ziel());else g.connect(ziel());
    o.start(0,.3+Math.random()*S.lang*.9);a=laeuft[n]={o,g,p,v:-1,pan:9};}
   const w=v*SCHLEIFEN[n].laut;if(Math.abs(a.v-w)>.002){a.g.gain.setTargetAtTime(w,ctx.currentTime,sanft);a.v=w;}
   if(a.p&&Math.abs(a.pan-pan)>.02){a.p.pan.setTargetAtTime(pan,ctx.currentTime,.3);a.pan=pan;}
-  if(w===0){a.still=(a.still||0)+1;if(a.still>12){a.o.stop();a.o.disconnect();a.g.disconnect();a.p?.disconnect();delete laeuft[n];}}else a.still=0;
+  if(w===0){a.still=(a.still||0)+1;if(a.still>12){a.o.stop();a.o.disconnect();a.g.disconnect();a.p?.disconnect();delete laeuft[n];if(SPAET.includes(n))puffer.delete(n),delete spaet[n];}}else a.still=0;
  }
  function ruhe(){for(const n in laeuft)schleife(n,0,0,umgebung,.18);}
  let kraeheT=0;
@@ -102,16 +111,18 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
 
  // ---- Musik: Stück für Stück aneinandergesetzt, jeweils mit .24 s gleicher Überlappung ----
  let bus=null,jetztM=null,wunsch='',seit=0;const stelle={};
+function legen(m,b,i){
+  const ctx=audio(),M=MUSIK[m.id],o=ctx.createBufferSource(),g=ctx.createGain();
+  let t=m.naechst;const neu=!t||t<ctx.currentTime+.03;if(neu)t=ctx.currentTime+.06;
+  o.buffer=b;o.connect(g).connect(m.g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(neu?.05:.24));
+  g.gain.setValueAtTime(1,t+M.lang);g.gain.linearRampToValueAtTime(0,t+M.lang+.24);
+  o.start(t,.06);o.stop(t+M.lang+.28);o.onended=()=>{o.disconnect();g.disconnect();m.quellen.delete(o);};m.quellen.add(o);
+  m.naechst=t+M.lang;m.letztes=b;m.i=(i+1)%M.n;stelle[m.id]=i;
+ }
  function stueck(m){
   const i=m.i;m.laedt=true;
-  datei('musik/'+m.id+'_'+String(i).padStart(2,'0')).then(b=>{
-   m.laedt=false;m.fehler=0;if(m.ende)return;const ctx=audio(),M=MUSIK[m.id],o=ctx.createBufferSource(),g=ctx.createGain();
-   let t=m.naechst;const neu=!t||t<ctx.currentTime+.03;if(neu)t=ctx.currentTime+.06;
-   o.buffer=b;o.connect(g).connect(m.g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(neu?.05:.24));
-   g.gain.setValueAtTime(1,t+M.lang);g.gain.linearRampToValueAtTime(0,t+M.lang+.24);
-   o.start(t,.06);o.stop(t+M.lang+.28);o.onended=()=>{o.disconnect();g.disconnect();m.quellen.delete(o);};m.quellen.add(o);
-   m.naechst=t+M.lang;m.i=(i+1)%M.n;stelle[m.id]=i;
-  }).catch(e=>{m.laedt=false;m.fehler=(m.fehler||0)+1;m.spaeter=(audio()?.currentTime||0)+Math.min(30,3*m.fehler);console.warn('Musik:',e);});
+  datei('musik/'+m.id+'_'+String(i).padStart(2,'0')).then(b=>{m.laedt=false;m.fehler=0;if(m.ende)return;legen(m,b,i);})
+  .catch(e=>{m.laedt=false;m.fehler=(m.fehler||0)+1;m.spaeter=(audio()?.currentTime||0)+Math.min(8,1.5*m.fehler);console.warn('Musik:',e);});
  }
  function weg(m,s){const t=audio().currentTime;m.ende=true;m.g.gain.cancelScheduledValues(t);m.g.gain.setTargetAtTime(0,t,s/3);for(const o of m.quellen)try{o.stop(t+s+.1);}catch{}setTimeout(()=>m.g.disconnect(),(s+.6)*1000);}
  function musik(id,regler){
@@ -126,7 +137,9 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
    // Bosse und Titel beginnen an der gewählten Stelle, die Gebiete spielen dort weiter, wo sie aufgehört haben
    jetztM={id,g,i:boss||id==='titel'?0:((stelle[id]??-1)+1)%MUSIK[id].n,naechst:0,quellen:new Set(),laedt:false};stueck(jetztM);return;
   }
-  const m=jetztM;if(m&&!m.laedt&&!(m.spaeter>t)&&(!m.naechst||m.naechst-t<9))stueck(m);
+  const m=jetztM;if(m&&!m.laedt&&!(m.spaeter>t)&&(!m.naechst||m.naechst-t<13))stueck(m);
+  // Kommt das nächste Stück nicht rechtzeitig, wiederholt sich das letzte. Stille gibt es nur, wenn sie gewollt ist.
+  if(m?.letztes&&m.naechst-t<.9)legen(m,m.letztes,m.i-1);
  }
  // Fertiger Puffer mit Grenzen der Schleife, für Feuer und Falter mit eigener Steuerung
  const rohr=n=>puffer.has(n)?{b:puffer.get(n).b,von:.3,bis:.3+SCHLEIFEN[n].lang}:null;

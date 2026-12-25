@@ -19,7 +19,7 @@ export async function bewegungen(T,rig,plan,takt=()=>{}){
  const von=(d0,p0,d1,p1)=>basis(d1,p1).multiply(basis(d0,p0).invert());
  // Ruhemaße
  const S={};for(const s of ['l','r']){const m=s==='l'?1:-1,u=R('lowerarm_'+s).clone().sub(R('upperarm_'+s)),l=R('hand_'+s).clone().sub(R('lowerarm_'+s)),f=R('finger_'+s).clone().sub(R('hand_'+s)),o=R('calf_'+s).clone().sub(R('thigh_'+s)),w=R('foot_'+s).clone().sub(R('calf_'+s));
-  const fd=f.clone().normalize(),n=new V(0,-1,0);n.addScaledVector(fd,-n.dot(fd));if(n.lengthSq()<.02)n.set(-m,0,0).addScaledVector(fd,m*fd.x);n.normalize();
+  const fd=f.clone().normalize(),n=plan.palm?new V(-m*plan.palm[0],plan.palm[1],plan.palm[2]):new V(0,-1,0);n.addScaledVector(fd,-n.dot(fd));if(n.lengthSq()<.02)n.set(-m,0,0).addScaledVector(fd,m*fd.x);n.normalize();
   S[s]={m,u,l,f,fd,n,achse:new V().crossVectors(fd,n).normalize(),o,w,pa:new V(0,0,-1),pk:new V(0,0,1)};}
  const hoehe=R('Head').y;
  const GRUND=()=>{const g={b:[0,0,0],bd:[0,0,0],r:[0,0,0],h:[0,0,0],hau:0};for(const s of ['l','r']){const m=S[s].m,h=R('hand_'+s),c=R('spine_03');g['h'+s]=[h.x-c.x,h.y-c.y,h.z-c.z];g['w'+s]=[0];g['o'+s]=[0,-1,.2];g['n'+s]=[-m,0,0];g['v'+s]=[0];g['e'+s]=[m*.55,-.2,-1];const f=R('foot_'+s);g['f'+s]=[f.x,f.y,f.z];g['fd'+s]=[0,0,0];g['k'+s]=[m*.12,0,1];g['t'+s]=[0];g['g'+s]=[14];g['s'+s]=[0,0];}delete g.hau;return Object.assign(g,plan.grund||{});};

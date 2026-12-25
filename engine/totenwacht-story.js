@@ -53,7 +53,7 @@ export function totenwachtStory(T,Q){
   return l;}
  const phase=n=>Q.bossTot()&&(n!=='wachmann'||umgezogen)?'nach':hat('npc.'+n)?'wieder':'erst';
  function beginne(name,ph=phase(name),{laut=true}={}){
-  gespraech={name,ph,zeilen:zeilen(name,ph),i:0};letzte[name]=performance.now();if(laut)lautstark(name,.8);
+  gespraech={name,ph,zeilen:(q=>q.zuerst?q:[...zeilen(name,ph),...q])(Q.auftrag?.(name)||[]),i:0};letzte[name]=performance.now();if(laut)lautstark(name,.8);
   if(ph==='nach'){if(name==='kerzenfrau'&&!hat('npc.kerze')){kerzen.loesche(3);lautstark('kerzeaus',.9);Q.merken('npc.kerze');}if(name==='oren'&&!hat('npc.grab')){lautstark('grab',.8);Q.merken('npc.grab');}}
   zeige();return true;
  }

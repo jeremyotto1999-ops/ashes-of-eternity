@@ -32,7 +32,7 @@ export const DIALOGE={
    saren:['Mein Auge ist nicht mehr zu retten, Wundarzt. Spar dir das Garn für dich.'],gebrochener:['Du trägst einen Schild. Gegen seinen Zorn hilft er dir nicht. Nur deine Beine.']},
   wieder:{alle:['Du stehst noch. Das ist mehr, als ich von den anderen sagen kann.','Denk an den Kreis. Wenn er still wird, bleib nicht stehen.','Ich habe einmal gezögert. Es hat mich ein Auge gekostet.'],
    saren:['Er blutet nicht wie wir. Verlass dich nicht darauf.'],gebrochener:['Er war wie du. Er hat nur zu lange standgehalten.']},
-  nach:{alle:['Es ist still. Zum ersten Mal, seit die Tore zu sind.','Ich übernehme seine Wache. Diesmal bleibt das Tor offen.','Hinter dem Osttor beginnt der Pilgerweg. Geh über das Aquädukt bis zum Dorf. Am Rand, bei Karren und Bank, wartet ein Fährmann.'],
+  nach:{alle:['Es ist still. Zum ersten Mal, seit die Tore zu sind.','Ich übernehme seine Wache. Diesmal bleibt das Tor offen.','Hinter dem Osttor beginnt der Pilgerweg. Geh über das Aquädukt bis zum Dorf. Am Dorfrand, neben der Laterne, wartet ein Fährmann.'],
    saren:['Die Liste ist nicht von ihm. Seine Hände konnten keine Feder mehr halten.'],gebrochener:['Ich habe die Liste nie gesehen. Und ich stand jede Nacht hier.']}}
 };
 // Garrans Totenliste: fällt nach seinem Tod. Wer die letzte Zeile schrieb, bleibt offen.

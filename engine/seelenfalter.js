@@ -15,7 +15,9 @@ export const SCHWAERME=[
  [103.4,-5.2,1.25,2.8,1.3,12,DECK],
  [100.6,7.4,.9,2.6,.8,6,DECK],
  [110.6,-9.2,3.6,2.2,1.8,5,FLUSS],   // über dem Bruch, tief in der Schlucht
- [116.2,-4.0,1.1,1.9,1.1,5,DECK]
+ [116.2,-4.0,1.1,1.9,1.1,5,DECK],
+ // Pilgerdorf: weniger, sie folgen den Blüten
+ [128.4,-5.6,1.0,2.2,1.0,4,DECK],[146.0,-4.2,1.2,2.4,1.3,8,DECK],[151.5,-7.0,1.0,2.2,1.1,5,DECK],[137.5,8.4,1.0,1.9,1.8,5,DECK],[148.0,10.6,1.0,2.6,1.0,5,DECK],[152.5,19.2,1.1,2.6,1.4,6,DECK],[161.0,8.4,1.0,2.2,1.5,5,DECK],[164.0,-12.0,1.0,1.5,2.4,4,DECK]
 ];
 const SCHEUCHER=5,WEIT=34;
 // Umrisse eines Flügels: x von der Wurzel nach außen, y nach vorn. Der Vorderflügel läuft spitz aus, der hintere ist rund.
@@ -65,7 +67,7 @@ export function seelenfalter(T,Q){
 
  const alt=new WeakMap();
  function tick(dt,held,figuren){
-  const da=held.x>44&&held.x<142;netz.visible=da;if(!da)return;
+  const da=held.x>44&&held.x<194;netz.visible=da;if(!da)return;
   U.zeit.value=(U.zeit.value+dt)%3600;g.instanceCount=Math.ceil(alle.length*(Q.wenig?.()?.5:1));
   let n=0;for(const f of figuren){if(n>=SCHEUCHER)break;const p=f.position;if(!f.visible||Math.abs(p.x-held.x)>14)continue;let a=alt.get(f);if(!a)alt.set(f,a={x:p.x,z:p.z,v:0});
    const v=Math.min(1,Math.hypot(p.x-a.x,p.z-a.z)/Math.max(dt,.004)/3);a.x=p.x;a.z=p.z;a.v+=(v-a.v)*Math.min(1,dt*(v>a.v?6:1.1));U.scheu.value[n++].set(p.x,p.z,.45+.55*a.v,0);}
