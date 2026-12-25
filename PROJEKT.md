@@ -484,6 +484,20 @@ Jedes neue Fragment gibt dauerhaft 4 % mehr Leben und eine kurze Erinnerung im B
 - Im Kampf geprüft: vierte Schutzlage (vier echte Treffer abgefangen, der fünfte voll), Rückruf trifft drei von vier Gegnern, Kerzen-Amulett (nach der Rast 33, voll nach 7 statt 12 Treffern), Lanze kostet 18.
 - Nicht geprüft: iPhone, echter Controller (nur nachgestellt), Hören.
 
+### Speicher: immer nur ein Gebiet geladen (V. 0.9.32)
+- Anlass: Absturz auf dem iPhone beim Wechsel nach Garran („Die Welt wird geladen“, etwa 76 %). Beide Gebiete stehen in einer Szene. Bis V. 0.9.31 blieb Gebiet 1 beim Wechsel ganz geladen, Gebiet 2 kam dazu und alle Dateien wurden gleichzeitig entpackt.
+- Gemessen am PC (Grafikspeicher, Der Gebrochene): V. 0.9.30 501 am Start, 543 nach Garran, 678 MB in Gebiet 2. V. 0.9.32 481, 504, Wechsel beginnt bei etwa 150, Gebiet 2 etwa 355 MB, Gebiet 1 nach der Rückkehr 516. Saren: V. 0.9.31 731 MB, jetzt etwa 382 MB in Gebiet 2 und 543 in Gebiet 1. Sechs Wechsel hin und zurück (Saren vier): Texturen, Geometrien und Grafikspeicher bleiben gleich.
+- Neu: `engine/speicher.js`. `ruhen()` blendet alles jenseits der Grenze aus (`layers.mask=0`) und gibt Geometrien, Texturen und Shader frei, die nur dort gebraucht werden. `wecken()` holt es zurück. Grenzen in index.html: `WEST82`, `OST82`. Lichter bleiben unberührt, ihre Zahl darf sich nie ändern.
+- Entpackte Bilder aus GLB-Dateien werden nach dem Hochladen freigegeben und bei Bedarf aus der kleinen JPG- oder PNG-Fassung neu entpackt (`Platz`). `?speicher=alt` schaltet das ganze Entladen ab.
+- `vorbereiten82()` lädt höchstens drei Dinge zugleich. `ladeSchritt82()` schreibt jeden Schritt sofort nach `localStorage.aoeLaden82`. Das Diagnose-Fenster zeigt die Schritte dieser und der letzten Sitzung, also auch nach einem Absturz.
+- `uebergang82()` wirkt jetzt in beide Richtungen: Auch der Rückweg nach Gebiet 1 (x unter 4) zeigt kurz den Ladebildschirm.
+- `engine/klang.js`: Wasser- und Falterklänge nur noch in Gebiet 2.
+- `engine/shader-wache.js`: Material, das am Objekt schon ersetzt wurde, wird verworfen. Sonst wartete das Laden die vollen 30 Sekunden darauf.
+- Truhenfehler „fitted“: `chestModel740` rief eine Funktion auf, die nur in `rebornAssets` existierte. Der Ersatzweg stellte dann alte Truhen über die neuen aus V. 0.9.30. `fitted` steht jetzt oben im Code, der alte Weg läuft nur noch ohne `funde.js`.
+- Texturen nicht kleiner gerechnet und nicht auf ein GPU-Format (KTX2) umgestellt: kein Werkzeug auf dem PC, und das Entladen brachte bereits mehr als die Hälfte. Nächster Hebel, falls Gebiet 1 auf dem iPhone noch zu groß ist.
+- Der Chrome-Grafikprozess wuchs über die Runden noch langsam weiter, obwohl das Spiel gleich viel belegt. Vermutlich Zwischenspeicher des Treibers, nicht nachgewiesen.
+- Nicht geprüft: iPhone.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

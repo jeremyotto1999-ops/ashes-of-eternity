@@ -22,7 +22,7 @@ export function shaderWache(T,{scene,camera,renderer}){
  }
  function zustand(o,m){let q=stand.get(o);if(!q)stand.set(o,q=new Map());let z=q.get(m);if(!z)q.set(m,z={o,m,k:-1,bereit:false,offen:false});return z;}
  function melden(o,m,liste){
-  if(!m||m.visible===false)return;
+  if(!m||m.visible===false||!o.layers.mask)return;   // Ebene 0: ruht im anderen Gebiet (speicher.js)
   const z=zustand(o,m);if(z.offen||z.bereit&&z.k===kennung(o,m))return;
   z.bereit=false;z.offen=true;liste.push(z);
  }
@@ -41,8 +41,10 @@ export function shaderWache(T,{scene,camera,renderer}){
  };
 
  const fertig=z=>{const p=R.properties.get(z.m).programs;if(!p?.size)return false;for(const q of p.values())if(!q.isReady())return false;return true;};
+ // Trägt das Objekt inzwischen ein anderes Material, wird das alte nie fertig: nicht darauf warten.
+ const veraltet=z=>!materialien(z.o).includes(z.m)&&(z.offen=z.laeuft=z.vorne=false,true);
  function anstossen(z){
-  if(!z.offen||z.laeuft)return;
+  if(!z.offen||z.laeuft||veraltet(z))return;
   let w=z.o;while(w.parent&&w.parent!==scene)w=w.parent;
   if(w.parent!==scene){z.offen=z.vorne=false;return;}   // inzwischen entfernt
   vorher(w,z.o);
@@ -54,12 +56,13 @@ export function shaderWache(T,{scene,camera,renderer}){
  const oben=new WeakSet();let platz=0;
  function bilderOben(z){
   for(const t of Object.values(z.m)){
-   if(!t?.isTexture||t.isRenderTargetTexture||oben.has(t))continue;const b=t.image;if(!t.version||!b||b.complete===false)continue;
+   if(!t?.isTexture||t.isRenderTargetTexture||oben.has(t))continue;const b=t.image;if(!t.version||!b)continue;
+   if(b.complete===false){if(b.platz82)return false;continue;}   // wird gerade wieder entpackt
    if(platz<=0)return false;platz-=(b.width||1)*(b.height||1);R.initTexture(t);oben.add(t);
   }
   return true;
  }
- function ernten(flaeche=1<<20){let n=0;platz=flaeche;for(const z of laeuft)if(fertig(z)&&bilderOben(z)){laeuft.delete(z);z.laeuft=z.offen=z.vorne=false;z.bereit=true;n++;}return n;}
+ function ernten(flaeche=1<<20){let n=0;platz=flaeche;for(const z of laeuft)if(veraltet(z))laeuft.delete(z);else if(fertig(z)&&bilderOben(z)){laeuft.delete(z);z.laeuft=z.offen=z.vorne=false;z.bereit=true;n++;}return n;}
  function arbeiten(ms){
   const bis=performance.now()+ms;
   while(vorne.length||hinten.length){anstossen(vorne.length?vorne.shift():hinten.shift());if(performance.now()>=bis)break;}
@@ -78,9 +81,11 @@ export function shaderWache(T,{scene,camera,renderer}){
  const pause=()=>new Promise(r=>setTimeout(r,0));
  // Ladebildschirm: die ganze Szene übersetzen. fortschritt(0..1)
  async function alles(hoechstens=30000,fortschritt=()=>{}){
-  const bis=performance.now()+hoechstens;vormerken(scene);const alle=vorne.length+hinten.length+laeuft.size||1;
-  while((vorne.length||hinten.length||laeuft.size)&&performance.now()<bis){arbeiten(12);ernten(1<<23);fortschritt(1-(vorne.length+hinten.length+laeuft.size)/alle);await pause();}
+  const bis=performance.now()+hoechstens;vormerken(scene);let alle=1;
+  while((vorne.length||hinten.length||laeuft.size)&&performance.now()<bis){arbeiten(12);ernten(1<<23);const rest=vorne.length+hinten.length+laeuft.size;alle=Math.max(alle,rest);fortschritt(1-rest/alle);await pause();}
   return !laeuft.size;
  }
- return {tick,alles,vormerken,zahlen,set vorher(f){vorher=f;},ungebremst(f){frei=true;try{return f();}finally{frei=false;}}};
+ // Ein Objekt oder Bild hat die Grafikkarte verlassen: beim nächsten Mal neu vorbereiten
+ function vergessen(o){for(const z of stand.get(o)?.values()||[]){z.offen=z.laeuft=z.vorne=false;laeuft.delete(z);}stand.delete(o);letztes.delete(o);}
+ return {tick,alles,vormerken,vergessen,bildWeg:t=>oben.delete(t),zahlen,set vorher(f){vorher=f;},ungebremst(f){frei=true;try{return f();}finally{frei=false;}}};
 }

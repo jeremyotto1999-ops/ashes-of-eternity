@@ -217,8 +217,8 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  // Für das Vorbereiten der Shader im Ladebildschirm
  let muster=null;
  function probe(an,pos){
-  if(an){muster=new T.Group();muster.position.set(pos.x,0,pos.z-2);for(const a of ['alt','eisen','selten']){const P=plan(a);for(const [geo,m] of [...P.korpus,...P.deckel])muster.add(new T.Mesh(geo,m));}for(const art of Object.keys(FARBE))if(art!=='glocke')muster.add(form(art));scene.add(muster);staub.visible=true;for(const o of orte)o.g.visible=true;}
-  else{muster?.removeFromParent();muster=null;staub.visible=false;for(const o of orte)o.g.visible=false;}
+  if(an){if(!muster){muster=new T.Group();for(const a of ['alt','eisen','selten']){const P=plan(a);for(const [geo,m] of [...P.korpus,...P.deckel])muster.add(new T.Mesh(geo,m));}for(const art of Object.keys(FARBE))if(art!=='glocke')muster.add(form(art));}muster.position.set(pos.x,0,pos.z-2);scene.add(muster);staub.visible=true;for(const o of orte)o.g.visible=true;}
+  else{muster?.removeFromParent();staub.visible=false;for(const o of orte)o.g.visible=false;}
  }
  return {truhe,tick,zeigen,weg,ueberspringen:tippen,probe,orte,objekte:[spur,staub,...orte.map(o=>o.g)],get karte(){return karte;}};
 }

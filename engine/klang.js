@@ -26,10 +26,19 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  const klemme=(v,a,b)=>Math.max(a,Math.min(b,v)),version=new URL(import.meta.url).search;
  async function datei(n){const r=await fetch(ORDNER+n+'.mp3'+version);if(!r.ok)throw Error('Klang '+n+' '+r.status);return audio().decodeAudioData(await r.arrayBuffer());}
 
+ // Wasser und Falter gibt es nur im zweiten Gebiet, entpackt sind das rund 17 MB.
+ const ohne=new Set(),NUR_OST=['wasser','falter'];
+ function gebiet(ost){
+  for(const n of NUR_OST){
+   if(!ost){ohne.add(n);if(puffer.has(n)&&!laeuft[n])puffer.delete(n);const i=wartet.indexOf(n);if(i>=0)wartet.splice(i,1);}
+   else if(ohne.delete(n)&&wartet.fertig&&!puffer.has(n)&&!wartet.includes(n)){wartet.push(n);naechste();}
+  }
+ }
+
  // ---- Laden: Effekte zuerst, höchstens zwei zugleich ----
  function laden(){
   if(!audio()||wartet.fertig)return;wartet.fertig=true;
-  for(const n of [...Object.keys(EFFEKTE),...Object.keys(SCHLEIFEN)])wartet.push(n);naechste();naechste();
+  for(const n of [...Object.keys(EFFEKTE),...Object.keys(SCHLEIFEN)])if(!ohne.has(n))wartet.push(n);naechste();naechste();
  }
  function naechste(){
   if(holt>=2||!wartet.length)return;if(document.hidden){setTimeout(naechste,800);return;}
@@ -121,6 +130,6 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
  // Fertiger Puffer mit Grenzen der Schleife, für Feuer und Falter mit eigener Steuerung
  const rohr=n=>puffer.has(n)?{b:puffer.get(n).b,von:.3,bis:.3+SCHLEIFEN[n].lang}:null;
- return {laden,spiel,treffen,halt,schritt,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
+ return {laden,gebiet,spiel,treffen,halt,schritt,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
   stand:()=>({musik:jetztM?.id||'',teil:jetztM?.i,geladen:puffer.size,schleifen:Object.fromEntries(Object.entries(laeuft).map(([k,a])=>[k,+a.v.toFixed(3)])),stimmen:[...stimmen].map(a=>a.n)})};
 }
