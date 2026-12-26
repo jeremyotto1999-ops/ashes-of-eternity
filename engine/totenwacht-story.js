@@ -13,7 +13,7 @@ const NAH={kerzenfrau:2.7,wachmann:2.6};
 export function totenwachtStory(T,Q){
  const F={},figuren=[],licht={},ort=new T.Vector3(),blick=new T.Vector3();
  let kerzen=null,bereit=false,laedt=null,gespraech=null,zeigt='',warten=0,letzte={},tuerWar=true,asche=null,papier=null,papierFall=-1,umgezogen=false,sperre=[],glocke=-1,bossWar=null,orenZeit=0;
- const held=()=>Q.sel()===4?'saren':'gebrochener',hat=id=>Q.gefunden().has(id),lautstark=(art,l=1)=>{const a=Q.audio();if(a)try{npcLaut(a.ctx,a.ziel,art,l);}catch(e){console.warn('Geräusch:',e);}};
+ const held=()=>Q.sel()===4?'saren':Q.sel()===5?'pirsch':'gebrochener',hat=id=>Q.gefunden().has(id),lautstark=(art,l=1)=>{const a=Q.audio();if(a)try{npcLaut(a.ctx,a.ziel,art,l);}catch(e){console.warn('Geräusch:',e);}};
 
  function vorab(){return laedt??=(async()=>{
   const groesse=await Q.groesse();

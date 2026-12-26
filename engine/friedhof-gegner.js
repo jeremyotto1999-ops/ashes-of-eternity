@@ -59,6 +59,7 @@ export function friedhofGegner(T,api){
  function beginne(e,z,h){
   e.wind=true;e.clock=h.zeit;e.move760=h.clip;e.reichweite82=h.r+(h.vor||0);e.clipDauer82=h.zeit/h.treffer;e.strike760={hint:h.rat,radius:h.r+(h.vor||0)*.6};z.h=h;z.weg=0;laufend++;api.laut(e,'windup');
  }
+ const WURF={clip:'Attack',r:0,zeit:.8,nach:.8,treffer:.5,wurf:true,rat:'Wurf · aus dem Kreis!'};
  function ruhig(e){e.wind=false;e.recover541=false;e.strike760=null;e.clock=max(.35,e.clock);}
  function tick(e,dt){
   const g=e.g,a=g.position,q=api.held().position,z=e.weg82||=(befreien(a),{pruef:0,sicht:false,wach:0,h:null,weg:0,sprung:1.5}),A=HIEBE[e.elite?'elite':/^Alter/.test(e.name||'')?'alt':api.art(e)]||HIEBE.rotten;
@@ -68,15 +69,19 @@ export function friedhofGegner(T,api){
   if(e.wind){const h=z.h||A.liste[0];
    if(e.clock>h.zeit*.45)api.dreh(g,q.x,q.z,dt*.7);
    if(h.vor&&e.clock<.26&&z.weg<h.vor&&d>.95){const s=min(h.vor-z.weg,h.vor*dt/.24),w=g.rotation.y;const v=schritt(g,a.x+sin(w)*2,a.z+cos(w)*2,s,[]);z.weg+=v||9;dx=q.x-a.x;dz=q.z-a.z;d=hypot(dx,dz);}
+   if(h.wurf){api.haltung.zaehl(1);if(e.clock<=0){api.laut(e,'attack');api.wurf(e,.9);e.wind=false;e.recover541=true;e.strike760=null;e.clock=h.nach;z.dann=0;}return d;}
    if(e.clock<=0){api.laut(e,'attack');const vorn=d<.4||(dx*sin(g.rotation.y)+dz*cos(g.rotation.y))/d>.45;
     if(d<h.r&&vorn&&api.sicht(a,q))api.schaden(e,h.s,a);
-    e.wind=false;e.recover541=true;e.strike760=null;e.clock=h.nach;if(h.pause)z.sprung=h.pause*(.8+random()*.5);z.dann=h.dann&&random()<h.dann?.18:0;}
+    e.wind=false;e.recover541=true;e.strike760=null;e.clock=h.nach;if(h.pause)z.sprung=h.pause*(.8+random()*.5);z.dann=h.dann&&random()<h.dann?.18:0;api.haltung?.nach(e);}
    return d;
   }
   if(e.recover541){if(z.dann>0&&(z.dann-=dt)<=0&&d<2.2&&sieht){z.dann=0;e.recover541=false;beginne(e,z,A.liste[1]);return d;}if(e.clock>0)return d;e.recover541=false;e.move760=null;}
   if(!jagd){ruhig(e);e.move760=null;if(heim>.8){const w=api.sicht(a,e)||hypot(q.x-e.x,q.z-e.z)>11?e:e;api.dreh(g,w.x,w.z,dt*.5);if(!schritt(g,w.x,w.z,dt*.75,leute)&&(z.fest=(z.fest||0)+dt)>2.5&&d>9){z.fest=0;a.x=e.x;a.z=e.z;befreien(a);}}return d;}
   const v=A.v*(e.hetze82>0?api.hetze:1);
   if(sieht){
+   const p=api.haltung?.plan(e,dt,d,leute.length<3,laufend<2&&e.clock<=0);
+   if(p?.wurf){api.dreh(g,q.x,q.z,dt);beginne(e,z,WURF);laufend--;api.haltung.zaehl(1);return d;}
+   if(p){if(p.blick==='held')api.dreh(g,q.x*.6+p.x*.4,q.z*.6+p.z*.4,dt*.6);else api.dreh(g,p.x,p.z,dt);if(schritt(g,p.x,p.z,A.v*p.tempo*dt,leute)<A.v*p.tempo*dt*.2&&hypot(p.x-a.x,p.z-a.z)>.3)api.haltung.fest(e);return d;}
    api.dreh(g,q.x,q.z,dt);
    const vorn=d<.4?1:(dx*sin(g.rotation.y)+dz*cos(g.rotation.y))/d;
    if(e.clock<=0&&vorn>.86&&laufend<2&&api.treffbar())for(const h of A.liste)if(d>=h.ab&&d<=h.bis&&(!h.pause||z.sprung<=0)){beginne(e,z,h);return d;}

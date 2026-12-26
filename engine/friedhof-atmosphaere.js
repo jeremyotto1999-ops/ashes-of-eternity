@@ -10,11 +10,11 @@
 // Asche, Glut und Leuchten sind je ein Zeichenaufruf mit Punkten.
 
 import {FLAMMEN} from './totenwacht-welt.js';
-import {stimmungGLSL,stimmungsGeber,stimmungWerte} from './totenweg-stimmung.js';
+import {stimmungGLSL,stimmungsGeber,stimmungWerte,HELL as LOOK42} from './totenweg-stimmung.js';
 import {bluetenGLSL,BLUETEN} from './neonblueten.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
-const HELL=!BISHER&&new URLSearchParams(location.search).get('hell')!=='alt';
+const HELL=!BISHER&&LOOK42;
 export const WERTE={
  voll:BISHER?-87:10.5,osten:BISHER?-81:14,
  nebelStaerke:.6,nebelHoehe:.7,       // Anteil am Boden, Höhe in Metern, in der er auf 1/e fällt

@@ -56,7 +56,7 @@ export function totenweg(T,Q){
 
  async function vorab(){
   if(dorf)return;
-  const [d,h,b,g,f]=await Promise.all([Q.laden('./assets/totenweg/dorf.glb'),Q.laden('./assets/totenwacht/huette.glb'),Q.laden('./medieval-well-512.glb'),Q.laden('./assets/800/Bell.glb'),Q.fels()]);
+  const [d,h,b,g,f]=await Promise.all([Q.laden('./assets/totenweg/dorf.glb'),Q.laden('./assets/totenwacht/huette.glb'),Q.laden('./assets/neubau/brunnen.glb'),Q.laden('./assets/800/Bell.glb'),Q.fels()]);
   const mats=new Map();h.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))mats.set(m.name,m);});
   const kopie=new Map();const mat=n=>{if(!kopie.has(n)){const m=(mats.get(n)||mats.get('MI_WoodTrim')).clone();m.name='weg:'+n;m.roughness=1;m.metalness=0;m.side=T.FrontSide;
     m.color.setHex({MI_RoundTiles:0x4b5058,MI_WoodTrim:0x6d6258,MI_Plaster:0x6f6b64,MI_WindowGlass:0x090c11}[n]??0x8f8c86);

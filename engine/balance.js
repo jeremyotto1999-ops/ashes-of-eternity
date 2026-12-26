@@ -27,7 +27,7 @@ export const GARRAN={
  tempo:[2.0,2.7],fern:1.7,  // läuft schneller, wenn der Held weiter als 5 m weg ist
  sicht:12,                    // so weit greift er an (früher 8)
 };
-export const ILAR={leben:1400,asche:1100,hieb:44,ruf:38,hall:34,ausholen:.86};
+export const ILAR={leben:900,asche:1100,hieb:40,ruf:34,hall:31,ausholen:.92};   // bis V. 0.9.42: leben 1400, hieb 44, ruf 38, hall 34, ausholen .86
 
 // Saren: aus der Nähe stark, aus der Ferne schwach
 export const SAREN={

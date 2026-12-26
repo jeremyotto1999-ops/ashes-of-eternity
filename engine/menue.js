@@ -90,6 +90,14 @@ const CSS=`
 #menue82 .probe{display:flex;gap:3px;width:100%}#menue82 .probe button{flex:1;min-width:0;height:32px;padding:0;border:1px solid #ffffff26;border-radius:3px;background:#ffffff08;color:#cfc7b5;font:12px Georgia}
 #menue82 .funke{position:absolute;left:50%;top:42%;width:4px;height:4px;border-radius:50%;background:#ffd08a;box-shadow:0 0 6px #ff7a20;pointer-events:none;animation:funke82 .75s ease-out forwards}@keyframes funke82{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 #menue82 .schlag{animation:schlag82 .32s ease-out}@keyframes schlag82{30%{transform:scale(.94);filter:brightness(2.2)}}
+#menue82 .esse82{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+#menue82 .esse82 .blatt{width:min(100%,56vh);max-height:none;flex:0 1 auto;min-height:0}#menue82 .esse82 .esse{overflow:hidden;justify-content:space-evenly}
+#menue82 .wahl{display:flex;gap:6px;justify-content:center}#menue82 .wahl button{position:relative;width:46px;height:44px;padding:0;display:grid;place-items:center;border:1px solid transparent;border-radius:4px;background:none;opacity:.55}#menue82 .wahl button[aria-pressed=true]{opacity:1;border-color:#d3a65c88;background:#c49a5518}#menue82 .wahl .z82{width:26px;height:26px}#menue82 .wahl i{position:absolute;right:3px;bottom:1px;font:600 11px Georgia,serif;color:#ffcf8a}
+#menue82 .gross{border:0;padding:0 4px 0 0;gap:clamp(5px,1.8vh,12px)}#menue82 .gross h3{font-size:clamp(22px,7.4vh,32px);color:#efe2c4;margin-top:clamp(2px,3vh,18px)}
+#menue82 .sprung{display:flex;align-items:baseline;gap:14px;font:clamp(30px,11.500vh,50px)/1 'Pirata One',Georgia,serif;color:#a39b8a}#menue82 .sprung b{font-weight:400}#menue82 .sprung .neu{color:#ffb469;text-shadow:0 0 18px #ff6a2055}#menue82 .sprung span{font:22px Georgia,serif;color:#6f6a5f}
+#menue82 .preis{display:flex;gap:26px}#menue82 .preis>div{display:flex;align-items:center;gap:7px;color:#efe2c4}#menue82 .preis .z82{width:26px;height:26px}#menue82 .preis b{font:600 21px Georgia,serif;font-variant-numeric:tabular-nums}#menue82 .preis small{color:#8f897c;font-size:12px}#menue82 .preis .fehlt b{color:#d08a72}
+#menue82 .gross .schluss{font-size:14px;color:#a9a395}#menue82 .gross .taste{min-height:52px;font-size:18px;flex:none}
+#menue82 .mehr{flex:none}#menue82 .mehr summary{cursor:pointer;color:#a9a395;font-size:13px;min-height:34px;line-height:34px}#menue82 .mehr>div{display:flex;flex-direction:column;gap:6px;padding-bottom:8px}#menue82 .perlen i.zu{opacity:.3}
 #menue82 .kost{display:flex;justify-content:space-between;align-items:center;gap:8px}#menue82 .kost .chip82.fehlt{color:#d08a72}
 @media(max-height:350px){#menue82 .stat{min-height:31px}#menue82 .taste{min-height:36px}#kopf82{min-height:28px;margin-bottom:5px}}
 @media(max-width:700px){#menue82 .ausr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(180px,1.4fr)}#menue82 .held{display:none}}
@@ -155,7 +163,7 @@ export function menue({$,Q}){
   const anzahl=plan.mehr.reduce((a,b)=>a+b,0),preis=k=>{let p=0;for(let i=0;i<k;i++)p+=Q.stufenPreis(s.level+i);return p;},jetzt=preis(anzahl),naechste=preis(anzahl+1),next=n0.map((v,i)=>v+plan.mehr[i]);
   kopfZeile('Attribute',s.atFire?'Nächste Stufe '+de(Q.stufenPreis(s.level))+' Asche':'Aufwerten am Aschenfeuer');
   const t=el('div','teile zwei'),l=el('div','reihe'),info=el('div','info');l.style.gap='0';t.append(l,info);const rat=Q.empfehlung(next);
-  Q.attribute.forEach((name,i)=>{const z=el('div','stat'+(s.atFire&&rat===i?' rat':''),bild(STAT[i])+`<span><span>${name}</span><small>${Q.wirkung(i)}</small></span><b>${n0[i]}${plan.mehr[i]?' <u>→ '+next[i]+'</u>':''}</b>`);
+  Q.attribute.forEach((name,i)=>{if(!Q.wirkung(i))return;const z=el('div','stat'+(s.atFire&&rat===i?' rat':''),bild(STAT[i])+`<span><span>${name}</span><small>${Q.wirkung(i)}</small></span><b>${n0[i]}${plan.mehr[i]?' <u>→ '+next[i]+'</u>':''}</b>`);
    if(s.atFire){const m=el('button','rund','−'),p=el('button','rund','+');m.disabled=!plan.mehr[i];p.disabled=naechste>s.ash;m.setAttribute('aria-label',name+' weniger');p.setAttribute('aria-label',name+' mehr');m.onclick=()=>{plan.mehr[i]--;attribute();};p.onclick=()=>{plan.mehr[i]++;attribute();};z.append(m,p);}l.append(z);});
   info.innerHTML=`<span class="leise">${Q.name()} · Stufe ${s.level}${anzahl?' → '+(s.level+anzahl):''}</span>${tabelle(Q.werte(),Q.werte({attrs:next}))}`;
   const u=el('div','unten');
@@ -165,24 +173,29 @@ export function menue({$,Q}){
   info.append(u);M.replaceChildren(t);
  }
 
+ let offen=false;
  function schmiede(feier=false){
-  const s=Q.s(),beim=Q.beimSchmied();kopfZeile(beim?'Die Esse des Schmieds':'Schmiede',beim?'Volle Glut · ein Fünftel weniger Asche':s.dev?'Testmodus · Stufen frei wählbar':'Verbesserungen gelingen immer');
+  const s=Q.s(),beim=Q.beimSchmied();kopfZeile(beim?'Die Esse des Schmieds':'Schmiede',beim?'Ein Fünftel weniger Asche':s.dev?'Testmodus · Stufen frei wählbar':'');
   if(!Q.schmiedeOffen()){M.replaceChildren(el('p','leise','Geschmiedet wird am Aschenfeuer.'));return;}
   const dinge=Q.slots.map(x=>Q.gear(x)).filter(i=>i&&Q.schmiedbar(i));if(!dinge.length){M.replaceChildren(el('p','leise','Lege zuerst eine Waffe oder Rüstung an.'));return;}
-  if(!dinge.some(i=>i.id===esseDing))esseDing=dinge[0].id;const i=dinge.find(i=>i.id===esseDing),u=i.up||0,k=kosten(i,beim),grenze=u>=FEUERGRENZE&&!Q.volleGlut();
-  const t=el('div','teile');t.style.gridTemplateColumns='minmax(128px,.8fr) minmax(0,1fr) minmax(210px,1.05fr)';const l=el('div','reihe'),esse=el('div','esse'),info=el('div','info');t.append(l,esse,info);
-  for(const d of dinge){const b=el('button','fach',bild(zeichen(d.slot,d,s.sel))+`<span><b>${text(d.name)}</b><small>+${d.up||0} · ${stufenName(d.up||0)}</small></span>`);b.style.setProperty('--r',farbe(d));b.style.flex='0 1 58px';b.setAttribute('aria-pressed',String(d.id===i.id));b.onclick=()=>{esseDing=d.id;schmiede();};l.append(b);}
+  if(!dinge.some(i=>i.id===esseDing))esseDing=dinge[0].id;const i=dinge.find(i=>i.id===esseDing),u=i.up||0,k=kosten(i,beim),hier=Q.grenze(),amEnde=u>=hier&&u<HOECHSTE,kalt=!amEnde&&u>=FEUERGRENZE&&!Q.volleGlut();
+  // Groß: Waffe, Stufe, Kosten, eine Taste. Alles andere steckt unter „Alle Werte“ und bleibt so, wie man es zuletzt ließ.
+  const t=el('div','teile esse82'),links=el('div','esse'),info=el('div','info gross');t.append(links,info);
   const glut=i.slot==='Waffe'?(u>=10?1:u>=6?.42+.07*(u-6):u>=3?.16+.05*(u-3):0):u*.03;
-  esse.innerHTML=`<div class="blatt${feier?' schlag':''}" style="--g:${glut.toFixed(2)}">${bild(zeichen(i.slot,i,s.sel))}</div><h3>${text(i.name)} <span>+${u}</span></h3><div class="leise">${stufenName(u)}</div><div class="perlen">${Array.from({length:HOECHSTE},(_,n)=>`<i class="${n<u?'an':n===u?'neu':''}${[2,5,9].includes(n)?' m':''}"></i>`).join('')}</div>`;
-  if(feier)for(let n=0;n<26;n++){const f=el('i','funke'),a=Math.random()*6.28,r=50+Math.random()*110;f.style.setProperty('--x',Math.cos(a)*r+'px');f.style.setProperty('--y',Math.sin(a)*r-30+'px');f.style.animationDelay=Math.random()*.12+'s';esse.append(f);}
-  if(s.dev){const p=el('div','probe');for(let n=0;n<=HOECHSTE;n++){const b=el('button','',String(n));b.setAttribute('aria-pressed',String(n===u));b.onclick=()=>{Q.setzeStufe(i,n);schmiede();};p.append(b);}esse.append(p);}
-  const nur=i.slot==='Waffe'||i.slot==='Talisman'?['schaden']:['leben','schutz'];
-  if(!k){info.innerHTML=`<span class="leise">Vollendet</span><h3>Mehr nimmt der Stahl nicht an</h3>${tabelle(Q.werte(),null,nur)}${i.slot==='Waffe'?'<p>Nachglut: Jeder Treffer brennt kurz darauf mit '+de(NACHGLUT(u)*100)+' % seiner Kraft nach.</p>':''}`;M.replaceChildren(t);return;}
-  const ziel=u<3?3:u<6?6:10,stab=s.sel===4,lohn=i.slot==='Waffe'?{3:'+3 · Erste Glut: '+(stab?'Die Adern im Stab beginnen':'Die Klinge beginnt')+' zu glimmen, Treffer brennen mit 8 % nach.',6:'+6 · '+(stab?'Brennende Adern':'Brennende Schneide')+': Funken lösen sich, 18 % Nachglut.',10:'+10 · Letzte Glut: '+(stab?'Der Stab':'Der Stahl')+' steht in Weißglut, 30 % Nachglut und der größte Sprung im Schaden.'}[ziel]:i.slot==='Talisman'?'Jede Stufe hebt deinen Schaden ein wenig.':'Jede Stufe bringt Schutz und Leben, die letzte am meisten.';
-  info.innerHTML=`<span class="leise">Nächste Stufe</span><h3>+${u} → +${u+1}</h3>${tabelle(Q.werte(),Q.werte({stufe:[i.id,u+1]}),nur)}<p>${lohn}</p>`;
-  const f=el('div','unten'),kost=el('div','kost',`<div class="chip82${s.materials<k.splitter?' fehlt':''}">${bild('splitter')}${k.splitter} <span class="leise">von ${de(s.materials)}</span></div><div class="chip82${s.ash<k.asche?' fehlt':''}">${bild('asche')}${de(k.asche)} <span class="leise">von ${de(s.ash)}</span></div>`);
-  const b=el('button','taste',grenze?'Dieses Feuer ist nicht heiß genug<small>Über +6 hinaus schmiedet nur die Glut in den Gewölben</small>':s.materials<k.splitter?'Es fehlen Splitter':s.ash<k.asche?'Es fehlt Asche':'Schmieden');b.id='schmieden82';b.disabled=grenze||s.materials<k.splitter||s.ash<k.asche;
-  b.onclick=()=>{if(Q.schmieden(i,k)){Q.klang((i.up||0)>=10?'gross':'schmieden');schmiede(true);}};f.append(kost,b);info.append(f);M.replaceChildren(t);
+  links.innerHTML=`<div class="blatt${feier?' schlag':''}" style="--g:${glut.toFixed(2)}">${bild(zeichen(i.slot,i,s.sel))}</div>`;
+  if(feier)for(let n=0;n<26;n++){const f=el('i','funke'),a=Math.random()*6.28,r=50+Math.random()*110;f.style.setProperty('--x',Math.cos(a)*r+'px');f.style.setProperty('--y',Math.sin(a)*r-30+'px');f.style.animationDelay=Math.random()*.12+'s';links.append(f);}
+  const wahl=el('div','wahl');for(const d of dinge){const b=el('button','',bild(zeichen(d.slot,d,s.sel))+`<i>+${d.up||0}</i>`);b.setAttribute('aria-label',d.name+' +'+(d.up||0));b.setAttribute('aria-pressed',String(d.id===i.id));b.onclick=()=>{esseDing=d.id;schmiede();};wahl.append(b);}links.append(wahl);
+  const nur=i.slot==='Waffe'||i.slot==='Talisman'?['schaden']:['leben','schutz'],stab=s.sel===4,ziel=u<3?3:u<6?6:10;
+  const lohn=u>=HOECHSTE?'':i.slot==='Waffe'?{3:'+3 · Erste Glut: '+(stab?'Die Adern im Stab beginnen':'Die Klinge beginnt')+' zu glimmen, Treffer brennen mit 8 % nach.',6:'+6 · '+(stab?'Brennende Adern':'Brennende Schneide')+': Funken lösen sich, 18 % Nachglut.',10:'+10 · Letzte Glut: '+(stab?'Der Stab':'Der Stahl')+' steht in Weißglut, 30 % Nachglut und der größte Sprung im Schaden.'}[ziel]:i.slot==='Talisman'?'Jede Stufe hebt deinen Schaden ein wenig.':'Jede Stufe bringt Schutz und Leben, die letzte am meisten.';
+  info.append(el('h3','',text(i.name)),el('div','sprung',`<b>+${u}</b>${k&&!amEnde&&!kalt?`<span>→</span><b class="neu">+${u+1}</b>`:''}`));
+  if(k&&!amEnde&&!kalt)info.append(el('div','preis',`<div class="${s.materials<k.splitter?'fehlt':''}">${bild('splitter')}<b>${k.splitter}</b><small>von ${de(s.materials)}</small></div><div class="${s.ash<k.asche?'fehlt':''}">${bild('asche')}<b>${de(k.asche)}</b><small>von ${de(s.ash)}</small></div>`));
+  else info.append(el('p','schluss',!k?'Mehr nimmt der Stahl nicht an.':amEnde?'Weiter geht es erst im nächsten Gebiet.':'Über +6 hinaus schmiedet nur die Glut in den Gewölben.'));
+  const b=el('button','taste',!k?'Vollendet':amEnde?'Grenze dieses Gebiets erreicht':kalt?'Dieses Feuer ist nicht heiß genug':s.materials<k.splitter?'Es fehlen Splitter':s.ash<k.asche?'Es fehlt Asche':'Schmieden');b.id='schmieden82';b.disabled=!k||amEnde||kalt||s.materials<k.splitter||s.ash<k.asche;
+  b.onclick=()=>{if(Q.schmieden(i,k)){Q.klang((i.up||0)>=10?'gross':'schmieden');schmiede(true);}};info.append(b);
+  const mehr=el('details','mehr',`<summary>Alle Werte</summary>`);mehr.open=offen;mehr.ontoggle=()=>{offen=mehr.open;};
+  mehr.append(el('div','',`<div class="leise">${stufenName(u)} · Grenze hier +${hier}</div><div class="perlen">${Array.from({length:HOECHSTE},(_,n)=>`<i class="${n<u?'an':n===u&&!amEnde?'neu':''}${[2,5,9].includes(n)?' m':''}${n>=hier?' zu':''}"></i>`).join('')}</div>${tabelle(Q.werte(),k&&!amEnde&&!kalt?Q.werte({stufe:[i.id,u+1]}):null,k?nur:null)}${i.slot==='Waffe'&&NACHGLUT(u)?'<p>Nachglut: Jeder Treffer brennt kurz darauf mit '+de(NACHGLUT(u)*100)+' % seiner Kraft nach.</p>':''}<p>${lohn}</p>`));
+  if(s.dev){const p=el('div','probe');for(let n=0;n<=HOECHSTE;n++){const b=el('button','',String(n));b.setAttribute('aria-pressed',String(n===u));b.onclick=()=>{Q.setzeStufe(i,n);schmiede();};p.append(b);}mehr.append(p);}
+  info.append(mehr);M.replaceChildren(t);
  }
 
  function haendler(){

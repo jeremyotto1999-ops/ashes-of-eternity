@@ -1,6 +1,6 @@
 # Balance
 
-Stand: V. 0.9.33. Alle Zahlen zum Nachstellen, nach Dateien sortiert. Wer hier etwas ändert, sollte danach einmal Garran und Ilar mit beiden Helden spielen.
+Stand: V. 0.9.43 (Tabellen der Testkämpfe weiter unten: V. 0.9.33). Alle Zahlen zum Nachstellen, nach Dateien sortiert. Wer hier etwas ändert, sollte danach einmal Garran und Ilar mit beiden Helden spielen.
 
 | Was | Datei | Stelle |
 |---|---|---|
@@ -89,7 +89,7 @@ Leben, Schaden und Asche jedes normalen Gegners werden damit malgenommen.
 | Gewölbe | 219 bis 264 | 1,90 | 2,00 | 1,65 |
 | Heiligtum | 264 bis 313 | 2,10 | 2,20 | 1,80 |
 
-Feste Werte ohne Faktor: **der bleiche Hüter** (1650 Leben, 34 bis 58 Schaden, 900 Asche) und **Ilar** (1400 Leben, früher 620; Hieb 44, Ruf 38, Widerhall 34; 1100 Asche).
+Feste Werte ohne Faktor: **der bleiche Hüter** (1650 Leben, 34 bis 58 Schaden, 900 Asche) und **Ilar** (seit V. 0.9.43: 900 Leben, vorher 1400; Hieb 40, Ruf 34, Widerhall 31; 1100 Asche).
 
 Neu aufgestellt: ein Stummer Chorsänger im Vorhof, ein Gruftkriecher am Eingang der Gewölbe, zwei Namenlose vor Ilar.
 
@@ -145,3 +145,10 @@ Gedacht für Level 15 bis 18 und Waffe +6 bis +8. Werte in `engine/wald-gegner.j
 - **Zu schwer?** Zuerst beim Jägermeister `hp` auf 2200 senken, dann `k` um 0,2 erhöhen.
 - **Hilfe im Spiel:** Wer „Der Bruder“ löst, bekommt im Bosskampf längere Pausen, in denen der Jägermeister stillsteht.
 - Noch von keinem Menschen durchgespielt.
+
+## V. 0.9.43
+
+- **Ilar:** 900 Leben. Testspieler mit 75 % gelungenen Ausweichern, Level 12, Waffe +4 und +5: Sieg in 34 bis 57 Sekunden mit beiden Helden, drei Tränke verbraucht. Garran und der Torknecht sind unverändert.
+- **Entwicklermodus:** Jeder Treffer nimmt Ilar 26 % und großen Gegnern (über 800 Leben) 34 % ihres Lebens. Garran 51 %. Alle anderen fallen beim ersten Treffer.
+- **Schmiedegrenzen** (`GRENZEN` in `engine/schmiede.js`): bis Garran +3, bis Ilar +5, danach +7, +9, +10. Die Tabelle rechnet mit fünf Gebieten oder mehr. Über +6 braucht es weiter die Glut des Berges.
+- **Haltung der Gegner** (`engine/haltung.js`): Würfe `WURF` (Ausholen 0,8 s, Flug 0,85 s, Radius 1,05 m, höchstens zwei zugleich), Kreisen `KREIS`. Leben und Schaden der Gegner sind gleich geblieben.

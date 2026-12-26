@@ -116,11 +116,11 @@ export function waldOrte(T,K){
    if(r()<.3){q.strokeStyle='rgba(120,14,18,.8)';q.lineWidth=4;q.beginPath();q.moveTo(x+10,y+34);q.lineTo(x+118,y+26+r()*10);q.stroke();}}});}
  function tafeln(b,h){const r=zufall(23);for(let i=0;i<17;i++){const t=i/16,x=505.5+t*24+(r()-.5)*1.1,z=-8.2-1.6*sin(t*PI)+(r()-.5)*1.5+(t>.62&&t<.86?-1.2:0),y=K.boden(x,z),hh=1.3+r()*1.2;h.rohr([[x,y-.2,z],[x+(r()-.5)*.14,y+hh,z+(r()-.5)*.1]],.06,5,HOLZ);const n=1+(r()*3|0);for(let k=0;k<n;k++)b.brett([x+(r()-.5)*.12,y+hh-.14-k*.30,z+.075],[.62+r()*.24,.25,.035],(r()-.5)*.3,(r()-.5)*.28,[1,1,1],[i*3+k&3,r()*4|0,.25,.25]);}}
 
- function bauen(w,{holz,rindeN}){
-  gruppe=w;const stoff=new T.MeshStandardMaterial({vertexColors:true,normalMap:rindeN,normalScale:new T.Vector2(1.1,1.1),roughness:.9,name:'Totholz'}),eisen=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.45,name:'Käfigeisen'}),tafel=new T.MeshStandardMaterial({vertexColors:true,map:tafelBild(),roughness:.92,name:'Namenstafeln'});tafel.emissive=new T.Color(0xffffff);tafel.emissiveMap=tafel.map;tafel.emissiveIntensity=.16;
+ function bauen(w,{holz,rindeN,rinde,rindeRelief}){
+  gruppe=w;const stoff=new T.MeshStandardMaterial({vertexColors:true,normalMap:rindeN,normalScale:new T.Vector2(1.1,1.1),roughness:.9,name:'Totholz'}),borke=new T.MeshStandardMaterial({vertexColors:true,color:new T.Color(5.2,4.9,4.9),map:rinde,normalMap:rindeRelief,normalScale:new T.Vector2(1.3,1.3),roughness:.9,name:'Borke'}),eisen=new T.MeshStandardMaterial({vertexColors:true,roughness:.55,metalness:.45,name:'Käfigeisen'}),tafel=new T.MeshStandardMaterial({vertexColors:true,map:tafelBild(),roughness:.92,name:'Namenstafeln'});tafel.emissive=new T.Color(0xffffff);tafel.emissiveMap=tafel.map;tafel.emissiveIntensity=.16;
   const dazu=(b,m,n,schatten=true)=>{const o=new T.Mesh(b.fertig(),m);o.name=n;o.castShadow=schatten;o.receiveShadow=true;o.geometry.computeBoundingSphere();w.add(o);return o;};
   {const b=bau(),e=bau();galgen(b,e);dazu(b,stoff,'Galgen');dazu(e,eisen,'Käfige');}
-  {const b=bau();hochsitz(b);dazu(b,stoff,'Hochsitz');}{const b=bau();stamm(b);dazu(b,stoff,'Umgestürzter Stamm');}{const b=bau();mitte(b);pfropf=dazu(b,stoff,'Stamm, Mitte');}{const b=bau();stoecke(b);dazu(b,stoff,'Zählstöcke',false);}
+  {const b=bau();hochsitz(b);dazu(b,stoff,'Hochsitz');}{const b=bau();stamm(b);dazu(b,borke,'Umgestürzter Stamm');}{const b=bau();mitte(b);pfropf=dazu(b,borke,'Stamm, Mitte');}{const b=bau();stoecke(b);dazu(b,stoff,'Zählstöcke',false);}
   {const b=bau(),h=bau();tafeln(b,h);dazu(b,tafel,'Namenstafeln');dazu(h,stoff,'Pfähle');}
   w.add(netze(netzBild()),kokons());stellung();
  }

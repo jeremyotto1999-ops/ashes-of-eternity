@@ -14,7 +14,7 @@ export const WALD_ART={
 };
 export const BOSSE=['webmutter','jaegermeister'];
 export const WALD_ANGRIFF={
- spinnenbrut:{Attack:{r:1.45,w:.75,s:20,l:.5,bis:1.95,k:1.6,rat:'Biss · zurückweichen!'},Sprung:{r:1.05,w:.75,s:26,l:3.4,ab:1.9,bis:5,k:1.9,rat:'Sprung · zur Seite!'}},
+ spinnenbrut:{Attack:{r:1.45,w:.75,s:20,l:.5,bis:1.95,k:1.6,rat:'Biss · zurückweichen!'},Sprung:{r:1.05,w:.75,s:26,l:3.4,ab:1.9,bis:5,k:1.9,rat:'Sprung · zur Seite!'},Netz:{r:0,w:0,s:17,l:0,ab:3.4,bis:9.2,k:.4,rat:'Gespinst · aus dem Kreis!',fern:true}},
  jaegerin:{Attack:{r:2.5,w:.62,s:40,l:.7,bis:2.9,k:1.0,rat:'Biss · zur Seite!'},Sprung:{r:1.75,w:.6,s:48,l:4.4,ab:3,bis:6.6,k:1.7,rat:'Sprung · seitlich ausweichen!'},Netz:{r:0,w:0,s:14,l:0,ab:3.6,bis:11.5,k:.35,rat:'Netz · zur Seite, danach springt sie!',fern:true}},
  seele:{Attack:{r:1.9,w:.7,s:30,l:.9,bis:2.6,k:1.1,rat:'Griff · zurückweichen!'},Klage:{r:3.5,w:PI,s:34,l:0,bis:3.2,k:1.9,rat:'Klage · Kreis verlassen!'}},
  wurzeltraeger:{Attack:{r:3.2,w:1.0,s:46,l:.5,bis:3.4,k:1.3,rat:'Weiter Hieb · zurückweichen!'},Wurzeln:{r:0,w:0,s:38,l:0,ab:2.6,bis:11,k:2.3,rat:'Wurzeln unter dir · in Bewegung bleiben!',fern:true}},
@@ -263,7 +263,8 @@ export function waldVerhalten(T,H){
   if(art==='webmutter'){
    if((z.dk=(z.dk??3)-1)<0&&z.runde>2){z.dk=4;return 'decke';}
    if(d<2.7&&z.runde%2)return 'Rund';if(geht('Attack'))return z.runde%3===2?'Rund':'Attack';return geht('Netz')?'Netz':null;}
-  if(busy)return null;
+  const fern=art==='spinnenbrut'&&api.haltung?.rolle(e)==='fern';if(fern&&z.plan82)return z.plan82.wurf?'Netz':null;
+  if(busy)return null;if(fern)return geht('Attack')?'Attack':null;
   if(art==='jaegerin'){const F=saren()?1.5:0;if(!(z.netz>0)&&d>=3.4&&d<X.Netz.bis+F){z.netz=saren()?5:6.5;return 'Netz';}return geht('Attack')?'Attack':geht('Sprung')?'Sprung':null;}
   if(art==='seele')return d<X.Klage.bis&&z.runde%3===2?'Klage':geht('Attack')?'Attack':null;
   if(art==='wurzeltraeger')return geht('Attack')?'Attack':geht('Wurzeln')?'Wurzeln':null;
@@ -278,14 +279,17 @@ export function waldVerhalten(T,H){
   if(boss&&(hypot(q.x-(art==='webmutter'?KESSEL[0]:LICHTUNG[0]),q.z-(art==='webmutter'?KESSEL[1]:LICHTUNG[1]))>(art==='webmutter'?15:16))){z.gier=0;}
   if(!jagd){const l=hypot(z.hx-a.x,z.hz-a.z);if(l>.5){api.dreh(g0,z.hx,z.hz,dt*.7);const s=lauf(e,z.hx,z.hz,W.v*.7,dt);geh(z,s>.1?'Walk':'Idle',s>.1?s/W.vz:1);}else geh(z,'Idle',1);return busy;}
   if(!(z.fort>0))api.dreh(g0,q.x,q.z,dt*(DREH[art]||.95));
-  const vorn=d<.45?1:((q.x-a.x)*sin(g0.rotation.y)+(q.z-a.z)*cos(g0.rotation.y))/d,w=(aggro||boss)&&vorn>.88?waehle(e,z,d,busy):null;
+  const vorn=d<.45?1:((q.x-a.x)*sin(g0.rotation.y)+(q.z-a.z)*cos(g0.rotation.y))/d;
+  if(art==='spinnenbrut')z.plan82=api.haltung?.rolle(e)==='fern'?api.haltung.plan(e,dt,d,false,!busy,aggro&&vorn>.88&&!(z.kalt>0)):null;
+  const w=(aggro||boss)&&vorn>.88?waehle(e,z,d,busy):null;
   if(w==='sturm'){setze(z,'sturm','Scharren');z.los=false;z.winkel=g0.rotation.y;z.runde++;klang(e,'ruf',.42);z.bahn=bahn(a.x,a.z,z.winkel,WEIT,1.9,1.15,()=>{});return true;}
   if(w==='decke'){setze(z,'decke','Sprung');z.tat=0;z.runde++;klang(e,'ruf',.5,1.2);return true;}
   if(w){beginne(e,z,w);
    if(art==='webmutter'&&w==='Netz')for(const o of [-.42,0,.42])bahn(a.x,a.z,atan2(q.x-a.x,q.z-a.z)+o,14,1.5,1.1,null)&&(z.nw=atan2(q.x-a.x,q.z-a.z));
    return !z.a.fern||busy;}
   let x=q.x,zz=q.z,s=e.hetze82>0?W.v*1.25:W.v,nah=1.35;if(e.hetze82>0)e.hetze82-=dt;
-  if(art==='spinnenbrut'){const k=e.o82?.gr||e.i;let G=gruppen.get(k);if(!G)gruppen.set(k,G={w:random()*6,r:1,t:0});const l=api.gegner().filter(o=>o.o82?.gr===e.o82?.gr&&o.art82===art&&o.life>0&&o.g.visible&&!still(o)),i=max(0,l.indexOf(e));if(i===0){G.w+=dt*G.r*.8;G.t-=dt;if(G.t<=0){G.t=2+random()*3;if(random()<.5)G.r*=-1;}}
+  if(z.plan82&&!z.plan82.wurf&&art==='spinnenbrut'){x=z.plan82.x;zz=z.plan82.z;s=W.v*z.plan82.tempo;nah=0;if(!api.wegFrei(e,x,zz)){api.haltung.fest(e);x=a.x;zz=a.z;}}
+  else if(art==='spinnenbrut'){const k=e.o82?.gr||e.i;let G=gruppen.get(k);if(!G)gruppen.set(k,G={w:random()*6,r:1,t:0});const l=api.gegner().filter(o=>o.o82?.gr===e.o82?.gr&&o.art82===art&&o.life>0&&o.g.visible&&!still(o)),i=max(0,l.indexOf(e));if(i===0){G.w+=dt*G.r*.8;G.t-=dt;if(G.t<=0){G.t=2+random()*3;if(random()<.5)G.r*=-1;}}
    const r=z.kalt>.6?3.4:2.2,wk=G.w+i*2*PI/max(1,l.length);x=q.x+sin(wk)*r;zz=q.z+cos(wk)*r;nah=0;if(!api.wegFrei(e,x,zz)){x=q.x;zz=q.z;nah=1.6;}}
   else if(art==='jaegerin'){if(z.kalt>.3||z.netz>0&&d>3.2&&d<6.4){const wk=atan2(a.x-q.x,a.z-q.z)+(e.i%2?.55:-.55)*(sin(uhr*.37+e.i)>0?1:-1);const F=platz(e,wk,5.2);if(F){[x,zz]=F;nah=0;}else nah=2.4;}else nah=2.1;}
   else if(art==='seele'){ // Wer flieht, hat sie wieder im Rücken
@@ -302,6 +306,7 @@ export function waldVerhalten(T,H){
  // ---------- Der Augenblick des Treffers ----------
  function schlag(e,z,zweiter){
   const a=e.g.position,q=held(),art=e.art82,n=z.name,v=z.a,w=z.winkel;
+  if(n==='Netz'&&art==='spinnenbrut'){klang(e,'hieb',.28,1.5);api.haltung?.wurf(e,v.s);return;}
   if(n==='Netz'){klang(e,'hieb',.4,1.2);const W=art==='webmutter'?z.nw??atan2(q.x-a.x,q.z-a.z):atan2(q.x-a.x,q.z-a.z);for(const o of art==='webmutter'?[-.42,0,.42]:[0])netz(a,W+o,v.s,art==='webmutter'?10.5:9);if(art==='jaegerin')z.kalt=.15;return;}
   if(n==='Wurzeln'){klang(e,'hieb',.5,.8);api.beben(.14);for(const [o,k] of [[0,.62],[.42,.62],[.84,.62]].slice(0,e.life<e.hp*.5?3:2))setTimeout(()=>{if(e.life<=0||z.z==='taumel')return;const h=held(),x=h.x,y=h.z;if(hypot(x-a.x,y-a.z)>13||h.x<380)return;kreis(x,y,1.35,k,()=>{wurzel(x,y);api.klang2('wurzel',.5,x,y);treffe(x,y,1.35,v.s);});},o*1000);return;}
   if(n==='Ruf'){const m=z.zwei?3:2,L=22;api.klang2('horn',.55,a.x,a.z);for(let i=0;i<m;i++){const wk=atan2(q.x-a.x,q.z-a.z)+PI/2*(i%2?1:-1)+(random()-.5)*.8,x=q.x-sin(wk)*L*.5,y=q.z-cos(wk)*L*.5;bahn(x,y,wk,L,1.7,1.05+i*.35,()=>{if(e.life>0)hund(x,y,wk,L,v.s);});}return;}

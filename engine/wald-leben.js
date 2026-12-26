@@ -2,6 +2,7 @@
 // Fortschritt steht als "q.…" in found700. Aufträge stehen auch in engine/aufgaben.js, damit Journal und Zielschein sie kennen.
 // Figuren: Durnhelm von Atahan3D, Zwergenschmied von JanPohl (beide CC BY 4.0, siehe Credits), verkleinert und angepasst.
 import {RIEGEL,WEISS,ATEM,SCHMIED,DURNHELM,STIMME,HOCHSITZ} from './wald-orte.js';
+import {rissBauen,grablichter} from './wald-portal.js';
 const {sin,cos,hypot,atan2,PI,min,max,exp}=Math;
 export const TOR=[309.6,-.6],HEIM=[400.6,-.4];           // hinter Ilar und am Waldrand
 export const SEELEN=[[470,-20],[487,21],[566,-22]];        // drei verlaufene Lichter
@@ -36,10 +37,9 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
  const lichter=SEELEN.map(([x,z],i)=>({s:schein(.85),kern:schein(.34,0xffffff),x,z,id:'q.licht.'+(i+1),p:new T.Vector3(x,0,z)}));
  const brueder=[schein(.9,0xffe6cf),schein(.9,0xffd2d8)],funken=[0,1,2,3].map(()=>schein(.6,0xffc98a));
  // Roter Nebel als Tor: hinter Ilar und am Waldrand
- const nebelStoff=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},k:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float t,k;varying vec2 u;float H(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(i),H(i+vec2(1,0)),f.x),mix(H(i+vec2(0,1)),H(i+vec2(1,1)),f.x),f.y);}
-void main(){vec2 q=u*vec2(3.4,2.6);float n=N(q+vec2(t*.09,-t*.20))*.55+N(q*2.1+vec2(-t*.13,-t*.34))*.30+N(q*4.7+vec2(t*.2,-t*.6))*.15;float x=u.x-.5+(.10*sin(u.y*6.+t*.6)+.05*sin(u.y*13.-t*.9))*u.y+(n-.5)*.34;float hoch=smoothstep(.0,.10,u.y)*smoothstep(1.,.55,u.y+(n-.5)*.35);float breit=.34*(1.-.45*u.y);float a=smoothstep(breit,breit*.25,abs(x))*hoch*(.35+.9*n);float riss=smoothstep(.085*(1.-.6*u.y),.0,abs(x))*hoch*smoothstep(.95,.35,u.y);vec3 c=mix(vec3(.10,.012,.022),vec3(.50,.022,.030),smoothstep(.32,.72,n));c+=vec3(.95,.16,.10)*riss*(.35+n)+vec3(1.,.72,.60)*pow(riss,3.)*.42*n;gl_FragColor=vec4(c,clamp(a+riss*.7,0.,.97)*k);}`});
- const nebel=[TOR,HEIM].map(([x,z])=>{const m=new T.Mesh(new T.PlaneGeometry(6.4,6.2),nebelStoff);m.position.set(x,0,z);m.renderOrder=6;m.visible=false;m.name='Roter Nebel';g.add(m);return m;});
+ const riss=rissBauen(T),nebel=[TOR,HEIM].map(([x,z])=>{const m=new T.Mesh(riss.geometrie,riss.stoff);m.position.set(x,0,z);m.renderOrder=6;m.visible=false;m.name='Roter Nebel';m.frustumCulled=false;g.add(m);return m;});
+ // Grablichter: machen die Truhen zwischen den Blüten von weitem erkennbar
+ const kerzen=grablichter(T),truhenLicht=()=>{const m=new T.Mesh(kerzen.geometrie,kerzen.stoff);m.renderOrder=2;m.name='Grablichter';m.userData.ohneSchatten82=true;return m;};
  let torLicht=null;
 
  // ---------- Figuren ----------
@@ -126,7 +126,7 @@ void main(){vec2 q=u*vec2(3.4,2.6);float n=N(q+vec2(t*.09,-t*.20))*.55+N(q*2.1+v
   // Durnhelms Funke: Verborgenes schimmert, in jedem Gebiet
   if(hat('q.lichter.fertig')&&q.x>14){g.visible=true;const l=Q.offeneFunde().map(([x,z])=>[hypot(x-q.x,z-q.z),x,z]).filter(a=>a[0]<26).sort((a,b)=>a[0]-b[0]);funken.forEach((s,i)=>{const a=l[i];s.visible=!!a;if(a){s.position.set(a[1],Q.boden(a[1],a[2])+1.5+.35*sin(uhr*1.4+i),a[2]);s.scale.setScalar(.55+.18*sin(uhr*3.1+i*2));}});}else for(const s of funken)s.visible=false;
   if(!g.visible){for(const l of [F.dl,F.sl])if(l)l.intensity=0;return;}
-  uhr+=dt;nebelStoff.uniforms.t.value=uhr;const nt=nebel[0].visible?nebel[0]:nebel[1];if(nt.visible){nt.position.y=Q.boden(nt.position.x,nt.position.z)+2.3;nebelStoff.uniforms.k.value=min(1,max(.35,1.25-hypot(q.x-nt.position.x,q.z-nt.position.z)/26));}
+  uhr+=dt;riss.werte.t.value=kerzen.werte.t.value=uhr;const nt=nebel[0].visible?nebel[0]:nebel[1];if(nt.visible){nt.position.y=Q.boden(nt.position.x,nt.position.z);riss.werte.k.value=min(1,max(.35,1.25-hypot(q.x-nt.position.x,q.z-nt.position.z)/26));}
   if(!wald){for(const o of [...lichter.flatMap(l=>[l.s,l.kern]),...brueder])o.visible=false;for(const n of ['durnhelm','stimme','bruder'])if(F[n])F[n].w.visible=false;if(F.schmied)F.schmied.s.visible=false;for(const l of [F.dl,F.sl])if(l)l.intensity=0;return;}
   // Ging das Spiel zwischen Bosstod und Lohn zu, wird der Lohn nachgereicht
   if((pruef-=dt)<=0){pruef=1;for(const a of ['webmutter','jaegermeister'])if(Q.besiegt(a)&&!hat('wald.'+a)){if((offenLohn[a]=(offenLohn[a]||0)+1)>16)sieg(a);}}
@@ -145,5 +145,5 @@ void main(){vec2 q=u*vec2(3.4,2.6);float n=N(q+vec2(t*.09,-t*.20))*.55+N(q*2.1+v
  const erreicht=q=>q.x>390&&!angekommen&&(angekommen=true);let angekommen=false;
  function personen(){const l=[];if(F.durnhelm)l.push({id:'durnhelm',name:hat('q.durnhelm')?'Durnhelm, der Laternenwächter':'Jemand mit einer Laterne',x:DURNHELM[0],z:DURNHELM[1],h:2.6,still:true},{id:'waldschmied',name:'Der zweite Schmied',x:SCHMIED[0],z:SCHMIED[1],h:2.05});if(!hat('q.bruder.fertig'))l.push({id:'stimme',name:'Die Stimme am Weg',x:STIMME[0],z:STIMME[1],h:2.1});return l;}
  function probe(an,q){if(!an){for(const o of [...nebel,...brueder])o.visible=false;return;}g.visible=true;for(const o of [...nebel,...lichter.flatMap(l=>[l.s,l.kern]),...brueder,...funken]){o.visible=true;if(!nebel.includes(o))o.position.set(q.x,q.y+1,q.z);}for(const n of ['durnhelm','stimme','bruder'])if(F[n])F[n].w.visible=true;if(F.schmied)F.schmied.s.visible=true;}
- return {vorab,tick,nahe,nutze,titel,satz,sieg,personen,stand,probe,erreicht,JAGDBUCH,gruppe:g,F,schmiedNah:q=>!!F.schmied&&hypot(q.x-SCHMIED[0]-.6,q.z-SCHMIED[1]-.8)<3.1,harz(){const n=zahl('q.harz.');if(n<3&&!hat('q.harz.fertig')){Q.merken('q.harz.'+(n+1));setTimeout(()=>Q.zeigen('Schwarzes Harzherz',n===2?'Alle drei. Der Schmied auf der Lichtung wartet.':`${n+1} von 3 für den Schmied auf der Lichtung der Namen.`),1700);}},neu(){tT=tS=0;dT.classList.remove('an');dS.classList.remove('an');heim=zusammen=frei=0;angekommen=false;reist=false;lichter.forEach(l=>l.p.set(l.x,0,l.z));},ruhen(){for(const n of ['durnhelm','schmied','stimme','bruder']){const o=F[n]?.w||F[n]?.s;o?.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();m.skeleton?.boneTexture?.dispose();if(m.skeleton)m.skeleton.boneTexture=null;for(const a of [].concat(m.material))for(const t of Object.values(a))if(t?.isTexture)t.dispose();});}},get bereit(){return !!F.stimme;},get figuren(){return [F.durnhelm?.w,F.schmied?.s].filter(o=>o?.visible);}};
+ return {truhenLicht,vorab,tick,nahe,nutze,titel,satz,sieg,personen,stand,probe,erreicht,JAGDBUCH,gruppe:g,F,schmiedNah:q=>!!F.schmied&&hypot(q.x-SCHMIED[0]-.6,q.z-SCHMIED[1]-.8)<3.1,harz(){const n=zahl('q.harz.');if(n<3&&!hat('q.harz.fertig')){Q.merken('q.harz.'+(n+1));setTimeout(()=>Q.zeigen('Schwarzes Harzherz',n===2?'Alle drei. Der Schmied auf der Lichtung wartet.':`${n+1} von 3 für den Schmied auf der Lichtung der Namen.`),1700);}},neu(){tT=tS=0;dT.classList.remove('an');dS.classList.remove('an');heim=zusammen=frei=0;angekommen=false;reist=false;lichter.forEach(l=>l.p.set(l.x,0,l.z));},ruhen(){for(const n of ['durnhelm','schmied','stimme','bruder']){const o=F[n]?.w||F[n]?.s;o?.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();m.skeleton?.boneTexture?.dispose();if(m.skeleton)m.skeleton.boneTexture=null;for(const a of [].concat(m.material))for(const t of Object.values(a))if(t?.isTexture)t.dispose();});}},get bereit(){return !!F.stimme;},get figuren(){return [F.durnhelm?.w,F.schmied?.s].filter(o=>o?.visible);}};
 }

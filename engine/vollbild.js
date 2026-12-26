@@ -6,7 +6,7 @@
 //
 // Kein Service Worker: Nichts hält alte Dateien fest. version.json wird immer frisch gelesen. Steht dort eine neuere
 // Version, holt das Hauptmenü die Seite einmal am Zwischenspeicher vorbei und startet neu, nie mitten im Spiel.
-const SCHLUESSEL=/^aoe780\.slot\.[0-4]$/,KOPF='AOE1.';
+const SCHLUESSEL=/^aoe780\.slot\.[0-5]$/,KOPF='AOE1.';
 
 export function vollbild({version,pruefe,klassen,imMenue,nachLaden,speichernVorher}){
  const $=id=>document.getElementById(id),doc=document,wurzel=doc.documentElement;

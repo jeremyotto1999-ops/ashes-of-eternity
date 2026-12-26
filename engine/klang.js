@@ -15,6 +15,7 @@ export const EFFEKTE={
  blutschritt:{laut:.34,akzent:.02},rolle:{laut:.30,akzent:.10},
  heilen:{laut:.28},wandel_g:{laut:.36,akzent:.25},wandel_s:{laut:.55,akzent:2.3},
  ruf:{laut:.30,pause:.35},garran:{laut:.50,akzent:.45},ilar:{laut:.50,akzent:2.65},
+ schatten_hieb:{laut:.27},schatten_sprung:{laut:.30},schatten_sichel:{laut:.31},schatten_treffer:{laut:.33,pause:.05},schatten_krit:{laut:.40,pause:.08},schatten_weg:{laut:.30},schatten_schritt:{laut:.34},schatten_tarnung:{laut:.36},schatten_auf:{laut:.28},schatten_stoss:{laut:.48,akzent:.20},schatten_wunde:{laut:.36},wandel_v:{laut:.58,akzent:1.25},
  tod:{laut:.38},beute:{laut:.21,pause:.15},tuer:{laut:.40,akzent:4.35},feuer_an:{laut:.39,akzent:.95},kraehe:{laut:.10,pause:6}
 };
 // lang: Länge der nahtlosen Schleife; die Datei trägt vorn und hinten je .5 s Wiederholung
@@ -37,7 +38,9 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
 
  // Wasser und Falter gibt es nur im zweiten Gebiet, entpackt sind das rund 17 MB.
- const ohne=new Set(),NUR_OST=['wasser','falter'];
+ const NUR_OST=['wasser','falter'],SCHATTEN=Object.keys(EFFEKTE).filter(n=>/^schatten_|^wandel_v$/.test(n)),ohne=new Set(SCHATTEN);
+ // Die Klänge der Schleierpirsch werden erst geholt, wenn sie gespielt wird
+ function schatten(an){for(const n of SCHATTEN)if(an&&ohne.delete(n)&&wartet.fertig&&!puffer.has(n)){wartet.unshift(n);naechste();}}
  function gebiet(ost){
   for(const n of NUR_OST){
    if(!ost){ohne.add(n);if(puffer.has(n)&&!laeuft[n])puffer.delete(n);const i=wartet.indexOf(n);if(i>=0)wartet.splice(i,1);}
@@ -46,7 +49,7 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
 
  // Alles mit einem Ort in der Welt braucht nur einen Kanal: halber Speicher, gleicher Klang. Stereo bleibt, was den ganzen Raum füllt.
- const STEREO=['wind','waldwind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','garran','ilar'];
+ const STEREO=['wind','waldwind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','wandel_v','garran','ilar'];
  function mono(b){if(b.numberOfChannels<2)return b;const m=audio().createBuffer(1,b.length,b.sampleRate),z=m.getChannelData(0),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<z.length;i++)z[i]=(l[i]+r[i])*.5;return m;}
  // Das Rauschen der Gewölbe (40 s, 15 MB) kommt erst, wenn es gebraucht wird, und geht danach wieder.
  const SPAET=['gewoelbe','waldwind'];
@@ -153,6 +156,6 @@ function legen(m,b,i){
  }
  // Fertiger Puffer mit Grenzen der Schleife, für Feuer und Falter mit eigener Steuerung
  const rohr=n=>puffer.has(n)?{b:puffer.get(n).b,von:.3,bis:.3+SCHLEIFEN[n].lang}:null;
- return {laden,gebiet,spiel,treffen,halt,schritt,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
+ return {laden,gebiet,schatten,spiel,treffen,halt,schritt,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
   stand:()=>({musik:jetztM?.id||'',teil:jetztM?.i,geladen:puffer.size,schleifen:Object.fromEntries(Object.entries(laeuft).map(([k,a])=>[k,+a.v.toFixed(3)])),stimmen:[...stimmen].map(a=>a.n)})};
 }

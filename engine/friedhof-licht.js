@@ -7,10 +7,10 @@
 // Mit ?licht=alt in der Adresse zeigt das Spiel das bisherige Licht.
 
 import {FLAMMEN} from './totenwacht-welt.js';
-import {stimmungsGeber} from './totenweg-stimmung.js';
+import {stimmungsGeber,HELL as LOOK42} from './totenweg-stimmung.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
-const HELL=!BISHER&&new URLSearchParams(location.search).get('hell')!=='alt';   // Friedhof ab V. 0.9.36, passend zu STIMMUNGEN[0]
+const HELL=!BISHER&&LOOK42;   // nur zum Vergleich: ?look=42 zeigt den helleren Friedhof von V. 0.9.36 bis 0.9.42
 // ?schnell=alt: Rechenwege bis V. 0.9.41 (Bild gleich, nur langsamer), zum Vergleichen
 export const SCHNELL=new URLSearchParams(location.search).get('schnell')!=='alt';
 // Die Schattenkarte ist etwas größer als der sichtbare Schattenkreis: So bleibt sie liegen, bis der Held 1,55 m weiter ist.
@@ -135,7 +135,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  const kopf=(o,s)=>{let k=o;for(let q=o.parent;q;q=q.parent)if(s.has(q))k=q;return k;};
  function festTeilen(jetzt){
   const m=lage.merk,un=lage.unruhig,s=new Set(werfer),da=new Set(),fest=new Set(),bewegt=new Set();let gleich=!lage.alt;
-  for(const o of s){if(!o.castShadow||!zuSehen(o))continue;da.add(o);const e=o.matrixWorld.elements,k=o.layers.mask*31+(o.isInstancedMesh?o.count*7+o.instanceMatrix.version:0),q=m.get(o);
+  for(const o of s){if(!o.castShadow||!zuSehen(o))continue;da.add(o);const e=o.matrixWorld.elements,k=o.layers.mask*31+(o.isInstancedMesh?o.count*7+o.instanceMatrix.version-(o.userData.geist82||0):0),q=m.get(o);
    if(!q){m.set(o,{e:Float32Array.from(e),k});gleich=false;}
    else{let neu=q.k!==k;for(let i=0;i<16&&!neu;i++)neu=Math.abs(q.e[i]-e[i])>5e-4;if(neu){q.k=k;q.e.set(e);un.set(kopf(o,s),jetzt+3000);}}}
   for(const o of m.keys())if(!da.has(o)){m.delete(o);gleich=false;}
@@ -241,7 +241,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   box.setFromObject(o);if(box.isEmpty()){info.delete(o);return;}box.getSize(mass);
   // Flache oder sehr große Teile und dichte Kleinteile lohnen keinen Schatten.
   if(o.name==='Kahle Bäume'){if(tri<40000)info.set(o,{meshes,tri,x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z});return;}
-  if(mass.y<.4||box.max.y<.4&&!kapitelTeil.has(o)||Math.max(mass.x,mass.z)>(kapitelTeil.has(o)?18.5:13)||mass.y<.95&&tri>4000||tri>32000||meshes.length>14){info.delete(o);return;}
+  if(mass.y<.4||box.max.y<.4&&!kapitelTeil.has(o)||Math.max(mass.x,mass.z)>(kapitelTeil.has(o)?18.5:13)||mass.y<.95&&tri>4600||tri>32000||meshes.length>14){info.delete(o);return;}
   info.set(o,{meshes,tri,x0:box.min.x,x1:box.max.x,z0:box.min.z,z1:box.max.z});
  }
  // Kapitel II hängt in Abschnitten unter einer Wurzel: deren Teile einzeln betrachten

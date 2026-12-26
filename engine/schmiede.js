@@ -1,6 +1,11 @@
 // Schmieden bis +10 (V. 0.9.33): Werte, Kosten und das Glühen der Waffe. Zahlen stehen auch in BALANCE.md.
 // Verbesserungen gelingen immer. Bis +6 genügt jedes Aschenfeuer, darüber hinaus braucht es die Glut des Schmieds in den Gewölben.
 export const HOECHSTE=10,FEUERGRENZE=6;
+// Obergrenze je Gebiet (V. 0.9.43), es zählt das weiteste erreichte: Totenwacht +3, Gebiet 2 +5, Roter Wald +7, Aschefelder +9, danach +10.
+export const GRENZEN=[3,5,7,9,10];
+export const grenzeIn=gebiet=>GRENZEN[Math.max(0,Math.min(GRENZEN.length-1,(gebiet|0)-1))];
+// Was die Stufen von auf bis nach gekostet haben (ohne Nachlass des Zwergenschmieds), für alte Spielstände
+export function erstattung(slot,von,nach){let splitter=0,asche=0;for(let u=nach;u<von;u++){const k=kosten({slot,up:u});if(k){splitter+=k.splitter;asche+=k.asche;}}return {splitter,asche};}
 export const KRAFT=[0,.05,.10,.18,.24,.30,.40,.48,.56,.66,.85];                 // Faktor auf den gesamten Schaden
 export const LEBEN=[0,4,8,13,18,24,31,38,46,55,70];                              // Rüstungsteile, Brustpanzer voll, sonst halb
 export const SPLITTER=[1,1,2,2,3,3,4,5,6,8];                                     // Schritt von +n auf +n+1

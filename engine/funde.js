@@ -4,6 +4,7 @@
 
 // Orte. wann: welche Bedingung (index.html). held: nur für diesen Helden.
 import {FUNDE_WALD} from './wald-leben.js';
+import {ewigstein} from './ewigstein.js';
 export const FUNDE=[
  {id:'ewig.2',art:'herz',x:-66.5,z:13.2},
  {id:'ewig.3',art:'herz',x:4,z:-4.4,wann:'garran'},
@@ -24,7 +25,7 @@ export const FUNDE=[
  {id:'waffe.garran',art:'schwert',x:8,z:2,wann:'garran',held:0},
  {id:'waffe.chor',art:'stab',x:283,z:18,held:4},
  {id:'siegel.mehr',art:'glocke',x:203,z:-7.6,wann:'ilar'},
- {id:'ewig.1',art:'traene',x:-59.7,z:-12.6,wann:'traene'}   // eigener Merker im Spielstand (secret), stand bis V. 0.9.35 bei -54/4 am Weg
+ {id:'ewig.1',art:'herz',x:-59.7,z:-12.6,wann:'traene'}   // eigener Merker im Spielstand (secret), stand bis V. 0.9.35 bei -54/4 am Weg
  ,...FUNDE_WALD
 ];
 
@@ -151,15 +152,16 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  const seiteStoff=M({map:seitenBild,roughness:.95,side:T.DoubleSide,emissive:0x1c160c});
  const sprite=(farbe,deck,s)=>{const o=new T.Sprite(new T.SpriteMaterial({map:glimmBild,color:farbe,transparent:true,opacity:deck,depthWrite:false,blending:T.AdditiveBlending}));o.scale.set(s,s,1);return o;};
  const flach=new T.PlaneGeometry(1,1);flach.rotateX(-Math.PI/2);
- const FARBE={herz:0xd0141c,traene:0xd0141c,salz:0x9d9684,flasche:0x8fa8a0,tinktur:0x2e7a48,seite:0x9a8a64,kerze:0xc07a32,ring:0x6f8a94,band:0x8a2a22,schwert:0x9a3a24,stab:0x7a1420,glocke:0x9a7a3a};
+ const FARBE={herz:0x6a2cf0,traene:0xd0141c,salz:0x9d9684,flasche:0x8fa8a0,tinktur:0x2e7a48,seite:0x9a8a64,kerze:0xc07a32,ring:0x6f8a94,band:0x8a2a22,schwert:0x9a3a24,stab:0x7a1420,glocke:0x9a7a3a};
  // Kristall wie im Bild der Anzeige: unregelmäßige Säule mit Spitze
  function kristall(h,r,n,s,ob=.34,un=.12){let q=s*7919;const z=()=>((q=(Math.imul(q,1664525)+1013904223)>>>0)/4294967296),R=[],P=[];for(const [y,k] of [[-h/2+h*un,.72],[h/2-h*ob,1]])for(let i=0;i<n;i++){const a=(i+z()*.35)/n*6.2832,w=r*k*(.85+z()*.3);R.push([Math.cos(a)*w,y+(z()-.5)*h*.05,Math.sin(a)*w]);}
   const u=[0,-h/2,0],o=[r*.12,h/2,0];for(let i=0;i<n;i++){const j=(i+1)%n;for(const k of [u,R[i],R[j],R[i],R[n+i],R[n+j],R[i],R[n+j],R[j],R[n+i],o,R[n+j]])P.push(...k);}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(P.length/3*2),2));g.computeVertexNormals();return g;}
+ const EWIG=ewigstein(T);
  function form(art){
   const t=[];
-  if(art==='herz')t.push([kristall(1.15,.20,7,2),blutStoff,[-.175,.07,0],[0,.3,.42]],[kristall(1.15,.205,7,5),blutStoff,[.175,.08,.03],[0,.9,-.42]],[kristall(.76,.14,6,8),blutStoff,[0,-.03,.17],[.16,.2,0]],[kristall(.50,.09,6,11),blutStoff,[-.33,-.22,.04],[0,.1,.9]],[kristall(.46,.085,6,14),blutStoff,[.33,-.20,.03],[0,.4,-.95]]);
-  else if(art==='traene'){const g=new T.LatheGeometry([[0,-.48],[.13,-.45],[.25,-.355],[.31,-.21],[.303,-.065],[.237,.105],[.145,.277],[.08,.42],[.033,.55],[0,.64]].map(a=>new T.Vector2(...a)),9).toNonIndexed();g.computeVertexNormals();t.push([g,blutStoff],[new T.TorusGeometry(.53,.034,6,30,5),eisen,[0,-.06,0],[1.25,.16,0]],[new T.TorusGeometry(.53,.034,6,16,2.3),eisen,[0,-.06,0],[1.99,-.2,1.2]]);}
+  if(art==='herz')return EWIG.bauen();
+  if(art==='traene'){const g=new T.LatheGeometry([[0,-.48],[.13,-.45],[.25,-.355],[.31,-.21],[.303,-.065],[.237,.105],[.145,.277],[.08,.42],[.033,.55],[0,.64]].map(a=>new T.Vector2(...a)),9).toNonIndexed();g.computeVertexNormals();t.push([g,blutStoff],[new T.TorusGeometry(.53,.034,6,30,5),eisen,[0,-.06,0],[1.25,.16,0]],[new T.TorusGeometry(.53,.034,6,16,2.3),eisen,[0,-.06,0],[1.99,-.2,1.2]]);}
   else if(art==='flasche'||art==='tinktur'){const p=[[0,0],[.085,0],[.10,.03],[.10,.15],[.04,.21],[.032,.27],[.045,.29]].map(a=>new T.Vector2(...a));t.push([new T.LatheGeometry(p,12),glas],[zyl(.082,.082,.12,10),art==='flasche'?rotTrank:gruenTrank,[0,.075,0]],[zyl(.035,.03,.045,8),holzDunkel,[0,.305,0]]);if(art==='tinktur')t.push([new T.TorusGeometry(.05,.008,4,10),messing,[0,.235,0],[Math.PI/2,0,0]]);}
   else if(art==='salz'){t.push([new T.LatheGeometry([[0,0],[.10,0],[.17,.06],[.18,.085],[.155,.085],[.10,.035],[0,.03]].map(a=>new T.Vector2(...a)),12),messing]);for(let i=0;i<9;i++){const a=i*2.4;t.push([new T.OctahedronGeometry(.035+(i%3)*.01,0),salzStoff,[Math.cos(a)*i*.012,.065+(i%2)*.02,Math.sin(a)*i*.012],[i,i*2,0],[1,1.5,1]]);}}
   else if(art==='seite'){const g=new T.PlaneGeometry(.3,.38,6,1),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*13)*.018);g.computeVertexNormals();t.push([g,seiteStoff,[0,.16,0],[-.35,0,.08]]);}
@@ -176,10 +178,10 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  const orte=FUNDE.map((f,i)=>{
   const g=new T.Group(),kern=new T.Group(),G=gross(f.art),bodenGlimm=new T.Mesh(flach,new T.MeshBasicMaterial({map:glimmBild,color:FARBE[f.art],transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-4}));
   g.position.set(f.x,0,f.z);bodenGlimm.position.y=.04;bodenGlimm.scale.setScalar(G?5.2:1.9);
-  if(f.art!=='glocke')kern.add(form(f.art));let kreis=null;if(G){kreis=new T.Mesh(trabant,blutStoff);g.add(kreis);}
-  const funke=sprite(FARBE[f.art],.4,G?3.4:f.art==='glocke'?1.3:.9);if(!G)funke.position.y=f.art==='glocke'?.3:.12;kern.add(funke);if(!G)kern.scale.setScalar(1.35);else kern.scale.setScalar(1.25);
+  let stein=null;if(f.art!=='glocke'){const q=form(f.art);kern.add(q);if(f.art==='herz')stein=q;}let kreis=null;if(G&&!stein){kreis=new T.Mesh(trabant,blutStoff);g.add(kreis);}
+  const funke=sprite(FARBE[f.art],.4,G?3.4:f.art==='glocke'?1.3:.9);if(!G)funke.position.y=f.art==='glocke'?.3:.12;if(!stein)kern.add(funke);if(!G)kern.scale.setScalar(1.35);else kern.scale.setScalar(1.25);
   kern.position.y=G?1.42:f.art==='schwert'?.42:f.art==='stab'?.12:.6;g.add(kern,bodenGlimm);g.visible=false;g.userData.retired692=true;scene.add(g);
-  return {f,g,kern,kreis,funke,boden:bodenGlimm,y:kern.position.y,phase:i*1.7,summT:0,hoehe:false,gross:G};
+  return {f,g,kern,kreis,funke,boden:bodenGlimm,stein,y:kern.position.y,phase:i*1.7,summT:0,hoehe:false,gross:G};
  });
 
  // ---------- Spuren ----------
@@ -200,7 +202,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
 .fund82 .fk:before{left:-7px}.fund82 .fk:after{right:-7px}
 .fund82 .fb{position:relative;flex:none;width:min(40vh,190px);height:min(40vh,190px)}
 .fund82 .fb:before{content:'';position:absolute;inset:-16%;border-radius:50%;background:radial-gradient(circle,rgba(200,40,24,.50) 0,rgba(130,20,16,.22) 42%,transparent 68%);animation:fundglut82 2.6s ease-in-out infinite}
-.fund82 .fb:after{content:'';position:absolute;inset:-12%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,170,90,.15) 0 5deg,transparent 5deg 19deg,rgba(255,120,60,.09) 19deg 22deg,transparent 22deg 40deg);-webkit-mask:radial-gradient(circle,transparent 22%,#000 34%,transparent 69%);mask:radial-gradient(circle,transparent 22%,#000 34%,transparent 69%);animation:fundkreis82 26s linear infinite}
+.fund82 .fb:after{content:'';position:absolute;inset:-12%;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,170,90,.15) 0 5deg,transparent 5deg 19deg,rgba(255,120,60,.09) 19deg 22deg,transparent 22deg 40deg);-webkit-mask:radial-gradient(circle,transparent 22%,#000 34%,transparent 69%);mask:radial-gradient(circle,transparent 22%,#000 34%,transparent 69%)}
 .fund82 img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;animation:fundschweb82 3.4s ease-in-out infinite}
 .fund82 .ft{position:relative;min-width:0;flex:1;text-align:left}
 .fund82 small{display:block;font:clamp(10px,2.7vh,12px) Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:#c0704e}
@@ -209,14 +211,18 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
 .fund82 i{display:block;font-style:normal;font-size:clamp(13px,3.9vh,17px);line-height:1.38;color:#ddd0b4}
 .fund82 em{display:block;margin-top:6px;font-size:clamp(12px,3.4vh,14.5px);line-height:1.38;color:#a4977f}
 .fund82 .fw{position:absolute;left:0;right:0;bottom:max(10px,env(safe-area-inset-bottom));text-align:center;font-size:12px;letter-spacing:.08em;color:#a08f72}
-.fund82 u{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:#ff7a34;box-shadow:0 0 6px 1px #e0401a;opacity:0;animation:fundfunke82 3.4s linear infinite}
-@keyframes fundglut82{50%{opacity:.62;transform:scale(.94)}}@keyframes fundkreis82{to{transform:rotate(360deg)}}@keyframes fundschweb82{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
+.fund82 u{position:absolute;bottom:-8px;width:4px;height:4px;border-radius:50%;background:radial-gradient(circle,#ffb070,#e0401a 60%,transparent);opacity:0;animation:fundfunke82 3.4s linear infinite}
+@keyframes fundglut82{50%{opacity:.62;transform:scale(.94)}}@keyframes fundschweb82{0%,100%{transform:translateY(3px)}50%{transform:translateY(-5px)}}
 @keyframes fundfunke82{0%{opacity:0;transform:translate(0,0)}12%{opacity:.95}70%{opacity:.5}100%{opacity:0;transform:translate(16px,-88vh)}}
+.fund82 .fe{position:absolute;left:5px;top:5px;bottom:5px;height:calc(100% - 10px);aspect-ratio:1;mix-blend-mode:screen;opacity:0;transition:opacity .45s;pointer-events:none}.fund82 .fe.an{opacity:1}
+.fund82.ewig{background:radial-gradient(ellipse at 50% 50%,rgba(14,8,28,.58) 0,rgba(5,4,9,.86) 78%)}.fund82.ewig .fk{background:linear-gradient(100deg,#0c0a13 0,#121019 45%,#0b0a0f 100%);border-color:#756a94;box-shadow:inset 0 0 0 4px #0c0a12,inset 0 0 0 5px #453d5e,0 18px 60px #000c}
+.fund82.ewig .fk:before,.fund82.ewig .fk:after{background:#121019;border-color:#8f82b8}.fund82.ewig .fb:before,.fund82.ewig .fb:after{display:none}.fund82.ewig small{color:#a48fe0}.fund82.ewig .fl{background:linear-gradient(90deg,#8f82b8,#8f82b855 60%,transparent)}.fund82.ewig u{background:radial-gradient(circle,#cdb8ff,#7a3cff 60%,transparent)}
 .fund82.leise{inset:auto;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);background:none;overflow:visible;pointer-events:none;z-index:13}
 .fund82.leise .fk{width:auto;max-width:44vw;gap:9px;padding:3px 18px 3px 7px;box-shadow:0 4px 16px #0009;background:linear-gradient(100deg,#150d0fee,#0e0b0dee)}
 .fund82.leise .fk:before,.fund82.leise .fk:after{width:7px;height:7px;margin-top:-4px}.fund82.leise .fk:before{left:-4px}.fund82.leise .fk:after{right:-4px}
 .fund82.leise .fb{width:38px;height:38px}.fund82.leise .fb:after{display:none}.fund82.leise .fb:before,.fund82.leise img{animation:none}
 .fund82.leise b{font-size:18px;margin:0;white-space:nowrap}.fund82.leise i{font-size:12px;line-height:1.2;white-space:nowrap}
+@media(max-width:780px){.fund82.leise{top:max(54px,calc(env(safe-area-inset-top) + 50px))}}
 @media(prefers-reduced-motion:reduce){.fund82 *,.fund82 *:before,.fund82 *:after{animation:none!important}}`;document.head.append(css);
  const BILDER={herz:'Ewigkeitsfragment',traene:'Ewigkeitsfragment',flasche:'Heilung',tinktur:'Heilung',salz:'Heilung',seite:'Schrift',kerze:'Andenken',ring:'Ring',band:'Andenken',amulett:'Amulett',talisman:'Talisman',schwert:'Waffe',waffe:'Waffe',stab:'Waffe',glocke:'Siegelkraft',asche:'Fund',splitter:'Fund',truhe:'Truhe',schluessel:'Schlüssel',helm:'Helm',ruestung:'Rüstung',hand:'Handschuhe',bein:'Beinschutz'},vorrat={};
  // Jede Waffenart hat ihr eigenes Bild, gerendert aus dem Modell im Spiel
@@ -227,13 +233,15 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  let karte=null,uhrK=0,streifen=null,uhrS=0;const warten=[],leiser=[];
  function bauen(z,leise){
   const bild=BILDER[z.bild]?z.bild:'truhe',k=document.createElement('div'),fk=document.createElement('div'),fb=document.createElement('div'),ft=document.createElement('div'),img=holen(bild).cloneNode();
-  k.className='fund82'+(leise?' leise':'');k.setAttribute('role','status');fk.className='fk';fb.className='fb';ft.className='ft';img.alt='';fb.append(img);
+  const lebt=bild==='herz'&&!leise;k.className='fund82'+(leise?' leise':'')+(lebt?' ewig':'');k.setAttribute('role','status');fk.className='fk';fb.className='fb';ft.className='ft';img.alt='';if(lebt){const l=document.createElement('canvas');l.className='fe';fk.append(l);k.stein=l;}else fb.append(img);
   const teil=(n,t,c)=>{if(!t&&!c)return;const e=document.createElement(n);if(c)e.className=c;if(t)e.textContent=t;ft.append(e);return e;};
   if(!leise)teil('small',z.art||BILDER[bild]);const b=teil('b',z.name);if(z.farbe)b.style.color=z.farbe;if(!leise)teil('div','','fl');teil('i',z.wirkung);if(!leise)teil('em',z.text);
   fk.append(fb,ft);k.append(fk);
   if(!leise){for(let i=0;i<9;i++){const u=document.createElement('u');u.style.left=8+i*10.5+(i*37%7)+'%';u.style.animationDelay=-(i*1.37%3.4)+'s';u.style.animationDuration=2.8+(i*29%13)/8+'s';k.append(u);}const f=document.createElement('div');f.className='fw';f.textContent='Tippen zum Fortfahren';k.append(f);}
   document.body.append(k);requestAnimationFrame(()=>requestAnimationFrame(()=>k.classList.add('an')));return k;
  }
+ // Gleich nach dem Hauptbild: der lebende Stein auf der offenen Karte. Erst wenn sie undurchsichtig steht
+ function malen(renderer){EWIG.groesse(renderer);if(!karte?.stein||performance.now()-karte.dataset.seit<420)return;try{EWIG.malen(renderer,karte.firstChild,karte.stein,uhr);karte.stein.classList.add('an');}catch(e){console.warn('Ewigstein:',e);karte.stein=null;}}
  const ab=k=>{k.classList.remove('an');k.style.pointerEvents='none';setTimeout(()=>k.remove(),260);};
  function weg(alle=true){if(alle)warten.length=0;clearTimeout(uhrK);if(karte){ab(karte);karte=null;}}
  function naechste(){weg(false);const n=warten.shift();if(n)zeigen(n);}
@@ -260,7 +268,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
   }
   if(staubT<1.6){staubT+=dt;for(let i=0;i<NS*3;i+=3){staubP[i]+=staubV[i]*dt;staubP[i+1]+=staubV[i+1]*dt;staubP[i+2]+=staubV[i+2]*dt;const b=1-Math.min(1,dt*3);staubV[i]*=b;staubV[i+2]*=b;staubV[i+1]=staubV[i+1]*b-dt*.12;}staubG.attributes.position.needsUpdate=true;staub.material.opacity=.6*Math.max(0,1-staubT/1.6);}else staub.visible=false;
   // Licht der Truhe: schwillt mit dem Deckel an und verlischt langsam
-  glasUhr.value=uhr;let hell=0;if(lichtT<4.2){lichtT+=dt;hell=lichtT<.34?0:Math.min(1,(lichtT-.34)/.55)*(1-Math.max(0,(lichtT-2)/2.2));strahlen.material.opacity=.62*hell*(.9+.1*Math.sin(uhr*7));strahlen.scale.set(1+.1*hell,.35+.75*hell,1+.1*hell);if(lichtT>=4.2)strahlen.visible=false;}
+  glasUhr.value=EWIG.uhr.value=uhr;let hell=0;if(lichtT<4.2){lichtT+=dt;hell=lichtT<.34?0:Math.min(1,(lichtT-.34)/.55)*(1-Math.max(0,(lichtT-2)/2.2));strahlen.material.opacity=.62*hell*(.9+.1*Math.sin(uhr*7));strahlen.scale.set(1+.1*hell,.35+.75*hell,1+.1*hell);if(lichtT>=4.2)strahlen.visible=false;}
   let nahF=null,nahD=26;
   for(const o of orte){
    const f=o.f,d=Math.hypot(pos.x-f.x,pos.z-f.z);
@@ -270,16 +278,16 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
    const puls=.5+.5*Math.sin(uhr*2.1+o.phase),nah=Math.max(0,1-d/9);
    o.kern.position.y=o.y+Math.sin(uhr*1.6+o.phase)*(f.art==='schwert'||f.art==='stab'?.015:.06);
    if(f.art!=='schwert')o.kern.rotation.y=uhr*(o.gross?.42:.6)+o.phase;
-   if(o.gross){o.kern.position.y=o.y+Math.sin(uhr*1.15+o.phase)*.13;o.kern.rotation.z=Math.sin(uhr*.8+o.phase)*.07;o.kreis.position.y=o.kern.position.y+Math.sin(uhr*1.7)*.04;o.kreis.rotation.set(Math.sin(uhr*.33)*.22,-uhr*.75,Math.cos(uhr*.41)*.18);if(d<nahD){nahD=d;nahF=o;}}
+   if(o.gross){o.kern.position.y=o.y+Math.sin(uhr*1.15+o.phase)*.13;o.kern.rotation.z=Math.sin(uhr*.8+o.phase)*.07;if(o.stein){o.kern.rotation.set(0,0,0);o.kern.position.y=o.y;o.stein.tick(uhr+o.phase);}else{o.kreis.position.y=o.kern.position.y+Math.sin(uhr*1.7)*.04;o.kreis.rotation.set(Math.sin(uhr*.33)*.22,-uhr*.75,Math.cos(uhr*.41)*.18);}if(d<nahD){nahD=d;nahF=o;}}
    o.funke.material.opacity=o.gross?.34+.12*puls:.18+.22*puls+.25*nah;o.boden.material.opacity=o.gross?.30+.12*puls:.28*nah*(.65+.35*puls);
    if(o.gross&&laeuft&&d<10){o.summT-=dt;if(o.summT<=0){o.summT=2.4;klang()?.spiel('fragment',{ort:{x:f.x,z:f.z},weit:11,laut:.5+nah});}}
    if(laeuft&&d<(o.gross?1.5:1.25)&&Math.abs(pos.y-o.g.position.y)<1.6&&nimm(f)!==false)o.g.visible=false;
   }
   // Ein Licht für beides: die offene Truhe geht vor, sonst das nächste Fragment
   if(hell>.02){licht.position.copy(lichtOrt);licht.position.y+=.5;licht.color.setHex(lichtRot?0xff4a26:0xffa850);licht.intensity=20*hell;}
-  else if(nahF){licht.position.set(nahF.f.x,nahF.g.position.y+1.3,nahF.f.z+.35);licht.color.setHex(0xff1a1c);licht.intensity=11*(.88+.12*Math.sin(uhr*2.1));}else licht.intensity=0;
+  else if(nahF){licht.position.set(nahF.f.x,nahF.g.position.y+1.3,nahF.f.z+.35);licht.color.setHex(nahF.stein?0x7b3cff:0xff1a1c);licht.intensity=11*(.88+.12*Math.sin(uhr*2.1));}else licht.intensity=0;
   const quelle=lichtT<2.2?lichtOrt:nahF?w.set(nahF.f.x,nahF.g.position.y+.6,nahF.f.z):null;glut.visible=!!quelle||hell>0;
-  if(glut.visible){const rot=lichtT>=4.2||lichtRot;for(let i=0;i<NF;i++){glutL[i]+=dt/(1.5+(i%5)*.25);if(glutL[i]>=1||glutL[i]===0){if(quelle)funkeNeu(i,quelle,lichtT<2.2?.5:.75,Math.random()*.6);else glutL[i]=1;}const l=glutL[i],a=l>0&&l<1?Math.sin(l*3.1416):0;glutP[i*3]+=(glutV[i*3]+Math.sin(uhr*2+i)*.12)*dt;if(l>0)glutP[i*3+1]+=glutV[i*3+1]*dt;glutP[i*3+2]+=glutV[i*3+2]*dt;glutC[i*3]=a;glutC[i*3+1]=a*(rot?.14:.55);glutC[i*3+2]=a*(rot?.09:.18);}glutG.attributes.position.needsUpdate=glutG.attributes.color.needsUpdate=true;}
+  if(glut.visible){const rot=lichtT>=4.2||lichtRot,lila=lichtT>=4.2&&!!nahF?.stein;for(let i=0;i<NF;i++){glutL[i]+=dt/(1.5+(i%5)*.25);if(glutL[i]>=1||glutL[i]===0){if(quelle)funkeNeu(i,quelle,lichtT<2.2?.5:.75,Math.random()*.6);else glutL[i]=1;}const l=glutL[i],a=l>0&&l<1?Math.sin(l*3.1416):0;glutP[i*3]+=(glutV[i*3]+Math.sin(uhr*2+i)*.12)*dt;if(l>0)glutP[i*3+1]+=glutV[i*3+1]*dt;glutP[i*3+2]+=glutV[i*3+2]*dt;glutC[i*3]=lila?a*.34:a;glutC[i*3+1]=lila?a*.16:a*(rot?.14:.55);glutC[i*3+2]=lila?a:a*(rot?.09:.18);}glutG.attributes.position.needsUpdate=glutG.attributes.color.needsUpdate=true;}
  }
  // Für das Vorbereiten der Shader im Ladebildschirm
  let muster=null;
@@ -287,5 +295,5 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
   if(an){if(!muster){muster=new T.Group();for(const a of ['alt','eisen','selten']){const P=plan(a);for(const [geo,m] of [...P.korpus,...P.deckel])muster.add(new T.Mesh(geo,m));}for(const art of Object.keys(FARBE))if(art!=='glocke')muster.add(form(art));}muster.position.set(pos.x,0,pos.z-2);scene.add(muster);for(const o of [staub,strahlen,glut])o.visible=true;for(const o of orte)o.g.visible=true;}
   else{muster?.removeFromParent();for(const o of [staub,strahlen,glut])o.visible=false;for(const o of orte)o.g.visible=false;}
  }
- return {truhe,tick,zeigen,weg,ueberspringen:tippen,probe,orte,licht,get haelt(){return !!karte;},objekte:[spur,staub,strahlen,glut,...orte.map(o=>o.g)],get karte(){return karte;}};
+ return {truhe,tick,malen,EWIG,zeigen,weg,ueberspringen:tippen,probe,orte,licht,get haelt(){return !!karte;},objekte:[spur,staub,strahlen,glut,...orte.map(o=>o.g)],get karte(){return karte;}};
 }

@@ -722,6 +722,25 @@ Anlass: 35 bis 40 statt 60 Bilder pro Sekunde in Gebiet 2 mit Aschenfeuer, nasse
 - **Zuwachs:** 20 Gebietswechsel und Dauerkampf ohne Anstieg von Speicher, Lichtern, Effekten oder Texturen.
 - **Offen:** Messung auf Jeremys iPhone. Erst sie zeigt, was dort wirklich bremst.
 
+## 8o. Großes Update nach Jeremys Test (V. 0.9.43, 26.12.2026)
+
+Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles seit 0.9.36, was dort heller machte, ist zurückgenommen. Vergleich mit dem Zwischenstand: `?look=42` (ersetzt `?hell=alt`, `?mauern=alt`, `?pflanzen=alt`).
+
+- **Look:** Licht, Nebel, Belichtung, Schatten, Pflanzen und Mauern wieder wie 0.9.30. Die gelben Blumen östlich der Brücke bleiben.
+- **Kaputte Objekte:** Brunnen, Hausruine, Burgruine, Tempelruine und Steinstapel haben neue, sauber abgewickelte Modelle in `assets/neubau/`, gebaut aus den alten Dateien. Die alten GLB liegen noch im Ordner, werden aber nicht mehr geladen.
+- **Roter Wald:** `wald-baeume.js` baut sechs Wuchsformen mit Wurzeln und eigener Rinde (`assets/wald/rinde2*.webp`). Verdeckt ein Baum den Helden, wird er als Ganzes durchscheinend, keine Punkte mehr. `wald-portal.js`: Portal in einem Zeichenaufruf, Grablichter an den Truhen. Lilien in Höhen, Dichten und Lichtungen, weichen dem Helden aus. Weg aus Platten.
+- **Schärfe** (`grafik.js`): Hoch startet mit Bild 1.30, nie unter 1.25, höchstens 1.50. Umgestellt wird nur in Pausen, Menüs und Fund-Fenstern, denn das Neuanlegen der Leinwand war das einzige Ereignis kurz nach einer Truhe (Verdacht für die 6 FPS, am PC nicht nachstellbar). Ist die Grafikkarte zu langsam, werden in drei Stufen Asche, Schattenobjekte und ferne Lilien weniger. `?schaerfe=fest` schaltet beides ab.
+- **Lilien** werden auf ihren Umriss zugeschnitten (34 % der früheren Fläche), das Bodenrauschen kommt aus einer Textur.
+- **Haltung der Gegner** (`haltung.js`): `ROLLE` je Platz, Rest nach Art: kreis, fern oder sturm. Wer in Bewegung bleibt, wird von Würfen nicht getroffen. `?haltung=alt`: alle stürmen.
+- **Schmiede:** `GRENZEN` in `schmiede.js`: +3, +5, +7, +9, +10 je Gebiet. Alte Spielstände werden beim Laden gesenkt, Asche und Splitter kommen zurück, eine Meldung sagt es einmal.
+- **Funde:** `ewigstein.js` ist der violette Stein in der Welt und im Fund-Fenster. Dort zeichnet ihn der Hauptrenderer auf den Platz unter der undurchsichtigen Karte und kopiert das Quadrat auf eine Leinwand. Kein zweiter Renderer. Asche und Splitter erscheinen nur noch klein neben dem Aschestand, Ausrüstung nur, wenn sie besser ist (`besser82`).
+- **Führung** (`aufgaben.js`): Rune über Person und Ziel, Name erst unter 5 m, außer Sicht ein Glutfunke. Er weicht dem HUD aus (`felder`).
+- **Ton:** `tonwache.js` meldet `ambient` an. Der Stummschalter gilt jetzt, der Haken „Ton trotz Stummschalter“ ist weg.
+- **Ladebild:** `ladebild.js`, Bilder `assets/start/lade-1` bis `3.webp` sind Aufnahmen aus dem Spiel. Bewegt nur transform und opacity.
+- **Stick:** Gibt das Spiel den Stick frei (Reise, Fenster, Fund-Karte), merkt sich `daumen82` den liegenden Daumen. Die nächste Bewegung übernimmt ihn wieder.
+- **Ränder im Roten Wald:** `schraeg82` lässt den Helden an schrägen Ecken entlanggleiten.
+- **Neue Dateien** in `engine/` stehen in der Importkarte von index.html.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

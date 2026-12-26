@@ -1,8 +1,9 @@
 // Wildwuchs (ab V. 0.9.36): trockene Gräser, Farne, Stauden und Heide statt der glatten grünen Pflanzen.
 //
 // Alles ist selbst gerechnet, ohne Texturen. Je 20 Meter Weg ein einziges Netz, also zwei bis drei Zeichenaufrufe im Bild.
-// Wind und das Ausweichen vor Figuren rechnet die Grafikkarte. Vergleich mit den bisherigen Pflanzen: ?pflanzen=alt
-const NEU=typeof location==='undefined'||new URLSearchParams(location.search).get('pflanzen')!=='alt';
+// Wind und das Ausweichen vor Figuren rechnet die Grafikkarte.
+// Seit V. 0.9.43 stehen in Gebiet 1 und 2 wieder die Pflanzen von V. 0.9.30. ?look=42 zeigt diese hier zum Vergleich.
+const NEU=typeof location!=='undefined'&&new URLSearchParams(location.search).get('look')==='42';
 export {NEU};
 const WEG_DAMIT=['fern','periwinkle','celandine','flowerGroup','grass','grassTall'];
 const BREIT=20;

@@ -79,8 +79,8 @@ export function totenwachtWelt(T,Q){
  const fest=(x,z,w,d)=>obstacles.push({x,z,w,d,totenwacht:true});
  // ziel: Gruppe oder Funktion x -> Gruppe. Mit art bekommt der Stein die Höhe über dem Boden mit (Kapitel II).
  let kitMat2=null;const stein2=art=>{if(!kitMat2){kitMat2=kitMat.clone();kitMat2.name='totenweg-stein';stein(kitMat2,art);}return kitMat2;};
- // Mauern sind keine Kästen: Die Krone sinkt und steigt, der Verband verschiebt sich. Nach Weltort gerechnet, Nachbarstücke passen also zusammen.
- const GLATT=new URLSearchParams(location.search).get('mauern')==='alt';
+ // Verbogene Mauerkronen von V. 0.9.36 bis 0.9.42, nur noch zum Vergleich (?look=42). Seit V. 0.9.43 stehen die Mauern wieder wie in V. 0.9.30.
+ const GLATT=new URLSearchParams(location.search).get('look')!=='42';
  function verwittern(v,fuss,kraft){if(GLATT)return;const h=Math.max(0,v.y-fuss),t=Math.min(1,h/1.35),x=v.x,z=v.z,a=.5+.5*Math.sin(x*.93+z*.71+1.7*Math.sin(x*.37-z*.29)),b=.5+.5*Math.sin(x*2.9-z*2.3+Math.sin(x*1.7+z*1.9)*1.4),c=Math.sin(x*6.1+z*5.3);
   v.y-=kraft*t*t*(.44*a*a+.17*b+.035*c)*Math.min(1,h/.9);v.x+=kraft*t*.085*Math.sin(z*1.9+x*.8+h*1.6);v.z+=kraft*t*(.10*Math.sin(x*1.3+h*1.1)+.05*Math.sin(x*3.7+h*3.1));}
  function buendeln(ziel=scene,oberflaeche=null){
@@ -317,7 +317,7 @@ export function totenwachtWelt(T,Q){
  }
  function ferne(){
   // Helle Stümpfe am Horizont abdunkeln, die sonst wie weiße Wurzeln leuchten
-  for(const o of scene.children)if(o.isGroup&&o.position.y===-.35&&o.position.x<14)o.traverse(n=>{if(n.isMesh&&n.material?.color?.getHex()===0xffffff){n.material=n.material.clone();n.material.color.setHex(0x4a4f58);}});
+  for(const o of scene.children)if(o.isGroup&&o.position.y===-.35&&o.position.x<14||o.userData.fern82)o.traverse(n=>{if(n.isMesh&&n.material?.color?.getHex()===0xffffff){n.material=n.material.clone();n.material.color.setHex(0x4a4f58);}});
  }
  function aufbauen(){
   if(fertig||!huette)return fertig;fertig=true;schutz=Q.schutz();
