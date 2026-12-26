@@ -11,6 +11,10 @@ import {stimmungsGeber} from './totenweg-stimmung.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
 const HELL=!BISHER&&new URLSearchParams(location.search).get('hell')!=='alt';   // Friedhof ab V. 0.9.36, passend zu STIMMUNGEN[0]
+// ?schnell=alt: Rechenwege bis V. 0.9.41 (Bild gleich, nur langsamer), zum Vergleichen
+export const SCHNELL=new URLSearchParams(location.search).get('schnell')!=='alt';
+// Die Schattenkarte ist etwas größer als der sichtbare Schattenkreis: So bleibt sie liegen, bis der Held 1,55 m weiter ist.
+const RAND=SCHNELL?1.125:1,SPIEL=1.55;
 export const WERTE={
  voll:BISHER?-87:10.5,osten:BISHER?-81:14,            // volles Licht bis x=voll, ab x=osten wieder wie bisher
  belichtung:1.12,
@@ -40,13 +44,59 @@ vec3 CustomToneMapping(vec3 color){
  return mix(saturate(color),a,toneMappingExposure);
 }`;
 
+// Probe beim Start: Kann die Grafikkarte Schattenkanten selbst weichzeichnen (vier Punkte in einem Zugriff), und lässt sich
+// eine Tiefenkarte kopieren? Ältere iPhones (iOS 15) rechnen das Weichzeichnen falsch. Dann bleibt der alte Weg, das Bild ist gleich.
+function kannProbe(renderer){
+ const gl=renderer.getContext(),aus={weich:false,kopie:false};if(!SCHNELL||!gl.drawBuffers)return aus;const weg=[];
+ try{
+  const tiefe=()=>{const t=gl.createTexture(),b=gl.createFramebuffer();weg.push(()=>{gl.deleteTexture(t);gl.deleteFramebuffer(b);});gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,4,4);
+   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+   const c=gl.createRenderbuffer();weg.push(()=>gl.deleteRenderbuffer(c));gl.bindRenderbuffer(gl.RENDERBUFFER,c);gl.renderbufferStorage(gl.RENDERBUFFER,gl.R8,4,4);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,c);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,t,0);return {t,b};};
+  while(gl.getError());
+  const A=tiefe(),B=tiefe();gl.depthMask(true);gl.disable(gl.SCISSOR_TEST);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,A.b);gl.clearDepth(1);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,2,4);gl.clearDepth(.2);gl.clear(gl.DEPTH_BUFFER_BIT);gl.disable(gl.SCISSOR_TEST);gl.clearDepth(1);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,B.b);gl.clear(gl.DEPTH_BUFFER_BIT);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,A.b);gl.blitFramebuffer(0,0,4,4,0,0,4,4,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+  const r=gl.createRenderbuffer(),z=gl.createFramebuffer(),pr=gl.createProgram();weg.push(()=>{gl.deleteRenderbuffer(r);gl.deleteFramebuffer(z);gl.deleteProgram(pr);});
+  gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,1,1);gl.bindFramebuffer(gl.FRAMEBUFFER,z);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,r);
+  // Wie im Spiel: Die Karte steht in einer Liste und wird an eine Funktion übergeben. Genau daran scheiterte iOS 15.
+  for(const [art,text] of [[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){gl_Position=vec4(0.,0.,0.,1.);gl_PointSize=1.;}'],[gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;uniform highp sampler2DShadow karte[1];out vec4 f;float lies(highp sampler2DShadow k,vec2 u){return texture(k,vec3(u,.5));}void main(){f=vec4(lies(karte[0],vec2(.5)),lies(karte[0],vec2(.125,.5)),lies(karte[0],vec2(.875,.5)),lies(karte[0],vec2(.4375,.5)));}']]){const s=gl.createShader(art);gl.shaderSource(s,text);gl.compileShader(s);gl.attachShader(pr,s);gl.deleteShader(s);}
+  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return aus;gl.useProgram(pr);gl.uniform1i(gl.getUniformLocation(pr,'karte[0]'),0);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.viewport(0,0,1,1);gl.activeTexture(gl.TEXTURE0);
+  const d=new Uint8Array(4),stimmt=q=>{gl.bindTexture(gl.TEXTURE_2D,q.t);gl.drawArrays(gl.POINTS,0,1);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,d);return Math.abs(d[0]-128)<14&&d[1]<8&&d[2]>247&&Math.abs(d[3]-64)<14;};
+  aus.weich=stimmt(A);aus.kopie=aus.weich&&stimmt(B)&&!gl.getError();
+ }catch(e){console.warn('Schattenprobe:',e);aus.weich=aus.kopie=false;}
+ finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);for(const w of weg)w();renderer.resetState();}
+ // Zum Testen der Rückfallwege: ?schatten=hart (ohne Weichzeichner der Grafikkarte), ?schatten=ganz (ohne liegende Karte)
+ const probe=new URLSearchParams(location.search).get('schatten');if(probe==='hart')aus.weich=aus.kopie=false;if(probe==='ganz')aus.kopie=false;
+ return aus;
+}
 // Muss laufen, bevor das erste Material übersetzt wird.
-function shaderAnpassen(T){
+function shaderAnpassen(T,kann){
  const S=T.ShaderChunk,alt='vec3 CustomToneMapping( vec3 color ) { return color; }',kopf='float getShadow( sampler2D shadowMap, vec2 shadowMapSize, float shadowBias, float shadowRadius, vec4 shadowCoord ) {',punkt='vec2 cubeToUV(';
  if(![S.tonemapping_pars_fragment.includes(alt),S.shadowmap_pars_fragment.includes(kopf),S.shadowmap_pars_fragment.includes(punkt)].every(Boolean))throw Error('Three.js-Shader passen nicht zum Friedhof-Licht');
  S.tonemapping_pars_fragment=S.tonemapping_pars_fragment.replace(alt,()=>ACES_MIT_ANTEIL.replace('BELICHTUNG',(WERTE.belichtung/.6).toFixed(4)));
  // shadowRadius trägt die Schattenstärke (PCFSoft nutzt den Radius nicht). Zum Rand hin laufen die Schatten aus.
- S.shadowmap_pars_fragment=S.shadowmap_pars_fragment.replace(kopf,()=>kopf.replace('getShadow','schattenRoh'))
+ if(SCHNELL){
+  // versatz: Abstand des Helden von der Mitte der liegenden Karte. Vier Zugriffe mit Gewichten ergeben dieselben 16 Punkte wie PCFSoft.
+  const art=kann.weich?'highp sampler2DShadow':'sampler2D';
+  if(kann.weich)S.shadowmap_pars_fragment=S.shadowmap_pars_fragment.replace('uniform sampler2D directionalShadowMap[','uniform highp sampler2DShadow directionalShadowMap[');
+  S.shadowmap_pars_fragment=S.shadowmap_pars_fragment.replace(kopf,()=>kopf.replace('getShadow','schattenRoh')).replace(punkt,()=>`float getShadow(${art} karte,vec2 versatz,float bias,float staerke,vec4 ort){
+  if(staerke<=0.)return 1.;
+  vec2 o=ort.xy/ort.w;float nah=staerke*(1.-smoothstep(.78,.98,length((o-.5)*${(2*RAND).toFixed(4)}-versatz)));
+  if(nah<=0.)return 1.;
+  vec2 g=vec2(textureSize(karte,0));
+  ${kann.weich?`float z=ort.z/ort.w+bias;if(z>1.)return 1.;
+  vec2 u=o*g+.5,f=fract(u),c=floor(u)-.5,a=(c-1.+1./(2.-f))/g,b=(c+1.+f/(1.+f))/g,va=2.-f,vb=1.+f;
+  float s=(va.y*(va.x*texture(karte,vec3(a,z))+vb.x*texture(karte,vec3(b.x,a.y,z)))+vb.y*(va.x*texture(karte,vec3(a.x,b.y,z))+vb.x*texture(karte,vec3(b,z))))/9.;
+  return mix(1.,s,nah);`:'return mix(1.,schattenRoh(karte,g,bias,1.,ort),nah);'}
+ }
+ `+punkt);
+  // Lampen außer Reichweite leuchten nicht: ihren Glanz gar nicht erst rechnen
+  const licht='RE_Direct( directLight, geometryPosition,',i=S.lights_fragment_begin.indexOf(licht);if(i<0)throw Error('Three.js-Shader: Lampen');
+  S.lights_fragment_begin=S.lights_fragment_begin.slice(0,i)+'if ( directLight.visible ) '+S.lights_fragment_begin.slice(i);
+  // Ohne Umgebungsbild ist dieser Anteil immer null
+  S.lights_fragment_end=S.lights_fragment_end.replace('#if defined( RE_IndirectSpecular )','#if defined( RE_IndirectSpecular ) && defined( USE_ENVMAP )');
+ }else S.shadowmap_pars_fragment=S.shadowmap_pars_fragment.replace(kopf,()=>kopf.replace('getShadow','schattenRoh'))
   .replace(punkt,()=>`float getShadow(sampler2D karte,vec2 groesse,float bias,float staerke,vec4 ort){
   if(staerke<=0.)return 1.;
   vec2 q=abs(ort.xy/ort.w-.5)*2.;float nah=staerke*(1.-smoothstep(.78,.98,length(q)));
@@ -58,14 +108,59 @@ function shaderAnpassen(T){
 let weiter=false;const GRENZE=BISHER?-60:14,imGebiet=o=>weiter||o.position.x<=GRENZE&&!o.userData.kapitel2;
 
 export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,kapitel2=false}){
- shaderAnpassen(T);weiter=kapitel2;   // Kapitel II bekommt dasselbe Licht, nur mit eigener Stimmung je Abschnitt
+ const kann=kannProbe(renderer);shaderAnpassen(T,kann);weiter=kapitel2;   // Kapitel II bekommt dasselbe Licht, nur mit eigener Stimmung je Abschnitt
  const stimmung=stimmungsGeber(T);
  renderer.toneMapping=T.CustomToneMapping;renderer.toneMappingExposure=0;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  renderer.info.autoReset=false; // Sonst fehlen die Schatten in der DC-Anzeige.
  const W=WERTE,R=W.schattenRadius,hemi=scene.children.find(o=>o.isHemisphereLight),sch=sun.shadow;
- sun.castShadow=true;sch.radius=0;sch.mapSize.set(W.schattenKarte,W.schattenKarte);sch.bias=-.0006;sch.normalBias=.035;
- Object.assign(sch.camera,{left:-R,right:R,top:R,bottom:-R,near:1,far:46});sch.camera.updateProjectionMatrix();
+ sun.castShadow=true;sch.radius=0;if(!SCHNELL)sch.mapSize.set(W.schattenKarte,W.schattenKarte);sch.bias=-.0006;sch.normalBias=.035;
+ Object.assign(sch.camera,{left:-R*RAND,right:R*RAND,top:R*RAND,bottom:-R*RAND,near:1,far:46});sch.camera.updateProjectionMatrix();
+
+ // ---- Schattenkarte in zwei Lagen: Festes (Mauern, Bäume) bleibt liegen, darüber kommen in jedem Bild nur die Figuren ----
+ const lage={ziel:null,fest:null,jetzt:null,versatz:new T.Vector2(),mass:new T.Vector2(),mitte:new T.Vector3(),richtung:new T.Vector3(),da:false,alt:true,ganz:1,merk:new Map(),unruhig:new Map(),stand:new Set(),wild:[],wildZeit:-1e9,neuFest:0};
+ const probe={karte:true,lesen:true,lampen:true};
+ const wurzel82={visible:true,layers:{test:()=>false},children:[]};
+ function karteNeu(){
+  for(const z of [lage.ziel,lage.fest])if(z){z.depthTexture?.dispose();z.dispose();}
+  const n=Math.round(W.schattenKarte*RAND),bau=()=>{const z=new T.WebGLRenderTarget(n,n,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,...(kann.weich?{format:T.RedFormat}:{})});
+   if(kann.weich){const t=z.depthTexture=new T.DepthTexture(n,n,T.UnsignedIntType);t.minFilter=t.magFilter=T.LinearFilter;t.compareFunction=T.LessEqualCompare;}
+   renderer.setRenderTarget(z);renderer.clear();return z;};
+  const vor=renderer.getRenderTarget();lage.ziel=bau();lage.fest=kann.kopie?bau():null;renderer.setRenderTarget(vor);lage.mass.set(n,n);lage.da=false;lage.alt=true;
+ }
+ const zuSehen=o=>{for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible||q!==scene&&!q.parent)return false;return true;};
+ // Nur Netze, die gerade sichtbar sind und Schatten werfen; ein Netz unter einem anderen zeichnet dieses schon mit
+ function auswahl(liste){const s=new Set(liste),l=[];for(const o of s){if(!o.castShadow||!zuSehen(o))continue;let unter=false;for(let q=o.parent;q;q=q.parent)if(s.has(q)){unter=true;break;}if(!unter)l.push(o);}return l;}
+ // Hat sich am Festen etwas bewegt, ein- oder ausgeblendet? Was sich bewegt (Sanduhr, Tür), zählt drei Sekunden lang zu den Figuren.
+ const kopf=(o,s)=>{let k=o;for(let q=o.parent;q;q=q.parent)if(s.has(q))k=q;return k;};
+ function festTeilen(jetzt){
+  const m=lage.merk,un=lage.unruhig,s=new Set(werfer),da=new Set(),fest=new Set(),bewegt=new Set();let gleich=!lage.alt;
+  for(const o of s){if(!o.castShadow||!zuSehen(o))continue;da.add(o);const e=o.matrixWorld.elements,k=o.layers.mask*31+(o.isInstancedMesh?o.count*7+o.instanceMatrix.version:0),q=m.get(o);
+   if(!q){m.set(o,{e:Float32Array.from(e),k});gleich=false;}
+   else{let neu=q.k!==k;for(let i=0;i<16&&!neu;i++)neu=Math.abs(q.e[i]-e[i])>5e-4;if(neu){q.k=k;q.e.set(e);un.set(kopf(o,s),jetzt+3000);}}}
+  for(const o of m.keys())if(!da.has(o)){m.delete(o);gleich=false;}
+  for(const o of da){const k=kopf(o,s);if(!da.has(k)){fest.add(o);continue;}(un.get(k)>jetzt?bewegt:fest).add(k);}
+  for(const [o,t] of un)if(t<=jetzt)un.delete(o);
+  if(fest.size!==lage.stand.size||[...fest].some(o=>!lage.stand.has(o))){gleich=false;lage.stand=fest;}
+  return {fest:[...fest],bewegt:[...bewegt],gleich};
+ }
+ if(SCHNELL){
+  Object.defineProperties(sch,{map:{get:()=>lage.jetzt||(kann.weich?{texture:lage.ziel.depthTexture}:lage.ziel),set(){}},mapSize:{get:()=>lage.jetzt?lage.mass:lage.versatz}});
+  karteNeu();
+  const SM=renderer.shadowMap,roh=SM.render,gl=renderer.getContext();
+  const kopieren=()=>{const P=renderer.properties,n=lage.mass.x;gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.get(lage.fest).__webglFramebuffer);gl.blitFramebuffer(0,0,n,n,0,0,n,n,gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.get(lage.ziel).__webglFramebuffer);};
+  SM.render=function(lichter,s,c){
+   if(!SM.needsUpdate||!lichter.length||s!==scene)return roh.call(SM,lichter,s,c);
+   try{
+    // Ladebildschirm und Grafikkarten ohne Kopie: alles in einem Durchgang wie früher
+    if(lage.ganz>0||!lage.fest||!aktiv){if(lage.ganz>0)lage.ganz--;lage.alt=true;lage.jetzt=lage.ziel;return roh.call(SM,lichter,s,c);}
+    const jetzt=performance.now();if(jetzt-lage.wildZeit>500){lage.wildZeit=jetzt;const da=new Set([...figurMeshes,...werfer]);lage.wild=[];scene.traverse(o=>{if(o.castShadow&&o.isMesh&&!da.has(o))lage.wild.push(o);});}
+    const {fest,bewegt,gleich}=festTeilen(jetzt),figuren=auswahl([...figurMeshes,...lage.wild]);figuren.push(...bewegt);for(const o of figuren)if(o.isSkinnedMesh)o.skeleton.update();
+    if(!gleich){lage.alt=false;lage.neuFest++;lage.jetzt=lage.fest;wurzel82.children=fest;roh.call(SM,lichter,wurzel82,c);SM.needsUpdate=true;}
+    lage.jetzt=lage.ziel;wurzel82.children=figuren;const leeren=renderer.clear;renderer.clear=kopieren;try{roh.call(SM,lichter,wurzel82,c);}finally{renderer.clear=leeren;}
+   }finally{lage.jetzt=null;wurzel82.children=[];}
+  };
+ }
 
  const f=n=>new T.Color(n),farbe={himmel:f(W.himmel),mond:f(W.mond),fuell:f(W.fuell),oben:f(W.umgebungOben),unten:f(W.umgebungUnten),laterne:f(W.laterne)};
  const mondDir=new T.Vector3(...W.mondRichtung).normalize(),basis=new T.Matrix4().lookAt(mondDir,new T.Vector3(),new T.Vector3(0,1,0)),basisInv=basis.clone().invert();
@@ -174,19 +269,22 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   blickNeu();const nah=[];if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
    const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible&&imBlick((q.x0+q.x1)/2,1.5,(q.z0+q.z1)/2,Math.hypot(q.x1-q.x0,q.z1-q.z0)/2+6))nah.push([d,q]);}
   nah.sort((a,b)=>a[0]-b[0]);const neu=[];let tri=0,n=0;
-  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke||n+q.meshes.length>W.schattenObjekte-sparen)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
+  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke*(1-sparen/32)||n+q.meshes.length>W.schattenObjekte-sparen)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
   for(const m of werfer)m.castShadow=false;rest=aktiv?45000:1e9;for(const m of neu){m.castShadow=true;m.customDepthMaterial=tiefe(m);einfacher(m,false);}werfer=neu;
  }
  function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}
 
  const fest={himmel:farbe.himmel,mond:farbe.mond,fuell:farbe.fuell,oben:farbe.oben,unten:farbe.unten,nebel:W.nebel,mondStaerke:W.mondStaerke,fuellStaerke:W.fuellStaerke,umgebung:W.umgebungStaerke,spieler:W.spielerLicht,flammen:W.flammen};
- const mitte=new T.Vector3(),sonneOrt=new T.Vector3(),alt={bg:f(0),nebel:f(0),sonne:f(0),fuell:f(0),oben:f(0),unten:f(0)},pool=[];
+ const mitte=new T.Vector3(),lauf=new T.Vector3(),sonneOrt=new T.Vector3(),alt={bg:f(0),nebel:f(0),sonne:f(0),fuell:f(0),oben:f(0),unten:f(0)},pool=[];
  let drinnen=0,zuletzt=0,aktiv=false,warten=0;
  // Grafikstufe (engine/grafik.js)
  function stufe(s){W.schattenDreiecke=s.dreiecke;W.schattenObjekte=s.objekte;W.umgebungSchatten=s.umgebung;W.schattenJedes=s.jedes;warten=0;werferZeit=-1e9;
+  if(SCHNELL){if(s.karte!==W.schattenKarte){W.schattenKarte=s.karte;karteNeu();}return;}
   if(s.karte!==W.schattenKarte){W.schattenKarte=s.karte;sch.mapSize.set(s.karte,s.karte);sch.map?.dispose();sch.map=null;}}
  const misch=(a,b,w)=>a+(b-a)*w;
- function zeichnen(){renderer.info.reset();renderer.render(scene,camera);viele=Math.max(viele,renderer.info.render.calls);}
+ function zeichnen(){renderer.info.reset();renderer.render(scene,camera);const i=renderer.info.render,t=i.triangles;
+  // Zu viele Dreiecke zählen wie zu viele Zeichenaufrufe: ab 284.000 wird gespart, unter 266.000 kommt alles zurück
+  viele=Math.max(viele,i.calls,t>284000?147+(t-284000)/3000:t>266000?138:0);}
 
  // lichter: der Vorrat an Punktlichtern im Spiel; figuren: Wurzeln aller Figuren
  function render(ort,innen,lichter,figuren){
@@ -194,7 +292,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   drinnen=Math.max(0,Math.min(1,drinnen+(innen?dt:-dt)*2.5));
   const w=(weiter?1:1-T.MathUtils.smoothstep(ort.x,W.voll,W.osten))*(1-(BISHER?1:.3)*drinnen),q=weiter&&ort.x>W.voll?stimmung(ort.x):null,Z=q||fest;
   for(const l of laternen){const d=Math.hypot(l.position.x-ort.x,l.position.z-ort.z);l.intensity=w*W.laterneStaerke*(1-T.MathUtils.smoothstep(d,7,12))*(1+.06*Math.sin(jetzt*.007+l.position.x*3));}
-  if(w<=0){if(aktiv){aktiv=false;schattenAus();schein.visible=false;rand.staerke.value=0;sch.radius=0;renderer.toneMappingExposure=0;}zeichnen();return;}
+  if(w<=0){if(aktiv){aktiv=false;lage.da=false;schattenAus();schein.visible=false;rand.staerke.value=0;sch.radius=0;renderer.toneMappingExposure=0;}zeichnen();return;}
   aktiv=true;
   const roots=new Set(figuren);figurenPruefen(roots,ort,jetzt);umgebungPruefen(ort,jetzt,roots);
 
@@ -211,9 +309,17 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   renderer.toneMappingExposure=w;schein.visible=true;schein.material.opacity=w*(.8+.08*Math.sin(jetzt*.008));
   // Schattenmitte rastet auf ganze Bildpunkte der Karte ein, damit Kanten beim Laufen nicht flimmern.
   const px=2*R/W.schattenKarte;mitte.set(ort.x,weiter?ort.y:0,ort.z+.5).applyMatrix4(basisInv);mitte.x=Math.round(mitte.x/px)*px;mitte.y=Math.round(mitte.y/px)*px;mitte.applyMatrix4(basis);
-  sun.target.position.copy(mitte);sun.target.updateMatrixWorld();
-  sun.position.copy(sonneOrt).normalize().lerp(mondDir,w).normalize().multiplyScalar(24).add(mitte);
-  sch.radius=w;if(--warten<=0){warten=W.schattenJedes||1;renderer.shadowMap.needsUpdate=true;}
+  sun.position.copy(sonneOrt).normalize().lerp(mondDir,w).normalize();
+  if(SCHNELL){
+   // Die Karte bleibt liegen, solange der Held nah an ihrer Mitte ist. Der sichtbare Schattenkreis folgt ihm trotzdem genau.
+   let da=lage.da&&!lage.ganz&&lage.richtung.distanceToSquared(sun.position)<1e-9;
+   if(da){lauf.copy(mitte).applyMatrix4(sch.camera.matrixWorldInverse);da=Math.max(Math.abs(lauf.x),Math.abs(lauf.y))<SPIEL&&Math.abs(lauf.z+24)<4;}
+   if(da)lage.versatz.set(lauf.x/R,lauf.y/R);else{lage.versatz.set(0,0);lage.mitte.copy(mitte);lage.richtung.copy(sun.position);lage.da=lage.alt=true;warten=0;}
+   mitte.copy(lage.mitte);
+  }
+  sun.target.position.copy(mitte);sun.target.updateMatrixWorld();sun.position.multiplyScalar(24).add(mitte);
+  for(const l of probe.lampen?[]:[...lichter,...laternen])l.intensity=0;   // nur der Messknopf schaltet Lampen und Schatten ab
+  sch.radius=probe.lesen?w:0;if(--warten<=0&&probe.karte){warten=W.schattenJedes||1;renderer.shadowMap.needsUpdate=true;}
   rand.staerke.value=w*W.randStaerke;rand.richtung.value.copy(mondDir).transformDirection(camera.matrixWorldInverse);
 
   zeichnen();
@@ -231,6 +337,6 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   else if(imGebiet(wurzel)&&ms[0]&&!ms[0].isMeshBasicMaterial&&!ms[0].isShaderMaterial)o.receiveShadow=true;
  }
  // Ladebildschirm: Umgebung und Figuren ohne Wartezeit neu erfassen.
- function sofort(){figurZeit=werferZeit=kinderZeit=-1e9;info.clear();}
- return {render,neu,sofort,stufe,tiefe,werte:W};
+ function sofort(){lage.ganz=2;lage.da=false;figurZeit=werferZeit=kinderZeit=-1e9;info.clear();}
+ return {render,neu,sofort,stufe,tiefe,werte:W,kann,lage,probe};
 }

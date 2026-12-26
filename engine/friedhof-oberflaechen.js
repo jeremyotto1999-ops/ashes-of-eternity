@@ -89,14 +89,15 @@ export function friedhofOberflaechen(T,{grafik,scene,renderer,groundVisuals,path
   float fTief=step(fWelt.y,-.6)*step(218.,fWelt.x);float fHof=max(.24*smoothstep(172.,178.,fWelt.x)*step(abs(fQ.y),25.)*(1.+.35*smoothstep(262.,272.,fWelt.x)),fTief);`:''}
   float fWeg=${wege==='deck'?'smoothstep(.4,.7,inverseTransformDirection(normal,viewMatrix).y)':wege==='zwei'?`texture2D(fWege2,(fQ-vec2(${zahl(ZX)},${zahl(ZZ)}))/vec2(${zahl(ZB)},${zahl(ZT)})).r;fWeg=smoothstep(.36,.62,max(fWeg,fHof)+(texture2D(fRausch,fQ*.37).r-.5)*.62+(fK.g-.5)*.30)`:wege?`texture2D(fWege,(fQ-vec2(${zahl(KX)},${zahl(KZ)}))/vec2(${zahl(KB)},${zahl(KT)})).r;fWeg=smoothstep(.36,.62,fWeg+(texture2D(fRausch,fQ*.37).r-.5)*.62+(fK.g-.5)*.30)`:'0.'};
   float fV=fA*${zahl(W.variation)};
-  // Zweite, gedrehte Lage in anderem Maßstab bricht das Kachelmuster
+  // Zweite, gedrehte Lage in anderem Maßstab bricht das Kachelmuster (nur, wo Erde zu sehen ist)
+  if(fWeg<1.){
   vec3 fE=texture2D(fErde,mat2(.79,.61,-.61,.79)*fQ/4.73).rgb;
   vec3 fErdig=mix(diffuseColor.rgb,fE*vec3(.80,.74,.62),smoothstep(.28,.72,fK.g)*.75);
   fErdig*=mix(vec3(.58,.60,.55),vec3(1.12,1.06,.96),smoothstep(.15,.85,fG.r));
   fErdig=mix(fErdig,fErdig*vec3(.62,.86,.42),smoothstep(.55,.85,fG.g)*.8);
 ${wege==='zwei'?`  // Kapitel II: Erde wie auf dem Friedhof, grau von Asche, mit wenig Laub
   float fGrau=dot(fErdig,vec3(.3,.6,.1));fErdig=mix(vec3(fGrau),fErdig,mix(.62,.16,smoothstep(120.,190.,fWelt.x)))*mix(vec3(.80,.84,.90),vec3(.70,.75,.74),smoothstep(120.,190.,fWelt.x));`:''}
-  diffuseColor.rgb=mix(diffuseColor.rgb,fErdig,fV*(1.-fWeg));
+  diffuseColor.rgb=mix(diffuseColor.rgb,fErdig,fV*(1.-fWeg));}
  ${wege?`
   if(fWeg>0.){
    vec2 fT=vec2(fQ.x,-fQ.y)/2.65;
@@ -114,10 +115,10 @@ ${wege==='zwei'?`  // Kapitel II: Erde wie auf dem Friedhof, grau von Asche, mit
    vec3 fWN=normalize(vec3(fH.x,1.6,-fH.y)*vec3(mix(.75,.07,fNass),1.,mix(.75,.07,fNass)));
    normal=normalize(mix(normal,(viewMatrix*vec4(fWN,0.)).xyz,fWeg*fA));
    // Wasser zeigt einen angedeuteten Wolkenhimmel, der beim Laufen mitwandert (kein echtes Spiegelbild)
-   float fSicht=1.-saturate(dot(normalize(vViewPosition),normal));
+   if(fNass>0.){float fSicht=1.-saturate(dot(normalize(vViewPosition),normal));
    vec3 fSp=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
    float fWolke=smoothstep(.42,.72,texture2D(fRausch,fSp.xz/max(.25,fSp.y)*.16+fQ*.012).r);
-   totalEmissiveRadiance+=mix(vec3(.040,.060,.100),vec3(.20,.27,.40),fWolke)*(fNass*fWeg*fA*(.22+.9*fSicht*fSicht)${wege==='zwei'?'*(1.-.8*fTief)':''});
+   totalEmissiveRadiance+=mix(vec3(.040,.060,.100),vec3(.20,.27,.40),fWolke)*(fNass*fWeg*fA*(.22+.9*fSicht*fSicht)${wege==='zwei'?'*(1.-.8*fTief)':''});}
   }`:''}
  }
 `;

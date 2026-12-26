@@ -98,12 +98,14 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  // ---- Angekündigte Hiebe: Fächer am Boden zeigt Richtung, Reichweite und Zeit ----
  const faecher=[],WINKEL=2.2,flaeche=new T.CircleGeometry(1,20,Math.PI/2-WINKEL/2,WINKEL);flaeche.rotateX(-Math.PI/2);flaeche.rotateY(Math.PI);
  const rand=new T.RingGeometry(.955,1,24,1,Math.PI/2-WINKEL/2,WINKEL);rand.rotateX(-Math.PI/2);rand.rotateY(Math.PI);
- for(let i=0;i<4;i++){const g=new T.Group(),mk=o=>new T.MeshBasicMaterial({color:0x6e1a12,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
-  g.add(new T.Mesh(flaeche,mk(.1)),new T.Mesh(flaeche,mk(.3)),new T.Mesh(rand,mk(.55)));g.visible=false;g.name='Totenwacht-Hieb';scene.add(g);faecher.push(g);}
+ // Fläche und Rand in einem Netz: Die Deckkraft steckt in der vierten Farbe, das spart je Hieb einen Zeichenaufruf
+ const feld=new T.BufferGeometry();{const p=[],c=[];for(const [g,k] of [[flaeche,.25],[rand,1]]){const n=g.toNonIndexed().attributes.position;p.push(...n.array);for(let i=0;i<n.count;i++)c.push(1,1,1,k);}feld.setAttribute('position',new T.Float32BufferAttribute(p,3));feld.setAttribute('color',new T.Float32BufferAttribute(c,4));}
+ for(let i=0;i<4;i++){const g=new T.Group(),mk=(o,v=false)=>new T.MeshBasicMaterial({color:0x6e1a12,vertexColors:v,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+  g.add(new T.Mesh(feld,mk(.55,true)),new T.Mesh(flaeche,mk(.3)));g.visible=false;g.name='Totenwacht-Hieb';scene.add(g);faecher.push(g);}
  function hiebe(gegner){
   let n=0;for(const e of gegner){if(n>=4||!e.wind||e.life<=0||e.role760||e.ilar79||e.chapter750&&!kapitel2()||!west(e.g)){if(!e.wind)e.hieb82=0;continue;}
    e.hieb82||=Math.max(.2,e.clock);const f=faecher[n++],a=Math.max(0,Math.min(1,1-e.clock/e.hieb82));f.visible=true;f.position.set(e.g.position.x,e.g.position.y+.05,e.g.position.z);f.rotation.y=e.g.rotation.y;f.scale.setScalar(e.reach750||e.reichweite82||2.1);
-   f.children[1].scale.setScalar(.15+.85*a);f.children[1].material.opacity=.08+.22*a;f.children[2].material.opacity=.22+.38*a;}
+   f.children[1].scale.setScalar(.15+.85*a);f.children[1].material.opacity=.08+.22*a;f.children[0].material.opacity=.22+.38*a;}
   for(;n<4;n++)faecher[n].visible=false;
  }
 

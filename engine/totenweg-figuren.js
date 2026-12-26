@@ -106,7 +106,7 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
   // Friedhof: wer kein Grab bekam, trägt noch die Reste seines Leichentuchs
   grablos:(k,s)=>[rock(k,{oben:.98,unten:[.42,.55,.36][s],farbe:[0xa08c66,0x6e2620,0x8a7a5c][s],weit:.06,offen:.12}),...(s===1?[huelle(k,{wo:(n,p)=>(RUMPF.test(n)||/shoulder|arm$/i.test(n))&&p.y>.95&&p.y<1.46&&p.y-p.x*1.5>1.12,farbe:0x9a8560,saum:p=>p.y-p.x*1.5-1.12,dicke:.016})]:s===2?[kapuze(k,{farbe:0x5a4630,kragen:.14,spitze:.03})]:[huelle(k,{wo:(n,p)=>/ForeArm|Hand$/i.test(n),farbe:0xb39d74,dicke:.008,saum:()=>.10})])],
   altgrab:k=>[huelle(k,{wo:(n,p)=>RUMPF.test(n)&&p.y>.92&&p.y<1.47,farbe:0xb29c74,dicke:.026}),rock(k,{oben:1.08,unten:.14,farbe:0xb29c74,weit:.15,offen:.07,ringe:9}),kapuze(k,{farbe:0x7a2a20,kragen:.17,spitze:.08}),aermel(k,{farbe:0xb29c74,bis:.72,weit:.07}),augen(k,{y:k.box.max.y-.118})],
-  hunger:(k,s)=>[rock(k,{oben:1.02,unten:.60,farbe:L.asche,weit:.05,offen:.14}),...(s%2?[huelle(k,{wo:(n,p)=>(RUMPF.test(n)||/arm_/i.test(n))&&p.y>1.0&&p.y+(s%4>1?1:-1)*p.x*1.5>1.28&&p.y<1.52,farbe:L.leinen,saum:p=>p.y+(s%4>1?1:-1)*p.x*1.5-1.28})]:[])],
+  hunger:(k,s)=>[rock(k,{oben:1.02,unten:.60,farbe:[0x6e5236,0x6b332b,0x74603f,0x5c4632][s],weit:.05,offen:.14}),...(s%2?[huelle(k,{wo:(n,p)=>(RUMPF.test(n)||/arm_/i.test(n))&&p.y>1.0&&p.y+(s%4>1?1:-1)*p.x*1.5>1.28&&p.y<1.52,farbe:L.leinen,saum:p=>p.y+(s%4>1?1:-1)*p.x*1.5-1.28})]:[])],
   blind:k=>[rock(k,{oben:1.04,unten:.42,farbe:L.erde,weit:.08}),huelle(k,{wo:(n,p)=>KOPF.test(n)&&p.y>1.585&&p.y<1.70,farbe:0x81776a,dicke:.010,saum:()=>.12}),huelle(k,{wo:(n,p)=>/elbow|wrist/.test(n),farbe:L.leinen,dicke:.008,saum:()=>.10})],
   pilger:k=>[huelle(k,{wo:(n,p)=>RUMPF.test(n)&&p.y>.98,farbe:L.erde,dicke:.026}),rock(k,{oben:1.10,unten:.30,farbe:L.erde,weit:.14}),kapuze(k,{farbe:L.erde}),aermel(k,{farbe:L.erde,bis:.66})],
   bewohner:(k,s)=>{const c=[L.blau,L.rost][s%2];return [huelle(k,{wo:(n,p)=>(RUMPF.test(n)||/arm_/i.test(n))&&p.y>.96&&p.y<1.50,farbe:c,dicke:.022}),rock(k,{oben:1.08,unten:.70,farbe:c,weit:.07}),huelle(k,{wo:(n,p)=>/leg|knee/i.test(n)&&p.y>.20,farbe:L.leder,dicke:.016,saum:saumBis(.20)})];},
@@ -119,7 +119,8 @@ export function totenwegFiguren(T,{klon,ergaenzen}){
  const NAME=[[/^Seelenhungriger/,'hunger'],[/^Blind/,'blind'],[/Pilger/,'pilger'],[/Bewohner/,'bewohner'],[/Büßer/,'buesser'],[/Wächter/,'waechter']];
  const ROLLE={vow:'bruder',pike:'spiess',reeve:'vogt'},FRIEDHOF=new Set(['grablos','altgrab']);
  const fertig=new Map();
- const HAUT={hunger:0x8d8a86,blind:0x7d7f86,pilger:0x857a70,bewohner:0x8a8078,buesser:0x9a9288,waechter:0x7f7a78};
+ // Fahles, blutleeres Fleisch statt Grau
+ const HAUT={hunger:0xb08a72,blind:0x9a8478,pilger:0x9a7a62,bewohner:0xa07f6a,buesser:0xb09074,waechter:0x9c735c};
  function anziehen(asset,art,sorte){
   const scene=klon(asset.scene),k=koerper(scene),teile=TRACHT[art](k,sorte);
   k.o.geometry=verbinden(k,teile);scene.traverse(o=>{if(!o.isMesh)return;const neu=(Array.isArray(o.material)?o.material:[o.material]).map(m=>{const c=m.clone();c.userData={...m.userData};if(HAUT[art])c.color.multiply(new T.Color(HAUT[art]));if(o===k.o)stoffShader(c);return c;});o.material=Array.isArray(o.material)?neu:neu[0];});

@@ -26,6 +26,22 @@ export function ruheLagen(T,{renderer,scene}){
    if(imBild&&!k.visible&&(i+runde)%TAKT){if(force)k.matrixWorldNeedsUpdate=true;continue;}
    if(k.matrixWorldAutoUpdate===true||force===true)k.updateMatrixWorld(force);}
  };
+ // Knochen aller Figuren hochladen, bevor das erste Teil gezeichnet wird. Sonst unterbricht jede Figur das Zeichnen mitten im
+ // Bild, und auf Apple-Grafikkarten ist so eine Unterbrechung teuer. Drei Bilder im Wechsel, damit nie auf eines gewartet wird,
+ // das die Grafikkarte noch liest. ?schnell=alt schaltet es ab.
+ if(new URLSearchParams(location.search).get('schnell')!=='alt'){
+  const S=T.Skeleton.prototype,update=S.update,neu=[],SM=renderer.shadowMap,schatten=SM.render;
+  // Wird eine der drei gelöscht (Figur weg, Gebietswechsel), gehen die beiden anderen mit. Sonst sammeln sie sich auf der Grafikkarte.
+  const binden=(s,t)=>{t.addEventListener('dispose',()=>{const r=s._ring82;if(!r?.includes(t))return;s._ring82=undefined;if(r.includes(s.boneTexture))s.boneTexture=null;for(const q of r)if(q!==t)q.dispose();});return t;};
+  S.update=function(){
+   if(!imBild)return update.call(this);
+   if(this._bild82===runde)return;this._bild82=runde;if(this.boneTexture===null)this.computeBoneTexture();
+   let r=this._ring82;if(!r||r[0].image.data!==this.boneMatrices)r=this._ring82=[binden(this,this.boneTexture)];
+   if(r.length<3){const a=r[0],t=new T.DataTexture(this.boneMatrices,a.image.width,a.image.height,a.format,a.type);r.push(binden(this,t));this._platz82=r.length-1;}else this._platz82=(this._platz82+1)%3;
+   this.boneTexture=r[this._platz82];update.call(this);neu.push(this);
+  };
+  SM.render=function(...a){for(const s of neu)if(s.boneTexture)renderer.initTexture(s.boneTexture);neu.length=0;return schatten.apply(SM,a);};
+ }
  const roh=renderer.render;
  renderer.render=function(s,c){if(s!==scene)return roh.call(this,s,c);imBild=true;runde++;try{return roh.call(this,s,c);}finally{imBild=false;}};
 }

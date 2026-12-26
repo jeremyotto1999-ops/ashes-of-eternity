@@ -148,12 +148,13 @@ export function roterWald(T,Q){
   // Die eine weiße
   zellen.get(floor(WEISS[0]/11)+','+floor((WEISS[1]-NORD)/15.5))?.push([WEISS[0],boden(...WEISS),WEISS[1],1.5,8.5,9,.4,.7],[WEISS[0]+.3,boden(...WEISS),WEISS[1]-.25,1.25,11.5,8,.7,.7]);
   // Vorn stehende zuerst zeichnen, dann deckt sich der Rest von selbst ab. Für schwache Geräte: jede zweite.
-  for(const l of zellen.values()){l.sort((a,b)=>b[2]-a[2]);const m=lilienNetz(l,mat);m.name='Spinnenlilien';wurzel.add(m);netze.push(m);}
+  // Jede dritte steht am Ende der Liste: In fernen Zellen fällt sie weg, ohne dass ein Loch entsteht.
+  for(const l of zellen.values()){const vorn=(a,b)=>b[2]-a[2],extra=l.filter((q,i)=>i%3===2).sort(vorn),fest=l.filter((q,i)=>i%3!==2).sort(vorn);l.length=0;l.push(...fest,...extra);const m=lilienNetz(l,mat);m.name='Spinnenlilien';wurzel.add(m);netze.push(m);}
  }
 
  // ---------- Boden ----------
  function bodenNetze(mat){
-  const L=16,D=.8,LZ=24,nz=LZ/D;
+  const L=24,D=.8,LZ=24,nz=LZ/D;
   for(let x0=WEST-10;x0<OST+24;x0+=L)for(let z0=NORD-4;z0<SUED+4;z0+=LZ){let da=-99;for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)da=max(da,messen(x0+i*L/4,z0+j*LZ/4).raum);if(da<-26)continue;const nx=L/D,p=[],w=[],ix=[],uv=[];for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*D,z=z0+j*D,m=messen(x,z);p.push(x,boden(x,z),z);uv.push(x,z);w.push(m.weg,glatt(.2,1.5,unterBaum(x,z)),schein(x,z));}
    for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;ix.push(a,b,a+1,a+1,b,b+1);}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('wert',new T.Float32BufferAttribute(w,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.receiveShadow=true;m.name='Waldboden';wurzel.add(m);}
@@ -263,7 +264,7 @@ export function roterWald(T,Q){
   bodenNetze(bodenStoff({laub,laubN,stein,steinN,streu:streuBild()}));await pause();
   await lilien(lilienStoff(karte),pause);await pause();
   const holz=durchsicht(new T.MeshStandardMaterial({color:0x0d0a0d,normalMap:rindeN,normalScale:new T.Vector2(1.5,1.5),roughness:.88}),'float r82=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=vec3(.030,.022,.035)*r82;');holz.name='Schwarzes Holz';
-  const zelle=new Map();for(const b of baeume){const raum=messen(b[0],b[1]).raum,k=floor(b[0]/22)*100+floor((b[1]+60)/24)+','+(raum<-3.2?4+b[4]%2:b[4])+','+(raum>-1.6?1:0);if(!zelle.has(k))zelle.set(k,[]);zelle.get(k).push(b);}
+  const zelle=new Map();for(const b of baeume){const raum=messen(b[0],b[1]).raum,i=floor(b[0]/15),j=floor((b[1]+60)/24),k=i*100+j+','+(raum<-3.2?4+(i+j)%2:(raum>-1.6?0:2)+(i+j)%2)+',' /* je Zelle drei Baumformen, jede ein Zeichenaufruf */ +(raum>-1.6?1:0);if(!zelle.has(k))zelle.set(k,[]);zelle.get(k).push(b);}
   const formen=[...[0,1,2,3].map(k=>baumform(k)),baumform(5,true),baumform(6,true)],fein=[0,1,2,3].map(k=>baumform(k,false,true)),M=new T.Matrix4(),K=new T.Quaternion(),Y=new T.Vector3(0,1,0);
   for(const [k,l] of zelle){const nr=+k.split(',')[1],N=new T.InstancedMesh(formen[nr],holz,l.length);l.forEach(([x,z,g,w],i)=>N.setMatrixAt(i,M.compose(new T.Vector3(x,boden(x,z)-.05,z),K.setFromAxisAngle(Y,w),new T.Vector3(g,g,g))));N.castShadow=k.endsWith(',1');N.name='Kahle Bäume';N.computeBoundingSphere();wurzel.add(N);
    // Dieselben Bäume ohne die feinsten Zweige, sobald die ganze Zelle weit weg ist
@@ -292,9 +293,9 @@ export function roterWald(T,Q){
   glueher.forEach((g,i)=>{g.t+=dt;const k=g.t<.5?g.t*2:exp(-(g.t-.5)*.16);U.glut.value[i].set(g.x,g.z,g.r*min(1,.3+g.t*1.6),g.t>26?0:k);});
   let nahe=1e9;Q.feuer.forEach((f,i)=>{const d=hypot(f[0]-held.x,f[1]-held.z);if(d<nahe){nahe=d;U.feuer.value.set(f[0],f[1],Q.brennt(i)?1:0,0);}});
   // Was weiter weg ist, als der Nebel sehen lässt, wird gar nicht erst gezeichnet
-  const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>10.5)===(st===1));}
+  const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>7.5)===(st===1));}
   ORT.tick(dt,held);
-  const teil=Q.wenig?.()?.6:1;for(const m of netze)m.geometry.instanceCount=Math.ceil(m.userData.alle*teil);
+  const teil=Q.wenig?.()?.6:1;for(const [m,x,z,R] of zellen)if(m.userData.alle&&m.name==='Spinnenlilien')m.geometry.instanceCount=Math.ceil(m.userData.alle*min(teil,hypot(x-held.x,z-held.z)-R>14?.5:hypot(x-held.x,z-held.z)-R>8?.67:1));
  }
  return {ORT,bauen,abbauen,tick,wirbel,gluehen,boden,begehbar,baeume,seelen,get wurzel(){return wurzel;},get zahl(){return netze.reduce((a,m)=>a+m.userData.alle,0);}};
 }

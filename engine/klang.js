@@ -22,6 +22,11 @@ export const SCHLEIFEN={wasser:{lang:24,laut:.62},feuer:{lang:22,laut:.55},falte
 // Musik liegt in Stücken von rund 20 s, damit nie mehr als zwei davon entpackt im Speicher stehen
 export const MUSIK={titel:{n:20,lang:20.283537,laut:.76},gebiet1:{n:7,lang:19.330091,laut:.46},gebiet2:{n:18,lang:19.968413,laut:.46},garran:{n:9,lang:19.444444,laut:.74},ilar:{n:8,lang:19.374989,laut:.74},wald:{n:7,lang:20,laut:.52},jagd:{n:6,lang:20,laut:.74}},BOSSMUSIK=['garran','ilar','jagd'];
 
+// Sekunden, in denen die Aufnahme zwischen zwei Liedern fast verstummt: Sie werden übersprungen, damit die Musik nie abreißt.
+// Stück: [[von, bis]] · 'ganz' lässt das ganze Stück aus
+const STILLE={gebiet1:{4:[[10.6,13.9]]},gebiet2:{11:'ganz'},titel:{10:[[0,6.5]]}};
+const folge=(id,i)=>{const n=MUSIK[id].n;do i=(i+1)%n;while(STILLE[id]?.[i]==='ganz');return i;};
+
 export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  const puffer=new Map(),wartet=[],stimmen=new Set(),zuletzt={},wieder={};let holt=0;
  const klemme=(v,a,b)=>Math.max(a,Math.min(b,v)),version=new URL(import.meta.url).search;
@@ -114,12 +119,15 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  // ---- Musik: Stück für Stück aneinandergesetzt, jeweils mit .24 s gleicher Überlappung ----
  let bus=null,jetztM=null,wunsch='',seit=0;const stelle={};
 function legen(m,b,i){
-  const ctx=audio(),M=MUSIK[m.id],o=ctx.createBufferSource(),g=ctx.createGain();
+  const ctx=audio(),M=MUSIK[m.id],teile=[];let ab=0;
+  for(const [v,h] of STILLE[m.id]?.[i]||[]){if(v>ab)teile.push([ab,v]);ab=h;}teile.push([ab,M.lang]);
   let t=m.naechst;const neu=!t||t<ctx.currentTime+.03;if(neu)t=ctx.currentTime+.06;
-  o.buffer=b;o.connect(g).connect(m.g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(neu?.05:.24));
-  g.gain.setValueAtTime(1,t+M.lang);g.gain.linearRampToValueAtTime(0,t+M.lang+.24);
-  o.start(t,.06);o.stop(t+M.lang+.28);o.onended=()=>{o.disconnect();g.disconnect();m.quellen.delete(o);};m.quellen.add(o);
-  m.naechst=t+M.lang;m.letztes=b;m.i=(i+1)%M.n;stelle[m.id]=i;
+  // Über einen Schnitt wird eine Sekunde lang übergeblendet, sonst .24 s
+  teile.forEach(([v,h],j)=>{
+   const o=ctx.createBufferSource(),g=ctx.createGain(),l=h-v,rein=j?1:neu?.05:.24,raus=j<teile.length-1?1:.24;
+   o.buffer=b;o.connect(g).connect(m.g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+rein);g.gain.setValueAtTime(1,t+l);g.gain.linearRampToValueAtTime(0,t+l+raus);
+   o.start(t,.06+v);o.stop(t+l+raus+.04);o.onended=()=>{o.disconnect();g.disconnect();m.quellen.delete(o);};m.quellen.add(o);t+=l;});
+  m.naechst=t;m.letztes=b;m.stueck=i;m.i=folge(m.id,i);stelle[m.id]=i;
  }
  function stueck(m){
   const i=m.i;m.laedt=true;
@@ -137,11 +145,11 @@ function legen(m,b,i){
   if(!jetztM&&t-seit>(boss?0:.35)){
    const g=ctx.createGain();g.gain.value=0;g.gain.setTargetAtTime(MUSIK[id].laut,t+.05,boss?.22:1.1);g.connect(bus);
    // Bosse und Titel beginnen an der gewählten Stelle, die Gebiete spielen dort weiter, wo sie aufgehört haben
-   jetztM={id,g,i:boss||id==='titel'?0:((stelle[id]??-1)+1)%MUSIK[id].n,naechst:0,quellen:new Set(),laedt:false};stueck(jetztM);return;
+   jetztM={id,g,i:boss||id==='titel'?0:folge(id,stelle[id]??-1),naechst:0,quellen:new Set(),laedt:false};stueck(jetztM);return;
   }
   const m=jetztM;if(m&&!m.laedt&&!(m.spaeter>t)&&(!m.naechst||m.naechst-t<13))stueck(m);
   // Kommt das nächste Stück nicht rechtzeitig, wiederholt sich das letzte. Stille gibt es nur, wenn sie gewollt ist.
-  if(m?.letztes&&m.naechst-t<.9)legen(m,m.letztes,m.i-1);
+  if(m?.letztes&&m.naechst-t<.9)legen(m,m.letztes,m.stueck);
  }
  // Fertiger Puffer mit Grenzen der Schleife, für Feuer und Falter mit eigener Steuerung
  const rohr=n=>puffer.has(n)?{b:puffer.get(n).b,von:.3,bis:.3+SCHLEIFEN[n].lang}:null;

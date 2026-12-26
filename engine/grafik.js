@@ -31,13 +31,19 @@ export function grafik({renderer,scene}){
 
  // Gleitende Auflösung: Kommt die Grafikkarte nicht nach, sinkt die Bildschärfe in kleinen Schritten, höchstens um 13 %.
  // Bringt ein Schritt nichts (dann bremst etwas anderes, z. B. der Stromsparmodus), geht sie zurück und bleibt drei Minuten fest.
- // ?schaerfe=fest schaltet das ab.
- const FEST=new URLSearchParams(location.search).get('schaerfe')==='fest';let abzug=0,sek=0,bilder=0,rechnen=0,schlecht=0,gut=0,sperre=0,vorher=0;
- const setzen=()=>renderer.setPixelRatio(Math.min(devicePixelRatio,STUFEN[art].bild)*(1-abzug));
- hoerer.push(()=>{abzug=0;schlecht=gut=vorher=0;});
- q.takt=(dt,js)=>{
-  if(FEST||!(dt>0)||dt>.25)return;sek+=dt;bilder++;rechnen+=js;if(sek<2)return;
+ // Laufen 60 Bilder zwölf Sekunden lang stabil, steigt die Schärfe auf Hoch in zwei Schritten bis 1.35. Bricht die Bildrate danach ein,
+ // geht sie sofort zurück und bleibt für diese Sitzung unter der Stufe, die zu viel war. Nie mitten im Kampf.
+ // ?schaerfe=fest schaltet beides ab.
+ const FEST=new URLSearchParams(location.search).get('schaerfe')==='fest';let abzug=0,sek=0,bilder=0,rechnen=0,schlecht=0,gut=0,sperre=0,vorher=0,mehr=0,oben=.2,ruhig=0,messung=null;
+ const setzen=()=>renderer.setPixelRatio(messung||Math.min(devicePixelRatio,STUFEN[art].bild+mehr)*(1-abzug));
+ hoerer.push(()=>{abzug=mehr=0;schlecht=gut=vorher=ruhig=0;});
+ // Der Messknopf hält die Schärfe fest; null gibt sie wieder frei
+ q.messen=wert=>{messung=wert;setzen();sek=bilder=rechnen=0;schlecht=gut=vorher=ruhig=0;};
+ q.takt=(dt,js,kampf)=>{
+  if(FEST||messung||!(dt>0)||dt>.25)return;sek+=dt;bilder++;rechnen+=js;if(sek<2)return;
   const fps=bilder/sek,last=rechnen/bilder/(1000/fps);q.last=last;sek=bilder=rechnen=0;if(sperre>0){sperre-=2;return;}
+  if(mehr>0&&fps<57){oben=Math.max(0,mehr-.1);mehr=0;ruhig=0;setzen();return;}
+  if(art==='hoch'&&!abzug&&mehr<oben-.01&&devicePixelRatio>STUFEN[art].bild+mehr&&fps>=59&&last<.6){if(++ruhig>=6&&!kampf?.()){ruhig=0;mehr=Math.min(oben,mehr+.1);sperre=2;setzen();return;}}else ruhig=0;
   if(vorher){if(fps<vorher*1.04){abzug=Math.max(0,abzug-.045);sperre=180;setzen();}vorher=0;return;}
   if(fps<56&&last<.7){gut=0;if(++schlecht>=2&&abzug<.13){schlecht=0;vorher=fps;abzug=Math.min(.13,abzug+.045);setzen();}}
   else{schlecht=0;if(fps>=59&&abzug>0){if(++gut>=20){gut=0;abzug=Math.max(0,abzug-.045);setzen();}}else gut=0;}

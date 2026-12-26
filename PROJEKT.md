@@ -689,6 +689,39 @@ Gemessen mit 844×390, Bildfaktor 1,15, „Hoch", RX 6700 XT, ohne Drosselung.
 - **Hinweis „Texture marked for update but image is incomplete“** ist gewollt: Entladene Bilder kommen erst zurück, wenn sie gebraucht werden (`speicher.js`, `Platz`).
 - **Ortswechsel** am PC einzeln gemessen: längstes Bild 78 ms direkt nach dem Start, sonst höchstens etwa 40 ms.
 
+## 8m. Großer Testlauf (V. 0.9.41, 25.12.2026)
+
+Ein Skript hat das Spiel in 844 × 390 mit echten Fingereingaben durchgespielt: Der Gebrochene und Saren, neues Spiel und alter Spielstand. Ergebnisse in Alltagssprache stehen in `TESTBERICHT.md`. Sicherung davor: `_sicherung/vor-testlauf-0.9.40/`. Testskripte: `_sicherung/test-werkzeug/v0941/` (Einstieg `spielt.mjs`, `feind.mjs`, `flaeche.mjs`, `dwald.mjs`).
+
+- **Figuren auf dem Boden:** `boden()` in `ausweichen.js` und `saren-neu.js` hält die Füße in jeder Haltung auf Höhe 0.
+- **Trefferzeit:** `schlag82` in `index.html` legt je Gegner und Clip fest, wann der Schlag sitzt. Das Ausholen wird darauf gestreckt.
+- **Zielen über Kanten:** `clearRay780` und Sarens Geschosse überspringen bis zu 2,6 m ohne Boden. Wände (`blocked`) halten weiter auf.
+- **Dreiecke:** Neue kurze Listen in `totenwacht-schlank.js` für alle Gegner in Gebiet 2. `schlankeGeometrie` läuft jetzt auch über `assets/gegner`.
+- **Roter Wald:** Bodennetze 24 statt 16 m, Bäume je Zelle in drei Formen, ferne Lilien zu 67 % und 50 %. Vorher im Kampf bis 168 Zeichenaufrufe und 316k Dreiecke.
+- **Friedhof:** Hieb-Fächer sind zwei statt drei Netze, Kiesel je 48 m gebündelt.
+- **Sparen bei vollem Bild:** `zeichnen()` in `friedhof-licht.js` zählt ab 284.000 Dreiecken wie bei zu vielen Zeichenaufrufen, dann fallen ferne Schatten und Kleinteile weg. Im Kampf in Gebiet 2 bleiben kurze Spitzen bis 311k (Orte 127/17, 135/21, 230/30).
+- **Rückweg im Wald:** Der Knopf „Zurück zu Ilar“ greift nur noch bis 1,75 m (vorher 2,4), sonst verdeckte er das Aschenfeuer.
+- **Blüten und Falter:** `enge` in `neonblueten.js` und `seelenfalter.js` lichtet sie bis auf die Hälfte, wenn viele Gegner in der Nähe sind. Vorher im Kampf am Dorf bis 341k Dreiecke.
+- **Klang:** `HEBEN82` in `klang.js` gleicht leise Dateien an. Musik hat keine Pausen mehr zwischen den Stücken.
+- **Bildnis im Menü:** `heldBild82` blendet die Flammen der Aschenfeuer kurz aus, sonst standen sie im Bild.
+- **Bekannt:** Beim Tod fällt die Webmutter auf den Rücken, das kommt aus der gekauften Animation. Sarens Knopf heißt auch mit `?ausweichen=alt` „Blutschritt“.
+
+## 8n. Leistung auf dem iPhone (V. 0.9.42, 26.12.2026)
+
+Anlass: 35 bis 40 statt 60 Bilder pro Sekunde in Gebiet 2 mit Aschenfeuer, nassem Boden und Scherbenkranz. Sicherung davor: `_sicherung/vor-leistung-0.9.41/`. Testskripte: `_sicherung/test-werkzeug/v0942/` (Einstieg `vgl.mjs` Zeiten alt/neu, `ab.mjs` + `diff.mjs` Bildvergleich, `mess.mjs` Messknopf, `kreis.mjs` Texturen je Reise). `?schnell=alt` schaltet den ganzen Umbau ab.
+
+- **Schatten in zwei Lagen** (`friedhof-licht.js`, `lage`): Mauern und Bäume liegen in einer festen Karte. Sie wird erst neu gezeichnet, wenn der Held 1,55 m gelaufen ist oder sich etwas ändert. Je Bild kommen nur die Figuren dazu. Festes, das sich bewegt, zählt drei Sekunden lang zu den Figuren (`festTeilen`).
+- **Schatten lesen:** 4 statt 16 Zugriffe je Bildpunkt über den Vergleich der Grafikkarte, rechnerisch gleich. `kannProbe` testet das beim Start, sonst gilt der alte Weg. Zum Testen: `?schatten=hart` (alter Weg), `?schatten=ganz` (eine Lage).
+- **Lampen** außer Reichweite werden im Shader übersprungen. Die Zahl der Lichter bleibt gleich.
+- **Boden, Nebel, Risse:** Erdlage, Wolkenspiegelung und Rüstungsrisse rechnen nur dort, wo man sie sieht. Die Stimmung wird einmal je Bild statt je Eckpunkt gerechnet.
+- **Knochen der Figuren** (`ruhe-lagen.js`) werden vor dem Zeichnen hochgeladen, drei Texturen im Wechsel. Wird eine gelöscht, gehen alle drei.
+- **Schärfe** (`grafik.js`): Bleiben 60 Bilder zwölf Sekunden stabil und ist kein Gegner näher als 7 m, steigt Hoch von 1.15 auf 1.25 und 1.35. Unter 57 Bildern geht sie sofort zurück und bleibt für die Sitzung niedriger.
+- **Messknopf** (`messknopf.js`): „MESSEN“ neben TEST. 14 Messungen, dazwischen immer das normale Bild. Läuft das Spiel am Anschlag, wird die Schärfe künstlich erhöht, sonst sieht man keinen Gewinn. Neue Effekte in `ARTEN` eintragen.
+- **Gemessen am PC (RX 6700 XT):** Grafikzeit bei vierfacher Schärfe 77: 3,1 auf 2,5 ms, 98: 3,3 auf 2,5 ms, 146: 2,0 auf 1,7 ms. 5 bis 21 Zeichenaufrufe weniger. Bei normaler Schärfe ist der Unterschied klein, weil der PC sich langweilt.
+- **Nicht nötig:** Es gibt kein Bloom und keine Nachbearbeitung. Feuer, Partikel, Splitter und Wasser kosten zusammen fast nichts, halbe Auflösung lohnt sich dafür nicht.
+- **Zuwachs:** 20 Gebietswechsel und Dauerkampf ohne Anstieg von Speicher, Lichtern, Effekten oder Texturen.
+- **Offen:** Messung auf Jeremys iPhone. Erst sie zeigt, was dort wirklich bremst.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

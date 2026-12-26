@@ -10,7 +10,7 @@
 // Asche, Glut und Leuchten sind je ein Zeichenaufruf mit Punkten.
 
 import {FLAMMEN} from './totenwacht-welt.js';
-import {stimmungGLSL,stimmungsGeber} from './totenweg-stimmung.js';
+import {stimmungGLSL,stimmungsGeber,stimmungWerte} from './totenweg-stimmung.js';
 import {bluetenGLSL,BLUETEN} from './neonblueten.js';
 // ?welt=alt: Wirkung wie bis V. 0.9.7 nur westlich von x=-81, sonst der ganze Abschnitt bis zum Osttor.
 const BISHER=new URLSearchParams(location.search).get('welt')==='alt';
@@ -34,17 +34,20 @@ const MERKER='aoeAtmosphaere82';
 // Der Nebel braucht zwei Werte mehr, als Three.js für FogExp2 liefert. Three.js schreibt fogNear und
 // fogFar in jedes Material, wenn scene.fog auch isFog trägt. fogNear ist hier die Dichte, fogFar trägt
 // Zeit und Schalter: Schalter*1000 + Sekunden (1 = Bodennebel, 2 = Fernnebel).
-function shaderAnpassen(T,weiter){
+// ?schnell=alt rechnet die Stimmung wie bis V. 0.9.41 in jedem Eckpunkt. Sonst steht sie einmal je Bild in fogNear und fogFar (je vier Zahlen).
+const SCHNELL=new URLSearchParams(location.search).get('schnell')!=='alt';
+function shaderAnpassen(T,weiter){const je=weiter&&!SCHNELL,ein=weiter&&SCHNELL;
  const S=T.ShaderChunk,f=v=>Number(v).toFixed(4),v3=a=>`vec3(${a.map(f).join()})`,W=WERTE;
  const teile=[['fog_pars_vertex','varying float vFogDepth;'],['fog_vertex','vFogDepth = - mvPosition.z;'],['fog_pars_fragment','uniform float fogDensity;'],
   ['fog_fragment','float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );'],['fog_fragment','gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );']];
  if(!teile.every(([n,t])=>S[n].includes(t)))throw Error('Three.js-Shader passen nicht zur Friedhof-Atmosphäre');
  const tausche=(n,a,b)=>{S[n]=S[n].replace(a,()=>b);};
- tausche('fog_pars_vertex',teile[0][1],'varying float vFogDepth;\n\tvarying vec3 nebelOrt82;'+(weiter?'\n\tvarying vec4 stimmung82;\n\tvarying vec2 dunst82;\n'+stimmungGLSL():''));
+ tausche('fog_pars_vertex',teile[0][1],'varying float vFogDepth;\n\tvarying vec3 nebelOrt82;'+(je?'\n\tvarying vec4 stimmung82;\n\tvarying vec2 dunst82;\n'+stimmungGLSL():''));
  // Weltposition aus der Kamerasicht zurückrechnen: gilt auch für Bündel und Figuren.
- tausche('fog_vertex',teile[1][1],'vFogDepth = - mvPosition.z;\n\tnebelOrt82 = mvPosition.xyz * mat3( viewMatrix ) + cameraPosition;'+(weiter?'\n\tstimmung82 = fernStimmung82( cameraPosition.x );\n\tdunst82 = hoeheStimmung82( cameraPosition.x );':''));
- tausche('fog_pars_fragment',teile[2][1],'uniform float fogNear;\n\t\tuniform float fogFar;\n\t\tvarying vec3 nebelOrt82;'+(weiter?'\n\t\tvarying vec4 stimmung82;\n\t\tvarying vec2 dunst82;\n'+(BLUETEN?bluetenGLSL():''):''));
+ tausche('fog_vertex',teile[1][1],'vFogDepth = - mvPosition.z;\n\tnebelOrt82 = mvPosition.xyz * mat3( viewMatrix ) + cameraPosition;'+(je?'\n\tstimmung82 = fernStimmung82( cameraPosition.x );\n\tdunst82 = hoeheStimmung82( cameraPosition.x );':''));
+ tausche('fog_pars_fragment',teile[2][1],(ein?'uniform vec4 fogNear;\n\t\tuniform vec4 fogFar;\n\t\t#define stimmung82 fogFar\n\t\t#define dunst82 fogNear.zw\n\t\tvarying vec3 nebelOrt82;\n':'uniform float fogNear;\n\t\tuniform float fogFar;\n\t\tvarying vec3 nebelOrt82;'+(weiter?'\n\t\tvarying vec4 stimmung82;\n\t\tvarying vec2 dunst82;\n':''))+(weiter&&BLUETEN?bluetenGLSL():''));
  // Kapitel II: Farben und Stärke kommen aus der Stimmung des Abschnitts, im Gewölbe zählt die Höhe ab seinem Boden
+ const NAH=ein?'fogNear.x':'fogNear',WEIT=ein?'fogNear.y':'fogFar';
  const FERNE=weiter?'stimmung82.rgb':v3(W.ferneFarbe),DUNST=weiter?'mix( '+v3(W.nebelFarbe)+', stimmung82.rgb * 1.04, smoothstep( 10., 22., cameraPosition.x ) )':v3(W.nebelFarbe),STARK=weiter?'stimmung82.a':f(W.nebelStaerke),HOCH=weiter?'dunst82.x':f(W.nebelHoehe),Y=weiter?'( nebelOrt82.y + 3.2 * smoothstep( 219., 227., nebelOrt82.x ) * ( 1. - smoothstep( 256., 264., nebelOrt82.x ) ) )':'nebelOrt82.y';
  // Orte mit einer einzigen satten Farbe: Stein, Moos, Holz und Figuren behalten gedämpfte natürliche Farben
  // (grau = Anteil, der wegfällt) und bekommen mehr Kontrast. Kräftige Farben (Treffer, Augen, Blut), warmes Laternenlicht
@@ -72,12 +75,12 @@ function shaderAnpassen(T,weiter){
 	}
 	#endif
 	`:'';
- tausche('fog_fragment',teile[3][1],GRAU+`float fogFactor = 1.0 - exp( - fogNear * fogNear * vFogDepth * vFogDepth );
+ tausche('fog_fragment',teile[3][1],GRAU+`float fogFactor = 1.0 - exp( - ${NAH} * ${NAH} * vFogDepth * vFogDepth );
 		vec3 nebelFarbe82 = fogColor;
 		#if defined( TONE_MAPPING )
 		float anteil82 = toneMappingExposure;
-		if ( anteil82 > 0. && fogFar >= 1000. ) {
-			float schalter82 = floor( fogFar / 1000. ), zeit82 = fogFar - schalter82 * 1000.;
+		if ( anteil82 > 0. && ${WEIT} >= 1000. ) {
+			float schalter82 = floor( ${WEIT} / 1000. ), zeit82 = ${WEIT} - schalter82 * 1000.;
 			if ( schalter82 >= 2. ) nebelFarbe82 = mix( fogColor, ${FERNE}, anteil82 * ${f(W.ferneStaerke)} * smoothstep( ${f(W.ferneAb)}, ${f(W.ferneBis)}, vFogDepth ) );
 			if ( mod( schalter82, 2. ) > .5 && nebelOrt82.y < 3. ) {
 				vec2 q82 = nebelOrt82.xz;
@@ -94,7 +97,9 @@ function shaderAnpassen(T,weiter){
 export function friedhofAtmosphaere(T,{scene,renderer,kapitel2=false,altesFeuer=true}){
  shaderAnpassen(T,kapitel2);const stimmung=stimmungsGeber(T);let wind=1,windZeit=0,vorher=0;
  const W=WERTE,fog=scene.fog;let fern=0;fog.isFog=true;
- Object.defineProperties(fog,{near:{get(){return this.density;}},far:{get(){return fern;}}});
+ const kurz=kapitel2&&SCHNELL,vier=new T.Vector4(),farbe4=new T.Vector4();
+ Object.defineProperties(fog,kurz?{near:{get(){vier.x=this.density;vier.y=fern;return vier;}},far:{get(){return farbe4;}}}:{near:{get(){return this.density;}},far:{get(){return fern;}}});
+ if(kurz)stimmungWerte(0,farbe4,vier);
 
  // ---- Schalter ----
  const an=Object.fromEntries(EFFEKTE.map(([k])=>[k,true]));
@@ -157,6 +162,7 @@ export function friedhofAtmosphaere(T,{scene,renderer,kapitel2=false,altesFeuer=
   zeit.value=jetzt%3600;
   // Pixel je Meter in einem Meter Abstand
   pixel.value=renderer.domElement.height*.5*kamera.projectionMatrix.elements[5];
+  if(kurz)stimmungWerte(kamera.position.x,farbe4,vier);
   fern=(aktiv('nebel')?1000:0)+(aktiv('ferne')?2000:0);if(fern)fern+=jetzt%900;
   asche.visible=w>0&&aktiv('asche');asche.position.set(ort.x,kapitel2?ort.y:0,ort.z-2);asche.material.uniforms.staerke.value=w;
   glut.visible=altesFeuer&&w>0&&aktiv('glut')&&Math.abs(ort.x-FEUER[0])<24;glut.material.uniforms.staerke.value=w;

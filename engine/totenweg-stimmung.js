@@ -29,6 +29,9 @@ export function stimmungsGeber(T){
  return x=>{let i=0;while(i<S.length-1&&x>=S[i+1].von)i++;const a=S[i],b=S[Math.min(i+1,S.length-1)],t=x<=a.bis||a===b?0:Math.min(1,(x-a.bis)/(b.von-a.bis)),w=t*t*(3-2*t);
   for(const k of FARBEN)aus[k].copy(a[k]).lerp(b[k],w);for(const k of ZAHLEN)aus[k]=a[k]+(b[k]-a[k])*w;return aus;};
 }
+// Dieselbe Überblendung in Zahlen: v = Fernfarbe und Bodennebel, h.z und h.w = Höhe und Grau
+export function stimmungWerte(x,v,h){const S=STIMMUNGEN;v.set(...S[0].fern,S[0].boden);h.z=S[0].hoehe;h.w=S[0].grau||0;
+ for(let i=1;i<S.length;i++){const s=S[i],a=S[i-1].bis;if(x<=a)break;let w=Math.min(1,(x-a)/(s.von-a));w=w*w*(3-2*w);v.x+=(s.fern[0]-v.x)*w;v.y+=(s.fern[1]-v.y)*w;v.z+=(s.fern[2]-v.z)*w;v.w+=(s.boden-v.w)*w;h.z+=(s.hoehe-h.z)*w;h.w+=((s.grau||0)-h.w)*w;}}
 // Dieselbe Überblendung für die Shader: vec4 aus Fernfarbe und Bodennebel, dazu vec2 aus Höhe und Grau
 export function stimmungGLSL(){const f=v=>Number(v).toFixed(4);let farbe='vec4 fernStimmung82(float x){vec4 v=vec4('+[...STIMMUNGEN[0].fern,STIMMUNGEN[0].boden].map(f)+');',hoehe='vec2 hoeheStimmung82(float x){vec2 v=vec2('+f(STIMMUNGEN[0].hoehe)+','+f(STIMMUNGEN[0].grau||0)+');';
  for(let i=1;i<STIMMUNGEN.length;i++){const s=STIMMUNGEN[i],w='smoothstep('+f(STIMMUNGEN[i-1].bis)+','+f(s.von)+',x)';farbe+='v=mix(v,vec4('+[...s.fern,s.boden].map(f)+'),'+w+');';hoehe+='v=mix(v,vec2('+f(s.hoehe)+','+f(s.grau||0)+'),'+w+');';}

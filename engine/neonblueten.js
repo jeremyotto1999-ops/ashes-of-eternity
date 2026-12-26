@@ -153,9 +153,11 @@ export function neonblueten(T,Q,dorf=false){
  Q.scene.add(gruppe);
 
  const alt=new WeakMap();
+ let enge=0; // Je mehr Gegner im Bild sind, desto lichter stehen die Blüten: So bleibt das Bild unter 300.000 Dreiecken
  function tick(dt,held,figuren){
   const da=dorf?held.x>100&&held.x<196:held.x>46&&held.x<146;gruppe.visible=da;if(!da)return;U.zeit.value=(U.zeit.value+dt)%3600;
-  const teil=Q.wenig?.()?.5:1;for(const m of netze){const s=m.geometry.boundingSphere,fern=s?Math.max(0,Math.abs(s.center.x-held.x)-s.radius-1):0;m.geometry.instanceCount=Math.ceil(m.userData.alle*teil*Math.max(.34,1-fern*.1));} // weit entfernte Nester etwas lichter
+  let nahe=0;for(const g of figuren)if(g.visible&&Math.abs(g.position.x-held.x)<17&&Math.abs(g.position.z-held.z)<17)nahe++;enge+=(Math.min(1,Math.max(0,nahe-1)*.22)-enge)*Math.min(1,dt*2);
+  const teil=(Q.wenig?.()?.5:1)*(1-.6*enge);for(const m of netze){const s=m.geometry.boundingSphere,fern=s?Math.max(0,Math.abs(s.center.x-held.x)-s.radius-1):0;m.geometry.instanceCount=Math.ceil(m.userData.alle*teil*(dorf?.84*Math.min(1,Math.max(.5,1-(held.z-24)*.1))*Math.max(.28,1-fern*.17):Math.max(.34,1-fern*.1)));} // weit entfernte Nester etwas lichter
   let n=0;const F=U.figur.value;for(const g of figuren){if(n>=3)break;const p=g.position;if(!g.visible||Math.abs(p.x-held.x)>13||p.y<-.8||p.y>1.2)continue;F[n++].set(p.x,p.z,1,0);}for(;n<3;n++)F[n].set(0,-99,0,0);
  }
  function probe(an){gruppe.visible=an;}

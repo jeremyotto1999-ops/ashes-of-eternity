@@ -36,7 +36,7 @@ export function splitterring(T,{scene,boden=()=>0,halt=()=>9}){
      float helm=smoothstep(1.575,1.60,k82.y),brust=(1.-smoothstep(.15,.205,seite))*smoothstep(1.12,1.18,k82.y)*(1.-smoothstep(1.47,1.53,k82.y))*smoothstep(-.02,.05,k82.z);
      float wunde=(1.-smoothstep(.06,.17,length(vec3(seite-.265,k82.y-1.50,k82.z+.03))))+(1.-smoothstep(.04,.13,length(vec3(seite-.16,k82.y-.52,k82.z-.06))));
      float metall=max(max(helm,brust),vPlatte82),stelle=clamp(metall+wunde*.55,0.,1.);
-     vec3 r82=vRuhe82*vec3(15.,12.,15.)+vec3(0.,3.7,0.);float r=riss82(r82+.35*sin(vRuhe82.yzx*41.)),glimm=hz3(floor(r82*.9)).y;
+     vec3 r82=vRuhe82*vec3(15.,12.,15.)+vec3(0.,3.7,0.);float r=stelle>0.?riss82(r82+.35*sin(vRuhe82.yzx*41.)):1.,glimm=hz3(floor(r82*.9)).y;
      float woge=.5+.5*sin(vRuhe82.y*23.+vRuhe82.x*31.+uhr82*.55),heiss=smoothstep(.30,.85,woge*.75+glimm*.35);
      float weite=smoothstep(0.,.45,bruch82),linie=(1.-smoothstep(.004,.012+.034*weite,r))*stelle,hof=(1.-smoothstep(0.,.20,r))*stelle*heiss;
      float puls=.80+.20*sin(uhr82*2.3+vRuhe82.y*9.)+glut82*1.6;
