@@ -7,24 +7,34 @@
 // Blume (CC0, ffish.asia / floraZia.com), aus genau diesem Winkel gerendert, auf einer stehenden Karte aus zwei Dreiecken.
 // Zehntausende Blüten kosten so weniger als ein einziger Gegner. Wind, Ausweichen und Glühen rechnet der Shader.
 // Kein Licht kommt in die Szene. Blau leuchtet nur das Aschenfeuer.
-import {waldOrte,RIEGEL,WEISS} from './wald-orte.js';
+import {waldOrte,WEISS,KESSEL,LICHTUNG,NEST} from './wald-orte.js';
 import {waldBaeume,NAHE} from './wald-baeume.js';
 import {TRUHEN_WALD} from './wald-leben.js';
 const {sin,cos,PI,min,max,hypot,floor,abs,exp}=Math;
-export const WEST=396,OST=628;
+export const WEST=396,OST=626;
 export const da=x=>x>380;
 // Wege: x, z, halbe Breite des grauen Wegs, wie weit man sich vom Weg entfernen darf
 export const WEGE=[
- // Hauptweg: Waldrand, Meer der Lilien, Lichtung der Namen, Jagdpfad, Rote Lichtung, Waldsaum
- [[399,1.2,1.5,5],[405,1.6,1.5,7],[412,-1.4,1.15,9],[420,.8,1.1,11],[428,3.2,1.1,12],[437,.4,1.15,12],[446,-2.8,1.1,10],[455,-1,1.1,7],[463,.2,1.1,5.5],[474,1.2,1.05,5],[486,-.6,1.05,5],[497,.6,1.2,6.5],[506,0,1.5,9.5],[516,.8,2.2,11],[526,-.6,1.5,9.5],[534,-1,1.2,6.5],[545,.3,1.15,5],[556,.8,1.15,5],[568,-.6,1.15,6],[579,0,1.3,6.5],[584,0,2.6,10.5],[591,0,4.6,12.5],[598,0,2.6,10.5],[604,.2,1.3,6],[613,.8,1.5,7],[621,.4,1.2,5],[634,-1.5,1.1,4]],
- // Weberschlucht im Norden, unten der Kessel der Webmutter
- [[446,-2.8,1.1,10],[452,-10,.9,5.5],[459,-17,.85,5],[468,-23,.85,5.5],[477,-28.5,1.6,8.5],[484,-30,2.2,10],[491,-27.5,1.3,7.5],[498,-20,.85,5],[504,-11,.9,5.5],[511,-3,1.1,9]],
- // Hängender Hain im Süden
- [[455,-1,1.1,7],[460,8,.85,5.5],[468,16,.85,7],[479,19.5,.9,8],[490,18,.9,7.5],[500,11,.85,6],[509,4,1.1,9]],
+ // Hauptweg, erste Hälfte: Ankunft, Meer der Lilien, Lichtung der Namen
+ [[398,1,1.5,5],[403,1.6,1.6,7],[409,3,1.4,8.5],[418,-3,1.2,11],[428,4,1.15,10.5],[436,2.8,1.1,7],[444,0,1.1,6.5],[451,-2,1.1,8],[461,1.4,1.5,9.5],[468,0,2.3,10.5],[474,0,1.5,8.5]],
+ // Nordgabel: Weberschlucht
+ [[474,0,1.5,8.5],[481,-11,.9,5.5],[492,-20,.95,6.5],[504,-20,.95,6.5],[515,-10,.9,5.5],[523,0,1.8,9]],
+ // Südgabel: Hängender Hain
+ [[474,0,1.5,8.5],[481,11,.85,6],[492,20,.9,8],[504,19,.9,8],[515,9,.85,6],[523,0,1.8,9]],
+ // Hauptweg, zweite Hälfte: Jagdpfad, Weißer Faden, Nest, Waldsaum
+ [[523,0,1.8,9],[532,5,1.2,7],[541,-4,1.15,7],[550,2,1.15,7],[557,0,1.7,8.5],[565,-5,1.1,6.5],[574,4,1.1,6.5],[582,-2,1.1,5.5],[590,0,1.8,7],[595,0,2.2,6.5],[600,0,4.2,11],[606,0,5.6,13.2],[612,0,4.2,11],[617,0,1.6,5.5],[622,.4,1.2,4]],
+ // Lichtung der Riesenspinne, ein Bogen neben dem Hauptweg
+ [[428,4,1.15,10.5],[433,-6,.9,5.5],[441,-15,2.4,11],[450,-10,.9,6],[451,-2,1.1,8]],
+ // Der gerade Weg zwischen den Gabeln, vom gestürzten Stamm versperrt
+ [[474,0,1.3,6],[486,-.6,1.05,5],[498,0,1.05,4.6],[511,.5,1.05,5],[523,0,1.6,8]],
  // Zu Durnhelm: fast kein Weg, nur die Lichter zeigen ihn
- [[477,19.5,.2,5],[474.5,27,.25,2.5],[478.5,33,.3,2.6],[480,39,1.3,5.8]],
- // Jagdpfad über den Norden, am Hochsitz vorbei
- [[531,-1,1.2,8],[538,-10,.95,5.5],[547,-18,.95,6.5],[557,-21,1,7.5],[567,-17,.95,6.5],[574,-8,1,5.5],[580,-1,1.3,6]],
+ [[495.5,20.5,.2,5],[494.5,26,.25,2.5],[498.5,32,.3,2.6],[500,38,1.3,5.8]],
+ // Hochsitz und die Lichtung des Jägermeisters
+ [[541,-4,1.15,7],[546,-14,.95,5.5],[545.5,-21,1.4,8],[545,-29,4,11.8]],
+ // Kleine Umwege: weiße Lilie, Käfig, ausgehöhlter Baum
+ [[418,-3,.6,8],[420.5,-13,.2,3.6],[417,-22,.8,5]],
+ [[461,1.4,1,7],[466,13,.8,5],[463,23,1.2,6]],
+ [[574,4,1,6],[578,15,.8,4.6],[573,23.5,1.2,6]],
 ];
 const NORD=-44,SUED=46;
 const klemm=(a,u,o)=>a<u?u:a>o?o:a,glatt=(a,b,x)=>{const t=klemm((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -43,28 +53,29 @@ export function roterWald(T,Q){
  // Q: scene, lader(url)->Promise<Texture>, hindernis(o), feuer: [[x,z]], brennt(i), wenig()
  let s=40471;const r=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296),nah=(a,b)=>a+(b-a)*r(),glocke=()=>(r()+r()+r()-1.5)/1.5;
  const V4=n=>Array.from({length:n},()=>new T.Vector4(0,-99,0,0));
- const U={zeit:{value:0},figur:{value:V4(8)},glut:{value:V4(6)},feuer:{value:new T.Vector4(0,-99,0,0)},held:{value:new T.Vector3()}};
+ const U={zeit:{value:0},figur:{value:V4(8)},glut:{value:V4(6)},feuer:{value:new T.Vector4(0,-99,0,0)},held:{value:new T.Vector3()},heil:{value:0}};
  const ORT=waldOrte(T,{boden,messen,U,offen:id=>Q.offen?.(id),nah,licht:Q.licht});
  const BAUM=waldBaeume(T,{zeit:U.zeit});
  let wurzel=null,bilder=[],netze=[],hindernisse=false;const seelen=[];
 
  // ---------- Feste Orte ----------
- const BOEGEN=[[413.4,-1.2,2.7,3.3,1.42],[447.5,-2.6,2.8,3.5,1.7],[500.5,.3,2.9,3.6,1.6],[531.5,-1,2.9,3.6,1.5],[579.5,0,3.1,4,1.57],[606,.3,2.8,3.5,1.6]]; // x, z, halbe Weite, Höhe, Drehung
- const RIESE=[591,-10,2.35,.7,2]; // der Baum über der Roten Lichtung
+ const BOEGEN=[[413.6,0,2.7,3.3,1.0],[455.5,-.4,2.9,3.6,1.3],[487,-.6,2.7,3.4,1.6],[527.5,2.6,2.9,3.7,1.1],[561.2,-2.6,2.9,3.6,.98],[593.4,0,3.3,4.3,1.57]]; // x, z, halbe Weite, Höhe, Drehung
+ const RIESE=[LICHTUNG[0],LICHTUNG[1]-10,2.35,.7,2]; // der Baum über der Lichtung des Jägermeisters
+ const KAMPF=[[...NEST,14.4],[...KESSEL,10.6],[...LICHTUNG,11.2]],frei82=(x,z)=>KAMPF.every(([a,b,r])=>hypot(x-a,z-b)>r); // auf den Kampfplätzen steht nichts im Weg
  const baeume=[],raster=new Map(),seelRaster=new Map(),fach=(R,x,z)=>R.get(floor(x/6)*1000+floor(z/6)),legRein=(R,q)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){const k=(floor(q[0]/6)+i)*1000+floor(q[1]/6)+j;if(!R.has(k))R.set(k,[]);R.get(k).push(q);}};
  // am Rand dicht, im Feld vereinzelt, nie im Weg und südlich des Wegs nur weit weg. Erst beim ersten Betreten gerechnet
  function pflanzen(){
   if(baeume.length)return;s=40471;const setze=b=>{baeume.push(b);legRein(raster,b);};setze(RIESE);
   const gut=(x,z,a)=>(fach(raster,x,z)||[]).every(b=>hypot(b[0]-x,b[1]-z)>a);
   for(let i=0;i<30000&&baeume.length<1080;i++){const x=nah(WEST-8,OST+16),z=nah(NORD,SUED),m=messen(x,z),innen=m.raum>0;
-   if(m.weg<1.9||m.raum<-11||x>577&&x<606&&m.raum>-1.2||BOEGEN.some(b=>hypot(b[0]-x,b[1]-z)<4.4)||ORT.sperrt(x,z)||truheNah(x,z,3.4))continue;
+   if(m.weg<1.9||m.raum<-11||!frei82(x,z)||z>NEST[1]&&hypot(x-NEST[0],(z-NEST[1])*.62)<14.6||BOEGEN.some(b=>hypot(b[0]-x,b[1]-z)<4.4)||ORT.sperrt(x,z)||truheNah(x,z,3.4))continue;
    // „südlich“ heißt: der Weg liegt nördlich davon, die Kamera schaut dort hindurch
    const suedlich=messen(x,z-4).raum>messen(x,z+4).raum;const M=messen(x,z);
    if(innen){if(suedlich||r()>.05||!gut(x,z,5.9))continue;}
    else if(suedlich&&(M.raum>-1.6||r()>.45)||!gut(x,z,M.raum>-4?2.7:4.2))continue;
    setze([x,z,nah(.78,1.24)*(innen?1.12:1),nah(0,6.283),r()*4|0]);}
   for(const [x,z,h] of ORT.LICHTER){const q=[x,z,h,-1];seelen.push(q);legRein(seelRaster,q);}
-  for(let i=0;i<12000&&seelen.length<190;i++){const x=nah(404,OST+4),z=nah(NORD+6,SUED-4),m=messen(x,z);if(m.weg<1||m.raum<-7||x>582&&x<600&&abs(z)<9||hypot(x-477,z-31)<9||(fach(seelRaster,x,z)||[]).some(q=>hypot(q[0]-x,q[1]-z)<4.2))continue;const q=[x,z,nah(.75,1.7),r()];seelen.push(q);legRein(seelRaster,q);}
+  for(let i=0;i<12000&&seelen.length<190;i++){const x=nah(404,OST+4),z=nah(NORD+6,SUED-4),m=messen(x,z);if(m.weg<1||m.raum<-7||!frei82(x,z)||hypot(x-497,z-31)<9||(fach(seelRaster,x,z)||[]).some(q=>hypot(q[0]-x,q[1]-z)<4.2))continue;const q=[x,z,nah(.75,1.7),r()];seelen.push(q);legRein(seelRaster,q);}
  }
  const schein=(x,z)=>{let l=0;for(const q of fach(seelRaster,x,z)||[]){const d=(q[0]-x)**2+(q[1]-z)**2;if(d<20)l+=1/(1+d*.9);}return min(1,l);};
  const unterBaum=(x,z)=>{let d=9;for(const b of fach(raster,x,z)||[])d=min(d,hypot(b[0]-x,b[1]-z)/b[2]);return d;};
@@ -83,7 +94,7 @@ export function roterWald(T,Q){
    vertexShader:`// Umriss jeder Blüte im Bild: unten der Stängel, darüber die Krone. So wird nur ein Drittel der Kartenfläche gezeichnet
    const vec4 BREIT[16]=vec4[16](vec4(.3531,.7365,.0969,.8625),vec4(.2927,.6990,.1135,.8667),vec4(.2438,.6958,.0198,.9313),vec4(.2156,.6260,-.0292,.8417),vec4(.3656,.6021,.1333,.7885),vec4(.4552,.6833,.2188,.9354),vec4(.3823,.7031,.1781,.8906),vec4(.2844,.6958,-.0042,.9188),vec4(.4271,.6094,.1750,.8542),vec4(.4427,.7479,.2927,.9635),vec4(.5531,.5979,.3656,.7885),vec4(.3458,.3865,.1583,.8823),vec4(.4833,.5656,.2229,.7562),vec4(.4104,.4792,.0646,.7115),vec4(.4229,.4719,.1781,.6260),vec4(.4510,.4917,.1865,.8010));
    const vec3 HOCH[16]=vec3[16](vec3(.1010,.3531,.8500),vec3(.1302,.3740,.7156),vec3(.1458,.3292,.7365),vec3(.0969,.3167,.8698),vec3(.0771,.2604,.8135),vec3(.1260,.2885,.7115),vec3(.1458,.3083,.6917),vec3(.1177,.3656,.8219),vec3(.1583,.3906,.7729),vec3(.1865,.3979,.7562),vec3(.1219,.2885,.6542),vec3(.1135,.2354,.7073),vec3(.1583,.3698,.7771),vec3(.2115,.4594,.8333),vec3(.1667,.3125,.6062),vec3(.1708,.3865,.7844));
-   attribute vec4 ort,art;uniform float zeit;uniform vec4 figur[8],glut[6],feuer;varying vec2 bild;varying vec4 wie;varying float hoch;
+   attribute vec4 ort,art;uniform float zeit,heil;uniform vec4 figur[8],glut[6],feuer;varying vec2 bild;varying vec4 wie;varying float hoch,wf;
    #include <common>
    #include <fog_pars_vertex>
    void main(){
@@ -97,18 +108,20 @@ export function roterWald(T,Q){
     float neben=1.;
     for(int i=0;i<8;i++){vec2 d=ort.xz-figur[i].xy;float l=length(d),a=figur[i].z*(1.-smoothstep(.20,1.30,l));vec2 q=d/max(l,.06);a*=1.+.10*sin(zeit*9.+ph)*step(.02,a)*(1.-figur[i].w);w.x+=q.x*a*hm*1.35;w.z+=q.y*a*hm*1.05;w.y-=a*a*hm*.70;}
     float heiss=0.;for(int i=0;i<6;i++){float l=distance(ort.xz,glut[i].xy);heiss+=glut[i].w*(1.-smoothstep(glut[i].z*.45,glut[i].z,l))*(.75+.25*sin(zeit*2.+art.z*9.));}
+    // Je näher am Nest, desto mehr Blüten sind weiß. Nach dem Sieg kommt das Rot vom Nest aus zurück
+    {float K=smoothstep(556.,572.,ort.x)*.45+smoothstep(584.,598.,ort.x)*.41;K*=smoothstep(heil-5.,heil,distance(ort.xz,vec2(${NEST[0].toFixed(1)},${NEST[1].toFixed(1)})));wf=step(fract(art.z*7.31),K)*step(.001,K);}
     wie=vec4(art.y,min(heiss,1.6),art.w,feuer.z*(1.-smoothstep(1.2,5.2,distance(ort.xz,feuer.xy))));
     vec4 mvPosition=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mvPosition;
     #include <fog_vertex>
-   }`,fragmentShader:`uniform sampler2D karte;varying vec2 bild;varying vec4 wie;varying float hoch;
+   }`,fragmentShader:`uniform sampler2D karte;varying vec2 bild;varying vec4 wie;varying float hoch,wf;
    #include <common>
    #include <fog_pars_fragment>
    void main(){vec4 c=texture2D(karte,bild,-.8);
     // Feine Staubfäden sollen in der Ferne nicht verschwinden
     vec2 g=fwidth(bild)*1024.;float a=c.a*(1.+.20*max(0.,log2(max(g.x,g.y))));a=clamp((a-.42)/max(fwidth(a),.08)+.5,0.,1.);if(a<.06)discard;
     float hell=dot(c.rgb,vec3(.55,.3,.15)),tief=smoothstep(.12,.62,hoch);
-    vec3 rot=mix(vec3(.030,.0004,.0014),vec3(.60,.0065,.012),smoothstep(.02,.17,hell));rot=mix(rot,vec3(1.,.085,.06),smoothstep(.15,.34,hell)*.75);
-    float bluete=smoothstep(.004,.03,c.r-c.g*1.9);if(wie.x>5.){rot=mix(vec3(.10,.09,.095),vec3(.86,.82,.80),smoothstep(.03,.30,hell));}vec3 f=mix(vec3(.006,.004,.005),rot,bluete)*min(wie.x,1.5)*(.10+.90*tief);
+    vec3 rot=mix(vec3(.020,.0002,.0010),vec3(.66,.0045,.010),smoothstep(.03,.19,hell));rot=mix(rot,vec3(1.,.060,.042),smoothstep(.17,.34,hell)*.80);
+    float bluete=smoothstep(.004,.03,c.r-c.g*1.9);{float w9=wie.x>5.?1.:step(.5,wf);rot=mix(rot,mix(vec3(.06,.05,.055),vec3(.86,.82,.80),smoothstep(.04,.36,hell))*(wie.x>5.?1.:.80),w9);}vec3 f=mix(vec3(.006,.004,.005),rot,bluete)*min(wie.x,1.5)*(.10+.90*tief);
     f+=bluete*(vec3(1.,.62,.62)*hell*wie.z*.75+vec3(1.,.10,.06)*wie.y*(.35+1.8*hell)+vec3(.12,.28,.9)*wie.w*hell*2.2);
     gl_FragColor=vec4(f,1.);
     #include <colorspace_fragment>
@@ -122,14 +135,14 @@ export function roterWald(T,Q){
  const lichtung=(x,z)=>{const a=.5+.5*sin(x*.171+2.1*sin(z*.137+1.3))*cos(z*.193-1.6*sin(x*.119));return glatt(.66,.80,a+.10*sin(x*1.1+z*.7)+.05*sin(z*2.3-x*1.7));};
  const wuchs=(x,z)=>.5+.32*sin(x*.27-1.4*sin(z*.19+2.))+.18*sin(z*.52+x*.31);
  async function lilien(mat,pause){
-  const zellen=new Map(),STEP=.37;
+  const zellen=new Map(),STEP=.315;
   for(let i=0;i<(OST+14-WEST)/STEP;i++){if(i%60===59)await pause();for(let j=0;j<(SUED-NORD)/STEP;j++){
    const x=WEST-4+(i+r())*STEP,z=NORD+(j+r())*STEP,m=messen(x,z);if(m.weg<-.12||m.raum<-9.5)continue;const F=fleck(x,z);if(hypot(x-WEISS[0],z-WEISS[1])<.9||ORT.kahl(x,z)||truheNah(x,z,1.75+.5*F))continue;
    // Rand löst sich auf: erst Einzelne auf dem grauen Weg, dann das Meer. Dazwischen dunkle Lücken.
-   const rand=glatt(-.1,1.1,m.weg+(r()-.5)*.7);const L=lichtung(x,z);if(r()>rand*(.34+.86*F)*(1-.93*L))continue;const st=unterBaum(x,z);if(st<.42)continue;
+   const rand=glatt(-.1,1.1,m.weg+(r()-.5)*.7);const L=lichtung(x,z);if(r()>rand*(.66+.50*F)*(1-.55*L))continue;const st=unterBaum(x,z);if(st<.42)continue;
    if(Q.feuer.some(f=>hypot(f[0]-x,f[1]-z)<1.9))continue;
-   const unten=r()<.40,einzel=rand<.6||!unten&&r()<.34,g=(unten?nah(.72,.98):einzel?nah(.95,1.38):nah(.98,1.30))*(.60+.34*F+.42*wuchs(x,z))*(.72+.28*rand)*(1-.30*L)*(r()<.05?1.28:1),nr=einzel?8+(r()*8|0):r()*12|0;
-   const tief=(unten?nah(.16,.34):.42+.80*F*nah(.7,1.25))*(.55+.45*glatt(.4,1.6,st));
+   const unten=r()<.40,einzel=rand<.6||!unten&&r()<.34,g=(unten?nah(.72,.98):einzel?nah(.95,1.38):nah(.98,1.30))*(.66+.26*F+.52*wuchs(x,z))*(.72+.28*rand)*(1-.30*L)*(r()<.05?1.28:1),nr=einzel?8+(r()*8|0):r()*12|0;
+   const tief=(unten?nah(.10,.24):.36+1.02*F*nah(.7,1.3))*(.55+.45*glatt(.4,1.6,st));
    const k=floor(x/11)+','+floor((z-NORD)/15.5);if(!zellen.has(k))zellen.set(k,[]);zellen.get(k).push([x,boden(x,z),z,g,(nr+.5)*(r()<.5?-1:1),tief,r(),schein(x,z)]);}}
   // Die eine weiße
   zellen.get(floor(WEISS[0]/11)+','+floor((WEISS[1]-NORD)/15.5))?.push([WEISS[0],boden(...WEISS),WEISS[1],1.5,8.5,9,.4,.7],[WEISS[0]+.3,boden(...WEISS),WEISS[1]-.25,1.25,11.5,8,.7,.7]);
@@ -162,7 +175,7 @@ export function roterWald(T,Q){
     pfl82=pfl;fuge82=fuge;vec3 asche=mix(mix(erde,platte,pfl),vec3(.30,.283,.30)*(.6+.6*rau),flug*.55);
     vec3 laub=vec3(hl)*vec3(.20,.155,.175)*(.6+.8*rau);vec4 b82=texture2D(streu,vO*.43);float blatt=b82.a*smoothstep(.25,.6,n82(vO*.8+7.)+.35*smoothstep(0.,1.,vWert.x));
     laub=mix(laub,b82.rgb*.62,blatt);asche=mix(asche,b82.rgb*.9,b82.a*smoothstep(.40,.66,n82(vO*.7+21.)*.8+.45*smoothstep(-1.4,.2,vWert.x)-.12));
-    diffuseColor.rgb*=mix(laub,asche,wegTeil)*(.35+.65*vWert.y);`)
+    diffuseColor.rgb*=mix(laub*vec3(.60,.50,.52),asche*vec3(.92,.86,.88),wegTeil)*(.30+.70*vWert.y);`)
    .replace('#include <normal_fragment_maps>',`vec3 mapN=mix(texture2D(normalMap,vO*.36).xyz,texture2D(steinN,uvS).xyz,wegTeil)*2.-1.;mapN.xy*=normalScale*mix(1.2,mix(.55,1.35,pfl82),wegTeil);normal=normalize(tbn*mapN);`)
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=mix(roughnessFactor,mix(.62,mix(.55,.74,fuge82),pfl82),wegTeil);')
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
@@ -188,8 +201,8 @@ export function roterWald(T,Q){
   const l=[];for(let i=0;i<40000&&l.length<760;i++){const x=nah(400,OST),z=nah(NORD,SUED),m=messen(x,z),rand=m.weg>.05&&m.weg<1.5,L=lichtung(x,z);if(m.weg<.05||m.raum<-7||ORT.sperrt(x,z)||truheNah(x,z,1.3)||r()>(rand?.30:L*.42))continue;const gross=rand?r()<.10:r()<.22,k=nah(.09,.30)*(gross?1.9:1);l.push([x,z,k]);
    // Neben einem großen Stein liegen ein paar kleine
    if(gross)for(let n=0;n<3;n++){const w=nah(0,6.283),d=k*nah(1.3,2.4),X=x+cos(w)*d,Z=z+sin(w)*d;if(messen(X,Z).weg>.05)l.push([X,Z,k*nah(.22,.45)]);}}
-  const M=new T.Matrix4(),K=new T.Quaternion(),E=new T.Euler(),alle=l;for(let c=0;c<16;c++){const l=alle.filter(q=>floor((q[0]-WEST)/15)===c);if(!l.length)continue;const N=new T.InstancedMesh(g,mat,l.length);l.forEach(([x,z,k],i)=>N.setMatrixAt(i,M.compose(new T.Vector3(x,boden(x,z)+k*.12,z),K.setFromEuler(E.set(nah(-.3,.3),nah(0,6),nah(-.3,.3))),new T.Vector3(k*nah(.9,1.5),k*nah(.5,.9),k*nah(.8,1.2)))));
-  N.receiveShadow=true;N.name='Waldsteine';N.computeBoundingSphere();wurzel.add(N);}
+  const M=new T.Matrix4(),K=new T.Quaternion(),E=new T.Euler(),alle=l;for(let c=0;c<16;c++){const l=alle.filter(q=>floor((q[0]-WEST)/15)===c).sort((a,b)=>b[2]-a[2]);if(!l.length)continue;const N=new T.InstancedMesh(g,mat,l.length);l.forEach(([x,z,k],i)=>N.setMatrixAt(i,M.compose(new T.Vector3(x,boden(x,z)+k*.12,z),K.setFromEuler(E.set(nah(-.3,.3),nah(0,6),nah(-.3,.3))),new T.Vector3(k*nah(.9,1.5),k*nah(.5,.9),k*nah(.8,1.2)))));
+  N.receiveShadow=true;N.name='Waldsteine';N.userData.steine=l.length;N.computeBoundingSphere();wurzel.add(N);}
  }
 
  // ---------- Seelenlichter ----------
@@ -265,7 +278,7 @@ export function roterWald(T,Q){
   for(const o of wurzel.children)if(o.geometry&&!o.userData.eigen82&&!o.isGroup){const b=o.boundingSphere||o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);zellen.push([o,b.center.x+(o.position.x||0),b.center.z+(o.position.z||0),b.radius]);}
   Q.scene.add(wurzel);wurzel.updateMatrixWorld(true);
  }
- let zellen=[];const leer=new T.MeshStandardMaterial({colorWrite:false,depthWrite:false,transparent:true,name:'Torbaum, verborgen'});
+ let spar=0,eng=0,heilt=false,zellen=[];const leer=new T.MeshStandardMaterial({colorWrite:false,depthWrite:false,transparent:true,name:'Torbaum, verborgen'});
  function abbauen(){
   if(!wurzel)return;ORT.abbauen();BAUM.abbauen();zellen=[];wurzel.removeFromParent();const M=new Set();wurzel.traverse(o=>{o.geometry?.dispose();if(o.isInstancedMesh)o.dispose();for(const m of [].concat(o.material||[]))M.add(m);});for(const m of M)m.dispose();for(const t of bilder)t.dispose();
   bilder=[];netze=[];wurzel=null;wNetz=null;
@@ -275,6 +288,7 @@ export function roterWald(T,Q){
  const spur=Array.from({length:4},()=>({x:0,z:-99,k:0}));let spurT=0,spurI=0;
  function tick(dt,held,figuren){
   if(!wurzel)return;U.zeit.value=(U.zeit.value+dt)%3600;U.held.value.set(held.x,held.y+.95,held.z);
+  if(heilt)U.heil.value=min(120,U.heil.value+dt*(3+U.heil.value*.22));else if(!U.heil.value&&Q.offen('wald.grossespinne'))U.heil.value=120;else if(U.heil.value>=120&&!Q.offen('wald.grossespinne'))U.heil.value=0;if(U.heil.value>=120)heilt=false;
   // Drei Figuren live, eine für den Helden, vier Stellen seiner Spur: die Blüten richten sich erst nach und nach wieder auf
   const F=U.figur.value;let n=0;for(const g of figuren){if(n>=4)break;const p=g.position;if(g.visible===false||abs(p.x-held.x)>14)continue;F[n++].set(p.x,p.z,1,0);}for(;n<4;n++)F[n].set(0,-99,0,0);
   if((spurT-=dt)<=0){const v=spur[(spurI+3)%4];if(hypot(v.x-held.x,v.z-held.z)>.55){const q=spur[spurI++%4];q.x=held.x;q.z=held.z;q.k=1;spurT=.1;}}
@@ -282,9 +296,12 @@ export function roterWald(T,Q){
   glueher.forEach((g,i)=>{g.t+=dt;const k=g.t<.5?g.t*2:exp(-(g.t-.5)*.16);U.glut.value[i].set(g.x,g.z,g.r*min(1,.3+g.t*1.6),g.t>26?0:k);});
   let nahe=1e9;Q.feuer.forEach((f,i)=>{const d=hypot(f[0]-held.x,f[1]-held.z);if(d<nahe){nahe=d;U.feuer.value.set(f[0],f[1],Q.brennt(i)?1:0,0);}});
   // Was weiter weg ist, als der Nebel sehen lässt, wird gar nicht erst gezeichnet
-  const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>7.5)===(st===1));}
+  // Dreiecke im Rahmen halten: Wird das letzte Bild zu voll, werden ferne Lilien, Steine und Baumkronen langsam einfacher
+  {const n=Q.dreiecke?.()||0,c=Q.rufe?.()||0;if(c>141)eng=6;else eng=max(0,eng-dt);if(n>286000)spar=min(1,spar+dt*1.4);else if(n<262000)spar=max(0,spar-dt*.12);}
+  const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>4.2-6*spar)===(st===1));}
   ORT.tick(dt,held);if(Q.kamera)BAUM.tick(dt,Q.kamera,held);
-  const teil=Q.wenig?.()?.6:1-.12*(Q.entlasten?.()||0);for(const [m,x,z,R] of zellen)if(m.userData.alle&&m.name==='Spinnenlilien')m.geometry.instanceCount=Math.ceil(m.userData.alle*min(teil,hypot(x-held.x,z-held.z)-R>14?.5:hypot(x-held.x,z-held.z)-R>8?.67:1));
+  for(const [m,x,z,R] of zellen)if(m.userData.steine){if(eng&&abs(x-held.x)>14)m.visible=false;m.count=Math.ceil(m.userData.steine*(abs(x-held.x)>16?.4:.8)*(1-.4*spar));}
+  const teil=Q.wenig?.()?.6:1-.12*(Q.entlasten?.()||0);for(const [m,x,z,R] of zellen)if(m.userData.alle&&m.name==='Spinnenlilien')m.geometry.instanceCount=Math.ceil(m.userData.alle*(1-.34*spar*min(1,max(0,hypot(x-held.x,z-held.z)-4)/9))*min(teil,hypot(x-held.x,z-held.z)-R>19?.36:hypot(x-held.x,z-held.z)-R>12?.5:hypot(x-held.x,z-held.z)-R>8?.67:1));
  }
- return {ORT,BAUM,bauen,abbauen,tick,wirbel,gluehen,boden,begehbar,baeume,seelen,get wurzel(){return wurzel;},get zahl(){return netze.reduce((a,m)=>a+m.userData.alle,0);}};
+ return {heil(){heilt=true;},ORT,BAUM,bauen,abbauen,tick,wirbel,gluehen,boden,begehbar,baeume,seelen,get wurzel(){return wurzel;},get zahl(){return netze.reduce((a,m)=>a+m.userData.alle,0);}};
 }

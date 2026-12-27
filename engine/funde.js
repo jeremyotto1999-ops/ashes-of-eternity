@@ -32,7 +32,7 @@ export const FUNDE=[
 ];
 
 // Truhensorte je Versteck in Gebiet 2
-export const TRUHEN={crypt:'alt',relic:'selten',camp:'eisen',hide:'alt',village:'eisen',cave:'selten',abbey:'eisen',abbey2:'eisen',terrace750:'alt',grove750:'alt',path750:'alt',water750:'alt',garden750:'alt','wald.meer':'eisen','wald.kaefig':'alt','wald.jagdbuch':'selten',wall750:'eisen',records750:'alt',upper750:'alt',rest750:'alt',cloister750:'alt'};
+export const TRUHEN={crypt:'alt',relic:'selten',camp:'eisen',hide:'alt',village:'eisen',cave:'selten',abbey:'eisen',abbey2:'eisen',terrace750:'alt',grove750:'alt',path750:'alt',water750:'alt',garden750:'alt','wald.meer':'eisen','wald.kaefig':'alt','wald.jagdbuch':'selten','wald.hain':'eisen','wald.baum':'alt','wald.faden':'selten',wall750:'eisen',records750:'alt',upper750:'alt',rest750:'alt',cloister750:'alt'};
 
 // Spuren: ein paar matte Glutpunkte vom Weg zum Fund
 const SPUREN={'ewig.1':[[-65.3,-4.2],[-64.6,-8.2],[-60.4,-8.8]],'ewig.2':[[-70,3],[-67.5,8]],'ewig.4':[[44,13],[43,22],[45,28]],'ewig.5':[[104,0]],'ewig.6':[[249,-6],[249.5,-12]],'ewig.7':[[272,-28],[283,-31.5],[289.5,-34]],'trank.glas':[[199,1],[201,9]],'trank.tinktur':[[236,6],[234,12]],'trank.salz':[[-120,-4]],'amulett.band':[[281,14],[288,22]],'waffe.chor':[[274,6],[278,13]],'waffe.lampen':[[274,6],[278,13]],'seite.3':[[150,6],[153,13]],'amulett.ring':[[96,1]]};

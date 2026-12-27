@@ -28,7 +28,7 @@ export function waldBaeume(T,{zeit}){
  // Stamm mit Wurzelanlauf: unten breit und in Rippen gezogen, jede Rippe läuft in eine Wurzel aus
  const anlauf=(R,schmal,rippen,ph,weit)=>(t,w,y)=>{const h=max(0,y),f=exp(-h*2.1),r=max(0,cos((w-ph)*rippen));return R*(1-schmal*t)*(1+weit*f*(.35+1.05*r*r)+.10*sin(w*3+h*1.7)*(1-f)+.05*sin(w*7-h*2.6));};
  function wurzeln(n,z,R,rippen,ph,ort,fern,weit=1,grob=false){
-  for(let k=0;k<rippen;k++){const w=ph+k/rippen*2*PI,L=(1.0+1.35*z())*weit*(.7+R*1.1),pk=[],N=fern?3:grob?4:6;let a=w;
+  for(let k=0;k<rippen;k++){const w=ph+k/rippen*2*PI,L=(1.35+1.75*z())*weit*(.7+R*1.1),pk=[],N=fern?3:grob?4:6;let a=w;
    for(let i=0;i<=N;i++){const t=i/N,d=R*.62+t*L;if(i>1)a+=(z()-.5)*.42;pk.push([ort[0]+cos(a)*d,max(-.16,(.30+R*.35)*(1-t)**2.4-.02-.13*t+.045*sin(t*9+k*2)*(1-t)),ort[1]+sin(a)*d]);}
    const dick=R*(.50+.16*z());n.rohr(pk,(t)=>dick*(1-.86*t),fern?3:grob?4:5,1);
    if(!fern&&!grob&&z()<.6){const s=pk[3],b=a+(z()<.5?-1:1)*(.7+.5*z()),l=L*.45;n.rohr([s,[s[0]+cos(b)*l*.5,s[1]*.5-.02,s[2]+sin(b)*l*.5],[s[0]+cos(b+.3)*l,-.13,s[2]+sin(b+.3)*l]],t=>dick*.42*(1-.8*t),4,1);}}
@@ -36,20 +36,21 @@ export function waldBaeume(T,{zeit}){
  // ---------- Die Wuchsformen ----------
  //  0 krumm  1 Zwilling  2 gebeugt  3 gebrochen  4 alt und breit  5 schlank und gewunden
  const ART=[
-  {h:[5.4,6.6],r:[.27,.35],neig:.16,wirr:.24,ast:[2,7],breit:1,rippen:5},
-  {h:[5.2,6.2],r:[.25,.30],neig:.10,wirr:.20,ast:[2,7],breit:.9,rippen:6,zwilling:true},
-  {h:[5.0,5.8],r:[.30,.36],neig:.55,wirr:.20,ast:[3,8],breit:1.25,rippen:6},
+  {h:[6.8,8.2],r:[.42,.54],neig:.22,wirr:.30,ast:[2,9],breit:1.15,rippen:6},
+  {h:[6.4,7.6],r:[.36,.44],neig:.16,wirr:.28,ast:[2,9],breit:1.05,rippen:7,zwilling:true},
+  {h:[6.0,7.0],r:[.44,.54],neig:.62,wirr:.26,ast:[3,9],breit:1.35,rippen:7},
   {h:[2.7,3.4],r:[.36,.44],neig:.10,wirr:.12,ast:[2,4],breit:.95,rippen:6,bruch:true},
-  {h:[4.6,5.4],r:[.46,.54],neig:.08,wirr:.18,ast:[2,8],breit:1.45,rippen:8,alt:true},
-  {h:[6.6,7.6],r:[.20,.25],neig:.14,wirr:.36,ast:[4,8],breit:.7,rippen:4}];
+  {h:[6.2,7.2],r:[.74,.90],neig:.12,wirr:.24,ast:[2,9],breit:1.5,rippen:9,alt:true},
+  {h:[7.6,9.0],r:[.30,.38],neig:.20,wirr:.44,ast:[3,9],breit:.85,rippen:5}];
  // stufe 0: am Weg, 1: dieselbe Form ohne feine Zweige, 2: Hintergrund
- function form(nr,stufe=0){
+ // Manche Krone wird vom Zufall her sehr dicht. Über 2100 Dreiecken wächst derselbe Baum noch einmal mit weniger Zweigen
+ function form(nr,stufe=0,dicht=1){
   const A=ART[nr%6],z=wuerfel(5209+nr*7919),n=(a,b)=>a+(b-a)*z(),N=netz(),proben=[],fern=stufe===2;
   const merke=(a,b,ra,rb)=>{const l=hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),m=Math.ceil(l/.24);for(let i=0;i<m;i++){const t=i/m;proben.push(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,ra+(rb-ra)*t);}};
   const zweig=(o,d,l,R,tief)=>{
    const S=stufe?[0,3,2][tief]:[0,5,3,2][tief],pk=[o],wirr=[0,.40,.52,.55][tief];let c=o,v=d.slice();
    for(let i=1;i<=S;i++){v=[v[0]+n(-wirr,wirr),v[1]+n(-wirr,wirr)*.8+(tief===1?.09:.05),v[2]+n(-wirr,wirr)];const L=hypot(...v);v=v.map(x=>x/L);c=[c[0]+v[0]*l/S,c[1]+v[1]*l/S,c[2]+v[2]*l/S];pk.push(c);
-    if(tief<(stufe?2:3)&&(i>1||tief===2)){const k=tief===1?(i===3&&!stufe||stufe===1&&i===2?2:1):z()<.72?1:0;for(let j=0;j<k;j++){const w=n(0,6.283),q=[cos(w)*.75+v[0]*.8,n(-.10,.55)+v[1]*.6,sin(w)*.75+v[2]*.8],Q=hypot(...q);zweig(c,q.map(x=>x/Q),l*[0,.52,.55][tief]*n(.65,1.1),R*(1-i/S*.8)*.62,tief+1);}}}
+    if(tief<(stufe?2:3)&&(i>1||tief===2)){const k=tief===1?(i===3&&!stufe||stufe===1&&i===2?2:z()<dicht+.25?1:0):z()<.55*dicht?1:0;for(let j=0;j<k;j++){const w=n(0,6.283),q=[cos(w)*.75+v[0]*.8,n(-.10,.55)+v[1]*.6,sin(w)*.75+v[2]*.8],Q=hypot(...q);zweig(c,q.map(x=>x/Q),l*[0,.52,.55][tief]*n(.65,1.1),R*(1-i/S*.8)*.62,tief+1);}}}
    if(R>.035)for(let i=0;i<S;i++)merke(pk[i],pk[i+1],R*(1-.86*i/S),R*(1-.86*(i+1)/S));
    N.rohr(pk,(t,w)=>max(tief>2?.004:.008,R*(1-.9*t))*(tief===1?1+.12*sin(w*2+t*9):1),stufe===0&&tief===1?5:3,1,tief<2);};
   const stamm=(ort,neig,H,R,ph,weit)=>{
@@ -57,13 +58,13 @@ export function waldBaeume(T,{zeit}){
    for(let i=0;i<=S;i++){pk.push([x,y,q]);const t=i/S,st=i<2?.16:(H-.16)/(S-1)*1.0;if(i>1){vx+=cos(w0)*neig*.12+n(-1,1)*A.wirr*.5;vz+=sin(w0)*neig*.12+n(-1,1)*A.wirr*.5;}const L=hypot(vx,1,vz);x+=vx/L*st;y+=st/L;q+=vz/L*st;
     if(i/S>=(A.ast[0]+1)/11&&i/S<=(A.ast[1]+2)/11&&i<S)ast.push([i,vx/L,1/L,vz/L]);}
    const schmal=A.bruch?.42:.72,d=anlauf(R,schmal,A.rippen,ph,weit);N.rohr(pk,d,fern?6:stufe?8:12,2,A.bruch?-1:true);for(let i=0;i<S;i++)merke(pk[i],pk[i+1],R*(1-schmal*i/S),R*(1-schmal*(i+1)/S));
-   for(const [i,ax,ay,az] of ast){const m=A.zwilling||stufe?1:A.alt?(i%2?2:1):i%4===0?2:1;if(z()<(A.bruch?.35:.14))continue;for(let j=0;j<m;j++){const w=n(0,6.283),mi=.35,e=[cos(w)+ax*mi,n(-.05,.62)+ay*mi,sin(w)+az*mi],E=hypot(...e);zweig(pk[i],e.map(v=>v/E),H*.40*A.breit*n(.7,1.15)*(1-.35*i/S),R*(1-schmal*i/S)*n(.46,.62),1);}}
+   for(const [i,ax,ay,az] of ast){const m=A.zwilling||stufe?1:A.alt?(i%2?2:1):i%4===0?2:1;if(z()<(A.bruch?.35:.04))continue;for(let j=0;j<m;j++){const w=n(0,6.283),mi=.35,e=[cos(w)+ax*mi,n(-.05,.62)+ay*mi,sin(w)+az*mi],E=hypot(...e);zweig(pk[i],e.map(v=>v/E),H*.40*A.breit*n(.7,1.15)*(1-.35*i/S),R*(1-schmal*i/S)*n(.46,.62),1);}}
    // Abgebrochen: ein Kranz aus Splittern, an einer Seite hoch, an der anderen kurz
    if(A.bruch){const o=pk[S],Rb=R*(1-schmal),ws=n(0,6.283),K=stufe?5:11;for(let k=0;k<K;k++){const w=k/K*2*PI+n(-.2,.2),l=(.10+.62*max(0,cos(w-ws))**1.5)*n(.45,1.35)+.06,g=.80*Rb,q=n(-.05,.09);N.rohr([[o[0]+cos(w)*g,o[1]-.16,o[2]+sin(w)*g],[o[0]+cos(w)*(g+q*.4),o[1]+l*.45,o[2]+sin(w)*(g+q*.4)],[o[0]+cos(w+q)*(g+q),o[1]+l,o[2]+sin(w+q)*(g+q)]],t=>Rb*(.34+.10*sin(k*5.1))*(1-t*.95),3,1,false);}}
    wurzeln(N,z,R,A.rippen,ph,ort,fern,A.alt?1.25:1,stufe===1);return pk;};
   const R=n(...A.r),H=n(...A.h),ph=n(0,6);
   if(A.zwilling){stamm([-.20,0],.42,H,R,ph,1.25);stamm([.26,.10],.55,H*.86,R*.78,ph+1.3,1.0);}else stamm([0,0],A.neig,H,R,ph,A.alt?1.35:1.15);
-  const g=N.fertig();g.userData.proben=new Float32Array(proben);return g;
+  const g=N.fertig();if(g.index.count/3>(stufe?640:2100)&&dicht>.2){g.dispose();return form(nr,stufe,dicht*.8);}g.userData.proben=new Float32Array(proben);return g;
  }
 
  // ---------- Torbaum: zwei alte Bäume beidseits des Wegs, oben ineinander gewachsen ----------
@@ -88,13 +89,13 @@ export function waldBaeume(T,{zeit}){
  // ---------- Rinde ----------
  // Dunkel wie bisher, aber mit Platten und Rissen. Unten steigt ein Hauch Rot von den Blüten auf, der Mond zeichnet die Kante.
  const LICHT=`float r82=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);vec3 wn82=inverseTransformDirection(normal,viewMatrix);
-  totalEmissiveRadiance+=vec3(.034,.026,.040)*r82+diffuseColor.rgb*vec3(.95,.055,.07)*exp(-max(0.,hoch82)*1.05)*(.55-.45*wn82.y)*.9+diffuseColor.rgb*vec3(.62,.55,.68)*(.6+.4*wn82.y);`;
+  totalEmissiveRadiance+=vec3(.085,.060,.078)*r82+diffuseColor.rgb*vec3(.95,.055,.07)*exp(-max(0.,hoch82)*1.05)*(.55-.45*wn82.y)*.9+diffuseColor.rgb*vec3(.62,.55,.68)*(.6+.4*wn82.y);`;
  function schmuck(m,k,extra=''){m.onBeforeCompile=q=>{q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying float hoch82;').replace('#include <begin_vertex>','#include <begin_vertex>\nhoch82=position.y;');
    q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying float hoch82;')
     .replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=mix(.34,1.,smoothstep(-.05,.75,hoch82));')
     .replace('#include <lights_fragment_end>','#include <lights_fragment_end>\n {float d82=max(reflectedLight.directDiffuse.r,max(reflectedLight.directDiffuse.g,reflectedLight.directDiffuse.b));reflectedLight.directDiffuse/=1.+max(0.,d82-.05)*9.;reflectedLight.directSpecular*=.35/(1.+d82*8.);}')
     .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+LICHT+extra);};m.customProgramCacheKey=()=>'waldrinde82'+k;return m;}
- const stoff=(b,mehr={})=>new T.MeshStandardMaterial({color:0x5b5458,map:b.rinde,normalMap:b.rindeN,normalScale:new T.Vector2(1.25,1.25),roughness:.90,...mehr});
+ const stoff=(b,mehr={})=>new T.MeshStandardMaterial({color:0x6d6166,map:b.rinde,normalMap:b.rindeN,normalScale:new T.Vector2(1.9,1.9),roughness:.90,...mehr});
  const rinde=b=>{const m=schmuck(stoff(b),'fest');m.name='Rinde';return m;};
 
  // ---------- Geister ----------

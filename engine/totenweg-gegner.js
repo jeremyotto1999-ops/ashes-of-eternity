@@ -61,14 +61,17 @@ export function totenwegGegner(T,api){
  const eintrag=([art,x,z,o={}],i)=>({x,z,name:ART[art].name,hp:ART[art].hp,elite:false,chapter750:true,key750:art,role760:art,art82:art,id750:'neu82-'+i,scale750:1,phase750:x*.14,patrol750:0,speed750:ART[art].v,o82:o}),orte=ORTE.map(eintrag);
 
  // ---- Modell und Bewegungen ----
+ // Augen der Großen Spinne: in der Mitte Glut, zum Rand hin dunkel wie Glas, statt einer gleichmäßig roten Scheibe
+ function augen(a){a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){if(m.userData.auge82)continue;m.userData.auge82=true;m.roughness=1.4;const vor=m.onBeforeCompile,ks=m.customProgramCacheKey?.bind(m);m.onBeforeCompile=function(s,r){vor?.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float au=step(3.*totalEmissiveRadiance.g+.02,totalEmissiveRadiance.r),kn=pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2);totalEmissiveRadiance*=mix(1.,.05+.62*kn,au);if(au>.5)totalEmissiveRadiance=vec3(min(totalEmissiveRadiance.r,.62),0.,0.);}');};m.customProgramCacheKey=()=>(ks?ks():'')+'|auge';m.needsUpdate=true;}});}
  async function fertig(art,a){
-  if(art==='webmutter'){const l=mutterClips(T);clips.set(art,new Map(l.map(c=>[c.name,c])));api.stoff?.(a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:new T.Box3(new V(-1,0,-1),new V(1,MUTTERHOCH,1))};}
+  if(art==='webmutter'||art==='grossespinne'){const l=mutterClips(T,art);clips.set(art,new Map(l.map(c=>[c.name,c])));api.stoff?.(a.scene,art==='grossespinne'?.055:.22);await api.texturen?.(a.scene);if(art==='grossespinne')augen(a);return {scene:a.scene,animations:l,mass:new T.Box3(new V(-1,0,-1),new V(1,MUTTERHOCH,1))};}
   if(TIER[art])return tier(art,a);if(art==='seele')seelenstoff(a.scene);
   const rig=rigLesen(T,a.scene);await new Promise(r=>setTimeout(r,0));
   let zeit=performance.now();const takt=()=>performance.now()-zeit<3?undefined:new Promise(r=>setTimeout(()=>{zeit=performance.now();r();},0));
   const l=await bewegungen(T,rig,(PLAN[art]||WALDPLAN[art])(T,rig),takt);clips.set(art,new Map(l.map(c=>[c.name,c])));
   a.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(a.scene,true);b.min.set(-1,0,-1);b.max.set(1,b.max.y,1);
-  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});api.stoff?.(a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:b};
+  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});api.stoff?.(a.scene);await api.texturen?.(a.scene);
+  return {scene:a.scene,animations:l,mass:b};
  }
 
  // Spinnen und Hirsch bringen eigene Bewegungen mit. Gemessen wird in der Ruhehaltung
@@ -115,17 +118,17 @@ export function totenwegGegner(T,api){
  const dauer=(e,c)=>clips.get(e.art82)?.get(c)?.duration||1;
  const daten=(e,c)=>clips.get(e.art82)?.get(c)?.userData||{};
  const LAUERN=new Set(['lauer','schatten','auftritt']);
- const fest=e=>!!e.art82&&(LAUERN.has(zu(e).z)||IM_WALD.has(e.art82)&&['kino','decke','faden','fall','weg','phase'].includes(zu(e).z));
+ const fest=e=>!!e.art82&&(LAUERN.has(zu(e).z)||IM_WALD.has(e.art82)&&['kino','decke','sprung','faden','fall','weg','phase'].includes(zu(e).z));
  const still=e=>!!e.art82&&(z=>z.z==='lauer'||z.z==='schatten')(zu(e));
  const zielbar=(e,d)=>!e.art82||!still(e)&&!(e.art82==='ertrunkener'&&zu(e).z==='auftritt'&&zu(e).t<1.5)||e.art82==='pilger'&&d<2.5||['namenlos','glocke','chor'].includes(e.art82);
  // Kurz vor dem Schlag und nah genug? Zählt für gutes Ausweichen.
- const droht=(e,d)=>{const z=e.n82;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.name).schlag;return s-z.t<.42&&d<(z.a.r||0)+(z.a.l||0)+.5;};
+ const droht=(e,d)=>{const z=e.n82;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.name).schlag;return s-z.t<.42&&d<(z.a.r||z.a.nah||0)+(z.a.l||0)+.5;};
  const imKampf=e=>e.art82&&!still(e)&&zu(e).gier>0;
  function abbruch(e){const z=e.n82;if(z?.ansage){z.ansage.visible=false;z.ansage=null;}if(z?.schatten){z.schatten.visible=false;z.schatten=null;}if(halt.e===e)halt.e=null;e.strike760=null;}
  function ruhe(e){if(!e.art82||!e.n82||e.n82.frisch)return;abbruch(e);if(IM_WALD.has(e.art82))W.ruhe(e);e.n82=neu(e);e.n82.frisch=true;stellen(e);e.segen82=e.ruf82=0;}
  function leer(){for(const f of flug){f.t=0;f.s.visible=f.b.visible=false;}for(const m of [...ansagen,...schatten,...segen,...wellen]){m.visible=false;m.userData.t=-1;}halt.e=null;W.leer();}
  const klang=(e,n,l=.3,r=1)=>IM_WALD.has(e.art82)?api.klang('neu82_'+KLANGART[e.art82][0]+'_'+n,l,r*KLANGART[e.art82][1]*(.96+random()*.08),e.g.position):api.klang('neu82_'+(GLOCKIG.has(e.art82)?'glocke':e.art82)+'_'+n,l,r*(e.art82==='hueter'?.8:e.art82==='torknecht'?1.16:e.art82==='gruftwacht'?1.3:1)*(.96+random()*.08),e.g.position);
- const klaenge=a=>{if(IM_WALD.has(a))return [...['ruf','hieb','weh','tod'].map(n=>KLANGART[a][0]+'_'+n),...({jaegermeister:['horn','hund','fluestern'],jaegerin:['netz'],webmutter:['netz','mutter_sturz','mutter_tritt','mutter_biss','mutter_faden','mutter_spann','mutter_wandel'],seele:['fluestern'],wurzeltraeger:['wurzel']}[a]||[])].map(n=>'neu82_'+n);const art=GLOCKIG.has(a)?'glocke':a;return [...['ruf','hieb','weh','tod'],...({ertrunkener:['schwall'],glocke:['schlag'],kriecher:['landung'],chor:['segen']}[art]||[])].map(n=>'neu82_'+art+'_'+n);};
+ const klaenge=a=>{if(IM_WALD.has(a))return [...['ruf','hieb','weh','tod'].map(n=>KLANGART[a][0]+'_'+n),...({jaegermeister:['horn','hund','fluestern'],jaegerin:['netz'],webmutter:['netz','mutter_sturz','mutter_tritt','mutter_biss','mutter_faden','mutter_spann','mutter_wandel'],grossespinne:['netz','fluestern','nest_knarren','nest_tritt','nest_schrei','nest_heben','nest_stoss','nest_sprung','nest_sturz','nest_netz','nest_trommel'],seele:['fluestern'],wurzeltraeger:['wurzel']}[a]||[])].map(n=>'neu82_'+n);const art=GLOCKIG.has(a)?'glocke':a;return [...['ruf','hieb','weh','tod'],...({ertrunkener:['schwall'],glocke:['schlag'],kriecher:['landung'],chor:['segen']}[art]||[])].map(n=>'neu82_'+art+'_'+n);};
  function laut(e,ev){if(ev==='hit')klang(e,'weh',.26);else if(ev==='death')klang(e,'tod',GROSS.has(e.art82)?.42:.32);return true;}
 
  // ---- Festhalten (Ertrunkener) ----
@@ -158,7 +161,7 @@ export function totenwegGegner(T,api){
  function werfen(e,winkel){const f=flug.find(f=>f.t<=0);if(!f)return;const a=e.g.position,boss=e.art82==='hueter';f.t=2.3;f.boss=boss;f.v0=boss?8.2:5.6;f.n=Math.round((boss?ANGRIFF.hueter.Klingen:ANGRIFF.chor.Attack).s*staerke(e));f.s.material=boss?sichel:zeichen[Math.floor(random()*4)];f.s.scale.setScalar(boss?1.35:.78);f.s.position.set(a.x+sin(winkel)*.7,a.y+1.35,a.z+cos(winkel)*.7);f.v.set(sin(winkel),0,cos(winkel));f.s.visible=f.b.visible=true;f.von=a.clone();}
  function fernTick(dt){
   W.weltTick(dt);
-  for(const u of sterbende){if(!u.wrap.parent){sterbende.delete(u);continue;}if(u.st82===undefined){u.st82=0;u.leib.neuMats();u.leib.setGlut(1.9);}u.st82+=dt;if(u.st82>1.2)u.leib.setGlut(0);u.leib.tick('Death',min(4.6,u.st82),u.wrap,dt);}
+  for(const u of sterbende){if(!u.wrap.parent){sterbende.delete(u);continue;}if(u.st82===undefined){u.st82=0;u.leib.neuMats();u.leib.setGlut(1.9);}u.st82+=dt;if(u.st82>(u.key==='grossespinne'?6.4:1.2))u.leib.setGlut(0);u.leib.tick('Death',min(u.clips?.get?.('Death')?.duration||4.6,u.st82),u.wrap,dt);}
   const q=api.held().position;
   for(const f of flug){if(f.t<=0)continue;f.t-=dt;const o=f.s.position;o.addScaledVector(f.v,dt*(f.v0||5.6));const y=api.boden(o.x,o.z);o.y+=(y+1.15-o.y)*min(1,dt*4);f.s.material.rotation=f.boss?f.t*9:sin(f.t*3)*.25;f.b.position.set(o.x,y+.06,o.z);f.b.material.opacity=.30;
    const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),f.s.material===rot?0xc23a22:f.boss?0x58c795:0xa8a291,7);}}
@@ -293,10 +296,10 @@ export function totenwegGegner(T,api){
 
  // ---- Bewegung abspielen ----
  const sterbende=new Set();
- function einrichten(u,e){if(!e?.art82)return;u.n82=0;if(e.art82==='webmutter'){let lz=0;u.leib=leib(T,u.wrap,{boden:api.boden,tritt:(p,i)=>{const j=performance.now();if(j-lz<70||!e.g.visible)return;lz=j;api.klang2('mutter_tritt',.16+.10*random(),p.x,p.z);if(random()<.5)api.wirbel?.(p.x,p.y,p.z,2,.5);}});}if(e.art82==='pilger'){u.kerzen=[];u.wrap.traverse(o=>{if(/^flamme\d/.test(o.name)&&o.isBone)u.kerzen.push(o);});u.kerzen=u.kerzen.map(o=>{const s=new T.Sprite(kerze);s.position.y=.02;s.scale.setScalar(.001);o.add(s);return s;});}}
+ function einrichten(u,e){if(!e?.art82)return;u.n82=0;if(e.art82==='webmutter'||e.art82==='grossespinne'){const G=e.art82==='grossespinne';let lz=0;u.leib=leib(T,u.wrap,{boden:api.boden,art:e.art82,gross:ART[e.art82].h/MUTTERHOCH,tritt:(p,i)=>{const j=performance.now();if(j-lz<70||!e.g.visible)return;lz=j;api.klang2(G?'nest_tritt':'mutter_tritt',(G?.22:.16)+.10*random(),p.x,p.z);if(G)api.beben(.035);if(G||random()<.5)api.wirbel?.(p.x,p.y,p.z,G?5:2,G?.8:.5);}});}if(e.art82==='pilger'){u.kerzen=[];u.wrap.traverse(o=>{if(/^flamme\d/.test(o.name)&&o.isBone)u.kerzen.push(o);});u.kerzen=u.kerzen.map(o=>{const s=new T.Sprite(kerze);s.position.y=.02;s.scale.setScalar(.001);o.add(s);return s;});}}
  function animieren(u,e,dt){
   if(!e?.art82)return false;const z=zu(e),c=u.clips.get(z.clip);if(!c)return false;
-  if(u.leib){if(u.n82!==z.id){u.n82=z.id;u.mt=z.z==='angriff'||z.z==='phase'?z.t:0;}else u.mt+=dt*(z.eil||1)*(z.tempo||1);if(z.z==='angriff')u.mt=z.t;u.name='neu:'+z.clip;u.leib.setGlut(z.z==='phase'&&z.t>2?2.3:z.zwei?1.7:1);const L=z.z==='decke'&&!z.tat&&z.t>.72||z.z==='faden'||z.z==='kino'&&z.k<2;u.leib.tick(z.clip,c.userData.rund?u.mt:min(u.mt,c.duration),u.wrap,dt,L);return true;}
+  if(u.leib){if(u.n82!==z.id){u.n82=z.id;u.mt=z.z==='angriff'||z.z==='phase'?z.t:0;}else u.mt+=dt*(z.eil||1)*(z.tempo||1);if(z.z==='angriff')u.mt=z.t;u.name='neu:'+z.clip;u.leib.setGlut(z.z==='phase'&&z.t>2?2.3:z.zwei?1.7:1);const L=z.z==='decke'&&!z.tat&&z.t>.72||z.z==='faden'||z.z==='kino'&&z.k<2&&e.art82==='webmutter'||!!z.luft;u.leib.tick(z.clip,c.userData.rund?u.mt:min(u.mt,c.duration),u.wrap,dt,L);return true;}
   if(u.n82!==z.id){const alt=u.action,neuA=u.mixer.clipAction(c);u.n82=z.id;const rund=c.userData.rund;
    if(alt!==neuA||!rund){if(alt&&alt===neuA){neuA.stop();}neuA.reset();neuA.setLoop(rund?T.LoopRepeat:T.LoopOnce,rund?Infinity:1);neuA.clampWhenFinished=!rund;neuA.enabled=true;neuA.setEffectiveWeight(1);neuA.play();
     if(!rund)neuA.time=min(z.t,c.duration);if(u.retiring&&u.retiring!==alt&&u.retiring!==neuA)u.retiring.stop();u.retiring=null;

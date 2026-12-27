@@ -753,6 +753,27 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Roter Wald, größer:** nur Entwurf, nichts eingebaut. Karte und Beschreibung liegen in `_sicherung/bilder-0945/`.
 - **Werkzeug:** `_sicherung/test-werkzeug/v0945/`, Stand davor: `_sicherung/vor-0.9.45/`.
 
+## 8q. Schleierpirsch auf Endqualität (V. 0.9.46, 27.12.2026)
+
+- **Umhang:** zwei breite Stoffbahnen mit je vier Knochenketten (`BAENDER`, `_a` bis `_d`). `bahnen` und `neben` in `federn` halten benachbarte Ketten zusammen, sonst fallen sie wie einzelne Bänder auseinander. Kleine Falten rechnet der Shader (`schStoff`, `schWehen`).
+- **Farbe unter Lampen:** Orange Laternen färbten das Violett rosa. `schleier.js` begrenzt in der Siegelform das Rot auf violetten Flächen, kurz vor `opaque_fragment`.
+- **Aura und Bodenschatten** sind eine einzige Zeichnung (fünfte Fläche in `scheibe`). Höchstens zwei Nachbilder gleichzeitig.
+- **Reserve:** `friedhof-licht.js` kennt `werte.reserve`. Beim Assassinen verlieren die entferntesten Gegenstände früher ihren Schatten, damit seine Wirkungen in 150 Zeichenaufrufe passen. Für die anderen Helden ist der Wert 0.
+- **Ausweichen:** `schemen` lässt Rauch aus den Gliedern strömen, `WEICH.tiefe` sagt, wie weit er sich auflöst.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0946/`, Stand davor: `_sicherung/vor-0.9.46/`.
+
+## 8r. Roter Wald, größer, und die Große Spinne (V. 0.9.47, 27.12.2026)
+
+- **Plan der Orte** steht oben in `engine/wald-orte.js` (`RIEGEL, WEISS, KESSEL, LICHTUNG, NEST, …`), die Wege in `WEGE` in `engine/roter-wald.js`. Boden, Lilien, Bäume und Laufgrenzen werden daraus gerechnet. Wer einen Ort verschiebt, verschiebt nur diese Zahlen und die Plätze in `WALD_ORTE` (`wald-gegner.js`).
+- **`WALD_ORTE`: Reihenfolge nie ändern, Neues nur hinten anhängen.** Spielstände merken sich besiegte Gegner nach ihrer Nummer. Dasselbe gilt für `FEUER` in `aschenfeuer.js`.
+- **Vier Gegenden** für Netze und Kokons (`gegend` in `wald-orte.js`): 0 Riesenspinne, 1 Weberschlucht, 2 Weißer Faden, 3 Nest. `zittern(nr)` und `reissen(nr)` wirken nur dort.
+- **Weiße Blüten:** Der Anteil steigt im Shader mit x (`wf`). `heil` ist der Umkreis ums Nest, in dem sie nach dem Sieg wieder rot sind.
+- **Große Spinne:** Bewegungen in `engine/nestspinne-plan.js`, Körper in `webmutter.js` (`leib` mit `art` und `gross`), Kampf in `wald-gegner.js` (`nest`, `nestWahl`, `stoss`, `sprung`). Der Beinstoß hat eine Bahn statt eines Fächers, das Bein steckt danach fest und sie nimmt ein Fünftel mehr Schaden. Trifft man sie beim Trommeln genug, bricht sie ab und taumelt.
+- **Dreiecke:** Bäume wechseln früher auf die einfache Form, ferne Lilien und kleine Steine werden weniger.
+- **Schmieden:** `GRENZEN` ist jetzt 3, 5, 6, 9, 10. `grenzePruefen82` nimmt niemandem ein altes +7 weg.
+- **Alte Spielstände:** Liegt der gespeicherte Platz im Wald heute neben dem Weg, startet man am ersten Feuer des Waldes.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0947/`, Stand davor: `_sicherung/vor-0.9.47/`.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

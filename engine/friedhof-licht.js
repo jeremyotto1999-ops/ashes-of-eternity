@@ -266,10 +266,11 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   if(jetzt-werferZeit<200)return;werferZeit=jetzt;kleinesPruefen(jetzt,figuren);
   // Wird das Bild zu voll (über 146 Zeichenaufrufe), verlieren die entferntesten Gegenstände zuerst ihren Schatten
   if(viele>146)sparen=Math.min(26,sparen+Math.min(6,viele-146));else if(viele<130&&sparen>0)sparen--;viele=0;
-  blickNeu();const nah=[];if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
+  blickNeu();const spar=Math.max(sparen,W.reserve||0),nah=[]; // reserve: Platz für die Schattenwirkungen der Schleierpirsch
+  if(W.umgebungSchatten!==false)for(const [o,q] of info){if(!o.parent){info.delete(o);continue;}
    const d=Math.hypot(Math.max(q.x0-ort.x,0,ort.x-q.x1),Math.max(q.z0-ort.z,0,ort.z-q.z1));if(d<R&&o.visible&&imBlick((q.x0+q.x1)/2,1.5,(q.z0+q.z1)/2,Math.hypot(q.x1-q.x0,q.z1-q.z0)/2+6))nah.push([d,q]);}
   nah.sort((a,b)=>a[0]-b[0]);const neu=[];let tri=0,n=0;
-  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke*(1-sparen/32)||n+q.meshes.length>W.schattenObjekte-sparen)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
+  for(const [,q] of nah){if(tri+q.tri>W.schattenDreiecke*(1-spar/32)||n+q.meshes.length>W.schattenObjekte-spar)continue;tri+=q.tri;n+=q.meshes.length;neu.push(...q.meshes);}
   for(const m of werfer)m.castShadow=false;rest=aktiv?45000:1e9;for(const m of neu){m.castShadow=true;m.customDepthMaterial=tiefe(m);einfacher(m,false);}werfer=neu;
  }
  function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}

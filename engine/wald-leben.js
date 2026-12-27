@@ -5,16 +5,20 @@ import {RIEGEL,WEISS,ATEM,SCHMIED,DURNHELM,STIMME,HOCHSITZ} from './wald-orte.js
 import {rissBauen,grablichter} from './wald-portal.js';
 const {sin,cos,hypot,atan2,PI,min,max,exp}=Math;
 export const TOR=[309.6,-.6],HEIM=[400.6,-.4];           // hinter Ilar und am Waldrand
-export const SEELEN=[[470,-20],[487,21],[566,-22]];        // drei verlaufene Lichter
+export const SEELEN=[[505.4,-22],[493.6,22.6],[547.4,-11.8]];        // drei verlaufene Lichter
 export const TRUHEN_WALD=[
- ['wald.meer',424,-9.5,'Reisekiste der Fliehenden',420,3,'eisen'],
- ['wald.kaefig',496.4,21.4,'Was im Käfig lag',520,4,'alt'],
+ ['wald.meer',448.2,-20.4,'Reisekiste der Fliehenden',420,3,'eisen'],
+ ['wald.kaefig',463,25,'Was im Käfig lag',520,4,'alt'],
  ['wald.jagdbuch',HOCHSITZ[0]-2.4,HOCHSITZ[1]+2.2,'Das Jagdbuch',0,5,'selten'],
+ // Seit V. 0.9.47
+ ['wald.hain',486.6,21.8,'Bündel unter dem Galgen',460,3,'eisen'],
+ ['wald.baum',573,25.8,'Unter den Wurzeln',560,4,'alt'],
+ ['wald.faden',580.6,-5,'Eingesponnene Kiste',620,5,'selten'],
 ];
 export const FUNDE_WALD=[
- {id:'ewig.8',art:'herz',x:478.2,z:42.3},
+ {id:'ewig.8',art:'herz',x:498.2,z:41.6},
  {id:'traene.2',art:'traene',x:WEISS[0],z:WEISS[1]},
- {id:'amulett.faden',art:'band',x:461.2,z:-22.2},
+ {id:'amulett.faden',art:'band',x:498.6,z:-24.2},
 ];
 const JAGDBUCH='Hundertvierzehn Striche, sauber in Reihen. Daneben Namen, die meisten durchgestrichen und wieder hingeschrieben. Auf der letzten Seite nur ein Satz: Einer fehlt noch. Ich gehe selbst.';
 
@@ -68,9 +72,9 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
  const gehen=['Gehen',null];
  function durnhelm(){
   const wer='Durnhelm, der Laternenwächter',K='EIN VERSTECKTES LICHT',n=zahl('q.licht.');if(!hat('q.durnhelm'))Q.merken('q.durnhelm');
-  if(hat('q.lichter.fertig'))return Q.sagen(wer,hat('wald.jaegermeister')?'Es ist still geworden. Ich habe heute nur ein einziges Licht angezündet.\n\nEs war für ihn.':'Frag mich nicht, wer ich war. Frag mich, wer noch fehlt.\n\nEr steht im Osten unter dem großen Baum und zählt. Seit sehr langer Zeit kommt er auf dieselbe Zahl.',[gehen],K);
+  if(hat('q.lichter.fertig'))return Q.sagen(wer,hat('wald.jaegermeister')?'Es ist still geworden. Ich habe heute nur ein einziges Licht angezündet.\n\nEs war für ihn.':'Frag mich nicht, wer ich war. Frag mich, wer noch fehlt.\n\nEr steht hinter dem Hochsitz unter dem großen Baum und zählt. Seit sehr langer Zeit kommt er auf dieselbe Zahl.',[gehen],K);
   if(n===3)return Q.sagen(wer,'Drei. Sie sind dir gefolgt, weil du nicht gerufen hast.\n\nHalt still. Es tut nicht weh.',[['Die Lichter übergeben',()=>{Q.merken('q.lichter','q.lichter.fertig');heim=1;Q.klang('fluestern',.6,...DURNHELM);setTimeout(()=>Q.lohn('lichter'),2600);}]],K);
-  if(hat('q.lichter'))return Q.sagen(wer,(n?(n===1?'Eines ist bei dir. ':'Zwei sind bei dir. '):'')+'Eines hängt zwischen den Netzen im Norden. Eines bei den Käfigen. Eines ist weit im Osten auf dem Jagdpfad stehen geblieben.\n\nRuf sie nicht. Geh nur hin.',[gehen],K);
+  if(hat('q.lichter'))return Q.sagen(wer,(n?(n===1?'Eines ist bei dir. ':'Zwei sind bei dir. '):'')+'Eines hängt zwischen den Netzen im Norden. Eines bei den Käfigen. Eines ist auf dem Weg zum Hochsitz stehen geblieben.\n\nRuf sie nicht. Geh nur hin.',[gehen],K);
   Q.sagen(wer,'Du bist den Lichtern gefolgt. Die meisten folgen dem Weg.\n\nIch hole sie nicht zurück. Ich leuchte nur. Aber drei haben sich verlaufen, und ich darf hier nicht fort.',[['Ich bringe sie her',()=>{Q.merken('q.lichter');Q.melden('Neuer Auftrag · Drei Lichter');}],['Wer bist du?',()=>Q.sagen(wer,'Der, der das Licht hält. Mehr ist von mir nicht übrig, und es genügt.',[['Ich bringe dir die drei',()=>{Q.merken('q.lichter');Q.melden('Neuer Auftrag · Drei Lichter');}],gehen],K)],gehen],K);
  }
  function schmied(){
@@ -84,12 +88,12 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
  function nicke(){const S=F.schmied;S.akt.Nicken.reset().setLoop(T.LoopOnce,1).play();S.redet=max(S.redet,2.4);}
  function stimme(){
   const wer='Die Stimme am Weg',K='IM MEER DER LILIEN',s=stand.bruder();Q.klang('fluestern',.5,...STIMME);
-  if(s===2)return Q.sagen(wer,'Da bist du. Du hast ganz kalte Hände.\n\nWir gehen noch nicht weit. Einer steht im Osten und zählt, und uns hat er nie gefunden. Wenn es so weit ist, halten wir ihn fest.',[['Lebt wohl',()=>{Q.merken('q.bruder','q.bruder.fertig');zusammen=1;setTimeout(()=>Q.lohn('bruder'),2400);}]],K);
+  if(s===2)return Q.sagen(wer,'Da bist du. Du hast ganz kalte Hände.\n\nWir gehen noch nicht weit. Einer steht hinter dem Hochsitz und zählt, und uns hat er nie gefunden. Wenn es so weit ist, halten wir ihn fest.',[['Lebt wohl',()=>{Q.merken('q.bruder','q.bruder.fertig');zusammen=1;setTimeout(()=>Q.lohn('bruder'),2400);}]],K);
   if(s===1)return Q.sagen(wer,'Hast du ihn gesehen? Er ging vor mir. Dann waren überall Fäden.',[gehen],K);
-  Q.sagen(wer,'Hast du meinen Bruder gesehen? Wir liefen zusammen los. Er hielt meine Hand, und dann hielt ich nur noch einen Faden.\n\nEr lief nach Norden, in die Schlucht.',[['Ich sehe nach',()=>{Q.merken('q.bruder');Q.melden('Neuer Auftrag · Der Bruder');}],gehen],K);
+  Q.sagen(wer,'Hast du meinen Bruder gesehen? Wir liefen zusammen los. Er hielt meine Hand, und dann hielt ich nur noch einen Faden.\n\nEr lief dorthin, wo der Weg sich teilt, und dann nach Norden, in die Schlucht.',[['Ich sehe nach',()=>{Q.merken('q.bruder');Q.melden('Neuer Auftrag · Der Bruder');}],gehen],K);
  }
  const stand={lichter:()=>hat('q.lichter.fertig')?3:!hat('q.lichter')?0:zahl('q.licht.')===3?2:1,harz:()=>hat('q.harz.fertig')?3:zahl('q.harz.')===3?2:hat('q.harz')?1:0,bruder:()=>hat('q.bruder.fertig')?3:hat('q.bruder.frei')?2:hat('q.bruder')?1:0};
- let pruef=1;const offenLohn={};let heim=0,zusammen=0,reist=false,frei=0;
+ let pruef=1,vorbote=4;const offenLohn={};let heim=0,zusammen=0,reist=false,frei=0;
 
  // ---------- Was liegt in Reichweite? ----------
  function nahe(q){
@@ -103,7 +107,7 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
   if(!hat('q.bruder.frei')&&n(...ATEM,3))return {id:'wald-kokon',label:'Aufschneiden'};
   for(const l of lichter)if(!hat(l.id)&&n(l.x,l.z,2.1))return {id:'wald-licht',ding:l,label:'Berühren'};
   if(!hat('link-wald')&&hypot(q.x-RIEGEL[0],q.z-RIEGEL[1])<3.4)return {id:'wald-stamm',label:q.x>RIEGEL[0]?'Abkürzung öffnen':'Untersuchen'};
-  if(q.x>618)return {id:'wald-ende',label:'Weitersehen'};
+  if(q.x>619.5)return {id:'wald-ende',label:'Weitersehen'};
   return null;
  }
  function nutze(a){
@@ -112,11 +116,11 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
   if(a.id==='wald-kokon'){Q.merken('q.bruder.frei');frei=.01;Q.ORT().befreien?.();Q.klang('netz',.6,...ATEM);satz(hat('q.bruder')?'Sie wartet am Weg, nicht wahr?':'Am Weg wartet meine Schwester.');Q.melden('Der Bruder ist frei · Zurück zur Stimme am Weg');return;}
   if(a.id==='wald-licht'){Q.merken(a.ding.id);const n=zahl('q.licht.');Q.klang('fluestern',.6,a.ding.x,a.ding.z);Q.melden(hat('q.lichter')?n===3?'Alle drei Lichter folgen dir · Zurück zu Durnhelm':`Ein Licht folgt dir · ${n} von 3`:'Ein verlaufenes Licht folgt dir');return;}
   if(a.id==='wald-stamm'){if(Q.held().position.x>RIEGEL[0]){Q.merken('link-wald');Q.ORT().oeffnen?.();Q.klang('wurzel',.6,...RIEGEL);Q.melden('Der gestürzte Baum · Abkürzung geöffnet');}else Q.sagen('Der gestürzte Baum','Der Stamm ist hohl, aber ein Pfropf aus Wurzeln steckt darin. Er sitzt von der anderen Seite.',[['Zurücktreten',null]],'AUF DEM WEG');return;}
-  if(a.id==='wald-ende')Q.sagen('Der Waldsaum',hat('wald.jaegermeister')?'Hinter den letzten Bäumen fällt das Land ab. Dort unten brennt nichts mehr, und doch steigt Asche auf.\n\nDer Weg geht weiter. Heute noch nicht.':'Zwischen den Stämmen ist es hell. Aber hinter dir hat etwas aufgehört zu zählen und hört zu.',[['Umkehren',null]],'WO DER WALD ENDET');
+  if(a.id==='wald-ende')Q.sagen('Der Waldsaum',hat('wald.grossespinne')?'Hinter den letzten Bäumen fällt das Land ab. Dort unten brennt nichts mehr, und doch steigt Asche auf.\n\nDer Weg geht weiter. Heute noch nicht.':'Zwischen den Stämmen ist es hell. Aber hinter dir hängt noch ein ganzer Wald an seinen Fäden.',[['Umkehren',null]],'WO DER WALD ENDET');
  }
 
  // ---------- Lohn der Bosse ----------
- function sieg(art,ort){Q.merken('wald.'+art);if(art==='webmutter')Q.ORT().stellung?.();Q.lohn(art);}
+ function sieg(art,ort){Q.merken('wald.'+art);if(art!=='jaegermeister')Q.ORT().stellung?.();Q.lohn(art);}
 
  const V=new T.Vector3();
  function tick(dt,q){
@@ -129,7 +133,9 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
   uhr+=dt;riss.werte.t.value=kerzen.werte.t.value=uhr;const nt=nebel[0].visible?nebel[0]:nebel[1];if(nt.visible){nt.position.y=Q.boden(nt.position.x,nt.position.z);riss.werte.k.value=min(1,max(.35,1.25-hypot(q.x-nt.position.x,q.z-nt.position.z)/26));}
   if(!wald){for(const o of [...lichter.flatMap(l=>[l.s,l.kern]),...brueder])o.visible=false;for(const n of ['durnhelm','stimme','bruder'])if(F[n])F[n].w.visible=false;if(F.schmied)F.schmied.s.visible=false;for(const l of [F.dl,F.sl])if(l)l.intensity=0;return;}
   // Ging das Spiel zwischen Bosstod und Lohn zu, wird der Lohn nachgereicht
-  if((pruef-=dt)<=0){pruef=1;for(const a of ['webmutter','jaegermeister'])if(Q.besiegt(a)&&!hat('wald.'+a)){if((offenLohn[a]=(offenLohn[a]||0)+1)>16)sieg(a);}}
+  if((pruef-=dt)<=0){pruef=1;for(const a of ['webmutter','jaegermeister','grossespinne'])if(Q.besiegt(a)&&!hat('wald.'+a)){if((offenLohn[a]=(offenLohn[a]||0)+1)>16)sieg(a);}}
+  // Vorboten: Kratzen im Holz, ein Zug an den Fäden, ein Kokon bewegt sich. Je näher am Nest, desto öfter
+  if(q.x>530&&q.x<596&&!hat('wald.grossespinne')&&!Q.kampf()&&(vorbote-=dt)<=0){const n=min(1,(q.x-530)/60);vorbote=(15-9*n)*(.7+Math.random()*.7);const w=Math.random()*6.283,x=q.x+3+sin(w)*7,z=q.z+cos(w)*7-3;Q.klang(n<.35||Math.random()<.5?'nest_kratzen':'nest_faden',.30+.25*n,x,z);if(q.x>560)Q.ORT().zittern?.(2);if(n>.8&&Math.random()<.4)setTimeout(()=>Q.klang('nest_tritt',.35,x+9,z),1500);}
   // Verlaufene Lichter: warten, folgen dem Helden, gehen heim
   if(heim>0&&heim<4)heim+=dt;const fertig=hat('q.lichter.fertig');lichter.forEach((l,i)=>{const mit=hat(l.id),d=hypot(l.p.x-q.x,l.p.z-q.z);l.s.visible=l.kern.visible=fertig?heim>0&&heim<4:mit||d<34;if(!l.s.visible)return;
    if(fertig)V.set(DURNHELM[0]+.7,Q.boden(...DURNHELM)+1.5,DURNHELM[1]+.3);else if(mit)V.set(q.x+cos(uhr*.7+i*2.09)*1.25,q.y+1.75+.2*sin(uhr*1.3+i),q.z+sin(uhr*.7+i*2.09)*1.25);else V.set(l.x+.3*sin(uhr*.6+i),Q.boden(l.x,l.z)+1.3+.2*sin(uhr*.9+i),l.z+.3*cos(uhr*.5));

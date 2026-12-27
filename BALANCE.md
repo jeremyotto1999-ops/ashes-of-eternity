@@ -176,3 +176,19 @@ Testkämpfe mit einem Skript, das etwa jeden vierten oder fünften Schlag nicht 
 | Der Gebrochene | siehe oben | Sieg, 34 bis 37 s | lebt, sie bei 42 % nach 63 s |
 | Saren | siehe oben | Sieg, 50 s | mit 2700 Leben noch 13 % nach 57 s, danach gesenkt |
 | Schleierpirsch | Sieg, 35 bis 44 s | Sieg, 25 s | Sieg, 64 s |
+
+## V. 0.9.47 · Größerer Roter Wald und die Große Spinne
+
+- **Schmiedegrenzen:** +3, +5, dann +6 im Roten Wald, danach +9 und +10. Wer vorher schon +7 hatte, behält es.
+- **Riesenspinne** (früher Webmutter, freiwillig): 1850 Leben, 1200 Asche. Schläge unverändert.
+- **Große Spinne:** 2400 Leben, 2200 Asche. Beinstoß 54, Sprung 66, Bodenwelle 34, Netz 24, Stampf 54. Phase zwei ab der Hälfte: drei Beinstöße, zwei Sprünge, fünf Netze, der Platz schrumpft auf 9,3 m Halbmesser.
+- **Hilfe für den Spieler:** Nach dem Beinstoß steckt das Bein fest, dann nimmt sie 20 % mehr Schaden. Wer sie beim Trommeln um 2,8 % ihres Lebens trifft, bricht den Ruf ab und lässt sie taumeln.
+- **Zu schwer?** Zuerst `hp` in `WALD_ART` auf 2000 senken, dann `s` bei `Sprung`.
+
+Testkämpfe gegen die Große Spinne, Testspieler mit 80 % gelungenen Ausweichern, zwei Attribute auf 8, Waffe +6:
+
+| Held | Ergebnis | Dauer | Tränke |
+|---|---|---|---|
+| Der Gebrochene | Sieg | 110 s | 3 |
+| Saren | Sieg | 87 s | 3 |
+| Schleierpirsch | Sieg | 61 s | 1 |

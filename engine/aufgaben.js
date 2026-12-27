@@ -34,12 +34,12 @@ export function aufgaben(T,Q){
    stand:()=>Q.hueterTot()?3:hat('q.ring')?1:0,ziel:()=>'Such in der Grablege der Äbte den offenen Sarg ohne Namen.',orte:()=>[[251.6,-18.4]]},
   // Roter Wald (Gebiet 3, Entwurf), Gespräche in wald-leben.js
   {id:'lichter',name:'Drei Lichter',wer:'Durnhelm, der Laternenwächter',bei:'durnhelm',gebiet:3,lohn:'Durnhelms Funke · 3 Schmiedesplitter · 300 Asche',
-   stand:()=>hat('q.lichter.fertig')?3:!hat('q.lichter')?0:zahl('q.licht.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Lichter zu Durnhelm in sein Versteck im Süden.':`Berühre die drei verlaufenen Lichter: bei den Netzen, bei den Käfigen und auf dem Jagdpfad. ${zahl('q.licht.',3)} von 3 folgen dir.`,
+   stand:()=>hat('q.lichter.fertig')?3:!hat('q.lichter')?0:zahl('q.licht.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Lichter zu Durnhelm in sein Versteck südlich des Hängenden Hains.':`Berühre die drei verlaufenen Lichter: bei den Netzen der Weberschlucht, bei den Käfigen im Hain und am Weg zum Hochsitz. ${zahl('q.licht.',3)} von 3 folgen dir.`,
    orte:s=>s===2?[DURNHELM]:SEELEN.filter((_,i)=>!hat('q.licht.'+(i+1)))},
   {id:'bruder',name:'Der Bruder',wer:'Die Stimme am Weg',bei:'stimme',gebiet:3,lohn:'600 Asche',
-   stand:()=>hat('q.bruder.fertig')?3:!hat('q.bruder')?0:hat('q.bruder.frei')?2:1,ziel:s=>s===2?'Bring den Bruder zur Stimme am Weg im Meer der Lilien.':'Such in der Weberschlucht im Norden nach dem Kokon, der noch atmet.',orte:s=>[s===2?STIMME:ATEM]},
+   stand:()=>hat('q.bruder.fertig')?3:!hat('q.bruder')?0:hat('q.bruder.frei')?2:1,ziel:s=>s===2?'Bring den Bruder zur Stimme am Weg, zurück im Meer der Lilien.':'Such in der Weberschlucht, wo der Weg sich nach Norden teilt, nach dem Kokon, der noch atmet.',orte:s=>[s===2?STIMME:ATEM]},
   {id:'harz',name:'Schwarzes Harz',wer:'Der zweite Schmied',bei:'waldschmied',gebiet:3,lohn:'Eine Schmiedestufe umsonst',
-   stand:()=>hat('q.harz.fertig')?3:!hat('q.harz')?0:zahl('q.harz.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Harzherzen zum Schmied auf der Lichtung der Namen.':`Besiege Wurzelträger. Sie stehen zwischen den Bäumen im Hängenden Hain und am Jagdpfad. ${zahl('q.harz.',3)} von 3 Harzherzen.`,
+   stand:()=>hat('q.harz.fertig')?3:!hat('q.harz')?0:zahl('q.harz.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Harzherzen zum Schmied auf der Lichtung der Namen.':`Besiege Wurzelträger. Sie stehen zwischen den Bäumen im Hängenden Hain und an einem Seitenweg kurz vor dem Nest. ${zahl('q.harz.',3)} von 3 Harzherzen.`,
    orte:s=>s===2?[SCHMIED]:Q.wurzeln?.()||[]}
  ];
  const gegend=q=>q.x<14?1:q.x>380?3:2,von=id=>L.find(a=>a.id===id),aktiv=()=>L.filter(a=>{const s=a.stand();return s===1||s===2;});

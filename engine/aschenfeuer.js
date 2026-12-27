@@ -23,8 +23,10 @@ export const FEUER=[
  [44.6,-33.4,'Alte Terrasse'],        // abseits
  [285.6,-33.6,'Oberer Umgang'],       // abseits
  [403.6,-1.2,'Roter Wald, Waldrand'], // Gebiet 3 (Entwurf)
- [515.2,-3.4,'Lichtung der Namen'],
- [613.2,-2,'Waldsaum'],               // hinter dem Roten Jägermeister
+ [468,-1.7,'Lichtung der Namen'],
+ [590.2,-1.8,'Vor dem Nest'],
+ [523.2,-1.9,'Wo der Weg sich findet'],
+ [557,-2,'Ende des Jagdpfads'],
 ];
 const BLAU=[.16,.42,1.],HELL=[.62,.82,1.],WEIT=30,DAUER=2.9;
 

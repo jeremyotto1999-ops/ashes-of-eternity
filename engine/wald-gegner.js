@@ -1,18 +1,19 @@
-// Gegner des Roten Waldes (Gebiet 3, Entwurf): Werte, Plätze, Verhalten, Webmutter und Roter Jägermeister.
+// Gegner des Roten Waldes (Gebiet 3, Entwurf): Werte, Plätze, Verhalten, Riesenspinne (webmutter), Große Spinne und Roter Jägermeister.
 // Grundlage (Zustände, Treffer, Ansagen) ist totenweg-gegner.js, Bewegungen stehen in wald-plan.js, Werte in WALD.md.
 // Im roten Meer wird Gefahr hell angesagt: blasses Knochenweiß mit rotem Rand.
-import {KESSEL,LICHTUNG} from './wald-orte.js';
-const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random,abs}=Math;
+import {KESSEL,LICHTUNG,NEST} from './wald-orte.js';
+const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random,abs,floor}=Math;
 export const WALD_ART={
  spinnenbrut:{name:'Spinnenbrut',hp:72,h:.82,v:3.3,vz:1.9,steht:1,asche:45},
  jaegerin:{name:'Große Jägerin',hp:430,h:1.75,v:3.0,vz:3.4,steht:4,asche:230},
  seele:{name:'Verlorene Seele',hp:135,h:2.05,v:2.1,vz:1.2,steht:2,asche:95},
  wurzeltraeger:{name:'Wurzelträger',hp:540,h:3.2,v:1.15,vz:.98,steht:6,asche:240},
  dornhirsch:{name:'Dornhirsch',hp:270,h:2.6,v:2.0,vz:2.3,steht:4,asche:150},
- webmutter:{name:'Die Webmutter',hp:2200,h:3.1,v:2.6,vz:2.6,steht:11,asche:1700},
+ webmutter:{name:'Die Riesenspinne',hp:1850,h:3.1,v:2.6,vz:2.6,steht:10,asche:1200},
  jaegermeister:{name:'Der Rote Jägermeister',hp:2600,h:3.3,v:1.9,vz:1.75,steht:10,asche:1000},
+ grossespinne:{name:'Die Große Spinne',hp:2400,h:4.8,v:2.3,vz:2.0,steht:15,asche:2200},
 };
-export const BOSSE=['webmutter','jaegermeister'];
+export const BOSSE=['webmutter','jaegermeister','grossespinne'];
 export const WALD_ANGRIFF={
  spinnenbrut:{Attack:{r:1.45,w:.75,s:20,l:.5,bis:1.95,k:1.6,rat:'Biss · zurückweichen!'},Sprung:{r:1.05,w:.75,s:26,l:3.4,ab:1.9,bis:5,k:1.9,rat:'Sprung · zur Seite!'},Netz:{r:0,w:0,s:17,l:0,ab:3.4,bis:9.2,k:.4,rat:'Gespinst · aus dem Kreis!',fern:true}},
  jaegerin:{Attack:{r:2.5,w:.62,s:40,l:.7,bis:2.9,k:1.0,rat:'Biss · zur Seite!'},Sprung:{r:1.75,w:.6,s:48,l:4.4,ab:3,bis:6.6,k:1.7,rat:'Sprung · seitlich ausweichen!'},Netz:{r:0,w:0,s:14,l:0,ab:3.6,bis:11.5,k:.35,rat:'Netz · zur Seite, danach springt sie!',fern:true}},
@@ -24,27 +25,37 @@ export const WALD_ANGRIFF={
   Netz:{r:0,w:0,s:24,l:0,ab:4.2,bis:17,k:.9,rat:'Drei Netze · dazwischen stehen!',fern:true},Stern:{r:0,w:0,s:42,l:0,k:1.4,rat:'Fadenstern · zwischen die Fäden!',fern:true}},
  jaegermeister:{Attack:{r:3.3,w:1.12,s:48,l:.7,bis:3.5,k:.85,rat:'Weiter Hieb · zurückweichen!'},Doppel:{r:3.2,w:.95,s:40,s2:46,l:.5,bis:3.2,k:1.1,rat:'Zwei Hiebe · zweimal ausweichen!'},Stich:{r:2.1,w:.42,s:54,l:2.8,ab:2.5,bis:5.4,k:1.0,rat:'Stich · zur Seite!'},
   Satz:{r:0,w:0,s:52,l:0,k:.9,rat:'Die Fährte · weg von der Spur!'},Ruf:{r:0,w:0,s:30,l:0,k:.4,rat:'Jagdruf · aus den Bahnen!',fern:true},Bluete:{r:0,w:0,s:44,l:0,k:1.3,rat:'Blütenschnitt · durch den Ring ausweichen!'}},
+ grossespinne:{StossL:{r:0,w:0,s:54,l:0,nah:9.5,k:.8,rat:'Beinstoß · seitlich aus der Bahn!'},StossR:{r:0,w:0,s:54,l:0,nah:9.5,k:.8,rat:'Beinstoß · seitlich aus der Bahn!'},Sprung:{r:0,w:0,s:66,s2:34,l:0,rat:'Schatten am Boden · weg da!'},
+  Netz:{r:0,w:0,s:24,l:0,k:.4,rat:'Netze · aus den Kreisen, nicht hineintreten!',fern:true},Trommel:{r:0,w:0,s:0,l:0,k:1,rat:'Sie ruft ihre Brut · schlag zu, dann bricht sie ab!',fern:true},Stampf:{r:0,w:0,s:54,l:0,nah:4.6,k:.6,rat:'Sie lässt sich fallen · weg von ihr!'}},
 };
 // Reihenfolge nie ändern, nur anhängen (Spielstände)
 export const WALD_ORTE=[
- // Meer der Lilien: zuerst eine Seele allein, dann zwei
- ['seele',424.5,6.6],['seele',441,-6.8],['seele',444.6,3.4],
+ // Meer der Lilien: eine Seele am Weg, eine bei der weißen Lilie, eine vor den Käfigen
+ ['seele',441.4,3.2],['seele',418.8,-13.6],['seele',466.4,14.6],
  // Weberschlucht
- ['spinnenbrut',457.4,-15.4,{gr:'s1',hoch:3.3}],['spinnenbrut',459.8,-19.4,{gr:'s1',hoch:3.6}],['spinnenbrut',461.8,-17.2,{gr:'s1',hoch:3.1}],
- ['jaegerin',468.8,-22.4,{ry:-2.2}],
- ['spinnenbrut',498.6,-19.2,{gr:'s2',hoch:3.4}],['spinnenbrut',496.4,-23.2,{gr:'s2',hoch:3.2}],['spinnenbrut',500.4,-17,{gr:'s2',hoch:3.6}],['spinnenbrut',501.6,-13.4,{gr:'s2',hoch:3.3}],
- ['webmutter',484,-33.4,{ry:0}],
+ ['spinnenbrut',484.6,-14.8,{gr:'s1',hoch:3.3}],['spinnenbrut',488.2,-18.6,{gr:'s1',hoch:3.6}],['spinnenbrut',491.6,-18.2,{gr:'s1',hoch:3.1}],
+ ['jaegerin',500.8,-21.4,{ry:-1.6}],
+ ['spinnenbrut',508.2,-16.8,{gr:'s2',hoch:3.4}],['spinnenbrut',510.8,-14.8,{gr:'s2',hoch:3.2}],['spinnenbrut',512.4,-11.6,{gr:'s2',hoch:3.6}],['spinnenbrut',515.4,-9.4,{gr:'s2',hoch:3.3}],
+ ['webmutter',KESSEL[0],KESSEL[1]-3.4,{ry:0}],
  // ihre Jungen: erst da, wenn sie ruft
  ...[0,1,2,3,4,5].map(i=>['spinnenbrut',KESSEL[0]+cos(i*1.047)*5.2,KESSEL[1]+sin(i*1.047)*4.6,{gr:'mutter',ruf:true}]),
  // Hängender Hain
- ['wurzeltraeger',470.4,18.8,{ry:-.6}],['seele',481.4,16.6],['wurzeltraeger',492.6,14.2,{ry:-1.4}],['seele',497.4,15.4],['wurzeltraeger',483.2,23.4,{ry:-.2}],
- // Hauptweg zur Lichtung
- ['dornhirsch',480.4,.4,{ry:-1.6}],['spinnenbrut',492,1.8,{gr:'s3'}],['spinnenbrut',493.4,-1.4,{gr:'s3'}],['spinnenbrut',494.8,.6,{gr:'s3'}],
- // Jagdpfad
- ['dornhirsch',540.6,-13.8,{ry:-2.4}],['jaegerin',551.6,-20.4,{ry:-1.5}],['dornhirsch',565.4,-17.2,{ry:-1.6}],['seele',572.6,-10.2],['dornhirsch',562,.2,{ry:-1.6}],['wurzeltraeger',569.8,-13.6,{ry:-1}],
- ['jaegermeister',LICHTUNG[0],-4.6,{ry:0}],
+ ['wurzeltraeger',483.4,16.4,{ry:-.6}],['seele',488.8,17.4],['wurzeltraeger',497.6,15.6,{ry:-1.4}],['seele',503.8,20.8],['wurzeltraeger',509.8,13.4,{ry:-1.2}],
+ // Der gerade Weg hinter dem gestürzten Stamm
+ ['dornhirsch',487.6,.2,{ry:-1.6}],['spinnenbrut',505.4,1.6,{gr:'s3'}],['spinnenbrut',506.6,-1.4,{gr:'s3'}],['spinnenbrut',508,.6,{gr:'s3'}],
+ // Jagdpfad, am Ende der Weiße Faden
+ ['dornhirsch',533.4,4.2,{ry:-1.8}],['jaegerin',549.8,1.4,{ry:-1.7}],['dornhirsch',545.8,-15.4,{ry:-.4}],['seele',566.2,-4.6],['dornhirsch',541.4,-3.2,{ry:-1.6}],['wurzeltraeger',577.6,14.6,{ry:-2.6}],
+ ['jaegermeister',LICHTUNG[0],LICHTUNG[1]-4.6,{ry:0}],
+ // Seit V. 0.9.47: Ankunft, erst zwei kleine Spinnen, dann drei
+ ['spinnenbrut',411.4,2.6,{gr:'a1'}],['spinnenbrut',413.2,.2,{gr:'a1'}],
+ ['spinnenbrut',423.4,-.6,{gr:'a2'}],['spinnenbrut',425.4,1.8,{gr:'a2'}],['spinnenbrut',426.8,5.4,{gr:'a2'}],
+ // Weißer Faden: sie hängen über dem Weg
+ ['spinnenbrut',571.4,2,{gr:'v1',hoch:3.4}],['spinnenbrut',574.6,3.2,{gr:'v1',hoch:3.7}],['spinnenbrut',581.8,-1.4,{gr:'v2',hoch:3.3}],['spinnenbrut',584.4,-2.2,{gr:'v2',hoch:3.6}],
+ // Das Nest und seine Brut
+ ['grossespinne',NEST[0]+1.5,NEST[1]-4.4,{ry:-.9}],
+ ...[0,1,2,3,4,5,6].map(i=>['spinnenbrut',NEST[0]+cos(i*.898+.4)*8.4,NEST[1]+sin(i*.898+.4)*8,{gr:'nest',ruf:true}]),
 ];
-export const KLANGART={spinnenbrut:['spinne',1.45],jaegerin:['spinne',1],webmutter:['mutter',1],seele:['seele',1],wurzeltraeger:['baum',1],dornhirsch:['hirsch',1],jaegermeister:['jaeger',1]};
+export const KLANGART={spinnenbrut:['spinne',1.45],jaegerin:['spinne',1],webmutter:['mutter',1],seele:['seele',1],wurzeltraeger:['baum',1],dornhirsch:['hirsch',1],jaegermeister:['jaeger',1],grossespinne:['nest',1]};
 export const GROSSE=['jaegerin','wurzeltraeger','dornhirsch',...BOSSE];
 const KNOCHEN=0xd9cbbb,ROT=0xff2618;
 
@@ -56,7 +67,7 @@ export function waldVerhalten(T,H){
  const glatt=t=>{t=max(0,min(1,t));return t*t*(3-2*t);};
 
  // ---------- Zeichen und Geschosse: ein fester Vorrat, einmal gebaut ----------
- const P={kreise:[],bahnen:[],wurzeln:[],netze:[],hunde:[],gluten:[],ringe:[],faeden:[],lichter:[],umrisse:[],seide:[],spur:null,schatten:null,fessel:null};
+ const P={kreise:[],bahnen:[],wurzeln:[],netze:[],hunde:[],gluten:[],ringe:[],faeden:[],lichter:[],umrisse:[],seide:[],felder:[],wuerfe:[],spur:null,schatten:null,fessel:null,rand:null};
  const bild=(b,h,z)=>{const c=document.createElement('canvas');c.width=b;c.height=h;z(c.getContext('2d'),b,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
  const flach=(farbe,o={})=>new T.MeshBasicMaterial({color:farbe,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,fog:false,...o});
  function bauen(){
@@ -71,6 +82,9 @@ export function waldVerhalten(T,H){
    const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setIndex(ix);q.computeVertexNormals();const m=new T.MeshStandardMaterial({color:0x1b1418,roughness:.9,emissive:0x7a0d0d,emissiveIntensity:.55,name:'Wurzelspieß'});for(let i=0;i<8;i++){const o=new T.Mesh(q,m);o.castShadow=true;P.wurzeln.push(o);}}
   const knaeuel=new T.SpriteMaterial({map:bild(128,128,(q,n)=>{q.translate(n/2,n/2);q.strokeStyle='#fff';q.shadowColor='#fff';q.shadowBlur=4;for(let i=0;i<11;i++){const w=i/11*6.283;q.lineWidth=2.4;q.beginPath();q.moveTo(0,0);q.lineTo(cos(w)*n*.46,sin(w)*n*.46);q.stroke();}for(let k=1;k<6;k++){q.lineWidth=1.7;q.beginPath();for(let i=0;i<=11;i++){const w=i/11*6.283,r=n*.075*k*(1+.05*sin(i*3));q[i?'lineTo':'moveTo'](cos(w)*r,sin(w)*r);}q.stroke();}}),color:0xe9e2e2,transparent:true,opacity:.95,depthWrite:false});
   for(let i=0;i<8;i++){const o=new T.Sprite(knaeuel);o.scale.setScalar(1.25);P.netze.push(o);}
+  // Liegende Netze, Würfe im Bogen und das Netz am Rand des Nests
+  for(let i=0;i<10;i++){const o=new T.Mesh(scheibe,flach(0xe9e2e2,{map:knaeuel.map}));P.felder.push(o);const w=new T.Sprite(knaeuel);P.wuerfe.push(w);}
+  {const rg=new T.RingGeometry(9.3,14.6,72,3);rg.rotateX(-PI/2);const m=bild(256,256,(q,n)=>{q.strokeStyle='#fff';q.shadowColor='#fff';q.shadowBlur=3;for(let i=0;i<9;i++){q.lineWidth=1+i%3;const x=n*i/8;q.beginPath();q.moveTo(x,0);q.quadraticCurveTo(x+(i%2?16:-16),n/2,x,n);q.stroke();}for(let k=0;k<7;k++){q.lineWidth=1.3;q.beginPath();for(let i=0;i<=8;i++){const x=n*i/8,y=n*k/7;i?q.quadraticCurveTo(x-n/16,y+15,x,y):q.moveTo(x,y);}q.stroke();}});m.wrapS=m.wrapT=T.RepeatWrapping;const u=rg.attributes.uv,p=rg.attributes.position;for(let i=0;i<p.count;i++)u.setXY(i,atan2(p.getZ(i),p.getX(i))/(2*PI)*18,(hypot(p.getX(i),p.getZ(i))-9.3)/2.65);/* Naht */for(let i=0;i<p.count;i++)if(i%73===72)u.setX(i,u.getX(i-72)+(u.getX(i-71)>u.getX(i-72)?18:-18));P.rand=new T.Mesh(rg,flach(0xe9e2e2,{map:m}));}
   P.fessel=new T.Mesh(scheibe,flach(0xe9e2e2,{map:knaeuel.map}));
   // Seelenhunde: ein Körper aus Nebel, gerechnet aus Kugeln
   {const teile=[[0,.62,0,.30,.30,.66],[0,.70,.52,.24,.27,.30],[0,.92,.82,.17,.19,.24],[0,.88,1.08,.09,.09,.20],[.09,1.12,.76,.035,.13,.05],[-.09,1.12,.76,.035,.13,.05],[0,.78,-.80,.05,.05,.34]];const geo=[];const kugel=(x,y,z,a,b,c,bein=0)=>{const q=new T.SphereGeometry(1,10,7);q.scale(a,b,c);q.translate(x,y,z);const n=q.attributes.position.count;q.setAttribute('bein',new T.Float32BufferAttribute(new Float32Array(n).fill(bein),1));geo.push(q);};for(const t of teile)kugel(...t);[[.15,.5,1],[-.15,.5,2],[.15,-.5,2.6],[-.15,-.5,1.6]].forEach(([x,z,b])=>kugel(x,.30,z,.055,.34,.075,b));
@@ -100,6 +114,8 @@ export function waldVerhalten(T,H){
  function ring(x,z,s,r1,v,e){const o=frei(P.ringe);if(!o)return;Object.assign(o.userData,{t:0,s,r1,v,hat:false,e,w:0});o.position.set(x,bod(x,z)+.42,z);o.visible=true;}
  function netz(von,w,s,v=8.5,weit=13){const o=frei(P.netze);if(!o)return;Object.assign(o.userData,{t:0,w,s,v,weit,von:von.clone()});o.position.set(von.x+sin(w)*.9,von.y+1.1,von.z+cos(w)*.9);o.visible=true;}
  function wurzel(x,z,k=1){const o=frei(P.wurzeln);if(!o)return;o.userData.t=0;o.userData.k=k;o.position.set(x,bod(x,z),z);o.rotation.y=random()*6.28;o.visible=true;api.wirbel?.(x,bod(x,z),z,9,.8);}
+ // Wirft Seide im Bogen: Kreis am Boden, dann liegt dort ein Netz, das neun Sekunden lang bremst
+ function wurf(von,x,z,T0,s){const o=frei(P.wuerfe);if(!o)return;Object.assign(o.userData,{t:0,T:T0,x,z});(o.userData.von??=new V()).copy(von);o.visible=true;kreis(x,z,1.9,T0,()=>{const n=treffe(x,z,1.9,s);if(n)api.netz(1.4);api.klang2('netz',.4,x,z);api.wirbel?.(x,bod(x,z),z,8,.8);const f=frei(P.felder)||P.felder.reduce((a,b)=>a.userData.t>b.userData.t?a:b);Object.assign(f.userData,{t:0,r:2.1});f.position.set(x,bod(x,z)+.36+random()*.02,z);f.rotation.y=random()*6.28;f.visible=true;});}
  function seide(x,z,w,L){const o=frei(P.seide);if(!o)return;Object.assign(o.userData,{t:0});o.position.set(x,bod(x,z)+.62,z);o.rotation.y=w;o.scale.set(1.0,1,L);o.visible=true;}
  // Fadenstern: sechs Bahnen rund um die Webmutter, eine davon auf den Helden. Dann schnellen die Fäden hoch
  function stern(e,z,w,T0,noch){const a=e.g.position.clone(),L=13.5,B=1.35,id=z.runde;api.klang2('mutter_spann',.5,a.x,a.z);
@@ -125,13 +141,15 @@ export function waldVerhalten(T,H){
    if(!u.hat&&abs(d-r)<.5&&api.treffbar()&&!(u.e?.life<=0)){u.hat=true;api.schaden(u.s,o.position);}if(v>=1)aus(o);}
   for(const o of P.netze){const u=o.userData;if(u.t<0)continue;u.t+=dt;const s=u.v*dt;o.position.x+=sin(u.w)*s;o.position.z+=cos(u.w)*s;o.position.y+=(bod(o.position.x,o.position.z)+.95-o.position.y)*min(1,dt*3);o.material.rotation=uhr*2;o.scale.setScalar(.7+min(.75,u.t*2));
    const nah=hypot(o.position.x-q.x,o.position.z-q.z)<.85;if(nah&&api.treffbar()){if(api.schaden(u.s,u.von)){api.netz(2);api.klang2('netz',.4,q.x,q.z);}aus(o);}else if(u.t*u.v>u.weit||api.versperrt(o.position.x,o.position.z)&&!nah){api.funken(o.position.clone().setY(o.position.y-.8),0xbdb4b6,6);aus(o);}}
+  for(const o of P.wuerfe){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=u.t/u.T;if(v>=1){aus(o);continue;}o.position.set(u.von.x+(u.x-u.von.x)*v,u.von.y+(bod(u.x,u.z)+.4-u.von.y)*v+4.4*v*(1-v)*2,u.von.z+(u.z-u.von.z)*v);o.scale.setScalar(.9+.9*v);}
+  for(const o of P.felder){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t*7)*(1-glatt((u.t-8)/1.2));if(u.t>9.2){aus(o);continue;}o.scale.setScalar(u.r*(.6+.4*min(1,u.t*7)));o.material.opacity=.85*v;if(v>.4&&hypot(o.position.x-q.x,o.position.z-q.z)<u.r*.86&&api.treffbar())api.netz(.3);}
   for(const o of P.wurzeln){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=u.t<.12?u.t/.12:u.t<.95?1:1-(u.t-.95)/.45;if(v<=0){aus(o);continue;}o.scale.set(u.k,u.k*max(.01,v),u.k);}
   for(const o of P.hunde){const u=o.userData;if(u.t<0)continue;u.t+=dt;const l=u.t*12.5,x=u.x+sin(u.w)*l,z=u.z+cos(u.w)*l;o.position.set(x,bod(x,z),z);o.material.uniforms.t.value=uhr;o.material.uniforms.k.value=min(1,u.t*5)*min(1,(u.L-l)/2.5);if(random()<dt*26)api.wirbel?.(x,bod(x,z),z,2,.6);
    if(!u.hat&&hypot(x-q.x,z-q.z)<1.0&&api.treffbar()){u.hat=true;api.schaden(u.s,o.position);}if(l>=u.L)aus(o);}
   for(const o of P.gluten){const u=o.userData;if(u.t<0)continue;u.t+=dt;o.material.opacity=min(1,u.t*5)*(1-glatt((u.t-2.6)/.8))*(.8+.2*sin(uhr*17));if(u.t>3.4){aus(o);continue;}const dx=q.x-u.x,dz=q.z-u.z,l=dx*sin(u.w)+dz*cos(u.w),b=abs(dx*cos(u.w)-dz*sin(u.w));if((u.tick-=dt)<=0&&u.t<2.8&&l>0&&l<u.L&&b<.55&&api.treffbar()){u.tick=.6;api.schaden(12,o.position);}}
   for(const o of P.seide){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=u.t/.62;o.scale.x=1.0+.5*v;o.material.opacity=(u.t<.05?u.t/.05:1-v*v)*(.9+.1*sin(uhr*60));if(v>=1)aus(o);}
-  {const j=jagd,ziel=[0,.75,1,1][j.modus];j.t+=dt;j.k+=(ziel-j.k)*min(1,dt*(j.modus===3?3:1.6));const an=j.k>.02;if(an||P.umrisse[0].visible){P.umrisse[0].material.opacity=P.umrisse[1].material.opacity=j.k*(j.modus>1?.34:.5)*(1+.18*sin(uhr*1.7))*(j.modus===3?max(0,1-max(0,j.t-6)/3):1);
-    P.umrisse.forEach((o,i)=>{o.visible=an;const w=i/14*6.283+.2*sin(i*7.1),R=j.modus===2?1.55+.25*sin(i*3.7):j.modus===3?2.4+.5*sin(i*5):9.6+1.5*sin(i*4.3),x=j.mitte.x+cos(w)*R*1.05,z=j.mitte.z+sin(w)*R,steig=j.modus===3?max(0,j.t-3-i*.22):0;const f=min(1,dt*(j.modus===2?4:2));if(j.k<.06&&j.modus){o.position.x=x;o.position.z=z;}o.position.x+=(x-o.position.x)*f;o.position.z+=(z-o.position.z)*f;o.position.y=bod(o.position.x,o.position.z)-.1+.06*sin(uhr*1.3+i)+steig*steig*.5;});}}
+  {const j=jagd,ziel=[0,.75,1,1,1][j.modus];j.t+=dt;j.k+=(ziel-j.k)*min(1,dt*(j.modus===3?3:1.6));const an=j.k>.02;if(an||P.umrisse[0].visible){P.umrisse[0].material.opacity=P.umrisse[1].material.opacity=j.k*(j.modus>1?.34:.5)*(1+.18*sin(uhr*1.7))*(j.modus>2?max(0,1-max(0,j.t-6)/3):1);
+    P.umrisse.forEach((o,i)=>{o.visible=an;const w=i/14*6.283+.2*sin(i*7.1),R=j.modus===4?.8+1.5*abs(sin(i*2.3)):j.modus===2?1.55+.25*sin(i*3.7):j.modus===3?2.4+.5*sin(i*5):9.6+1.5*sin(i*4.3),x=j.mitte.x+cos(w)*R*1.05,z=j.mitte.z+sin(w)*R,steig=j.modus===4?1.9+max(0,j.t-.3-i*.26):j.modus===3?max(0,j.t-3-i*.22):0;if(j.modus===4&&j.t<.3+i*.26)o.visible=false;const f=min(1,dt*(j.modus===2?4:2));if(j.k<.06&&j.modus){o.position.x=x;o.position.z=z;}o.position.x+=(x-o.position.x)*f;o.position.z+=(z-o.position.z)*f;o.position.y=bod(o.position.x,o.position.z)-.1+.06*sin(uhr*1.3+i)+steig*steig*.5;});}}
   if(kino)kinoTick(dt);
  }
  // Ablauf nach dem Tod des Jägermeisters und beim Auftritt: Sätze zur rechten Zeit
@@ -143,7 +161,8 @@ export function waldVerhalten(T,H){
   const o=e.o82||{},q=held(),a=e.g.position,art=e.art82;if(api.amFeuer())return false;
   if(o.ruf)return !!z.gerufen;
   if(art==='webmutter')return hypot(q.x-KESSEL[0],q.z-KESSEL[1])<7.2;
-  if(art==='jaegermeister')return q.x>583.5&&q.x<601&&d<9.5;
+  if(art==='grossespinne')return hypot(q.x-NEST[0],q.z-NEST[1])<8.6;
+  if(art==='jaegermeister')return hypot(q.x-LICHTUNG[0],q.z-LICHTUNG[1])<8.2;
   if(art==='spinnenbrut')return d<(o.hoch?5.6:8);
   if(art==='wurzeltraeger')return aggro&&(d<2.5||d<5.4&&(q.x>a.x+.6||z.wach>0&&z.wach<uhr));
   if(art==='seele')return d<(saren()?5.4:4.6);
@@ -151,30 +170,32 @@ export function waldVerhalten(T,H){
  }
  function wecken(e,z){
   const art=e.art82,a=e.g.position,q=held();z.gier=4;
-  const gr=e.o82?.gr;if(gr&&gr!=='mutter')for(const o of api.gegner())if(o!==e&&o.o82?.gr===gr&&o.life>0&&still(o))zu(o).warte=.15+random()*.7;
+  const gr=e.o82?.gr;if(gr&&!e.o82.ruf)for(const o of api.gegner())if(o!==e&&o.o82?.gr===gr&&o.life>0&&still(o))zu(o).warte=.15+random()*.7;
   if(art==='spinnenbrut'&&(e.o82.hoch||e.o82.ruf)){setze(z,'fall','Lauer');const w=random()*6.28,r=1.5+random()*1.4;let x=q.x+cos(w)*r,zz=q.z+sin(w)*r;if(e.o82.hoch&&hypot(q.x-e.x,q.z-e.z)>3.4){x=e.x+(q.x-e.x)*.35;zz=e.z+(q.z-e.z)*.35;}for(let i=0;i<8&&api.versperrt(x,zz);i++){x+=(e.x-x)*.25;zz+=(e.z-zz)*.25;}z.ziel=[x,zz];z.von=[a.x,a.z,(e.o82.hoch||6)];kreis(x,zz,1.1,.78,()=>treffe(x,zz,1.1,12));klang(e,'ruf',.3);return;}
   if(art==='seele'){lichtAus(z);setze(z,'weg','Lauer');z.dauer=.55;z.erst=true;api.klang2('fluestern',.4,q.x,q.z);return;}
-  if(art==='webmutter'){setze(z,'kino','Lauer');return;}
+  if(art==='webmutter'||art==='grossespinne'){setze(z,'kino','Lauer');return;}
   if(art==='jaegermeister'){setze(z,'kino','Lauer');return;}
   setze(z,'auftritt','Auftritt');klang(e,'ruf',.42);if(art==='wurzeltraeger'){api.beben(.12);api.wirbel?.(a.x,a.y,a.z,16,1);}
  }
  const lichtAus=z=>{if(z.licht){aus(z.licht);z.licht=null;}if(z.faden){aus(z.faden);z.faden=null;}};
- function ruhe(e){const z=e.n82;if(!z)return;lichtAus(z);if(e.art82==='jaegermeister'){setzeJagd(0);api.kampf?.('jaegermeister',false);}if(e.art82==='webmutter'){api.kampf?.('webmutter',false);if(P.schatten)aus(P.schatten);if(e.life>0)for(const o of JUNGE()){if(o.life<=0)api.beleben(o);else if(o.n82)H.abbruch(o),o.n82.gerufen=false,setze(o.n82,'lauer','Lauer');}}if(P.spur&&z.spur)aus(P.spur);e.g.visible=false;}
+ function ruhe(e){const z=e.n82;if(!z)return;lichtAus(z);if(e.art82==='jaegermeister'){setzeJagd(0);api.kampf?.('jaegermeister',false);}if(e.art82==='grossespinne'){nestWeg(z);aus(P.rand);}if(e.art82==='webmutter'||e.art82==='grossespinne'){api.kampf?.(e.art82,false);if(P.schatten)aus(P.schatten);if(e.life>0)for(const o of e.art82==='webmutter'?JUNGE():NBRUT()){if(o.life<=0)api.beleben(o);else if(o.n82)H.abbruch(o),o.n82.gerufen=false,setze(o.n82,'lauer','Lauer');}}if(P.spur&&z.spur)aus(P.spur);e.g.visible=false;}
 
  // ---------- Eigene Zustände. Gibt undefined zurück, wenn die gemeinsame Maschine weitermachen soll ----------
  const JUNGE=()=>api.gegner().filter(o=>o.o82?.gr==='mutter');
  // Niemand steht im Helden: große Körper weichen zurück und schieben ihn notfalls fort
- const LEIB={spinnenbrut:.8,jaegerin:1.55,seele:.85,wurzeltraeger:1.35,dornhirsch:1.35,webmutter:2.0,jaegermeister:1.35},STEHT=new Set(['gang','angriff','taumel','treffer','halt']);
+ const LEIB={spinnenbrut:.8,jaegerin:1.55,seele:.85,wurzeltraeger:1.35,dornhirsch:1.35,webmutter:2.0,jaegermeister:1.35,grossespinne:2.6},STEHT=new Set(['gang','angriff','taumel','treffer','halt']);
  // Der nächste freie Platz im Abstand r um den Helden, möglichst in Richtung w
  // Freie Bahn vom Helden weg: der Hirsch steht sonst zwischen Baum und Held fest
  function ausweg(a){const q=held();let best=null,bw=1;for(let i=0;i<16;i++){const w=i*PI/8,vx=sin(w),vz=cos(w);let l=0;for(let k=.4;k<=6.4;k+=.5){if(api.versperrt(a.x+vx*k,a.z+vz*k)||k<1.6&&hypot(a.x+vx*k-q.x,a.z+vz*k-q.z)<min(1.2,hypot(a.x-q.x,a.z-q.z))-.05)break;l=k;}const d=hypot(a.x+vx*l-q.x,a.z+vz*l-q.z)+l*.3;if(l>1.5&&d>bw){bw=d;best=[a.x+vx*l,a.z+vz*l];}}return best;}
  function platz(e,w,r){const q=held();for(const o of [0,.45,-.45,.9,-.9,1.4,-1.4,2,-2,2.7,-2.7]){const x=q.x+sin(w+o)*r,z=q.z+cos(w+o)*r;if(api.wegFrei(e,x,z))return [x,z];}return null;}
  function vor(e,z,dt,busy,aggro,d){
   const art=e.art82,a=e.g.position,q=held();if(!gebaut)bauen();
-  if(d<LEIB[art]&&STEHT.has(z.z)&&!(z.fort>0&&d>.6)&&!(z.name==='Satz'&&z.z==='angriff')){const w=d>.05?atan2(a.x-q.x,a.z-q.z):e.g.rotation.y+PI,s=min(LEIB[art]-d,dt*2.4);if(!schritt(e,a.x+sin(w)*s,a.z+cos(w)*s)||d<LEIB[art]*.6)api.stoss(d>.05?a:new V(q.x-sin(e.g.rotation.y),0,q.z-cos(e.g.rotation.y)),.1);}
+  if(d<LEIB[art]&&STEHT.has(z.z)&&!(z.fort>0&&d>.6)&&!(z.name==='Satz'&&z.z==='angriff')&&!z.luft){const w=d>.05?atan2(a.x-q.x,a.z-q.z):e.g.rotation.y+PI,s=min(LEIB[art]-d,dt*2.4);if(!schritt(e,a.x+sin(w)*s,a.z+cos(w)*s)||d<LEIB[art]*.6)api.stoss(d>.05?a:new V(q.x-sin(e.g.rotation.y),0,q.z-cos(e.g.rotation.y)),.1);}
   if(z.z==='lauer'){
    if(e.o82?.ruf&&!z.gerufen){e.g.visible=false;return busy;}
-   if(BOSSE.includes(art)&&!z.gier)e.g.visible=art==='webmutter'?false:false;
+   // Die Große Spinne steht von Anfang an da und sieht aus wie ein toter Baum
+   if(art==='grossespinne'){e.g.visible=hypot(q.x-NEST[0],q.z-NEST[1])<34;return undefined;}
+   if(BOSSE.includes(art)&&!z.gier)e.g.visible=false;
    if(art==='spinnenbrut'&&e.o82.hoch){const h=e.o82.hoch+.12*sin(uhr*.9+e.i);a.y=bod(e.x,e.z)+h;e.g.rotation.x=0;if(!z.faden){z.faden=frei(P.faeden);if(z.faden)z.faden.userData.t=0;}if(z.faden){z.faden.visible=true;z.faden.position.set(a.x,a.y+.3,a.z);z.faden.scale.y=6;}}
    // Sieht aus wie ein Seelenlicht. Wer nicht hinsieht, dem kommt es näher
    if(art==='seele'){e.g.visible=false;if(!z.licht){z.licht=frei(P.lichter);if(z.licht)z.licht.userData.t=0;}const blick=api.held().rotation.y,sieht=d<.1?1:((a.x-q.x)*sin(blick)+(a.z-q.z)*cos(blick))/d;if(d<13&&sieht<.35&&!api.amFeuer()&&hypot(a.x-e.x,a.z-e.z)<7)lauf(e,q.x,q.z,1.15,dt);if(z.licht){z.licht.visible=true;z.licht.position.set(a.x+.25*sin(uhr*.5+e.i),bod(a.x,a.z)+1.25+.18*sin(uhr*.8+e.i),a.z);}}
@@ -189,6 +210,7 @@ export function waldVerhalten(T,H){
   if(z.z==='sturm'){return sturm(e,z,dt,busy,d);}
   if(art==='webmutter')return mutter(e,z,dt,busy,d);
   if(art==='jaegermeister')return jaeger(e,z,dt,busy,d);
+  if(art==='grossespinne')return nest(e,z,dt,busy,d);
   return undefined;
  }
  // Dornhirsch: scharrt, senkt den Kopf, stürmt geradeaus. Bäume halten ihn auf, und zwar unsanft
@@ -205,11 +227,11 @@ export function waldVerhalten(T,H){
  function mutter(e,z,dt,busy,d){
   const a=e.g.position,q=held(),zwei=!!z.zwei;
   if(z.z==='kino'){z.fest=true;if(z.k<2)geh(z,'Haengt',1);
-   if(!z.k){z.k=1;api.kokons?.('zittern');api.stille?.();api.blick?.(new V(KESSEL[0],1.6,-36),5.4,.55);klang(e,'weh',.4,.7);a.set(484,bod(484,-34)+9,-34);}
+   if(!z.k){z.k=1;api.kokons?.('zittern');api.stille?.();api.blick?.(new V(KESSEL[0],1.6,KESSEL[1]-6),5.4,.55);klang(e,'weh',.4,.7);a.set(KESSEL[0],bod(KESSEL[0],KESSEL[1]-4)+9,KESSEL[1]-4);}
    e.g.visible=z.t>2.2;const v=glatt((z.t-2.2)/1.25);if(z.t>2.2&&z.t<3.5)a.y=bod(a.x,a.z)+9*(1-v*v);
    if(!z.faden&&z.t>2.2){z.faden=frei(P.faeden);if(z.faden)z.faden.userData.t=0;}if(z.faden){z.faden.visible=z.t<3.5;z.faden.position.set(a.x,a.y+1.4,a.z);z.faden.scale.y=9;}
-   if(z.k<2&&z.t>=3.45){z.k=2;geh(z,'Auftritt',1);api.klang2('mutter_sturz',.7,a.x,a.z);api.aufBoden(e.g);api.beben(.42);api.einschlag?.(a.x,a.y,a.z,4.2);api.wirbel?.(a.x,a.y,a.z,22,1.6);klang(e,'ruf',.75);api.titel?.('DIE WEBMUTTER','Sie lässt niemanden gehen');api.kampf?.('webmutter',true);}
-   if(z.t>5.8){lichtAus(z);z.fest=false;z.kalt=.3;z.hx=484;z.hz=-31;z.jungen=0;setze(z,'gang','Idle');}return true;}
+   if(z.k<2&&z.t>=3.45){z.k=2;geh(z,'Auftritt',1);api.klang2('mutter_sturz',.7,a.x,a.z);api.aufBoden(e.g);api.beben(.42);api.einschlag?.(a.x,a.y,a.z,4.2);api.wirbel?.(a.x,a.y,a.z,22,1.6);klang(e,'ruf',.75);api.titel?.('DIE RIESENSPINNE','Sie lässt niemanden gehen');api.kampf?.('webmutter',true);}
+   if(z.t>5.8){lichtAus(z);z.fest=false;z.kalt=.3;z.hx=KESSEL[0];z.hz=KESSEL[1]-1;z.jungen=0;setze(z,'gang','Idle');}return true;}
   // Zweite Phase: bricht ein, bäumt sich auf, der Hinterleib glüht, Kokons beben
   if(z.z==='phase'){z.fest=true;a.y=bod(a.x,a.z);
    if(!z.p1){z.p1=true;klang(e,'weh',.6,.8);api.blick?.(new V(a.x,1.4,a.z),4.8,.5);api.kokons?.('zittern');}
@@ -230,7 +252,7 @@ export function waldVerhalten(T,H){
    if(z.tat){z.fest=false;}if(z.tat&&z.t>z.t0+2.3){z.fest=false;z.zk=z.mk=false;z.tat=0;z.kalt=.5;setze(z,'gang','Idle');}return true;}
   // Ruft ihre Jungen und zieht sich an Fäden hoch, bis sie gefallen sind
   if(z.z==='faden'){const junge=JUNGE().filter(o=>o.life>0&&zu(o).gerufen);z.schutz=true;const h=glatt(z.t/1.2)*2.7*(z.ab?1-glatt((z.t-z.ab)/.6):1);if(!z.faden){z.faden=frei(P.faeden);if(z.faden)z.faden.userData.t=0;}
-   const zx=KESSEL[0],zz=-35.4;a.x+=(zx-a.x)*min(1,dt*1.5);a.z+=(zz-a.z)*min(1,dt*1.5);a.y=bod(a.x,a.z)+h+.10*sin(uhr*1.4);if(z.faden){z.faden.visible=true;z.faden.position.set(a.x,a.y+1.3,a.z);z.faden.scale.y=8;}api.dreh(e.g,q.x,q.z,dt*.8);if(!z.ab||z.t<z.ab+.45)geh(z,'Haengt',1);else geh(z,'Idle',1);
+   const zx=KESSEL[0],zz=KESSEL[1]-5.4;a.x+=(zx-a.x)*min(1,dt*1.5);a.z+=(zz-a.z)*min(1,dt*1.5);a.y=bod(a.x,a.z)+h+.10*sin(uhr*1.4);if(z.faden){z.faden.visible=true;z.faden.position.set(a.x,a.y+1.3,a.z);z.faden.scale.y=8;}api.dreh(e.g,q.x,q.z,dt*.8);if(!z.ab||z.t<z.ab+.45)geh(z,'Haengt',1);else geh(z,'Idle',1);
    if(!z.rief&&z.t>.7){z.rief=true;klang(e,'ruf',.7,1.15);let n=0;for(const o of JUNGE()){if(n>=3)break;let j=o;if(j.life<=0)j=api.beleben?.(j)||j;if(j.life<=0||zu(j).gerufen)continue;zu(j).gerufen=true;n++;}}
    if((z.spuck=(z.spuck??2.4)-dt)<=0&&!z.ab){z.spuck=3.1;const w=atan2(q.x-a.x,q.z-a.z);bahn(a.x+sin(w)*2,a.z+cos(w)*2,w,12,1.3,.85,()=>{if(e.life>0)netz(new V(a.x,bod(a.x,a.z),a.z),w,26,10,14);});klang(e,'hieb',.3,1.2);}
    if(!z.ab&&(z.t>3&&!junge.length||z.t>17))z.ab=z.t;if(z.ab&&z.t>z.ab+.7){z.ab=0;z.rief=false;z.spuck=undefined;z.schutz=false;lichtAus(z);api.aufBoden(e.g);api.beben(.2);api.wirbel?.(a.x,a.y,a.z,18,1.2);z.kalt=.5;setze(z,'gang','Idle');}
@@ -239,18 +261,100 @@ export function waldVerhalten(T,H){
   return undefined;
  }
 
+ // ---------- Die Große Spinne ----------
+ // Vier Angriffe mit eigener Ansage: Beinstoß (Bahn), Sprung mit Bodenwelle (Schatten), Netz (Kreise), Brut rufen (unterbrechbar).
+ // Wer nur unter ihr steht, bekommt den ganzen Leib ab (Stampf). Zweite Phase ab halbem Leben: Das Netz schließt den Platz enger,
+ // drei Stöße hintereinander, zwei Sprünge hintereinander.
+ const NBRUT=()=>api.gegner().filter(o=>o.o82?.gr==='nest'),NX=NEST[0],NZ=NEST[1],PLATZ=[NX+1.5,NZ-4.4];
+ const imNest=(o,r)=>{const d=hypot(o.x-NX,o.z-NZ);if(d>r){o.x=NX+(o.x-NX)*r/d;o.z=NZ+(o.z-NZ)*r/d;}return o;};
+ const naechstes=(z,k)=>{z.eil=z.zwei?1.12:1;z.kalt=k;setze(z,'gang','Idle');};
+ function nestWeg(z){if(z.bahn82){if(z.bahn82.userData.id===z.bid)aus(z.bahn82);z.bahn82=null;}if(z.kreis82){aus(z.kreis82);z.kreis82=null;}if(P.schatten?.visible)aus(P.schatten);z.luft=false;}
+ function stoss(e,z,n){ // n: wie viele Stöße noch folgen
+  z.seite=-(z.seite||1);z.noch=n;z.eil=(z.zwei?1.12:1)*(z.folge?1.28:1);beginne(e,z,z.seite>0?'StossL':'StossR',!z.folge);z.folge=false;
+  const a=e.g.position,w=e.g.rotation.y;z.bahn82=bahn(a.x+sin(w)*2,a.z+cos(w)*2,w,8.9,2.1,daten(e,'StossL').schlag/z.eil,null);if(z.bahn82){z.bid=++zaehl;z.bahn82.userData.id=z.bid;}
+  api.klang2('nest_heben',.45,a.x,a.z);}
+ let zaehl=0;
+ function nest(e,z,dt,busy,d){
+  const a=e.g.position,q=held(),zwei=!!z.zwei,X=A.grossespinne;
+  if(z.enge>0){ // Das Netz am Rand: wer hineintritt, klebt fest
+   z.enge=min(1,z.enge+dt*.55);P.rand.visible=true;P.rand.userData.t=0;P.rand.position.set(NX,bod(NX,NZ)+.40,NZ);P.rand.scale.setScalar(1.35-.35*glatt(z.enge));P.rand.material.opacity=.62*glatt(z.enge);
+   const r=hypot(q.x-NX,q.z-NZ);if(z.enge>=1&&r>9.3&&r<14.5&&api.treffbar()){api.netz(.35);if((z.klebt=(z.klebt||0)-dt)<=0){z.klebt=1.5;api.schaden(7,new V(NX,q.y,NZ));api.klang2('netz',.35,q.x,q.z);}}}
+  if(z.z==='taumel'||z.z==='treffer')nestWeg(z);
+  if(z.z==='kino'){z.fest=true;
+   if(!z.k){z.k=1;a.set(PLATZ[0],bod(...PLATZ),PLATZ[1]);api.kokons?.('zittern',3);api.stille?.();api.blick?.(new V(PLATZ[0]-1,2.6,PLATZ[1]+.6),7.4,.72);api.kampf?.('grossespinne',true,true);api.klang2('nest_knarren',.8,a.x,a.z);}
+   e.g.visible=true;api.dreh(e.g,q.x,q.z,dt*.16);
+   if(z.k<2&&z.t>.9){z.k=2;geh(z,'Auftritt',1);z.a0=z.t;}
+   const t=z.k>1?z.t-z.a0:-1;if(z.k<3&&t>2.83){z.k=3;api.beben(.30);api.klang2('nest_tritt',.9,a.x,a.z);const w=e.g.rotation.y;api.einschlag?.(a.x+sin(w+.3)*5.6,a.y,a.z+cos(w+.3)*5.6,2.2);api.wirbel?.(a.x+sin(w+.3)*5.6,a.y,a.z+cos(w+.3)*5.6,18,1.4);}
+   if(z.k<4&&t>4.0){z.k=4;api.klang2('nest_schrei',.95,a.x,a.z);api.beben(.34);api.kokons?.('zittern',3);api.titel?.('DIE GROSSE SPINNE','Der Wald hing die ganze Zeit an ihr');api.kampf?.('grossespinne',true);}
+   if(z.k<5&&t>5.6){z.k=5;api.beben(.40);api.klang2('nest_tritt',1,a.x,a.z);api.wirbel?.(a.x,a.y,a.z,22,1.8);}
+   if(t>6.3){z.fest=false;z.hx=NX;z.hz=NZ-2;z.sprungIn=9;z.netzIn=5;z.brutIn=20;naechstes(z,.2);}return true;}
+  if(z.z==='phase'){z.fest=true;a.y=bod(a.x,a.z);nestWegEinmal(z);
+   if(!z.p1){z.p1=true;api.klang2('nest_weh',.8,a.x,a.z);api.beben(.2);api.blick?.(new V(a.x,2.4,a.z),5.6,.6);api.kokons?.('zittern',3);}
+   if(!z.p2&&z.t>2.5){z.p2=true;api.klang2('nest_schrei',1,a.x,a.z);api.beben(.4);api.gluehen?.(NX,NZ,16);api.titel?.('DAS NETZ REISST','Der Platz wird enger');z.enge=.001;}
+   if(z.p2&&z.t<4.6&&random()<dt*16)api.wirbel?.(a.x+(random()-.5)*5,a.y,a.z+(random()-.5)*5,3,1.3);
+   if(!z.p3&&z.t>4.75){z.p3=true;api.beben(.5);api.klang2('nest_sturz',.95,a.x,a.z);api.einschlag?.(a.x,a.y,a.z,4.4);ring(a.x,a.z,0,10,9,{life:0});}
+   if(z.t>=dauer(e,'Phase')-.05){z.fest=false;z.zwei=true;z.sprungIn=3;z.netzIn=8;z.brutIn=12;z.eil=1.12;naechstes(z,.25);}return true;}
+  if(z.z==='gang'||z.z==='angriff'||z.z==='sprung')for(const k of ['sprungIn','netzIn','brutIn'])z[k]=(z[k]??9)-dt;
+  if(z.z==='gang'){z.unter=d<4.4?(z.unter||0)+dt:max(0,(z.unter||0)-dt*2);
+   if(!zwei&&e.life<e.hp*.5){nestWeg(z);setze(z,'phase','Phase');return true;}}
+  // Sprung: duckt sich, fort, der Schatten sucht den Helden, bleibt stehen, dann schlägt sie auf und der Boden wirft eine Welle
+  if(z.z==='sprung'){const S=P.schatten,kurz=z.zweiter?.62:1,T1=1.15,T2=T1+1.75*kurz,T3=T2+.72;e.strike760={hint:z.tat?'Durch die Welle ausweichen!':'Schatten am Boden · weg da, sobald er steht!'};
+   if(z.t<T1){z.fest=false;geh(z,'Duck',1);if(z.t>.95&&!z.ab){z.ab=true;api.klang2('nest_sprung',.8,a.x,a.z);api.beben(.24);api.wirbel?.(a.x,a.y,a.z,22,1.7);}e.wind=true;}
+   else if(!z.tat){z.fest=true;z.luft=true;geh(z,'Flug',1);
+    if(z.t<T1+.42)a.y=bod(a.x,a.z)+17*((z.t-T1)/.42);else e.g.visible=z.t>T3-.30;
+    if(!z.sucht){z.sucht=true;z.sx=a.x;z.sz=a.z;}const f=z.t<T2?min(1,dt*3.4):0;z.sx+=(q.x-z.sx)*f;z.sz+=(q.z-z.sz)*f;{const o=imNest({x:z.sx,z:z.sz},zwei?6.6:8.4);z.sx=o.x;z.sz=o.z;}
+    const v=min(1,(z.t-T1)/(T2-T1));S.visible=true;S.userData.t=0;S.position.set(z.sx,bod(z.sx,z.sz)+.37,z.sz);S.scale.setScalar(2.4+2.6*v);S.material.opacity=.30+.42*v;e.wind=true;
+    if(z.t>=T2&&!z.mk){z.mk=true;z.kreis82=kreis(z.sx,z.sz,4.3,T3-T2,()=>{z.kreis82=null;});}
+    if(z.t>=T3-.30){a.set(z.sx,bod(z.sx,z.sz)+17*max(0,(T3-z.t)/.30),z.sz);}
+    if(z.t>=T3){z.tat=1;z.luft=false;z.fest=false;aus(S);a.set(z.sx,bod(z.sx,z.sz),z.sz);api.aufBoden(e.g);e.g.visible=true;setzeClip(z,'Landung');z.t0=z.t;api.beben(.55);api.einschlag?.(a.x,a.y,a.z,4.6);api.wirbel?.(a.x,a.y,a.z,22,2);api.klang2('nest_sturz',1,a.x,a.z);treffe(a.x,a.z,4.3,X.Sprung.s,a);ring(a.x,a.z,X.Sprung.s2,13,8.2,e);if(zwei&&z.zweiter)setTimeout(()=>{if(e.life>0&&z.zwei)ring(a.x,a.z,X.Sprung.s2,13,8.2,e);},420);}}
+   if(z.tat){e.wind=false;e.recover541=true;const l=z.t-z.t0;if(zwei&&!z.zweiter&&l>1.0){sprung(e,z,true);return true;}if(l>1.85){z.zweiter=false;naechstes(z,.35);}}
+   return true;}
+  if(z.z==='angriff'){const n=z.name,s=daten(e,n).schlag,A0=z.a;e.strike760=z.t<s?{hint:A0.rat}:null;
+   if(n==='StossL'||n==='StossR'){
+    if(z.t<s*.62){api.dreh(e.g,q.x,q.z,dt*(z.eil>1.2?2.1:1.15));z.winkel=e.g.rotation.y;const b=z.bahn82;if(b&&b.userData.id===z.bid&&b.visible){b.rotation.y=z.winkel;b.position.set(a.x+sin(z.winkel)*2,bod(a.x,a.z)+.39,a.z+cos(z.winkel)*2);}}
+    if(z.t<s)e.wind=true;else{e.recover541=true;
+     if(!z.tat){z.tat=1;z.bahn82=null;const w=z.winkel,tx=a.x+sin(w)*8.6,tz=a.z+cos(w)*8.6,dx=q.x-a.x,dz=q.z-a.z,l=dx*sin(w)+dz*cos(w),b=abs(dx*cos(w)-dz*sin(w));api.klang2('nest_stoss',.9,tx,tz);api.beben(.26);api.einschlag?.(tx,bod(tx,tz),tz,2.0);api.wirbel?.(tx,bod(tx,tz),tz,18,1.3);if(l>0&&l<10.9&&b<1.27&&api.treffbar()&&api.schaden(A0.s,a))api.stoss(a,1.4);api.pause(.3);}
+     if(z.noch>0&&z.t>s+.52){const m=z.noch-1;z.folge=true;stoss(e,z,m);return true;}
+     if(z.t>=dauer(e,n)-.05)naechstes(z,zwei?.55:.85);}
+    return true;}
+   if(n==='Netz'){if(z.t<s*.7)api.dreh(e.g,q.x,q.z,dt*.7);
+    if(!z.tat&&z.t>=s){z.tat=1;api.klang2('nest_netz',.8,a.x,a.z);const w=atan2(q.x-a.x,q.z-a.z),m=zwei?5:3,von=new V(a.x+sin(w)*2.6,a.y+1.7,a.z+cos(w)*2.6),h=api.held(),vx=(q.x-(z.qx??q.x))*2.2,vz=(q.z-(z.qz??q.z))*2.2;
+     for(let i=0;i<m;i++){const o=i===0?{x:q.x,z:q.z}:i===1?{x:q.x+vx+(random()-.5),z:q.z+vz+(random()-.5)}:{x:q.x+sin(w+(i%2?1.5:-1.5))*(2.9+random()*1.4),z:q.z+cos(w+(i%2?1.5:-1.5))*(2.9+random()*1.4)};imNest(o,11.5);wurf(von,o.x,o.z,.80+i*.13,X.Netz.s);}}
+    if(z.t<s)z.qx=q.x,z.qz=q.z;if(z.t>=s)e.recover541=true;if(z.t>=dauer(e,n)-.05){z.netzIn=zwei?9:11;naechstes(z,.35);}return busy;}
+   if(n==='Trommel'){if(!z.leben0){z.leben0=e.life;z.schlaege=0;}const i=floor((z.t-.62)/.29);if(z.t>.62&&i<8&&i>=z.schlaege){z.schlaege=i+1;api.klang2('nest_trommel',.55+.05*i,a.x,a.z);api.beben(.07+.012*i);api.kokons?.('zittern',3);}
+    e.recover541=true;if(!z.tat&&z.leben0-e.life>e.hp*.028){z.leben0=0;z.brutIn=17;api.klang2('nest_weh',.8,a.x,a.z);z.haltung=0;setze(z,'taumel','Taumel');api.pause(.8);return true;}
+    if(!z.tat&&z.t>=s){z.tat=1;z.leben0=0;api.klang2('nest_schrei',.8,a.x,a.z);api.beben(.25);let k=0;for(const o of NBRUT()){if(k>=(zwei?4:3))break;let j=o;if(j.life<=0)j=api.beleben?.(j)||j;if(j.life<=0||zu(j).gerufen)continue;zu(j).gerufen=true;k++;}}
+    if(z.t>=dauer(e,n)-.05){z.brutIn=zwei?27:32;naechstes(z,1.0);}return busy;}
+   if(n==='Stampf'){if(z.t<s){e.wind=true;if(!z.kreis82&&!z.tat){z.kreis82=kreis(a.x,a.z,4.6,s/(z.eil||1),()=>{z.kreis82=null;});}}
+    if(!z.tat&&z.t>=s){z.tat=1;z.unter=0;api.klang2('nest_sturz',.85,a.x,a.z);api.beben(.42);api.einschlag?.(a.x,a.y,a.z,3.8);api.wirbel?.(a.x,a.y,a.z,22,1.6);if(treffe(a.x,a.z,4.6,A0.s,a))api.stoss(a,2.2);}
+    if(z.t>=s)e.recover541=true;if(z.t>=dauer(e,n)-.05)naechstes(z,.6);return true;}
+  }
+  return undefined;
+ }
+ const setzeClip=(z,c)=>{z.clip=c;z.id++;z.tempo=1;};
+ const nestWegEinmal=z=>{if(!z.pw){z.pw=true;nestWeg(z);}};
+ function sprung(e,z,zweiter){nestWeg(z);setze(z,'sprung','Duck');z.tat=0;z.ab=z.sucht=z.mk=false;z.zweiter=zweiter;z.runde++;if(!zweiter)api.klang2('nest_heben',.5,e.g.position.x,e.g.position.z);}
+ function nestWahl(e,z,d){
+  if(z.kalt>0)return null;const lebt=NBRUT().filter(o=>o.life>0&&zu(o).gerufen).length;
+  if(z.unter>1.5&&d<4.6)return 'Stampf';
+  if(z.brutIn<=0&&lebt<2)return 'Trommel';
+  if(z.sprungIn<=0||d>11.5){z.sprungIn=z.zwei?14:15;return 'sprung';}
+  if(z.netzIn<=0&&d>3.6)return 'Netz';
+  if(d<10.2)return d<2.9&&z.runde%3===2?'Stampf':'stoss';
+  return null;}
+
  // ---------- Der Rote Jägermeister ----------
  const wanderer={position:new V(0,0,-99),visible:false};   // Der Unsichtbare, vor dem sich die Blüten neigen
  function jaeger(e,z,dt,busy,d){
   const a=e.g.position,q=held(),zwei=!!z.zwei;z.ruft=(z.ruft??11)-dt;if(zwei){z.bl-=dt;z.horn-=dt;}
   if(z.z==='kino'){z.fest=true;
-   if(!z.k){z.k=1;api.stille?.();api.blick?.(new V(LICHTUNG[0],1.4,-3.4),6.6,.62);api.kampf?.('jaegermeister',true,true);}
-   const v=glatt((z.t-.4)/2.6);wanderer.visible=z.t<3.1;wanderer.position.set(604-13*v,0,-6.5+2*v);if(z.t<3.1){e.g.visible=false;if(random()<dt*16)api.wirbel?.(wanderer.position.x,bod(wanderer.position.x,wanderer.position.z),wanderer.position.z,3,.8);}
-   if(z.k<2&&z.t>1.5){z.k=2;api.klang2('horn',.8,LICHTUNG[0],-4);}
-   if(z.k<3&&z.t>3.1){z.k=3;a.set(LICHTUNG[0],bod(LICHTUNG[0],-4.6),-4.6);e.g.rotation.y=0;e.g.visible=true;api.wirbel?.(a.x,a.y,a.z,22,1.7);api.wirbel?.(a.x,a.y,a.z,22,1.1);geh(z,'Auftritt',1);z.k0=z.t;}
+   if(!z.k){z.k=1;api.stille?.();api.blick?.(new V(LICHTUNG[0],1.4,LICHTUNG[1]-3.4),6.6,.62);api.kampf?.('jaegermeister',true,true);}
+   const v=glatt((z.t-.4)/2.6);wanderer.visible=z.t<3.1;wanderer.position.set(LICHTUNG[0]+10-10*v,0,LICHTUNG[1]-6.5+2*v);if(z.t<3.1){e.g.visible=false;if(random()<dt*16)api.wirbel?.(wanderer.position.x,bod(wanderer.position.x,wanderer.position.z),wanderer.position.z,3,.8);}
+   if(z.k<2&&z.t>1.5){z.k=2;api.klang2('horn',.8,LICHTUNG[0],LICHTUNG[1]-4);}
+   if(z.k<3&&z.t>3.1){z.k=3;a.set(LICHTUNG[0],bod(LICHTUNG[0],LICHTUNG[1]-4.6),LICHTUNG[1]-4.6);e.g.rotation.y=0;e.g.visible=true;api.wirbel?.(a.x,a.y,a.z,22,1.7);api.wirbel?.(a.x,a.y,a.z,22,1.1);geh(z,'Auftritt',1);z.k0=z.t;}
    if(z.k>=3)e.g.visible=true;
    if(z.k<4&&z.t>5){z.k=4;api.titel?.('DER ROTE JÄGERMEISTER','Einer fehlt noch');api.kampf?.('jaegermeister',true);klang(e,'ruf',.6);}
-   if(z.t>7.2){z.fest=false;z.kalt=.25;z.hx=LICHTUNG[0];z.hz=-2;setze(z,'gang','Idle');}return true;}
+   if(z.t>7.2){z.fest=false;z.kalt=.25;z.hx=LICHTUNG[0];z.hz=LICHTUNG[1]-2;setze(z,'gang','Idle');}return true;}
   if(z.z==='phase'){z.fest=true;a.y=bod(a.x,a.z);
    if(!z.p1&&z.t>1){z.p1=true;api.gluehen?.(LICHTUNG[0],LICHTUNG[1],15);setzeJagd(1,new V(LICHTUNG[0],0,LICHTUNG[1]));api.klang2('fluestern',.8,a.x,a.z);api.blick?.(new V(a.x,1.2,a.z),4.4,.5);}
    if(!z.p2&&z.t>3.6){z.p2=true;klang(e,'ruf',.75,.9);api.beben(.3);api.wirbel?.(a.x,a.y,a.z,22,1.8);ring(a.x,a.z,0,9,9,{life:0});api.titel?.('DIE GEJAGTEN','Sie sehen zu');}
@@ -275,6 +379,7 @@ export function waldVerhalten(T,H){
 
  // ---------- Welcher Angriff? ----------
  function waehle(e,z,d,busy){
+  if(e.art82==='grossespinne')return nestWahl(e,z,d);
   const art=e.art82,X=A[art],geht=n=>d<X[n].bis&&d>=(X[n].ab||0);if(z.kalt>0)return null;
   if(art==='jaegermeister'){
    if(z.zwei&&z.horn<=0){z.kette=3;z.horn=99;api.klang2('horn',.8,e.g.position.x,e.g.position.z);return 'Satz';}
@@ -296,18 +401,20 @@ export function waldVerhalten(T,H){
   if(art==='dornhirsch')return z.fort>0?null:d>3.6&&d<12.5?'sturm':geht('Attack')?'Attack':null;
   return geht('Attack')?'Attack':geht('Sprung')?'Sprung':null;
  }
- const REVIER={spinnenbrut:17,jaegerin:17,seele:15,wurzeltraeger:11,dornhirsch:19,webmutter:40,jaegermeister:40},DREH={wurzeltraeger:.38,dornhirsch:.55,jaegerin:.7,webmutter:.62,jaegermeister:.75};
+ const REVIER={spinnenbrut:17,jaegerin:17,seele:15,wurzeltraeger:11,dornhirsch:19,webmutter:40,jaegermeister:40,grossespinne:40},DREH={wurzeltraeger:.38,dornhirsch:.55,jaegerin:.7,webmutter:.62,jaegermeister:.75,grossespinne:.46};
  const gruppen=new Map();
  function gang(e,z,dt,busy,aggro,d,heim){
   const g0=e.g,a=g0.position,q=held(),art=e.art82,W=WALD_ART[art],boss=BOSSE.includes(art),jagd=(z.gier>0||boss)&&heim<REVIER[art]&&!api.amFeuer();
   if(z.netz>0)z.netz-=dt;
-  if(boss&&(hypot(q.x-(art==='webmutter'?KESSEL[0]:LICHTUNG[0]),q.z-(art==='webmutter'?KESSEL[1]:LICHTUNG[1]))>(art==='webmutter'?15:16))){z.gier=0;}
+  const mitte=art==='webmutter'?KESSEL:art==='grossespinne'?NEST:LICHTUNG;if(boss&&hypot(q.x-mitte[0],q.z-mitte[1])>(art==='jaegermeister'?16:art==='grossespinne'?18:15.2)){z.gier=0;}
   if(!jagd){const l=hypot(z.hx-a.x,z.hz-a.z);if(l>.5){api.dreh(g0,z.hx,z.hz,dt*.7);const s=lauf(e,z.hx,z.hz,W.v*.7,dt);geh(z,s>.1?'Walk':'Idle',s>.1?s/W.vz:1);}else geh(z,'Idle',1);return busy;}
   if(!(z.fort>0))api.dreh(g0,q.x,q.z,dt*(DREH[art]||.95));
   const vorn=d<.45?1:((q.x-a.x)*sin(g0.rotation.y)+(q.z-a.z)*cos(g0.rotation.y))/d;
   if(art==='spinnenbrut')z.plan82=api.haltung?.rolle(e)==='fern'?api.haltung.plan(e,dt,d,false,!busy,aggro&&vorn>.88&&!(z.kalt>0)):null;
   const w=(aggro||boss)&&vorn>.88?waehle(e,z,d,busy):null;
   if(w==='sturm'){setze(z,'sturm','Scharren');z.los=false;z.winkel=g0.rotation.y;z.runde++;klang(e,'ruf',.42);z.bahn=bahn(a.x,a.z,z.winkel,WEIT,1.9,1.15,()=>{});return true;}
+  if(w==='sprung'){sprung(e,z,false);return true;}
+  if(w==='stoss'){z.folge=false;stoss(e,z,z.zwei?2:0);return true;}
   if(w==='decke'){setze(z,'decke','Hoch');z.tat=0;z.runde++;klang(e,'ruf',.5,1.2);return true;}
   if(w){beginne(e,z,w);if(w==='Stern')stern(e,z,atan2(q.x-a.x,q.z-a.z),daten(e,'Stern').schlag/(z.eil||1),e.life<e.hp*.25?2:1);
    if(art==='webmutter'&&w==='Netz')for(const o of [-.42,0,.42])bahn(a.x,a.z,atan2(q.x-a.x,q.z-a.z)+o,14,1.5,1.1,null)&&(z.nw=atan2(q.x-a.x,q.z-a.z));
@@ -322,7 +429,7 @@ export function waldVerhalten(T,H){
   else if(art==='wurzeltraeger')nah=2.3;
   else if(art==='dornhirsch'){ // nach jedem Stoß trabt er fort und sucht neuen Anlauf
    if(z.runde!==z.gelaufen&&z.runde>0){z.gelaufen=z.runde;z.fort=2.8;z.frei=ausweg(a);}if(z.fort>0){z.fort=d>6?0:z.fort-dt;s=3.6;const F=z.frei;if(F){[x,zz]=F;nah=0;if(hypot(x-a.x,zz-a.z)<.5)z.fort=0;}else nah=1.8;}else nah=4;}
-  else if(art==='webmutter')nah=3.0;else if(art==='jaegermeister'){nah=2.5;s=z.zwei?2.5:d>5?2.3:1.9;}
+  else if(art==='webmutter')nah=3.0;else if(art==='grossespinne')nah=5.4;else if(art==='jaegermeister'){nah=2.5;s=z.zwei?2.5:d>5?2.3:1.9;}
   const l=hypot(x-a.x,zz-a.z);let tempo=0;if(l>max(.25,nah)&&(nah===0||d>nah))tempo=lauf(e,x,zz,s,dt);z.v=(z.v||0)+(tempo-(z.v||0))*min(1,dt*8);
   if(z.fort>0&&art==='dornhirsch'&&tempo)api.dreh(g0,x,zz,dt*1.2);
   if(z.v>.2)geh(z,'Walk',max(.5,min(1.8,z.v/W.vz)));else geh(z,'Idle',1);return busy;
@@ -350,10 +457,15 @@ export function waldVerhalten(T,H){
  function gefallen(art,ort){ // aus sterben()
   if(!BOSSE.includes(art))return;api.kampf?.(art,false);api.kinotod?.(art,ort.clone());const P0=ort.clone();leer();
   if(art==='webmutter'){api.kokons?.('reissen');for(const o of JUNGE())if(o.life>0&&zu(o).gerufen){H.abbruch(o);zu(o).gerufen=false;setze(zu(o),'lauer','Lauer');o.g.visible=false;}api.gluehen?.(KESSEL[0],KESSEL[1],12);ablauf([[.2,()=>api.stille?.()],[2.4,()=>api.beben(.3)],[4.8,()=>api.sieg?.('webmutter',P0)]]);return;}
+  if(art==='grossespinne'){ // Die Beine geben eins nach dem anderen nach, die Kokons gehen auf, die Seelen steigen, die Blüten werden wieder rot
+   for(const o of NBRUT())if(o.life>0&&zu(o).gerufen){H.abbruch(o);zu(o).gerufen=false;setze(zu(o),'lauer','Lauer');o.g.visible=false;}
+   const tritt=v=>()=>{api.klang2('nest_tritt',v,P0.x,P0.z);api.beben(.10+.14*v);api.wirbel?.(P0.x+(random()-.5)*6,P0.y,P0.z+(random()-.5)*6,10,1);};
+   ablauf([[.1,()=>{api.stille?.();api.klang2('nest_tod',1,P0.x,P0.z);}],[1.75,tritt(.4)],[2.4,tritt(.5)],[3.0,tritt(.55)],[3.6,tritt(.6)],[4.1,tritt(.7)],[4.62,()=>{api.klang2('nest_sturz',1,P0.x,P0.z);api.beben(.5);api.einschlag?.(P0.x,P0.y,P0.z,4.6);api.wirbel?.(P0.x,P0.y,P0.z,22,1.9);api.kokons?.('reissen',3);}],
+    [5.6,()=>{setzeJagd(4,P0);jagd.k=.3;api.klang2('fluestern',.9,P0.x,P0.z);api.gluehen?.(P0.x,P0.z,14);api.heil?.();}],[7.4,()=>api.untertitel?.('Hörst du? Es ist ganz still.')],[9.6,()=>api.sieg?.('grossespinne',P0)],[15.5,()=>setzeJagd(0)]]);return;}
   setzeJagd(1,P0);jagd.k=.5;api.gluehen?.(LICHTUNG[0],LICHTUNG[1],15);
   ablauf([[1.2,()=>setzeJagd(2,P0)],[4.6,()=>api.untertitel?.('Alle da.')],[7.0,()=>api.untertitel?.('Warum wartet ihr dann noch?')],[8.4,()=>setzeJagd(3,P0)],[11.5,()=>api.wirbel?.(P0.x,P0.y,P0.z,22,1.6)],[13.5,()=>{setzeJagd(0);api.sieg?.('jaegermeister',P0);}]]);
  }
  // Schutz: während Auftritt, Wechsel und Deckensprung trifft nichts, an den Fäden nur wenig
- const schutz=e=>{const z=e.n82;return z?.fest?0:z?.schutz?.35:1;};
+ const schutz=e=>{const z=e.n82;if(e.art82==='grossespinne'&&z?.z==='angriff'&&z.tat&&/^Stoss/.test(z.name))return 1.2; /* Das Bein steckt fest */return z?.fest?0:z?.schutz?.35:1;};
  return {bauen,leer,probe,weltTick,bemerkt,wecken,vor,waehle,gang,schlag,ruhe,gefallen,schutz,wanderer,gruppe:g,P,jagd,get kino(){return kino;}};
 }

@@ -22,7 +22,7 @@ export const STIMMUNGEN=[
  HELL?{name:'Heiligtum',von:270,bis:330,...F(0x1b161d,.020,0xdccfd6,5.5,0x86707c,1.25,0xa2949c,0x523d31,1.0,.78,2.2),fern:[.25,.215,.24],boden:.26,hoehe:.6,wind:.6}:
  {name:'Heiligtum',von:270,bis:330,...F(0x172030,.021,0xb4c6f0,5.1,0x6f7fae,1.2,0x98a6c6,0x3b3634,.95,.62,2.2),fern:[.235,.265,.35],boden:.32,hoehe:.6,wind:.6},
  // Roter Wald: heller grauvioletter Nebel hinter tiefschwarzen Bäumen, kein Blau
- {name:'Roter Wald',von:380,bis:9999,...F(0x6a5f70,.0335,0xeadfe8,4.9,0x8d7a8c,1.15,0xa7979f,0x3a2a2e,.86,1.7,2.0),fern:[.62,.565,.65],boden:.18,hoehe:.8,wind:1.1}
+ {name:'Roter Wald',von:380,bis:9999,...F(0x43353f,.0275,0xf4e6ea,5.6,0x7d6678,.95,0x8f7c88,0x2c1c20,.74,1.8,2.1),fern:[.42,.335,.395],boden:.16,hoehe:.8,wind:1.1}
 ];
 const FARBEN=['himmel','mond','fuell','oben','unten'],ZAHLEN=['nebel','mondStaerke','fuellStaerke','umgebung','spieler','flammen','wind'];
 // Liefert immer dasselbe Objekt, damit je Bild nichts neu angelegt wird.
