@@ -741,6 +741,18 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Ränder im Roten Wald:** `schraeg82` lässt den Helden an schrägen Ecken entlanggleiten.
 - **Neue Dateien** in `engine/` stehen in der Importkarte von index.html.
 
+## 8p. Dritter Held, Webmutter, Ladebild (V. 0.9.44, 26.12.2026) und Schleierpirsch neu (V. 0.9.45, 27.12.2026)
+
+- **Held 5** „Die Schleierpirsch“: `engine/schleier.js` (Figur, Stoffe, Effekte), `engine/schleier-plan.js` (Schlüsselposen aller Bewegungen, gelöst in `totenweg-bewegung.js`). In index.html heißen seine Funktionen `pirsch…82`.
+- **Bewegungen feiner:** `clip.fein` (Bilder je Sekunde beim Berechnen) und `plan.nachzug` (Zeitversatz je Körperteil) in `totenweg-bewegung.js`. Ohne diese Angaben bleibt jede andere Figur wie zuvor.
+- **Rippen:** echte Körper, an die Wirbel gebunden (`rippenBinden`), laufen in Rauch aus. **Aura** ist eine Fläche hinter der Figur (`auraSetzen`), kein eigener Durchgang.
+- **Klingenspuren** werden in festen Zeitschritten von 15,5 ms gezeichnet, unabhängig von der Bildrate.
+- **Schatten:** Die eigene Schattenform wurde doppelt gezeichnet, weil `friedhof-licht.js` jeden Körper einer Figur einschaltet. Jetzt wirft nur der Körper selbst, vereinfacht von `einfacher`. `userData.ohneSchatten82` gilt seit V. 0.9.45 auch für Figuren.
+- **Schattenschritt:** Ist hinter dem Ziel kein Platz, gleitet er nach vorn, statt nichts zu tun.
+- **Webmutter:** `engine/webmutter.js` und `wald-gegner.js`. **Ladebild:** `ladebild.js`.
+- **Roter Wald, größer:** nur Entwurf, nichts eingebaut. Karte und Beschreibung liegen in `_sicherung/bilder-0945/`.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0945/`, Stand davor: `_sicherung/vor-0.9.45/`.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

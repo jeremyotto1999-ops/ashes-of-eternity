@@ -47,8 +47,8 @@ export async function bewegungen(T,rig,plan,takt=()=>{}){
  function verlauf(keys,dauer,rund){
   const spur=new Map();for(const [t,h] of keys)for(const k in h){if(!spur.has(k))spur.set(k,[]);spur.get(k).push([t,h[k]]);}
   for(const [k,l] of spur){l.sort((a,b)=>a[0]-b[0]);if(l[0][0]>0&&!rund)l.unshift([0,grund[k]||l[0][1]]);}
-  return t=>{const z={};for(const k in grund)z[k]=grund[k];
-   for(const [k,l] of spur){const n=l.length;if(n===1){z[k]=l[0][1];continue;}let i=0;const at=j=>rund?[l[(j%n+n)%n][0]+Math.floor(j/n)*dauer,l[(j%n+n)%n][1]]:l[Math.max(0,Math.min(n-1,j))];
+  return t0=>{const z={};for(const k in grund)z[k]=grund[k];
+   for(const [k,l] of spur){const vs=plan.nachzug?.[k],t=vs&&!rund?Math.max(0,t0-vs*Math.min(1,Math.max(0,(dauer-t0)/.12))):t0;const n=l.length;if(n===1){z[k]=l[0][1];continue;}let i=0;const at=j=>rund?[l[(j%n+n)%n][0]+Math.floor(j/n)*dauer,l[(j%n+n)%n][1]]:l[Math.max(0,Math.min(n-1,j))];
     if(rund){i=-1;while(at(i+1)[0]<=t)i++;}else{while(i<n-1&&l[i+1][0]<=t)i++;}
     const a=at(i),b=at(i+1),h=b[0]-a[0];if(h<=1e-6){z[k]=a[1];continue;}const u=(t-a[0])/h,vo=at(i-1),na=at(i+2);
     z[k]=a[1].map((x,c)=>{const y=b[1][c],s=(y-x)/h,s0=a[0]-vo[0]>1e-6?(x-vo[1][c])/(a[0]-vo[0]):0,s1=na[0]-b[0]>1e-6?(na[1][c]-y)/(na[0]-b[0]):0,m=(p,q)=>p*q<=0?0:2*p*q/(p+q),m0=m(s0,s),m1=m(s,s1),u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*x+(u3-2*u2+u)*h*m0+(-2*u3+3*u2)*y+(u3-u2)*h*m1;});}
@@ -70,7 +70,7 @@ export async function bewegungen(T,rig,plan,takt=()=>{}){
  }
  const clips=[];
  for(const [name,c] of Object.entries(plan.clips)){
-  const n=Math.max(2,Math.round(c.d*BILDER)+1),bahn=c.keys?verlauf(c.keys,c.d,c.rund):null,folge=[],zeiten=new Float32Array(n);
+  const n=Math.max(2,Math.round(c.d*(c.fein||BILDER))+1),bahn=c.keys?verlauf(c.keys,c.d,c.rund):null,folge=[],zeiten=new Float32Array(n);
   for(let i=0;i<n;i++){const t=zeiten[i]=c.d*i/(n-1);let z=bahn?bahn(c.rund&&i===n-1?0:t):{...grund};if(c.plus)z=c.plus(c.rund&&i===n-1?0:t,{...z},c.d)||z;folge.push(loese(z));await takt();}
   await schwingen(folge,c.rund);
   if(c.rund){const a=folge[0],e=folge[n-1];for(const x of anhang)e.q.set(x.n,a.q.get(x.n).clone());}

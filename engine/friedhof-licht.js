@@ -224,7 +224,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   for(const o of figurMeshes)o.castShadow=false;figurMeshes=[];blickNeu();rest=aktiv?45000:1e9;
   for(const g of liste){if(!g?.visible)continue;const nah=Math.hypot(g.position.x-ort.x,g.position.z-ort.z)<R*.86&&imBlick(g.position.x,g.position.y+1,g.position.z,5); // dahinter sind die Schatten schon ausgeblendet
    g.traverseVisible(o=>{if(!o.isMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material])randAn(m);
-    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent){o.castShadow=true;o.customDepthMaterial=tiefe(o);einfacher(o,true);figurMeshes.push(o);}});}
+    o.receiveShadow=true;if(nah&&o.material&&!o.material.transparent&&!o.userData.ohneSchatten82){o.castShadow=true;o.customDepthMaterial=tiefe(o);einfacher(o,true);figurMeshes.push(o);}});}
  }
 
  // ---- Umgebung: wenige Objekte je Bild prüfen, nur nahe Objekte werfen Schatten ----

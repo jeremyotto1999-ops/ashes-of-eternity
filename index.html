@@ -131,7 +131,7 @@ for(const type of ['gesturestart','gesturechange','gestureend','dblclick','conte
 #jorin760 button.close770{position:absolute;top:3px;right:4px;width:44px;background:transparent;border:0;font:26px Georgia}
 #jorin760 button:focus-visible,#jorin760 button:active{outline:2px solid #ffc96e;outline-offset:-3px;background:#584129}
 #jorin760 footer button:first-child{background:linear-gradient(115deg,#51422c,#372f22)}
-</style><script>/* Versionsnummer: hier und in version.json ändern. */const SPIELVERSION='V. 0.9.44';
+</style><script>/* Versionsnummer: hier und in version.json ändern. */const SPIELVERSION='V. 0.9.45';
 /* Eigene Module tragen die Versionsnummer in der Adresse. Sonst mischt der Zwischenspeicher des Browsers bis zu
    10 Minuten nach dem Hochladen alte und neue Dateien, und der Start bricht ab. Neue Dateien in engine/ hier eintragen. */
 {const imports={three:'./engine/three.module.js'},v='?v='+SPIELVERSION.replace(/[^0-9.]/g,'').replace(/^\.+/,'');
@@ -2630,7 +2630,7 @@ async function schleierFigur82(siegel=false){
 async function kleidSchleier82(g,token,wear){
  const k=await schleierFigur82(wear);if(token!==knightGeneration||g!==p)return false;
  for(const part of g.userData.body.children)part.visible=false;g.userData.body.add(k.wrap);g.userData.knight=k;weapon=null;hand=null;pirschLeer82();pirschLauf82.tod=0;
- if(schleier82){if(!schleier82.geister.length)schleier82.geistBauen(k.schleier);k.schleier.knochen('spine_02').add(schleier82.rippen);}
+ if(schleier82){if(!schleier82.geister.length)schleier82.geistBauen(k.schleier);schleier82.rippenBinden(k.schleier);}
  klang82?.schatten(true);$('modelStatus').textContent=(wear?title79():C[sel][0])+' · '+k.clips.length+' Bewegungen';return true;
 }
 function pirschClip82(n,d){const u=p.userData;cd=anim=d;u.attackClip=n;u.attackDuration=u.attackTotal750=d;u.attackSerial=(u.attackSerial||0)+1;return d/(figur5()?.dauer(n)||d);}
@@ -2667,7 +2667,7 @@ function pirsch82(h){
 }
 function pirschSchritt82(z){
  const S=bal82.SCHLEIER.schritt,P=pirschLauf82,a=p.position;if(P.schrittUhr>0||st<S.ausdauer)return;if(mp<S.kraft)return notify('Der Schattenschritt braucht '+S.kraft+' Schattenkraft');
- let nach=z&&hinter82(z.g);if(z&&!nach)return;
+ let nach=z&&hinter82(z.g);if(z&&!nach)z=null; // hinter dem Ziel ist kein Platz: dann gleitet er einfach nach vorn
  if(!z){const l=Math.hypot(dx,dz),w=l>.2?Math.atan2(dx,dz):p.rotation.y;let v=S.leer;while(v>.4&&!(lineClear750(a.x,a.z,a.x+Math.sin(w)*v,a.z+Math.cos(w)*v)&&!blocked(a.x+Math.sin(w)*v,a.z+Math.cos(w)*v)&&(a.x<14||walkable701(a.x+Math.sin(w)*v,a.z+Math.cos(w)*v))))v-=.25;p.rotation.y=w;nach=new T.Vector3(a.x+Math.sin(w)*Math.max(0,v),a.y,a.z+Math.cos(w)*Math.max(0,v));}
  enttarnen82(true);clearCombat540();mp-=S.kraft;st-=S.ausdauer;stDelay750=.5;P.schrittUhr=S.pause;const f=pirschClip82('Schritt',.80/(1+attrs[4]*.0125));cd*=.72;
  P.weg={t:0,f,von:a.clone(),nach,z,da:false,hieb:false};P.koeder={ort:a.clone(),t:S.verloren};inv=Math.max(inv,.40*f);motion41.x=motion41.z=0;
@@ -2724,14 +2724,15 @@ function pirschBild82(dt,k){
  if(active&&!paused&&m.walk&&dash<=0&&/Walk|Jog/.test(n)&&dt>0){const d=s.aktion.getClip().duration,a=vor/d,e=s.aktion.time/d;if([.02,.52].some(q=>e>=a?q>a&&q<=e:q>a||q<=e))playStep64(n==='Jog_Fwd_Loop');}
  // Auflösen
  const w=P.weich<.36?M.fluss(P.weich):0,U=s.u,ziel=P.tarn>0?1:0;P.bild+=(ziel?1:-1)*dt/(ziel?.55:.24);P.bild=Math.min(1,Math.max(0,P.bild));
- U.art.value=tot?1:0;U.fort.value=tot?Math.min(1,Math.max(0,(P.tod-.38)/.95)):w*.72;U.zieh.value.copy(P.zieh);U.tarn.value=Math.max(P.bild,w*.85,P.tief*.9);U.saum.value=siegel?1:.12;s.glut=Math.min(1,(gear('Waffe')?.up||0)*.07);
+ U.art.value=tot?1:0;U.fort.value=tot?Math.min(1,Math.max(0,(P.tod-.38)/.95)):w*.44;U.zieh.value.copy(P.zieh);U.tarn.value=Math.max(P.bild,w*.85,P.tief*.9);U.saum.value=siegel?1:.12;s.glut=Math.min(1,(gear('Waffe')?.up||0)*.07);
  s.nach(dt,{luft:(innen?.25:.6)+Math.min(1,m.speed*.12)});if(!W)return;
  if(P.weich<.36){const j=Math.floor(P.weich/.045);if(j!==P.takt){P.takt=j;if(P.weich<.27)W.wolke(p.position,siegel?2:1,{gross:.42,leben:.55,hoch:1.2,streu:.2});if(j===2)W.nachbild(s,{dauer:.34,kraft:.7});if(j===4)W.wolke(p.position,3,{gross:.36,leben:.45,hoch:1.3});}}
- if(tot&&P.tod>.38&&P.tod<1.4&&(P.rauch-=dt)<=0){P.rauch=.045;W.wolke({x:p.position.x,y:p.position.y+U.fort.value*1.2,z:p.position.z},1,{hoch:.3,unten:0,gross:.38,leben:1.1,steigt:.9,staerke:.75});}
+ if(tot&&P.tod>.38&&P.tod<1.4&&(P.rauch-=dt)<=0){P.rauch=.026;const h=U.fort.value*1.45;W.wolke({x:p.position.x,y:p.position.y+h*.75,z:p.position.z},1,{streu:.42,hoch:.45,unten:0,gross:.26,leben:1.5,steigt:.75,weg:.75,staerke:.7});if(Math.random()<.5)W.wolke({x:p.position.x,y:p.position.y+h,z:p.position.z},1,{streu:.35,hoch:.2,unten:0,funke:1,gross:.034,leben:1.5,steigt:.95,weg:.5,staerke:.9});}
  // Siegelgestalt: Bodenschatten, Rauch, Funken, Nachbilder. Getarnt bleibt davon fast nichts
  const wuchs=W.rippen.material.uniforms.wuchs,an=siegel&&!tot&&P.bild<.3&&P.tief<.3;wuchs.value+=((an?1:0)-wuchs.value)*(1-Math.exp(-dt*(an?5:11)));W.rippen.visible=wuchs.value>.03;W.rippen.material.uniforms.hell.value=anim>0?1.35:1;
- W.lache(3,p.position,.98,siegel&&!tot?P.bild>.3?.35:.85:P.bild>.3?.5:0,siegel?.75:.3,6);
- if(siegel&&!tot&&(P.rauch-=dt)<=0){P.rauch=P.bild>.5?.30:.085;W.wolke(p.position,1,{streu:.42,hoch:1.4,unten:.05,gross:.40,leben:1.1,steigt:.5,staerke:P.bild>.5?.35:.52,weg:.22});if(P.bild<.5&&Math.random()<.32)W.wolke(p.position,1,{streu:.5,funke:1,gross:.032,leben:1.3,steigt:.7,staerke:.9,weg:.3});}
+ W.lache(3,p.position,tot?1.7:siegel?1.42:.98,tot?P.tod>.25&&P.tod<1.9?.95:0:siegel?P.bild>.3?.35:.92:P.bild>.3?.5:0,siegel||tot?1:.3,tot?2.6:6);
+ {const z=siegel&&!tot?(P.bild>.3?.10:P.weich<.30||P.tief>.3?.30:1):0;P.aura=(P.aura||0)+(z-(P.aura||0))*(1-Math.exp(-dt*(z<(P.aura||0)?9:4)));W.auraSetzen(p.position,P.aura);}
+ if(siegel&&!tot&&(P.rauch-=dt)<=0){P.rauch=P.bild>.5?.30:.060;W.wolke(p.position,1,{streu:.55,hoch:1.1,unten:.02,gross:.46,leben:1.25,steigt:.55,staerke:P.bild>.5?.35:.62,weg:.26});if(P.bild<.5&&Math.random()<.42)W.wolke(p.position,1,{streu:.75,funke:1,gross:.040,leben:1.5,steigt:.75,staerke:1,weg:.3});}
  if(siegel&&!tot&&m.speed>2.4&&P.bild<.5&&anim<=0&&(P.geist-=dt)<=0){P.geist=.26;W.nachbild(s,{dauer:.34,kraft:.34});}
  const c=anim>0?s.schlag(n):null,t=s.aktion?.time||0,ende=(c?.schlag2||c?.schlag||0)+.07;W.spur(dt,s,c?.schlag&&!P.weg&&t>.03&&t<ende&&stop===1&&P.bild<.6?1:0);W.tick(dt);
 }
@@ -2747,7 +2748,7 @@ async function pirschWandel82(){
   await new Promise((ja,nein)=>{const bild=now=>{try{if(!gut())return ja();const dt=Math.min(.06,Math.max(0,(now-last)/1000));last=now;el+=dt;const f=Math.min(1,el/D),ss=(a,b)=>{const x=Math.min(1,Math.max(0,(f-a)/(b-a)));return x*x*(3-2*x);},zieh=ss(0,T0),nach=Math.exp(-Math.max(0,f-T0)*9)*(f>=T0?1:0),bogen=Math.sin(Math.PI*f);
    s.mixer.update(dt);s.u.form.value=wear?ss(T0-.03,T0+.10):1-ss(T0-.1,T0+.25);s.u.saum.value=wear?Math.max(zieh*1.5*(1-ss(T0,.9)),ss(T0,.8))+nach*1.6:1-f;s.u.tarn.value=wear?zieh*.55*(1-ss(T0,T0+.12)):0;s.glut=wear?zieh*1.6*(1-ss(T0,1)):0;s.nach(dt,{luft:.5+2.6*bogen});
    W.rippen.visible=true;W.rippen.material.uniforms.wuchs.value=wear?ss(T0+.03,T0+.26):Math.min(W.rippen.material.uniforms.wuchs.value,1-ss(0,.5));W.rippen.material.uniforms.hell.value=1+nach*1.8;
-   W.lache(3,q,1+zieh*.8-ss(T0,1)*.8,wear?1:1-f,1,9);
+   W.lache(3,q,1+zieh*.8-ss(T0,1)*.4,wear?1:1-f,1,9);W.auraSetzen(q,wear?zieh*.35*(1-ss(T0-.02,T0))+ss(T0,T0+.10):1-ss(0,.5),wear?nach*1.6:0);P.aura=wear?1:0;
    if(wear&&f<T0&&(rauch-=dt)<=0){rauch=.028;const w=el*5+Math.random()*2.4,r=1.7-.5*zieh;W.hauch(q.x+Math.sin(w)*r,q.y+.1+Math.random()*1.2,q.z+Math.cos(w)*r,{vx:-Math.sin(w)*3.2+Math.cos(w)*2,vz:-Math.cos(w)*3.2-Math.sin(w)*2,vy:.5,gross:.42,leben:.75,steigt:.35,staerke:.75});if(Math.random()<.4)W.hauch(q.x+Math.sin(w)*r,q.y+.2,q.z+Math.cos(w)*r,{vx:-Math.sin(w)*2.6,vz:-Math.cos(w)*2.6,vy:1.6,gross:.04,leben:.8,staerke:1,funke:1});}
    if(!bruch&&f>=T0){bruch=true;found700[wear?'add':'delete']('wear79.5');lastLabel780=-1;fertig=true;
     if(wear){W.wolke(q,20,{gross:.6,leben:1.0,weg:4.2,hoch:1.7,staerke:.85});for(let i=0;i<22;i++){const a=Math.random()*6.28,v=2+Math.random()*4;W.hauch(q.x,q.y+1.1,q.z,{vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:Math.random()*3.4,gross:.05,leben:.9,staerke:1,funke:1});}ort.copy(q);ort.y+=1.1;ort.y=q.y+.12;W.klingen(ort,null,first?1.75:1.35);W.nachbild(s,{dauer:.8});shake=Math.max(shake,first?.32:.2);}
