@@ -1,10 +1,10 @@
 # Balance
 
-Stand: V. 0.9.43 (Tabellen der Testkämpfe weiter unten: V. 0.9.33). Alle Zahlen zum Nachstellen, nach Dateien sortiert. Wer hier etwas ändert, sollte danach einmal Garran und Ilar mit beiden Helden spielen.
+Stand: V. 0.9.44 (Tabellen der Testkämpfe weiter unten: V. 0.9.33). Alle Zahlen zum Nachstellen, nach Dateien sortiert. Wer hier etwas ändert, sollte danach einmal Garran und Ilar mit beiden Helden spielen.
 
 | Was | Datei | Stelle |
 |---|---|---|
-| Gebiete, Friedhof, Garran, Ilar, Saren | `engine/balance.js` | `ZONEN`, `WEST`, `GARRAN`, `ILAR`, `SAREN` |
+| Gebiete, Friedhof, Garran, Ilar, Saren | `engine/balance.js` | `ZONEN`, `WEST`, `GARRAN`, `ILAR`, `SAREN`, `SCHLEIER` |
 | Gegner aus Kapitel II, Torknecht, bleicher Hüter | `engine/totenweg-gegner.js` | `ART` (Leben, Tempo, Asche), `ANGRIFF` (Schaden, Reichweite, Pause) |
 | Schmieden | `engine/schmiede.js` | `KRAFT`, `LEBEN`, `SPLITTER`, `ASCHE`, `NACHGLUT` |
 | Levelkosten | `index.html` | `function cost` |
@@ -152,3 +152,27 @@ Gedacht für Level 15 bis 18 und Waffe +6 bis +8. Werte in `engine/wald-gegner.j
 - **Entwicklermodus:** Jeder Treffer nimmt Ilar 26 % und großen Gegnern (über 800 Leben) 34 % ihres Lebens. Garran 51 %. Alle anderen fallen beim ersten Treffer.
 - **Schmiedegrenzen** (`GRENZEN` in `engine/schmiede.js`): bis Garran +3, bis Ilar +5, danach +7, +9, +10. Die Tabelle rechnet mit fünf Gebieten oder mehr. Über +6 braucht es weiter die Glut des Berges.
 - **Haltung der Gegner** (`engine/haltung.js`): Würfe `WURF` (Ausholen 0,8 s, Flug 0,85 s, Radius 1,05 m, höchstens zwei zugleich), Kreisen `KREIS`. Leben und Schaden der Gegner sind gleich geblieben.
+
+## V. 0.9.44 · Die Schleierpirsch und die Webmutter
+
+Werte in `balance.js` → `SCHLEIER`. 104 Leben, der schnellste der drei Helden.
+
+| Angriff | Schaden | Kosten | Hinweis |
+|---|---:|---|---|
+| Dolchkombo | 6,6 · 7 · 18,5 | 8 · 8 · 12 Ausdauer | Schnitt 1 und 2 treffen je zweimal |
+| Schattenschritt | 23 | 20 Schattenkraft, 14 Ausdauer | taucht am Ziel auf |
+| Todesstoß (Siegel) | 46 + 40 | 20 Ausdauer | von hinten oder aus der Tarnung |
+| Schattenwunde (Siegel) | 20 + 36 in 4,5 s | 20 Ausdauer | wirkt nach |
+| Tarnung (Siegel) | – | 45 Schattenkraft | 6 s, bei Bossen 2,4 s |
+
+Kritisch: 20 % Grundwert, 0,6 % je Geschick, 15 % mehr von hinten, höchstens 50 %, 1,9-facher Schaden.
+
+Webmutter: 2200 Leben, 1700 Asche. Schläge 42 bis 50, Netz 24.
+
+Testkämpfe mit einem Skript, das etwa jeden vierten oder fünften Schlag nicht ausweicht:
+
+| Held | Garran | Ilar | Webmutter |
+|---|---|---|---|
+| Der Gebrochene | siehe oben | Sieg, 34 bis 37 s | lebt, sie bei 42 % nach 63 s |
+| Saren | siehe oben | Sieg, 50 s | mit 2700 Leben noch 13 % nach 57 s, danach gesenkt |
+| Schleierpirsch | Sieg, 35 bis 44 s | Sieg, 25 s | Sieg, 64 s |

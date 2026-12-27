@@ -37,7 +37,7 @@ const Z={
 const WAFFE={claymore:'gross',garran740:'gross',estoc:'estoc',dagger:'dolch',mace:'kolben',axe:'axt',warhammer740:'hammer',falchion740:'falchion'};
 let nr=0;
 const bild=(n,cls='')=>{const [f,g]=Z[n]||Z.Talisman,i='m82'+(nr++);return `<svg class="z82 ${cls}" viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#efe3c6"/><stop offset=".5" stop-color="#a4967a"/><stop offset="1" stop-color="#4d463a"/></linearGradient></defs><path d="${f}" fill="url(#${i})" stroke="#0b0c0d" stroke-width="1.2" stroke-linejoin="round"/><path d="${g}" fill="none" stroke="${['stab','Ring','Talisman','Amulett','waage','tasche','siegel'].includes(n)?'#c9b88f':'#16130f'}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>`;};
-const zeichen=(slot,i,sel)=>slot==='Waffe'?(sel===4?'stab':WAFFE[i?.relicType]||'schwert'):slot;
+const zeichen=(slot,i,sel)=>slot==='Waffe'?(sel===4?'stab':sel===5?'dolch':WAFFE[i?.relicType]||'schwert'):slot;
 const STAT=['herz','schwert','weg','rast','dolch','Rüstung','siegel'];
 
 const CSS=`

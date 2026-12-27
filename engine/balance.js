@@ -40,4 +40,16 @@ export const SAREN={
  stoss:{reichweite:2.7,schaden:22,wucht:3.4,pause:5,reserve:6},   // Blutstoß: Puls, wenn jemand direkt vor ihr steht
  hetze:{ab:4.4,dauer:2.6,tempo:1.7},   // wer aus der Ferne getroffen wird, rennt los
 };
+// Die Schleierpirsch: schnell, wenig Leben, starke kritische Treffer (V. 0.9.44, Entwurf)
+export const SCHLEIER={
+ schnitt:[6.6,7,18.5],          // Schaden je Treffer; die ersten beiden Schnitte treffen je zweimal
+ dauer:[.44,.48,.72],dauerSiegel:[.50,.56,.74],ausdauer:[8,8,12],
+ siegel:1.19,ruecken:1.25,    // Faktoren: Siegelgestalt, Treffer in den Rücken
+ krit:{chance:.20,geschick:.006,hinten:.15,hoechstens:.50,faktor:1.9},
+ kraft:{start:60,treffer:5,nachfluss:3},   // Schattenkraft: Anfang, je Treffer, je Sekunde
+ schritt:{kraft:20,ausdauer:14,leer:4.2,schaden:23,pause:1.1,verloren:.8},   // verloren: so lange suchen ihn die Gegner noch am alten Ort
+ tarnung:{kraft:45,dauer:6,boss:2.4,pause:9,tempo:1.15},
+ stoss:{weite:6.5,schaden:[46,40],ausdauer:20,pause:6},
+ wunde:{schaden:20,ausdauer:22,nach:36,dauer:4.5,takt:.5},
+};
 export const naehe=d=>d<SAREN.nah?'nah':d>SAREN.fern?'fern':'mittel';
