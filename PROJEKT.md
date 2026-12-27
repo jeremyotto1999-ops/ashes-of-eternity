@@ -774,6 +774,25 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Alte Spielstände:** Liegt der gespeicherte Platz im Wald heute neben dem Weg, startet man am ersten Feuer des Waldes.
 - **Werkzeug:** `_sicherung/test-werkzeug/v0947/`, Stand davor: `_sicherung/vor-0.9.47/`.
 
+## 8s. Feinschliff (V. 0.9.48, 27.12.2026)
+
+- **Halle der Namen** (früher „Der Ring unter den Gräbern“): Umriss, Kerzen und Gräber stehen als Zahlen in `engine/gruftring.js` (`WAND`, `KERZEN`, `GRAEBER`), die Mauern baut `kammer()` in `totenweg-welt.js` daraus, die Laufgrenze ist `ring82Frei` in `index.html`. Wer den Umriss ändert, ändert alle drei Stellen.
+- **Morvan** (`hueter`): Modell `assets/gegner/morvan.glb`, Bewegungen in `totenweg-gegner-plan.js`, Gräber und gerufene Namen in `engine/morvan.js`, Werte in `ART.hueter` und `ANGRIFF.hueter`. Die alte Datei `hueter.glb` wird nicht mehr geladen und liegt noch im Ordner. Sein Platz in `ORTE` hat dieselbe Nummer wie vorher.
+- **Treffer:** `engine/treffer.js`. `FARBEN` je Held, `WOVON` je Gegner (Eisen, Knochen, Holz, Geist …), `HOEHE` je Gegner. Vergleich mit `?treffer=alt`.
+- **Waffenglühen:** `engine/schmiede.js`, für den Assassinen über `waffeGrund82` in `index.html` und `klinge()` in `schleier.js`. Beide Klingen sind eine Zeichnung.
+- **Lava:** ein Shader in `engine/zwergenschmied.js`.
+- **Stamm und Jagdzeichen:** Orte `SPERRE` und `JAGDZEICHEN` in `wald-orte.js`, Ablauf `jagdTick` in `wald-leben.js`, Auftrag `jagd` in `aufgaben.js`. Fortschritt: `q.jagd`, `jagd.1` bis `jagd.3`, `link-jagd`. Bei besiegtem Jägermeister, oder wenn Held oder verlorene Asche schon dahinter sind, geht der Stamm von selbst auf.
+- **Etwas im Wald ausblenden:** `userData.fort82=true` setzen. `visible` allein wird jedes Bild überschrieben. Dadurch blieb auch der Pfropf der Abkürzung nach dem Neuladen sichtbar, das ist behoben.
+- **Behoben:** Wurde der Assassine auf derselben Seite ein zweites Mal geladen (Hauptmenü, Fortsetzen), fehlte seine Siegel-Gestalt. Ursache: Beim ersten Mal wurde die Vorlage selbst verbraucht statt einer Kopie.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0948/`, Stand davor: `_sicherung/vor-0.9.48/`.
+
+## 8t. Kleinigkeiten und Probe der Aschefelder (V. 0.9.49, 27.12.2026)
+
+- **Schmiedeklang:** `amboss1` bis `amboss3` und `zischen` in `engine/klang.js`. Beide Schmiede gehen über `amboss82` in `index.html`, das nie zweimal denselben Schlag nimmt. Jede dritte Runde zischt es (`ZISCHT` in `zwergenschmied.js`, im Wald in `wald-leben.js`). Steht man direkt beim Schmied, redet er und hämmert nicht.
+- **Netze am Boden:** `wirrNetz`, `WURZELN`, `wurzelwerk` und `bodenPlan` in `engine/wald-orte.js`. Die Netze hängen zwischen Wurzeln am Rand der beiden Spinnenplätze.
+- **Aschefelder:** nur eine Probe, NICHT im Spiel. Sie liegt mit Karte, Bildern und Testserver in `_sicherung/test-werkzeug/v0949/`. Gebaut wird erst nach Jeremys Ja. Wichtig dann: Alles mit x > 380 gilt im Code als Wald, das braucht vorher eine obere Grenze. Neue Feuer nur hinten an `FEUER` anhängen.
+- **Einmal gesehen:** In einem von vier Testläufen im Wald kam viermal die Meldung „Texture marked for update but image is incomplete“ beim Laden. Nicht wieder aufgetreten, Ursache offen.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

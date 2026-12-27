@@ -137,7 +137,7 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
   netze.grund.material.emissiveIntensity=1.05*(1+glut);if(netze.siegel)netze.siegel.material.emissiveIntensity=1.05*(1+.8*glut);
  }
  let glut=0;
- return {gruppe,modell,mixer,clips,akt,u,netze,skelett,ketten,rig,geistGeo,siegelLaden,spiele,nach,klinge,zeige,knochen:K,tempo:n=>tempo(n)*GROESSE,frisch(){frisch=true;},
+ return {gruppe,modell,mixer,clips,akt,u,netze,skelett,ketten,rig,geistGeo,siegelLaden,spiele,nach,klinge,waffen,zeige,knochen:K,tempo:n=>tempo(n)*GROESSE,frisch(){frisch=true;},
   set wach(x){wach=x;},set glut(x){glut=x;},get glut(){return glut;},get name(){return name;},get aktion(){return jetzt;},get form(){return u.form.value>.5?'siegel':'grund';},
   dauer:n=>akt.get(n)?.getClip().duration||0,schlag:n=>akt.get(n)?.getClip().userData||{}};
 }

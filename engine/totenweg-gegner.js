@@ -5,6 +5,7 @@ import {PLAN} from './totenweg-gegner-plan.js';
 import {SAREN} from './balance.js';
 import {PLAN as WALDPLAN,TIER,umspielen} from './wald-plan.js';
 import {leib,clips as mutterClips,HOEHE as MUTTERHOCH} from './webmutter.js';
+import {morvan} from './morvan.js';
 import {WALD_ART,WALD_ANGRIFF,WALD_ORTE,KLANGART,GROSSE,waldVerhalten} from './wald-gegner.js';
 
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random}=Math;
@@ -16,8 +17,8 @@ export const ART={
  glocke:{name:'Glockenträger',hp:236,h:2.95,v:1.10,vz:.95,steht:3,asche:165},
  kriecher:{name:'Gruftkriecher',hp:58,h:2.12,v:3.5,vz:2.6,steht:1,asche:56},
  chor:{name:'Stummer Chorsänger',hp:96,h:2.66,v:1.45,vz:1.2,steht:1,asche:95},
- // Versteckter Boss im Ring unter den Gräbern (engine/gruftring.js)
- hueter:{name:'Der bleiche Hüter',hp:1650,h:2.62,v:1.75,vz:1.12,steht:7,asche:900},
+ // Versteckter Boss in der Halle der Namen (engine/gruftring.js, engine/morvan.js). Name und Geschichte sind ein Entwurf
+ hueter:{name:'Morvan, der bleiche Hüter',hp:1650,h:2.77,v:1.75,vz:1.16,steht:7,asche:900},
  // Steht vor Garrans Tor (Gebiet 1), ersetzt den Verfallenen Koloss
  torknecht:{name:'Garrans Torknecht',hp:400,h:2.72,v:1.7,vz:1.02,steht:6,asche:240},
  // Krypta auf dem Friedhof (Gebiet 1), bewacht die Truhe hinter dem Gitter
@@ -26,7 +27,7 @@ export const ART={
 Object.assign(ART,WALD_ART); // Gebiet 3, Verhalten in wald-gegner.js
 const IM_WALD=new Set(Object.keys(WALD_ART));
 // Im Gewölbe ist es dunkel: helle, kalte Haut, damit man ihn kommen sieht
-const HELL={kriecher:1.9,pilger:1.25,torknecht:1.4,gruftwacht:1.15};
+const HELL={hueter:1.75,kriecher:1.9,pilger:1.25,torknecht:1.4,gruftwacht:1.15};
 // r Reichweite, w halber Winkel, s Schaden, l Vorstoß in Metern, ab/bis Abstand für den Einsatz, k Pause danach
 const ANGRIFF={
  pilger:{Attack:{r:1.85,w:.72,s:11,l:.45,bis:2.1,k:1.1,rat:'Doppelfaust · zur Seite!'},Sturz:{r:1.35,w:.62,s:14,l:2.2,ab:2.1,bis:3.3,k:1.6,rat:'Sturz · seitlich ausweichen!'}},
@@ -35,7 +36,7 @@ const ANGRIFF={
  glocke:{Attack:{r:2.35,w:.48,s:24,l:.6,bis:2.9,k:1.3,rat:'Hammerschlag · zur Seite!'},Schwung:{r:2.75,w:1.75,s:18,l:0,bis:2.6,k:1.4,rat:'Rundschwung · Abstand!'},Gelaeut:{r:6.4,w:PI,s:15,l:0,bis:7,k:2,rat:'Geläut · durch die Welle ausweichen!'}},
  kriecher:{Attack:{r:1.6,w:.8,s:7,l:.4,bis:1.9,k:1.2,rat:'Doppelkralle · zurückweichen!'},Sprung:{r:1.05,w:.8,s:11,l:3.1,ab:2.4,bis:4.2,k:1.9,rat:'Flachsprung · zur Seite!'}},
  chor:{Attack:{r:0,w:0,s:11,l:0,bis:10,k:1.9,rat:'Schriftzeichen · ausweichen!',fern:true},Segen:{r:0,w:0,s:0,l:0,bis:12,k:2,rat:'Er stärkt die anderen!',fern:true},Stoss:{r:2.5,w:PI,s:8,l:0,bis:2.3,k:1.6,rat:'Rückstoß · Kreis verlassen!'}},
- hueter:{Attack:{r:2.9,w:1.1,s:50,l:.7,bis:3.2,k:.7,rat:'Weiter Hieb · nah heran oder weit weg!'},Ernte:{r:3.2,w:PI,s:48,l:0,bis:2.9,k:1.05,rat:'Rundschnitt · Abstand!'},Sturz:{r:1.8,w:.5,s:58,l:3.2,ab:2.9,bis:5.6,k:1.1,rat:'Sensensturz · zur Seite!'},Klingen:{r:0,w:0,s:34,l:0,ab:4.6,bis:18,k:1.4,rat:'Bleiche Klingen · zwischen ihnen hindurch!',fern:true},Gelaeut:{r:6.2,w:PI,s:42,l:0,bis:7,k:1.2,rat:'Welle · hindurch ausweichen!'}},
+ hueter:{Attack:{r:3.0,w:1.1,s:50,l:.7,bis:3.3,k:.7,rat:'Spatenhieb · nah heran oder weit weg!'},Laterne:{r:3.2,w:PI,s:46,l:0,bis:2.9,k:1.05,rat:'Laternenkreis · Abstand!'},Stich:{r:1.8,w:.5,s:58,l:3.2,ab:2.9,bis:5.6,k:1.1,rat:'Spatenstich · zur Seite!'},Erde:{r:0,w:0,s:32,l:0,ab:4.6,bis:18,k:1.3,rat:'Graberde · zwischen den Klumpen hindurch!',fern:true},Graeber:{r:0,w:0,s:40,l:0,bis:18,k:.9,rat:'Er gräbt unter dir · weitergehen!',fern:true},Namen:{r:0,w:0,s:42,l:0,bis:18,k:1.2,rat:'Er ruft Namen · auf ein dunkles Feld!',fern:true}},
  torknecht:{Attack:{r:2.6,w:1.0,s:20,l:.4,bis:2.9,k:.8,rat:'Breiter Hieb · zurückweichen!'},Hieb:{r:2.9,w:.42,s:30,l:.3,bis:3,k:.9,rat:'Bodenhieb · zur Seite!'},Sturm:{r:1.5,w:.5,s:26,l:5,ab:3.2,bis:8.5,k:1.1,rat:'Sturmangriff · seitlich ausweichen!'}},
  gruftwacht:{Attack:{r:2.4,w:1.0,s:14,l:.3,bis:2.7,k:.8,rat:'Weiter Axthieb · zurückweichen!'},Hieb:{r:2.6,w:.42,s:22,l:.3,bis:2.8,k:1.0,rat:'Schlag von oben · zur Seite!'},Sturm:{r:1.45,w:.5,s:18,l:3.6,ab:3.1,bis:6,k:1.3,rat:'Sturmangriff · seitlich ausweichen!'}},
 };
@@ -50,7 +51,7 @@ export const ORTE=[
  ['kriecher',235.6,-7.55,{hoch:.62}],['kriecher',237.4,-21.9,{hoch:1.2}],['kriecher',248.2,-21.9,{hoch:1.2}],
  ['chor',270.4,-2.6,{ry:-PI/2}],['chor',281.2,-1.6,{ry:-PI/2,nach:13}],['glocke',277.4,1.4,{ry:-PI/2,nach:13}],['pilger',275.4,-2.2,{ry:PI*.5,nach:13}],
  ['chor',283,19.4,{ry:-PI/2}],
- ['hueter',342,-83.4,{ry:0}],
+ ['hueter',342,-86.7,{ry:PI}],
  ['torknecht',-19.2,.45,{ry:-PI/2}],
  ['chor',196.4,-8.6,{ry:-PI/2}],['kriecher',226.6,-7.55,{hoch:.62}],['namenlos',286.6,-5.4,{gr:'c',ry:-1.6}],['namenlos',288.2,-3.6,{gr:'c',ry:-1.6}],
  ...WALD_ORTE,
@@ -106,7 +107,7 @@ export function totenwegGegner(T,api){
  const frei=l=>l.find(m=>!m.visible);
  const GROSS=new Set(['glocke','hueter','torknecht','gruftwacht',...GROSSE]),GLOCKIG=new Set(['hueter','torknecht','gruftwacht']);
  // Beim Vorladen einmal alles sichtbar, damit im Kampf kein Shader mehr entsteht
- function probe(an,o){for(const m of [...ansagen,...schatten,...segen,...wellen,...flug.flatMap(f=>[f.s,f.b])]){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}if(!an||o.x>380)W.probe(an,o);}
+ function probe(an,o){if(o?.x>14&&o.x<380||!an)M.probe(an,o);for(const m of [...ansagen,...schatten,...segen,...wellen,...flug.flatMap(f=>[f.s,f.b])]){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}if(!an||o.x>380)W.probe(an,o);}
 
  // ---- Zustand ----
  const neu=e=>{const o=e.o82||{};return {z:'lauer',t:0,id:1,clip:e.art82==='pilger'?'Gebet':'Lauer',tempo:1,kalt:.4,immun:0,haltung:0,gier:0,runde:0,hx:e.x,hz:e.z,ansage:null};};
@@ -122,13 +123,13 @@ export function totenwegGegner(T,api){
  const still=e=>!!e.art82&&(z=>z.z==='lauer'||z.z==='schatten')(zu(e));
  const zielbar=(e,d)=>!e.art82||!still(e)&&!(e.art82==='ertrunkener'&&zu(e).z==='auftritt'&&zu(e).t<1.5)||e.art82==='pilger'&&d<2.5||['namenlos','glocke','chor'].includes(e.art82);
  // Kurz vor dem Schlag und nah genug? Zählt für gutes Ausweichen.
- const droht=(e,d)=>{const z=e.n82;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.name).schlag;return s-z.t<.42&&d<(z.a.r||z.a.nah||0)+(z.a.l||0)+.5;};
+ const droht=(e,d)=>{const z=e.n82;if(e.art82==='hueter'&&M.droht(api.held().position))return true;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.name).schlag;return s-z.t<.42&&d<(z.a.r||z.a.nah||0)+(z.a.l||0)+.5;};
  const imKampf=e=>e.art82&&!still(e)&&zu(e).gier>0;
  function abbruch(e){const z=e.n82;if(z?.ansage){z.ansage.visible=false;z.ansage=null;}if(z?.schatten){z.schatten.visible=false;z.schatten=null;}if(halt.e===e)halt.e=null;e.strike760=null;}
  function ruhe(e){if(!e.art82||!e.n82||e.n82.frisch)return;abbruch(e);if(IM_WALD.has(e.art82))W.ruhe(e);e.n82=neu(e);e.n82.frisch=true;stellen(e);e.segen82=e.ruf82=0;}
- function leer(){for(const f of flug){f.t=0;f.s.visible=f.b.visible=false;}for(const m of [...ansagen,...schatten,...segen,...wellen]){m.visible=false;m.userData.t=-1;}halt.e=null;W.leer();}
- const klang=(e,n,l=.3,r=1)=>IM_WALD.has(e.art82)?api.klang('neu82_'+KLANGART[e.art82][0]+'_'+n,l,r*KLANGART[e.art82][1]*(.96+random()*.08),e.g.position):api.klang('neu82_'+(GLOCKIG.has(e.art82)?'glocke':e.art82)+'_'+n,l,r*(e.art82==='hueter'?.8:e.art82==='torknecht'?1.16:e.art82==='gruftwacht'?1.3:1)*(.96+random()*.08),e.g.position);
- const klaenge=a=>{if(IM_WALD.has(a))return [...['ruf','hieb','weh','tod'].map(n=>KLANGART[a][0]+'_'+n),...({jaegermeister:['horn','hund','fluestern'],jaegerin:['netz'],webmutter:['netz','mutter_sturz','mutter_tritt','mutter_biss','mutter_faden','mutter_spann','mutter_wandel'],grossespinne:['netz','fluestern','nest_knarren','nest_tritt','nest_schrei','nest_heben','nest_stoss','nest_sprung','nest_sturz','nest_netz','nest_trommel'],seele:['fluestern'],wurzeltraeger:['wurzel']}[a]||[])].map(n=>'neu82_'+n);const art=GLOCKIG.has(a)?'glocke':a;return [...['ruf','hieb','weh','tod'],...({ertrunkener:['schwall'],glocke:['schlag'],kriecher:['landung'],chor:['segen']}[art]||[])].map(n=>'neu82_'+art+'_'+n);};
+ function leer(){for(const f of flug){f.t=0;f.s.visible=f.b.visible=false;}for(const m of [...ansagen,...schatten,...segen,...wellen]){m.visible=false;m.userData.t=-1;}halt.e=null;W.leer();M.leer();}
+ const klang=(e,n,l=.3,r=1)=>e.art82==='hueter'&&(n==='segen'||n==='landung')?api.klang(n==='segen'?'neu82_chor_segen':'neu82_kriecher_landung',l,r*(.96+random()*.08),e.g.position):IM_WALD.has(e.art82)?api.klang('neu82_'+KLANGART[e.art82][0]+'_'+n,l,r*KLANGART[e.art82][1]*(.96+random()*.08),e.g.position):api.klang('neu82_'+(GLOCKIG.has(e.art82)?'glocke':e.art82)+'_'+n,l,r*(e.art82==='hueter'?.8:e.art82==='torknecht'?1.16:e.art82==='gruftwacht'?1.3:1)*(.96+random()*.08),e.g.position);
+ const klaenge=a=>{if(IM_WALD.has(a))return [...['ruf','hieb','weh','tod'].map(n=>KLANGART[a][0]+'_'+n),...({jaegermeister:['horn','hund','fluestern'],jaegerin:['netz'],webmutter:['netz','mutter_sturz','mutter_tritt','mutter_biss','mutter_faden','mutter_spann','mutter_wandel'],grossespinne:['netz','fluestern','nest_knarren','nest_tritt','nest_schrei','nest_heben','nest_stoss','nest_sprung','nest_sturz','nest_netz','nest_trommel'],seele:['fluestern'],wurzeltraeger:['wurzel']}[a]||[])].map(n=>'neu82_'+n);const art=GLOCKIG.has(a)?'glocke':a;return [...['ruf','hieb','weh','tod'],...({ertrunkener:['schwall'],glocke:['schlag'],kriecher:['landung'],chor:['segen']}[art]||[])].map(n=>'neu82_'+art+'_'+n).concat(a==='hueter'?['neu82_chor_segen','neu82_kriecher_landung']:[]);};
  function laut(e,ev){if(ev==='hit')klang(e,'weh',.26);else if(ev==='death')klang(e,'tod',GROSS.has(e.art82)?.42:.32);return true;}
 
  // ---- Festhalten (Ertrunkener) ----
@@ -158,13 +159,13 @@ export function totenwegGegner(T,api){
   ansage(e,z,a,u.schlag);if(laut&&name!=='Gelaeut')klang(e,name==='Segen'?'segen':'ruf',.2,1.12);}
 
  // ---- Fernes: Schriftzeichen, Druckwelle, Segen ----
- function werfen(e,winkel){const f=flug.find(f=>f.t<=0);if(!f)return;const a=e.g.position,boss=e.art82==='hueter';f.t=2.3;f.boss=boss;f.v0=boss?8.2:5.6;f.n=Math.round((boss?ANGRIFF.hueter.Klingen:ANGRIFF.chor.Attack).s*staerke(e));f.s.material=boss?sichel:zeichen[Math.floor(random()*4)];f.s.scale.setScalar(boss?1.35:.78);f.s.position.set(a.x+sin(winkel)*.7,a.y+1.35,a.z+cos(winkel)*.7);f.v.set(sin(winkel),0,cos(winkel));f.s.visible=f.b.visible=true;f.von=a.clone();}
+ function werfen(e,winkel){const f=flug.find(f=>f.t<=0);if(!f)return;const a=e.g.position,boss=e.art82==='hueter';f.t=2.3;f.boss=boss;f.v0=boss?8.2:5.6;f.n=Math.round((boss?ANGRIFF.hueter.Erde:ANGRIFF.chor.Attack).s*staerke(e));f.s.material=boss?M.erde:zeichen[Math.floor(random()*4)];f.s.scale.setScalar(boss?1.15:.78);f.s.position.set(a.x+sin(winkel)*.7,a.y+1.35,a.z+cos(winkel)*.7);f.v.set(sin(winkel),0,cos(winkel));f.s.visible=f.b.visible=true;f.von=a.clone();}
  function fernTick(dt){
-  W.weltTick(dt);
+  W.weltTick(dt);M.tick(dt);
   for(const u of sterbende){if(!u.wrap.parent){sterbende.delete(u);continue;}if(u.st82===undefined){u.st82=0;u.leib.neuMats();u.leib.setGlut(1.9);}u.st82+=dt;if(u.st82>(u.key==='grossespinne'?6.4:1.2))u.leib.setGlut(0);u.leib.tick('Death',min(u.clips?.get?.('Death')?.duration||4.6,u.st82),u.wrap,dt);}
   const q=api.held().position;
   for(const f of flug){if(f.t<=0)continue;f.t-=dt;const o=f.s.position;o.addScaledVector(f.v,dt*(f.v0||5.6));const y=api.boden(o.x,o.z);o.y+=(y+1.15-o.y)*min(1,dt*4);f.s.material.rotation=f.boss?f.t*9:sin(f.t*3)*.25;f.b.position.set(o.x,y+.06,o.z);f.b.material.opacity=.30;
-   const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),f.s.material===rot?0xc23a22:f.boss?0x58c795:0xa8a291,7);}}
+   const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),f.s.material===rot?0xc23a22:f.boss?0x6b543f:0xa8a291,7);}}
   for(const m of wellen){if(!m.visible)continue;const u=m.userData;u.t+=dt;const r=.5+u.t*8.4,v=u.t/.72;m.scale.setScalar(r);m.material.opacity=.75*(1-v*v);
    const d=hypot(m.position.x-q.x,m.position.z-q.z);if(!u.hat&&Math.abs(d-r)<.42&&Math.abs(m.position.y-q.y)<1.5&&api.treffbar()&&u.e.life>0){u.hat=true;api.schaden(u.s,m.position);}if(v>=1)m.visible=false;}
   let i=0;for(const e of api.gegner()){if(!(e.segen82>0))continue;e.segen82=e.life>0?max(0,e.segen82-dt):0;if(i<segen.length&&e.g.visible&&e.segen82>0){const m=segen[i++];m.visible=true;m.position.set(e.g.position.x,e.g.position.y+.06,e.g.position.z);m.scale.setScalar(.95);m.rotation.y+=dt*.6;m.material.opacity=.55*min(1,e.segen82);}}
@@ -179,7 +180,9 @@ export function totenwegGegner(T,api){
    else{klang(e,'hieb',.34,.8);api.welle(a,0xb3ad9d,2.6);if(trifft(e,v.r,v.w,v.s))api.stoss(a,2.4);}
    return;
   }
-  if(name==='Klingen'){klang(e,'hieb',.3,1.5);const w=atan2(api.held().position.x-a.x,api.held().position.z-a.z);for(const o of zweiter?[-.17,.17]:[-.36,0,.36])werfen(e,w+o);return;}
+  if(name==='Graeber'){klang(e,'schlag',.42,1.2);api.beben(.14);M.graben(e,e.life<e.hp*.5?4:3,Math.round(v.s*staerke(e)));return;}
+  if(name==='Namen'){M.rufen(e,Math.round(v.s*staerke(e)),e.life<e.hp*.35);return;}
+  if(name==='Erde'){klang(e,'hieb',.3,1.5);const w=atan2(api.held().position.x-a.x,api.held().position.z-a.z);for(const o of zweiter?[-.17,.17]:[-.36,0,.36])werfen(e,w+o);return;}
   if(name==='Gelaeut'){klang(e,'schlag',.6);api.beben(.24);const m=frei(wellen);if(m){m.visible=true;m.position.set(a.x,a.y+.09,a.z);Object.assign(m.userData,{t:0,hat:false,s:Math.round(v.s*staerke(e)),e});}api.welle(a,0xa8977f,3);
    for(const o of api.gegner())if(o!==e&&o.life>0&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<17)o.ruf82=7;return;}
   const traf=trifft(e,v.r,v.w,v.s,z.winkel);
@@ -209,7 +212,7 @@ export function totenwegGegner(T,api){
   const q=api.held().position,a=e.g.position;if(api.amFeuer())return false;
   if(e.art82==='pilger'){if(!aggro)return false;const vorn=(q.x-a.x);if(vorn<-.4)z.seite=true;return d<1.7||d<5&&vorn>.9&&z.seite||d<4&&vorn>1.6;}
   if(e.art82==='ertrunkener')return d<6&&q.z>-6.4;
-  if(e.art82==='hueter')return d<6.6;
+  if(e.art82==='hueter')return d<7.2;
   if(e.art82==='kriecher')return d<8.2&&api.sicht(a.x,a.z+1.1,q.x,q.z);
   return aggro&&d<({namenlos:7.4,glocke:8,chor:8.4,torknecht:8.2,gruftwacht:7}[e.art82]);
  }
@@ -218,9 +221,10 @@ export function totenwegGegner(T,api){
   if(e.art82==='chor'){
    if(d<2.2)return 'Stoss';if(!(z.gebet>0)&&api.gegner().some(o=>o!==e&&o.life>0&&o.g.visible&&o.art82!=='chor'&&!still(o)&&!(o.segen82>2)&&(o.nah82||imKampf(o))&&o.g.position.distanceTo(e.g.position)<10)){z.gebet=10;return 'Segen';}
    return d<9.5?'Attack':null;}
-  if(e.art82==='hueter'){const wild=e.life<e.hp*.5; // wer wegläuft, bekommt die Klingen, wer klebt, den Rundschnitt
-   if(wild&&!(z.laeuten>0)&&d<5.5){z.laeuten=11;return 'Gelaeut';}if(geht('Klingen')&&(d>5.6||z.runde%2===0))return 'Klingen';if(geht('Sturz'))return 'Sturz';
-   if(d<2.9)return z.runde%3===2||wild&&z.runde%2?'Ernte':'Attack';return geht('Attack')?'Attack':null;}
+  if(e.art82==='hueter'){const v=e.life/e.hp,wild=v<.5; // erst Spaten und Erde, dann die Gräber, unter zwei Dritteln die Namen
+   if(v<.68&&!(z.namen>0)&&!M.ruft){z.namen=wild?14:19;z.graben=max(z.graben||0,5);return 'Namen';}if(M.ruft)return null;
+   if(v<.92&&!(z.graben>0)&&d>1.2){z.graben=wild?9:12;return 'Graeber';}if(geht('Erde')&&(d>5.6||z.runde%2===0))return 'Erde';if(geht('Stich'))return 'Stich';
+   if(d<2.9)return z.runde%3===2||wild&&z.runde%2?'Laterne':'Attack';return geht('Attack')?'Attack':null;}
   if(busy)return null;
   if(e.art82==='torknecht'||e.art82==='gruftwacht')return geht('Sturm')&&(d>4.4||z.runde%3===2)?'Sturm':geht('Attack')?z.runde%2?'Hieb':'Attack':null; // wer Abstand hält, bekommt Garrans Sturm
   if(e.art82==='glocke'){if(!(z.laeuten>0)&&d<6.2&&z.runde%3===0){z.laeuten=9;return 'Gelaeut';}if(!geht('Attack'))return null;return z.runde%2||d<1.5?'Schwung':'Attack';}
@@ -251,7 +255,7 @@ export function totenwegGegner(T,api){
  }
 
  function tick(e,dt,t,busy,aggro,d,heim){
-  const z=zu(e),g=e.g,a=g.position,q=api.held().position,art=e.art82;z.frisch=false;z.t+=dt*(z.eil||1);for(const k of ['kalt','immun','gier','gebet','laeuten'])if(z[k]>0)z[k]=max(0,z[k]-dt);z.haltung=max(0,z.haltung-dt*.22);
+  const z=zu(e),g=e.g,a=g.position,q=api.held().position,art=e.art82;z.frisch=false;z.t+=dt*(z.eil||1);for(const k of ['kalt','immun','gier','gebet','laeuten','namen','graben'])if(z[k]>0)z[k]=max(0,z[k]-dt);z.haltung=max(0,z.haltung-dt*.22);
   if(e.ruf82>0){e.ruf82-=dt;if(!api.amFeuer())aggro=aggro||d<18;}if(api.ilarKampf?.())aggro=false;if(aggro)z.gier=2.6;e.wind=false;e.recover541=false;e.strike760=null;heim=hypot(a.x-z.hx,a.z-z.hz);
   if(IM_WALD.has(art)){const v=W.vor(e,z,dt,busy,aggro,d);if(v!==undefined)return v;if(z.z==='gang')return W.gang(e,z,dt,busy,aggro,d,heim);}
   if(z.z==='lauer'){if(bemerkt(e,z,d,aggro)&&(api.aktive()<5||e.o82?.ruf))wecken(e,z);return busy;}
@@ -264,6 +268,7 @@ export function totenwegGegner(T,api){
    if(art==='kriecher'){const s=daten(e,'Auftritt').schlag,v=max(0,min(1,(z.t-.14)/(s-.14)));a.lerpVectors(z.von,z.ziel,v);a.y=z.von.y+(z.ziel.y-z.von.y)*v*v+.9*v*(1-v);
     e.strike760={hint:'Schatten am Boden · weg da!'};if(z.t>=s&&!z.tat){z.tat=1;a.copy(z.ziel);if(z.schatten){z.schatten.visible=false;z.schatten=null;}if(z.ansage){z.ansage.visible=false;z.ansage=null;}klang(e,'landung',.42);api.welle(a,0x7d756a,1.5);trifft(e,1.3,PI,12);z.hx=a.x;z.hz=a.z;}else if(!z.tat)e.wind=true;}
    if(art==='ertrunkener'){const v=max(0,min(1,(z.t-1.5)/1.3));a.z=e.z+(z.hz-e.z)*v*v*(3-2*v);a.y=api.boden(a.x,z.hz);}
+   if(art==='hueter'&&z.t>1.0)api.dreh(g,q.x,q.z,dt*.62);
    if(z.t>=dauer(e,'Auftritt')){z.kalt=art==='namenlos'?.3+random()*1.2:.35;setze(z,'gang','Idle');}return busy||e.wind;}
   if(z.z==='angriff'){
    const u=daten(e,z.name),s=u.schlag,A=z.a;
@@ -310,7 +315,10 @@ export function totenwegGegner(T,api){
   return true;
  }
  function sterben(u){if(u.leib)sterbende.add(u);if(IM_WALD.has(u.key))W.gefallen(u.key,u.wrap.position);if(u.kerzen)for(const s of u.kerzen)s.scale.setScalar(.001);}
+ const laterne=new V(),M=morvan(T,{scene:api.scene,held:api.held,klang,beben:api.beben,treffbar:api.treffbar,schaden:api.schaden,staub:(o,n)=>api.staub?.(o,n),licht2:o=>api.grablicht?.(o),glut:v=>api.ruf?.(v),licht:()=>laterne});
+ // Ort seiner Laterne: das grüne Licht der Halle hängt daran
+ function laterneOrt(v){const e=api.gegner().find(e=>e.art82==='hueter');if(!e?.g?.visible||!(e.life>0))return false;if(e.g.userData.laterne82===undefined||!e.g.userData.laterne82?.parent){e.g.userData.laterne82=null;e.g.traverse(o=>{if(o.isBone&&o.name==='laterne')e.g.userData.laterne82=o;});}const b=e.g.userData.laterne82;if(!b)return false;b.updateWorldMatrix(true,false);laterne.set(0,-.45,0).applyMatrix4(b.matrixWorld);v.copy(laterne);return true;}
  const W=waldVerhalten(T,{api,setze,geh,lauf,schritt,beginne,trifft,klang,zu,still,daten,dauer,abbruch});
  const hoehe=e=>e?.art82?ART[e.art82].h+.45:0;
- return Object.assign(aus,{wald:W,klingen,voraus,arten,orte,eintrag,fertig,tick,fernTick,haltTick,wehr,lohn,laut,klaenge,fest,still,zielbar,droht,imKampf,abbruch,ruhe,leer,einrichten,animieren,sterben,hoehe,probe,halt,hoeheVon:k=>ART[k].h,buehne});
+ return Object.assign(aus,{wald:W,morvan:M,laterne:laterneOrt,klingen,voraus,arten,orte,eintrag,fertig,tick,fernTick,haltTick,wehr,lohn,laut,klaenge,fest,still,zielbar,droht,imKampf,abbruch,ruhe,leer,einrichten,animieren,sterben,hoehe,probe,halt,hoeheVon:k=>ART[k].h,buehne});
 }

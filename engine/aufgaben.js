@@ -2,7 +2,7 @@
 // Fortschritt steht als "q.…" in found700, bei Oren und Jorin in den alten Merkern. Alte Spielstände laufen deshalb weiter.
 // Neue Worte und Orte: Entwurf. Lichtschein = nächstes Ziel, Zeichen über dem Kopf = hier gibt es etwas.
 import {SEELEN} from './wald-leben.js';
-import {DURNHELM,STIMME,ATEM,SCHMIED} from './wald-orte.js';
+import {DURNHELM,STIMME,ATEM,SCHMIED,SPERRE,JAGDZEICHEN} from './wald-orte.js';
 export const KERZEN=[[-157.4,-8.2],[-127.2,-9.8],[-113.6,8.6]];
 export const SCHERBEN=[[40,-12.6],[57,-16.4],[48,14.9]];
 export const WANDERER=[30.6,-3.9,.12];
@@ -40,7 +40,12 @@ export function aufgaben(T,Q){
    stand:()=>hat('q.bruder.fertig')?3:!hat('q.bruder')?0:hat('q.bruder.frei')?2:1,ziel:s=>s===2?'Bring den Bruder zur Stimme am Weg, zurück im Meer der Lilien.':'Such in der Weberschlucht, wo der Weg sich nach Norden teilt, nach dem Kokon, der noch atmet.',orte:s=>[s===2?STIMME:ATEM]},
   {id:'harz',name:'Schwarzes Harz',wer:'Der zweite Schmied',bei:'waldschmied',gebiet:3,lohn:'Eine Schmiedestufe umsonst',
    stand:()=>hat('q.harz.fertig')?3:!hat('q.harz')?0:zahl('q.harz.',3)===3?2:1,ziel:s=>s===2?'Bring die drei Harzherzen zum Schmied auf der Lichtung der Namen.':`Besiege Wurzelträger. Sie stehen zwischen den Bäumen im Hängenden Hain und an einem Seitenweg kurz vor dem Nest. ${zahl('q.harz.',3)} von 3 Harzherzen.`,
-   orte:s=>s===2?[SCHMIED]:Q.wurzeln?.()||[]}
+   orte:s=>s===2?[SCHMIED]:Q.wurzeln?.()||[]},
+  // Seit V. 0.9.48: Wer den Jägermeister schon in einem alten Spielstand erreicht hat, sieht diesen Auftrag nie (-1)
+  {id:'jagd',name:'Drei Jagdzeichen',wer:'Der zweite Schmied',bei:'waldschmied',gebiet:3,lohn:'Der Weg hinter dem Hochsitz',
+   stand:()=>hat('link-jagd')?hat('q.jagd')?3:-1:hat('q.jagd')?1:0,
+   ziel:()=>zahl('jagd.',3)===3?'Alle drei Zeichen brennen. Geh zum umgestürzten Stamm am Hochsitz.':`Berühre die drei Jagdzeichen: wo die Netze der Schlucht enden, wo die Käfige des Hains enden und am Feuer, an dem der Jagdpfad aufhört. ${zahl('jagd.',3)} von 3.`,
+   orte:()=>zahl('jagd.',3)===3?[[SPERRE[0],SPERRE[1]+1.6]]:JAGDZEICHEN.filter((_,i)=>!hat('jagd.'+(i+1)))}
  ];
  const gegend=q=>q.x<14?1:q.x>380?3:2,von=id=>L.find(a=>a.id===id),aktiv=()=>L.filter(a=>{const s=a.stand();return s===1||s===2;});
 

@@ -4,6 +4,8 @@
 // Die Kamera blickt immer nach Norden: Hohes steht nördlich vom Weg, südlich bleibt alles niedrig.
 // Mit ?kapitel2=alt zeigt das Spiel den Aufbau bis V. 0.9.12. Begründungen: MAP_PRUEFUNG.md
 
+import {WAND,KERZEN,zurWand} from './gruftring.js';
+const PI=Math.PI;
 const TIEF=3.2;                       // Gewölbe liegt so viele Meter unter dem Abteihof
 const AUF=[219,227],AB=[256,264];     // Treppe hinab, Treppe hinauf
 const HALB=3.8;                       // halbe Breite des Treppenschachts
@@ -374,16 +376,29 @@ export function totenweg(T,Q){
    setze('block_cracked',248.1,-5.6,{...B,s:[.7,.45,.6],ry:.3,ton:.5});setze('plank_stack',248.9,-4.7,{...B,s:.7,ry:1.4,ton:.3});
    fest(246,-7,4.6,1.7);fest(248.1,-5.6,1,.8);fest(248.9,-4.7,.9,1.1);fest(244.15,-4.75,.8,.8);
   }
-  // Der Ring unter den Gräbern: runder Raum weit abseits, erreichbar nur durch den Sarg ohne Namen (engine/gruftring.js)
+  // Halle der Namen (Entwurf): Treppe, Gang, Halle mit schrägen Ecken, Nische. Maße und Kerzen stehen in gruftring.js
   function kammer(){
-   const X=342,Z=-80,B={boden:0};
-   for(let i=0;i<11;i++){const w=(-90+i*18)*Math.PI/180,x=X+Math.sin(w)*9.1,z=Z-Math.cos(w)*9.1,ry=-w;setze(i%2?'wall':i===3?'wall_broken':'wall_cracked',x,z,{...B,s:[2.98,3.1,1.9],ry,ton:.62});
-    if(i%2&&i!==5)setze('wall_niche',X+Math.sin(w)*8.75,Z-Math.cos(w)*8.75,{...B,s:[1.1,1.7,.7],ry,ton:.8});}
-   for(let i=0;i<10;i++){const w=(-81+i*18)*Math.PI/180;setze('pillar',X+Math.sin(w)*8.75,Z-Math.cos(w)*8.75,{...B,s:[1.25,1.75,1.25],ton:.85});}
-   setze('wall_arch',X,Z-8.6,{...B,s:[1.7,1.5,1.5],ton:.9});
-   for(let i=0;i<9;i++){const w=(108+i*18)*Math.PI/180;setze(i%3===1?'pillar_broken':'railing_stone_post',X+Math.sin(w)*8.9,Z-Math.cos(w)*8.9,{...B,s:i%3===1?.8:[1.6,.8,1.6],ry:w,ton:.7});}
-   for(const w of [-72,-36,36,72]){const a=w*Math.PI/180;kerzen(X+Math.sin(a)*7.7,Z-Math.cos(a)*7.7,1.25,B);}
-   setze('skeleton',X-6.6,Z+2.4,{...B,ry:1.9,s:.95,ton:.75});setze('skeleton',X+6.4,Z-2.9,{...B,ry:-1.1,s:.95,ton:.7});schutt(X-7.2,Z-2.4,1.4,B);setze('bone_pile',X+7.1,Z+1.8,{...B,s:.9,ton:.7});
+   const X=342,Z=-80,B={boden:0},o=(n,x,z,q={})=>setze(n,X+x,Z+z,{...B,...q}),n=WAND.length;
+   for(let i=0;i<n-1;i++){const [ax,az,ha]=WAND[i],[bx,bz,hb]=WAND[i+1],L=Math.hypot(bx-ax,bz-az),k=Math.max(1,Math.round(L/1.55));let nx=-(bz-az)/L,nz=(bx-ax)/L;const mx=(ax+bx)/2,mz=(az+bz)/2;if(zurWand(mx+nx*.4,mz+nz*.4).d>0){nx=-nx;nz=-nz;}const ry=Math.atan2(nx,nz);
+    for(let j=0;j<k;j++){const v=(j+.5)/k,h=(ha+(hb-ha)*v)*(.96+.08*r()),reihen=h>2.2?2:1,rh=h/reihen;for(let q=0;q<reihen;q++){const w=r();o(q===reihen-1&&w<.16&&h>1?'wall_broken':w<.42?'wall_cracked':'wall',ax+(bx-ax)*v,az+(bz-az)*v,{y:q*rh*.99,s:[L/k*1.03,rh,1.7],ry,ton:.62+.12*r()});}}}
+   // Pfeiler an Gang, Seiten, Ecken und Nische
+   for(const v of [-1,1]){for(const [x,z,h,s] of [[2.15,7.3,1.05,1.35],[8.95,3.2,.85,1.3],[8.9,-.4,1.25,1.35],[8.85,-4,1.5,1.45],[5.5,-7.5,1.8,1.5],[2.95,-7.6,1.95,1.6]])o('pillar',v*x,z,{s:[s,h,s],ton:.82});
+    o('railing_stone_post',v*5.1,7.1,{s:[1.5,.85,1.5],ton:.75});}
+   // Beinnischen in den Seitenwänden
+   for(const [x,z,ry] of [[-8.75,1.4,PI/2],[8.75,1.4,-PI/2],[-8.7,-2.2,PI/2],[8.7,-5.0,-PI/2]]){o('bone_pile',x+Math.sin(ry)*.1,z,{ry:z,s:[1.05,1.5,.9],ton:.72});}
+   // Särge stehen im Gang an der Wand, einer ist offen
+   o('coffin',-1.95,12.2,{y:.92,rx:PI/2-.10,ry:PI/2,s:.95,ton:.5});o('coffin_open',1.95,13.4,{y:.92,rx:PI/2-.10,ry:-PI/2,s:.95,ton:.5});o('coffin',1.95,9.1,{y:.92,rx:PI/2-.12,ry:-PI/2,s:.95,ton:.46});
+   o('skeleton',-1.15,8.6,{ry:.4,s:.86,ton:.72});
+   // Treppe zum Sarg hinauf
+   for(let i=0;i<4;i++)for(const v of [-1,0,1])o('stairs_low',v*1.32,15.95+i*.66,{y:i*.36,s:[1.33,.72,.72],ry:PI,ton:.66+.1*r()-.05*i});
+   // Zwei Äbte ohne Namen, davor Schutt
+   o('sarcophagus',-6.5,-5.35,{ry:PI/4,s:.95,ton:.75});o('sarcophagus_open',6.45,-5.45,{ry:-PI/4,s:.95,ton:.72});fest(X-6.6,Z-5.4,1.5,1.5);fest(X+6.6,Z-5.5,1.5,1.5);
+   o('skeleton',6.9,4.2,{ry:-2.2,s:.92,ton:.7});schutt(X-7.5,Z+3.2,1.3,B);schutt(X+4.6,Z-7.2,1.1,B);schutt(X-4.4,Z+6.6,1.0,B);
+   // Aushub neben den offenen Gräbern und seine Werkbank
+   for(const [x,z,s] of [[1.95,-9.0,2.1],[-1.9,-8.5,1.5],[-8.5,1.7,1.2],[8.5,-1.0,1.1]])o('rubble',x,z,{ry:x*3,s:[s,s*1.5,s*.85],ton:[.42,.35,.29]});
+   fest(X-7.55,Z+.2,1.0,2.1);fest(X+7.6,Z-2.2,1.0,2.1);
+   o('block_cap',2.65,-10.1,{s:[.9,.8,.9],ton:.75});o('block_cracked',-2.7,-10.2,{s:[.85,.6,.85],ry:.3,ton:.7});o('bone_pile',2.55,-10.0,{y:.78,s:.6,ton:.75});o('plank_stack',-2.6,-7.9,{ry:.3,s:.62,ton:.5});
+   for(const [x,z,s] of KERZEN)kerzen(X+x,Z+z,s,B);
   }
   for(const [n,f] of Object.entries({pilgerweg,aquaedukt,siedlung,abtei,gewoelbe,heiligtum,gaenge,raender,schlucht,osttor,wasserflaechen,glutschmiede,kammer}))try{f();}catch(e){console.warn('Totenweg '+n+':',e);}
   haeuserBuendeln();W.buendeln(x=>sektor(x),'bau2');fertig=true;

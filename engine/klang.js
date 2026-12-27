@@ -14,6 +14,8 @@ export const EFFEKTE={
  angriff_s:{laut:.31,akzent:.65},treffer_s:{laut:.34,akzent:.08,pause:.06},
  blutschritt:{laut:.34,akzent:.02},rolle:{laut:.30,akzent:.10},
  heilen:{laut:.28},wandel_g:{laut:.36,akzent:.25},wandel_s:{laut:.55,akzent:2.3},
+ // Schmied (V. 0.9.49): drei verschiedene Schläge mit Nachklang, dazu Zischen auf heißem Eisen
+ amboss1:{laut:.46},amboss2:{laut:.46},amboss3:{laut:.46},zischen:{laut:.34,pause:2},
  ruf:{laut:.30,pause:.35},garran:{laut:.50,akzent:.45},ilar:{laut:.50,akzent:2.65},
  schatten_hieb:{laut:.27},schatten_sprung:{laut:.30},schatten_sichel:{laut:.31},schatten_treffer:{laut:.33,pause:.05},schatten_krit:{laut:.40,pause:.08},schatten_weg:{laut:.30},schatten_schritt:{laut:.34},schatten_tarnung:{laut:.36},schatten_auf:{laut:.28},schatten_stoss:{laut:.48,akzent:.20},schatten_wunde:{laut:.36},wandel_v:{laut:.58,akzent:1.25},
  tod:{laut:.38},beute:{laut:.21,pause:.15},tuer:{laut:.40,akzent:4.35},feuer_an:{laut:.39,akzent:.95},kraehe:{laut:.10,pause:6}

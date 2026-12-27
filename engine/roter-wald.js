@@ -74,6 +74,7 @@ export function roterWald(T,Q){
    if(innen){if(suedlich||r()>.05||!gut(x,z,5.9))continue;}
    else if(suedlich&&(M.raum>-1.6||r()>.45)||!gut(x,z,M.raum>-4?2.7:4.2))continue;
    setze([x,z,nah(.78,1.24)*(innen?1.12:1),nah(0,6.283),r()*4|0]);}
+  for(let i=baeume.length-1;i>=0;i--)if(ORT.weicht(baeume[i][0],baeume[i][1]))baeume.splice(i,1);
   for(const [x,z,h] of ORT.LICHTER){const q=[x,z,h,-1];seelen.push(q);legRein(seelRaster,q);}
   for(let i=0;i<12000&&seelen.length<190;i++){const x=nah(404,OST+4),z=nah(NORD+6,SUED-4),m=messen(x,z);if(m.weg<1||m.raum<-7||!frei82(x,z)||hypot(x-497,z-31)<9||(fach(seelRaster,x,z)||[]).some(q=>hypot(q[0]-x,q[1]-z)<4.2))continue;const q=[x,z,nah(.75,1.7),r()];seelen.push(q);legRein(seelRaster,q);}
  }
@@ -271,7 +272,7 @@ export function roterWald(T,Q){
    // Dieselben Bäume ohne die feinsten Zweige, sobald die ganze Zelle weit weg ist
    if(nr<NAHE){const F=new T.InstancedMesh(fein[nr],holz,l.length);F.instanceMatrix=N.instanceMatrix;F.userData=N.userData;F.name='Kahle Bäume, fern';F.computeBoundingSphere();wurzel.add(F);F.userData={stufe:1};N.userData.stufe=0;}}
   BOEGEN.forEach(([x,z,w,h,d],i)=>{const m=new T.Mesh(BAUM.tor(w,h,i),holz);m.position.set(x,boden(x,z),z);m.rotation.y=d;m.castShadow=m.receiveShadow=true;m.name='Torbaum';m.updateMatrix();wurzel.add(m);plan.push({g:m.geometry,m:m.matrix.clone(),schatten:true,weg:an=>{m.material=an?leer:holz;}});});
-  await pause();ORT.bauen(wurzel,{holz,rindeN:brettN,rinde,rindeRelief:rindeN,bilder});
+  await pause();ORT.bauen(wurzel,{holz,rindeN:brettN,rinde,rindeRelief:rindeN,bilder,baeume});
   steine(new T.MeshStandardMaterial({color:0x7d747c,map:stein,normalMap:laubN,normalScale:new T.Vector2(1.3,1.3),roughness:.95,name:'Waldstein'}));
   seelenNetz();blattNetze();BAUM.planen(plan);BAUM.geisterBauen(wurzel,{rinde,rindeN});
   if(!hindernisse){hindernisse=true;for(const [x,z,g] of baeume)if(messen(x,z).raum>-2)Q.hindernis({x,z,w:.62*g,d:.62*g,margin:.2,baum82:true});for(const [x,z,w,,d] of BOEGEN)for(const v of [-1,1])Q.hindernis({x:x+v*w*cos(d),z:z-v*w*sin(d),w:.7,d:.9,margin:.2});for(const o of ORT.hindernisse)Q.hindernis(o);}
@@ -298,7 +299,7 @@ export function roterWald(T,Q){
   // Was weiter weg ist, als der Nebel sehen lässt, wird gar nicht erst gezeichnet
   // Dreiecke im Rahmen halten: Wird das letzte Bild zu voll, werden ferne Lilien, Steine und Baumkronen langsam einfacher
   {const n=Q.dreiecke?.()||0,c=Q.rufe?.()||0;if(c>141)eng=6;else eng=max(0,eng-dt);if(n>286000)spar=min(1,spar+dt*1.4);else if(n<262000)spar=max(0,spar-dt*.12);}
-  const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>4.2-6*spar)===(st===1));}
+  const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){if(o.userData.fort82){o.visible=false;continue;}const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>4.2-6*spar)===(st===1));}
   ORT.tick(dt,held);if(Q.kamera)BAUM.tick(dt,Q.kamera,held);
   for(const [m,x,z,R] of zellen)if(m.userData.steine){if(eng&&abs(x-held.x)>14)m.visible=false;m.count=Math.ceil(m.userData.steine*(abs(x-held.x)>16?.4:.8)*(1-.4*spar));}
   const teil=Q.wenig?.()?.6:1-.12*(Q.entlasten?.()||0);for(const [m,x,z,R] of zellen)if(m.userData.alle&&m.name==='Spinnenlilien')m.geometry.instanceCount=Math.ceil(m.userData.alle*(1-.34*spar*min(1,max(0,hypot(x-held.x,z-held.z)-4)/9))*min(teil,hypot(x-held.x,z-held.z)-R>19?.36:hypot(x-held.x,z-held.z)-R>12?.5:hypot(x-held.x,z-held.z)-R>8?.67:1));

@@ -2,6 +2,7 @@
 // Figur: "Overlord" von DJMaesen (CC BY 4.0), zum Zwerg umgeformt, Bart und Schürze ergänzt.
 // Eine Farbe gehört nur diesem Ort: Lavarot. Es kommt genau ein Punktlicht in die gemeinsame Liste, die Zahl der echten Lichter bleibt gleich.
 const {sin:S,cos:C,PI}=Math,W=2*PI;
+export const ZISCHT=2.05; // Sekunde in der Bewegung „Schmieden“
 export const ORT={x:244.15,z:-4.75,ry:.95,amboss:[245.03,-4.12],esse:[246,-7.1]};
 
 // Haltungen, siehe totenweg-bewegung.js
@@ -28,45 +29,83 @@ export const PLAN={
 const RAUSCH=`float zH(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float zN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zH(i),zH(i+vec2(1,0)),f.x),mix(zH(i+vec2(0,1)),zH(i+vec2(1,1)),f.x),f.y);}
 float zF(vec2 p){return zN(p)*.55+zN(p*2.1+7.)*.3+zN(p*4.3+3.)*.15;}
-float zR(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=vec2(zH(i+g),zH(i+g+17.3));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}`;
+// Schollen: x = Abstand zum Rand der Scholle, y = Zufallszahl der Scholle
+vec2 zR(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,k=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=.12+.76*vec2(zH(i+g),zH(i+g+17.3));float d=length(g+o-f);if(d<a){b=a;a=d;k=zH(i+g+5.7);}else if(d<b)b=d;}return vec2(b-a,k);}`;
 
-// Alles Glühende ist ein einziges Netz. art: 0 Becken, 1 Lavafall, 2 Risse im Boden, 3 Werkstück, 4 Schein an der Wand
+// Alles Glühende ist ein einziges Netz. art: 0 Becken, 1 Lavafall, 2 erstarrte Zunge am Boden, 3 Werkstück, 4 Schein an der Wand
+// Lava ab V. 0.9.48: dunkle Kruste in Schollen, Glut nur in den Rissen, am Fall frisch und heiß, nach vorn kühlt sie ab
 function lavaNetz(T){
  const p=[],u=[],a=[],ix=[];const platte=(art,pkt,uv)=>{const o=p.length/3;for(let i=0;i<4;i++){p.push(...pkt[i]);u.push(...uv[i]);a.push(art);}ix.push(o,o+1,o+2,o,o+2,o+3);};
  const E=[[0,0],[1,0],[1,1],[0,1]];
+ // Fläche aus vielen Punkten, ort(u,v) gibt die Lage an
+ const feld=(art,nx,ny,ort)=>{const o=p.length/3;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){p.push(...ort(i/nx,j/ny));u.push(i/nx,j/ny);a.push(art);}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const q=o+j*(nx+1)+i;ix.push(q,q+1,q+nx+2,q,q+nx+2,q+nx+1);}};
+ const wulst=x=>Math.sqrt(Math.max(0,1-(2*x-1)**2));
  platte(4,[[-3.4,.2,-1.02],[3.4,.2,-1.02],[3.4,3.6,-1.02],[-3.4,3.6,-1.02]],E);
- platte(1,[[-.62,.40,-.42],[.62,.40,-.42],[.46,1.86,-.60],[-.46,1.86,-.60]],E);
- platte(0,[[-1.02,.50,.62],[1.02,.50,.62],[1.02,.50,-.56],[-1.02,.50,-.56]],E);
- platte(1,[[-.24,.02,.80],[.24,.02,.80],[.20,.51,.61],[-.20,.51,.61]],E.map(([x,y])=>[x*.4+.3,y*.4]));
- platte(2,[[-3.3,.028,4.1],[3.3,.028,4.1],[3.3,.028,.55],[-3.3,.028,.55]],E);
+ // Fall aus der Wand: gewölbter, zäher Strang, unten breiter
+ feld(1,12,10,(x,y)=>{const b=.60-.16*y+.10*Math.pow(1-y,4);return [(x*2-1)*b+.035*Math.sin(y*5+x*2),.47+1.42*y,-.66+wulst(x)*(.15+.05*Math.sin(y*7+1))+.10*Math.pow(1-y,3)];});
+ feld(0,14,10,(x,y)=>[(x*2-1)*1.03,.505+.022*Math.sin(x*9+y*4)*Math.sin(y*7),.63-1.20*y]);
+ // Überlauf vorn, danach die Zunge auf dem Boden
+ feld(1,8,12,(x,y)=>{const w=wulst(x),l=1-y,o=l<.38,k=o?l/.38:(l-.38)/.62;return [(x*2-1)*(.27+.05*Math.sin(y*6)+(o?0:.10*k*k*k))+.05*Math.sin(y*5),o?.535+.05*Math.sin(k*1.57)+w*.045:.55*(1-k)+.035,(o?.52+.33*k:.855+.09*Math.sin(k*1.57)+.10*k*k*k)+(o?0:w*.075)];});
+ feld(2,30,20,(x,y)=>{const X=-1.75+3.5*x,Z=2.75-1.92*y,r=Math.hypot(X/1.62,(Z-1.05)/1.62);return [X,.022+.085*Math.pow(Math.max(0,1-r*r),.6)*(.72+.28*Math.sin(X*7+Z*3)*Math.sin(Z*6)),Z];});
  // Klinge auf dem Amboss, quer vor dem Schmied
  {const h=.575,cx=ORT.amboss[0]-246,cz=ORT.amboss[1]+7,w=.38,c=Math.cos(w),s=Math.sin(w),q=(x,y,z)=>[cx+x*c+z*s,y,cz-x*s+z*c];platte(3,[q(-.42,h,.05),q(.34,h,.05),q(.34,h,-.05),q(-.42,h,-.05)],E);platte(3,[q(-.42,h-.03,.05),q(.34,h-.03,.05),q(.34,h,.05),q(-.42,h,.05)],E);}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setAttribute('art',new T.Float32BufferAttribute(a,1));g.setIndex(ix);
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,uniforms:{t:{value:0},schlag:{value:0}},vertexShader:'attribute float art;varying vec2 vU;varying float vA;varying vec3 vP;void main(){vU=uv;vA=art;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float t,schlag;varying vec2 vU;varying float vA;varying vec3 vP;
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,uniforms:{t:{value:0},schlag:{value:0},flacker:{value:1}},vertexShader:'attribute float art;varying vec2 vU;varying float vA;varying vec3 vP;void main(){vU=uv;vA=art;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`uniform float t,schlag,flacker;varying vec2 vU;varying float vA;varying vec3 vP;
 ${RAUSCH}
-vec3 glut(float h){return vec3(1.,.09,.012)*smoothstep(.08,.55,h)*.95+vec3(.35,.30,.05)*smoothstep(.55,.9,h)+vec3(.0,.34,.12)*smoothstep(.86,1.05,h);}
-void main(){vec3 c=vec3(0.);float a=1.;
- if(vA<.5){vec2 q=vP.xz*2.6;float n=zF(q*.8+vec2(t*.06,t*.10)+zF(q+t*.05)*1.2),r=zR(q*1.05+vec2(0.,t*.05));float h=.40+.55*n+.45*(1.-smoothstep(.0,.16,r))-.30*smoothstep(.25,.6,r);c=glut(h)+vec3(.05,.006,.002);}
- else if(vA<1.5){vec2 q=vec2(vU.x*3.2,vU.y*1.5+t*.42);float n=zF(q*vec2(1.7,1.)+zN(q)*.7),rd=smoothstep(0.,.20,vU.x)*smoothstep(1.,.80,1.-0.*vU.x)*smoothstep(0.,.20,1.-vU.x);c=glut(.34+.78*n);a=smoothstep(.10,.55,rd+n*.35-.12);}
- else if(vA<2.5){vec2 q=vP.xz*vec2(1.15,1.3);float r=zR(q+zF(q*2.)*.35),w=length((vU-vec2(.5,.62))*vec2(1.,1.15));float nah=1.-smoothstep(.10,.50,w);float l=1.-smoothstep(.0,.030+.05*nah,r),s=1.-smoothstep(.0,.36,r);float puls=.75+.25*sin(t*1.3+vP.x*2.);c=glut(.35+.75*l*nah)*l*puls+vec3(.55,.05,.008)*s*.35*puls;a=nah*clamp(l+.42*s,0.,1.);}
- else if(vA<3.5){float k=1.-smoothstep(.55,1.,vU.x);c=glut(.35+.75*k+schlag*.35);a=1.;}
- else{vec2 q=(vU-vec2(.5,.22))*vec2(1.5,1.25);float d=length(q);c=vec3(.62,.055,.010);a=(1.-smoothstep(.0,.62,d))*(.46+.05*sin(t*5.1)+.04*sin(t*8.7));}
+// Farbe nach Hitze: dunkelrot, lavarot, orange und nur im Kern gelb
+vec3 glut(float h){return vec3(.42,.010,.0)*smoothstep(.02,.34,h)+vec3(.58,.070,.006)*smoothstep(.28,.66,h)+vec3(.0,.22,.020)*smoothstep(.62,.95,h)+vec3(.0,.34,.13)*smoothstep(.92,1.22,h);}
+// q: Lage im Fluss, frisch: 1 heiß und dünn verkrustet, 0 fast erstarrt. Gibt Farbe zurück, w: Hitze
+vec3 lava(vec2 q,float frisch,out float hitze){
+ vec2 z=q+vec2(zN(q*1.6),zN(q*1.6+9.))*.55;float fein=zF(q*5.);
+ vec2 R=zR(z),k=zR(z*2.7+4.);float atem=zN(q*.7+vec2(t*.10,-t*.07));
+ float weit=mix(.020,.30,frisch*frisch)+.13*atem*(.35+frisch),d=R.x+(fein-.5)*.16;
+ float riss=pow(1.-smoothstep(-.02,weit+.09,d),1.35);
+ float haar=(1.-smoothstep(.0,.075,k.x+(fein-.5)*.06))*smoothstep(.40,.85,atem*.6+frisch*.55+R.y*.25);
+ float schwel=exp(-max(d,0.)*(7.5-3.5*frisch))*.34;
+ hitze=clamp(riss*(.62+.42*frisch+.22*atem)+haar*.42+schwel*(.5+frisch*.6),0.,1.2);
+ // Relief: Schollen sind gewölbt, leicht gekippt und rau
+ float h=smoothstep(.0,.34,d)*.085+R.y*.03+fein*.055+zN(q*11.)*.013;
+ vec3 px=dFdx(vP),py=dFdy(vP),n=normalize(cross(px,py));if(n.y+n.z*.6<0.)n=-n;
+ vec3 r1=cross(py,n),r2=cross(n,px);float det=dot(px,r1);vec3 gr=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);n=normalize(max(abs(det),1e-7)*n-gr*1.25);
+ float warm=max(0.,dot(n,normalize(vec3(.05,.55,-.83)))),kalt=max(0.,dot(n,normalize(vec3(-.35,.80,.48))));
+ vec3 stein=vec3(.27,.215,.205)*(.30+.95*fein)*(.70+.6*R.y);
+ vec3 c=stein*(vec3(1.55,.26,.10)*warm*flacker+vec3(.40,.42,.52)*kalt*kalt+vec3(1.3,.13,.03)*exp(-max(d,0.)*5.)*(.35+frisch));
+ return mix(c,vec3(0.),smoothstep(.12,.5,hitze)*.8)+glut(hitze);}
+void main(){vec3 c=vec3(0.);float a=1.,h=0.;
+ if(vA<.5){float vor=clamp((vP.z+.57)/1.2,0.,1.),rand=1.-smoothstep(.72,1.02,abs(vP.x)+.12*zN(vP.xz*4.));vec2 q=vec2(vP.x*2.5*(1.+.18*vor),vP.z*2.6-t*.085);
+  q.x+=.22*sin(vP.z*2.6+t*.05);c=lava(q,clamp(1.04-vor*.86,0.,1.)*(.55+.45*rand)+.05,h);c*=.45+.55*smoothstep(0.,.07,min(vU.x,1.-vU.x));}
+ else if(vA<1.5){float unten=1.-vU.y,s=abs(vU.x*2.-1.);vec2 q=vec2((vU.x-.5)*3.0+.18*sin(vU.y*4.+t*.12),(vU.y+.22*(1.-s*s))*1.55+t*.16);q.x+=.35*(zN(vec2(vU.x*2.,vU.y*1.3+t*.16))-.5);
+  c=lava(q,clamp(.92-.62*s*s-.12*unten,0.,1.),h);c*=.62+.38*sqrt(max(0.,1.-s*s));a=smoothstep(1.,.86,s+.34*zN(vec2(vU.x*2.,vP.y*4.+t*.35))*s);}
+ else if(vA<2.5){float w=length(vec2(vP.x/1.62,(vP.z-1.05)/1.62)),n=zF(vP.xz*2.3+3.),r=w+(n-.5)*.62;vec2 q=vP.xz*2.15;q.y-=t*.012;
+  c=lava(q,clamp(.72-1.05*r,0.,1.)*(.85+.15*sin(t*.35+vP.x*2.)),h);float weg=smoothstep(.62,.98,r);c*=1.-.55*weg;a=1.-smoothstep(.74,1.,r);a=max(a,h*(1.-smoothstep(.9,1.1,r)));}
+ else if(vA<3.5){float k=1.-smoothstep(.55,1.,vU.x);c=glut(.35+.62*k+schlag*.35)+vec3(.05,.03,.03);a=1.;}
+ else{vec2 q=(vU-vec2(.5,.22))*vec2(1.5,1.25);float d=length(q);c=vec3(.62,.055,.010);a=(1.-smoothstep(.0,.62,d))*.46*flacker*(.92+.16*(zN(vec2(vU.x*4.,vU.y*3.-t*1.1))-.5));}
  if(a<.01)discard;gl_FragColor=vec4(c,a);}`});
  const o=new T.Mesh(g,m);o.name='Lavaschmiede';o.renderOrder=2;o.castShadow=o.receiveShadow=false;return o;
 }
-// Funken vom Amboss: ein Zeichenaufruf, die Bahn steht im Shader
+// Funken: ein Zeichenaufruf, die Bahn steht im Shader. art 0 Amboss (nur nach dem Schlag), 1 Glut steigt aus dem Becken, 2 Spritzer der Lava
 function funkenNetz(T){
- const N=34,p=new Float32Array(N*3),s=new Float32Array(N);let sa=5;const z=()=>(sa=(sa*16807)%2147483647)/2147483647;for(let i=0;i<N;i++){const w=z()*6.283,h=.5+z()*1.5;p.set([Math.cos(w)*(.5+z()),h,Math.sin(w)*(.5+z())],i*3);s[i]=z();}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('s',new T.BufferAttribute(s,1));
- const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{u:{value:9},gr:{value:400}},vertexShader:'attribute float s;uniform float u,gr;varying float vA;void main(){float t=u/(.45+.45*s);vA=t<1.&&u>=0.?1.-t*t:0.;vec3 q=position*u*1.9;q.y=max(-.62,position.y*u*1.7-3.6*u*u);vec4 v=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*v;gl_PointSize=vA*gr*(.018+.022*s)/max(.3,-v.z);}',
-  fragmentShader:'varying float vA;void main(){float d=length(gl_PointCoord-.5);if(d>.5||vA<.01)discard;gl_FragColor=vec4(mix(vec3(1.,.16,.03),vec3(1.,.62,.22),vA)*(1.-d*1.6),vA);}'});
- const o=new T.Points(g,m);o.name='Schmiedefunken';o.frustumCulled=false;return o;
+ const N=74,p=new Float32Array(N*3),s=new Float32Array(N*2);let sa=5;const z=()=>(sa=(sa*16807)%2147483647)/2147483647;
+ for(let i=0;i<N;i++){const art=i<34?0:i<62?1:2;if(art===0){const w=z()*6.283,h=.5+z()*1.5;p.set([Math.cos(w)*(.5+z()),h,Math.sin(w)*(.5+z())],i*3);}else p.set([(z()-.5)*1.9,z(),(z()-.5)*1.05],i*3);s.set([z(),art],i*2);}
+ const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,1,-1,0,-1,1,0,1,1,0],3));g.setIndex([0,1,2,2,1,3]);g.setAttribute('ort',new T.InstancedBufferAttribute(p,3));g.setAttribute('s',new T.InstancedBufferAttribute(s,2));g.instanceCount=N;
+ const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{u:{value:9},t:{value:0},becken:{value:new T.Vector3(246-ORT.amboss[0]+.02,-.06,-7-ORT.amboss[1])}},
+  vertexShader:`attribute vec3 ort;attribute vec2 s;uniform float u,t;uniform vec3 becken;varying float vA;varying vec2 q;
+  vec3 weg(float x,float l){if(s.y<.5){vec3 q=ort*x*1.9;q.y=max(-.62,ort.y*x*1.7-3.6*x*x);return q;}
+   if(s.y<1.5){float y=x*(.55+.65*s.x)*l;return becken+vec3(ort.x*(1.-.25*x)+.16*sin(y*3.+s.x*40.)*x,y,ort.z*.9+x*.35+.12*cos(y*2.6+s.x*31.)*x);}
+   return becken+vec3(ort.x*.8+(s.x-.5)*x*1.3,(1.9+1.1*ort.y)*x-3.4*x*x,ort.z*.8+x*(.35+.5*ort.y));}
+  void main(){q=position.xy;float l=s.y<.5?1.:s.y<1.5?2.2+1.6*ort.y:3.1+3.*ort.y,x,v;
+   if(s.y<.5){x=u;float e=u/(.45+.45*s.x);vA=e<1.&&u>=0.?1.-e*e:0.;v=.05;}
+   else{float r=fract(t/l+s.x*7.3);if(s.y<1.5){x=r;vA=smoothstep(0.,.08,r)*(1.-r)*(.65+.35*sin(t*9.+s.x*50.));v=.02;}else{x=r*l;float e=x/.95;vA=e<1.?1.-e*e*e:0.;v=.035;}}
+   vec4 A=modelViewMatrix*vec4(weg(x,l),1.),B=modelViewMatrix*vec4(weg(x-v,l),1.);vec2 d=A.xy-B.xy;float L=length(d);d=L>1e-4?d/L:vec2(0.,1.);
+   float b=(s.y>1.5?.022:.014)*(.6+.6*s.x),g=max(b*1.6,L*(s.y<.5?.75:.55));A.xy+=(d*position.y*g+vec2(-d.y,d.x)*position.x*b)*step(.01,vA);gl_Position=projectionMatrix*A;}`,
+  fragmentShader:'varying float vA;varying vec2 q;void main(){float d=(1.-abs(q.x))*(1.-smoothstep(.35,1.,abs(q.y)));if(vA<.01)discard;gl_FragColor=vec4(mix(vec3(1.,.10,.012),vec3(1.,.50,.14),vA*vA)*d*vA*1.5,1.);}'});
+ const o=new T.Mesh(g,m);o.name='Schmiedefunken';o.frustumCulled=false;o.castShadow=false;o.renderOrder=3;o.userData.ohneSchatten82=true;return o;
 }
 
 export function zwergenschmied(T,Q){
  // Q: scene, laden, klon, boden, held, klang(art,ort), licht(farbe,staerke,weite,x,y,z), stoff(szene)
- const g=new T.Group();g.name='Zwergenschmied';const y=Q.boden(ORT.x,ORT.z);let F=null,mixer=null,akt={},jetzt='',uhr=0,lauf=null,redet=0,letzter=0,gier=0,licht=null,lava=null,funken=null,kopf=null,blick=0,schlag=0;
+ const g=new T.Group();g.name='Zwergenschmied';const y=Q.boden(ORT.x,ORT.z);let F=null,mixer=null,akt={},jetzt='',uhr=0,lauf=null,redet=0,letzter=0,gier=0,licht=null,lava=null,funken=null,kopf=null,blick=0,schlag=0,zuck=0,runde=0;
  const D=new T.Quaternion(),E=new T.Euler();
  async function bauen(){
   const {rigLesen,bewegungen}=await import('./totenweg-bewegung.js');const a=await Q.laden('assets/figuren/zwergenschmied.glb');F=a.scene;const rig=rigLesen(T,F);let zeit=performance.now();
@@ -83,10 +122,13 @@ export function zwergenschmied(T,Q){
   schutz:q=>!!mixer&&Math.hypot(q.x-245.2,q.z+3.6)<2.7&&Math.abs(q.y-y)<1.2,
   rede(sek=5){redet=sek;},nicke(){if(!mixer)return;akt.Nicken.reset().setLoop(T.LoopOnce,1).play();redet=Math.max(redet,2.4);},
   tick(dt,q){
-   if(!mixer)return;const d=Math.hypot(q.x-ORT.x,q.z-ORT.z);g.visible=q.x>200&&q.x<290;if(!g.visible)return;uhr+=dt;lava.material.uniforms.t.value=uhr;schlag*=Math.exp(-dt*6);lava.material.uniforms.schlag.value=schlag;funken.material.uniforms.u.value+=dt;
-   if(licht)licht.intensity=21+2*S(uhr*3.1)+2*S(uhr*7.7)+schlag*10;if(d>24)return;
+   if(!mixer)return;const d=Math.hypot(q.x-ORT.x,q.z-ORT.z);g.visible=q.x>200&&q.x<290;if(!g.visible)return;uhr+=dt;lava.material.uniforms.t.value=uhr;schlag*=Math.exp(-dt*6);lava.material.uniforms.schlag.value=schlag;funken.material.uniforms.u.value+=dt;funken.material.uniforms.t.value=uhr;
+   // Flackern: langsames Atmen der Lava und unruhiges Zucken, Licht und Wandschein gehen gemeinsam
+   zuck+=((Math.random()-.5)*.34-zuck)*(1-Math.exp(-dt*14));const fl=1+.09*S(uhr*1.3)+.07*S(uhr*3.7+1.4*S(uhr*.9))+.05*S(uhr*11.3)+zuck;lava.material.uniforms.flacker.value=fl;if(licht)licht.intensity=21*fl+schlag*10;if(d>24)return;
    redet=Math.max(0,redet-dt);spiele(redet>0||d<2.1?'Reden':'Schmieden',.35);
    const a=akt.Schmieden,vor=a.time;mixer.update(dt);if(jetzt==='Schmieden')for(const t of a.userData.schlag)if(vor<t&&a.time>=t){schlag=1;funken.material.uniforms.u.value=0;if(d<17)Q.klang('schlag',funken.position,Math.max(.12,1-d/17));}
+   // Jede dritte Runde zischt es, während er sich prüfend über das Eisen beugt
+   if(jetzt==='Schmieden'&&vor<ZISCHT&&a.time>=ZISCHT&&++runde%3===0&&d<17)Q.klang('zischen',funken.position,Math.max(.12,1-d/17));
    // Kopf folgt dem Helden, der Körper bleibt am Amboss
    const soll=d<6&&jetzt==='Reden'?Math.max(-.9,Math.min(.9,Math.atan2(q.x-ORT.x,q.z-ORT.z)-ORT.ry)):0;blick+=(soll-blick)*(1-Math.exp(-dt*4));if(kopf&&Math.abs(blick)>.01)kopf.quaternion.premultiply(D.setFromEuler(E.set(0,blick*.8,0)));
   },

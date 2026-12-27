@@ -192,3 +192,17 @@ Testkämpfe gegen die Große Spinne, Testspieler mit 80 % gelungenen Ausweichern
 | Der Gebrochene | Sieg | 110 s | 3 |
 | Saren | Sieg | 87 s | 3 |
 | Schleierpirsch | Sieg | 61 s | 1 |
+
+## V. 0.9.48 · Morvan, der bleiche Hüter
+
+- **Leben und Asche unverändert:** 1650 und 900.
+- **Schaden:** Spatenhieb 50, Laternenkreis 46, Spatenstich 58, Erdwurf 32, Gräber 40, Namen 42. Gräber ab 92 % Leben, Namen ab 68 %, unter 50 % drei statt zwei Runden.
+- **Zu schwer?** Zuerst `k` (Pause) bei `Graeber` und `Namen` in `ANGRIFF.hueter` erhöhen, dann `hp` senken.
+
+Testkämpfe, Testspieler mit 75 % gelungenen Ausweichern, Attribute 6 und 5, Waffe +6:
+
+| Held | Ergebnis | Dauer | Schaden bekommen | Tränke |
+|---|---|---|---|---|
+| Der Gebrochene | Sieg | 41 s | 166 | 1 |
+| Saren | Sieg | 41 s | 328 | 3 |
+| Schleierpirsch | Sieg | 34 s | 245 | 2 |
