@@ -133,7 +133,7 @@ export function waldVerhalten(T,H){
 
  function weltTick(dt){
   if(!gebaut)return;uhr+=dt;const q=held();g.visible=q.x>380;if(!g.visible)return;
-  {const v=api.vernetzt();P.fessel.visible=v>0;if(v>0){P.fessel.position.set(q.x,q.y+.09,q.z);P.fessel.scale.setScalar(1.15);P.fessel.material.opacity=min(.85,v*1.5);}}
+  {const v=api.vernetzt();P.fessel.visible=v>0&&q.x<660;if(v>0){P.fessel.position.set(q.x,q.y+.09,q.z);P.fessel.scale.setScalar(1.15);P.fessel.material.opacity=min(.85,v*1.5);}}
   for(const o of P.kreise){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/u.T);o.children[1].scale.setScalar(.1+.9*v);o.children[0].material.opacity=.26;o.children[1].material.opacity=.22+.36*v;o.children[2].material.opacity=.55+.45*v;if(v>=1){const f=u.tat;aus(o);f?.(o.position.x,o.position.z);}}
   for(const o of P.bahnen){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/u.T);o.children[1].scale.z=.02+.98*v;o.children[0].material.opacity=.22;o.children[1].material.opacity=.20+.34*v;o.children[2].material.opacity=.5+.5*v;if(v>=1){const f=u.tat;aus(o);f?.();}}
   for(const o of P.ringe){const u=o.userData;if(u.t<0)continue;u.t+=dt;const r=.6+u.t*u.v,v=r/u.r1;o.scale.setScalar(r);o.children[0].material.opacity=.7*(1-v*v);o.children[1].material.opacity=1-v*v;const d=hypot(q.x-o.position.x,q.z-o.position.z);
@@ -467,5 +467,5 @@ export function waldVerhalten(T,H){
  }
  // Schutz: während Auftritt, Wechsel und Deckensprung trifft nichts, an den Fäden nur wenig
  const schutz=e=>{const z=e.n82;if(e.art82==='grossespinne'&&z?.z==='angriff'&&z.tat&&/^Stoss/.test(z.name))return 1.2; /* Das Bein steckt fest */return z?.fest?0:z?.schutz?.35:1;};
- return {bauen,leer,probe,weltTick,bemerkt,wecken,vor,waehle,gang,schlag,ruhe,gefallen,schutz,wanderer,gruppe:g,P,jagd,get kino(){return kino;}};
+ return {bauen,leer,probe,weltTick,bemerkt,wecken,vor,waehle,gang,schlag,ruhe,gefallen,schutz,wanderer,kreis,bahn,ring,platz,ablauf,treffe,glatt,gruppe:g,P,jagd,get kino(){return kino;}};
 }

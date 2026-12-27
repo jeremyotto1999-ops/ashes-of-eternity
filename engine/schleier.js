@@ -1,5 +1,6 @@
 // Die Schleierpirsch (dritter Held, Entwurf) ab V. 0.9.44: Figur, eigene Bewegungen, Umhang und Schal als Federketten,
 // Auflösen in Schatten, Tarnung, Nachbilder, Klingenspuren, Schattenrippen, Rauch. Keine Lichter, alles wird beim Laden gebaut.
+import {feldKante} from './feld-kante.js';
 import {rigLesen,bewegungen} from './totenweg-bewegung.js';
 import {plan,tempo,KETTEN as KETTENNAME} from './schleier-plan.js';
 export const DATEIEN={grund:'assets/figuren/schleier.glb',siegel:'assets/figuren/schleier-siegel.glb'};
@@ -50,7 +51,7 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
    outgoingLight+=vec3(.30,.115,.86)*(schRand*schT*1.15*schSchemen+schRand*schRand*schSaum*.30)+vec3(.30,.36,.50)*schRand*schRand*mix(.34,.16,schSiegel)*(1.-schT);
    outgoingLight.r=mix(outgoingLight.r,min(outgoingLight.r,outgoingLight.b*.64),schSiegel*smoothstep(1.18,1.55,diffuseColor.b/max(diffuseColor.r,.004))); // Violett bleibt auch im Laternenlicht violett
    #include <opaque_fragment>`);};
-  m.customProgramCacheKey=()=>'schleierpirsch';return m;}
+  m.customProgramCacheKey=()=>'schleierpirsch';return feldKante(m,.75);}
  function einsetzen(quelle,form){
   const teile=[];quelle.traverse(o=>{if(o.isSkinnedMesh)teile.push(o);});teile.sort((a,b)=>b.geometry.index.count-a.geometry.index.count);const [haupt,schatten]=teile;
   for(const n of teile){n.frustumCulled=false;n.name='Schleier '+form+(n===haupt?'':' Schatten');}

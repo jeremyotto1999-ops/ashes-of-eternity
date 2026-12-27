@@ -231,6 +231,8 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  const info=new Map(),box=new T.Box3(),mass=new T.Vector3();let zeiger=0,werfer=[],werferZeit=-1e9;
  function erfassen(o,figuren){
   if(o.isLight||o.isSprite||o.isPoints||figuren.has(o)||!imGebiet(o))return;
+  // Gebiet 4 meldet seine großen Feldnetze selbst an (engine/aschefelder.js)
+  if(o.userData.werfer82){for(const q of o.userData.werfer82)if(!info.has(q[0]))info.set(q[0],{meshes:[q[0]],tri:q[5],x0:q[1],x1:q[2],z0:q[3],z1:q[4]});return;}
   if(o.userData.ohneSchatten82){o.receiveShadow=true;return;}
   const meshes=[];let tri=0,figur=false;
   o.traverse(n=>{if(n.isSkinnedMesh)figur=true;if(!n.isMesh||!n.geometry?.attributes.position)return;
@@ -275,6 +277,7 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  }
  function schattenAus(){for(const m of werfer)m.castShadow=false;for(const m of figurMeshes)m.castShadow=false;werfer=[];figurMeshes=[];werferZeit=figurZeit=-1e9;}
 
+ const blitz={b:0,g:0,ort:new T.Vector4()},blitzTon=new T.Color(0xc9d8ff),blitzDir=new T.Vector3();
  const fest={himmel:farbe.himmel,mond:farbe.mond,fuell:farbe.fuell,oben:farbe.oben,unten:farbe.unten,nebel:W.nebel,mondStaerke:W.mondStaerke,fuellStaerke:W.fuellStaerke,umgebung:W.umgebungStaerke,spieler:W.spielerLicht,flammen:W.flammen};
  const mitte=new T.Vector3(),lauf=new T.Vector3(),sonneOrt=new T.Vector3(),alt={bg:f(0),nebel:f(0),sonne:f(0),fuell:f(0),oben:f(0),unten:f(0)},pool=[];
  let drinnen=0,zuletzt=0,aktiv=false,warten=0;
@@ -306,11 +309,13 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
   fillMoon.color.lerp(Z.fuell,w);fillMoon.intensity=misch(fi,Z.fuellStaerke,w);
   hemi.color.lerp(Z.oben,w);hemi.groundColor.lerp(Z.unten,w);hemi.intensity=misch(hi,Z.umgebung,w);
   playerFill.intensity=pi*misch(1,Z.spieler,w);
+  // Blitz über den Aschefeldern: Für einen Augenblick kommt das Licht vom Einschlag
+  const bl=ort.x>640?blitz:null,bs=bl?Math.min(1,bl.b*1.4):0;if(bl&&bl.b+bl.g>.01){sun.intensity*=1+bl.b*.85;sun.color.lerp(blitzTon,bs);hemi.intensity*=1+bl.b*.16+bl.g*.08;hemi.color.lerp(blitzTon,bs*.8);const f=1+bl.b*.34+bl.g*.10;scene.fog.color.multiplyScalar(f);scene.background.multiplyScalar(f);}
   pool.length=0;for(const l of lichter){pool.push(l.intensity);if(!laternen.some(q=>q.position.equals(l.position)))l.intensity*=misch(1,Z.flammen,w);}
   renderer.toneMappingExposure=w;schein.visible=true;schein.material.opacity=w*(.8+.08*Math.sin(jetzt*.008));
   // Schattenmitte rastet auf ganze Bildpunkte der Karte ein, damit Kanten beim Laufen nicht flimmern.
   const px=2*R/W.schattenKarte;mitte.set(ort.x,weiter?ort.y:0,ort.z+.5).applyMatrix4(basisInv);mitte.x=Math.round(mitte.x/px)*px;mitte.y=Math.round(mitte.y/px)*px;mitte.applyMatrix4(basis);
-  sun.position.copy(sonneOrt).normalize().lerp(mondDir,w).normalize();
+  sun.position.copy(sonneOrt).normalize().lerp(bl&&bl.b>.16&&bl.ort.w?blitzDir.set(bl.ort.x-ort.x,11,bl.ort.z-ort.z).normalize():mondDir,w).normalize();
   if(SCHNELL){
    // Die Karte bleibt liegen, solange der Held nah an ihrer Mitte ist. Der sichtbare Schattenkreis folgt ihm trotzdem genau.
    let da=lage.da&&!lage.ganz&&lage.richtung.distanceToSquared(sun.position)<1e-9;
@@ -339,5 +344,5 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
  }
  // Ladebildschirm: Umgebung und Figuren ohne Wartezeit neu erfassen.
  function sofort(){lage.ganz=2;lage.da=false;figurZeit=werferZeit=kinderZeit=-1e9;info.clear();}
- return {render,neu,sofort,stufe,tiefe,werte:W,kann,lage,probe};
+ return {blitz,render,neu,sofort,stufe,tiefe,werte:W,kann,lage,probe};
 }

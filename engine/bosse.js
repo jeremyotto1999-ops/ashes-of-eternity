@@ -52,12 +52,13 @@ export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=doc
  function beben(w){bebenW=Math.min(.16,Math.max(bebenW,w));}
  function kameraVor(cam){if(hatBasis)cam.position.copy(basis);}
  const zielP=V(),zielB=V(),q1=new T.Quaternion(),m1=new T.Matrix4(),oben=V(0,1,0);
+ const WEIT={grossespinne:2.05,webmutter:1.75,jaegermeister:1.15,hohler:1.08};   // große Körper brauchen Abstand, sonst steht die Kamera zwischen den Beinen
  function kamera(cam){
   basis.copy(cam.position);hatBasis=true;let w=0,ort=null,nah=false;
   if(kino.t>=0){ort=kino.ort;nah=true;w=weich((kino.t-KINO.stille*.6)/1.9)*(1-weich((kino.t-KINO.halten)/KINO.zurueck));}
   else if(blick.t<blick.dauer){ort=blick.ort;const a=blick.t/blick.dauer;w=blick.staerke*weich(a/.35)*(1-weich((a-.62)/.38));}
-  if(w>.001&&ort){
-   zielP.set(ort.x*(nah?1:.75)+cam.position.x*(nah?0:.25),ort.y+(nah?3.1:4.6),ort.z+(nah?5.7:8));zielB.set(ort.x,ort.y+(nah?.95:1.3),ort.z);
+  if(w>.001&&ort){const f=nah?WEIT[kino.art]||1:1;
+   zielP.set(ort.x*(nah?1:.75)+cam.position.x*(nah?0:.25),ort.y+(nah?3.1*f:4.6),ort.z+(nah?5.7*f:8));zielB.set(ort.x,ort.y+(nah?.95*f:1.3),ort.z);
    m1.lookAt(zielP,zielB,oben);q1.setFromRotationMatrix(m1);cam.position.lerp(zielP,w);cam.quaternion.slerp(q1,w);
   }
   if(bebenW>.002){cam.position.x+=Math.sin(bebenT*61)*bebenW*.5;cam.position.y+=Math.sin(bebenT*47+1)*bebenW;}

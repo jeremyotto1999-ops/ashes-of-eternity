@@ -27,6 +27,11 @@ export const FEUER=[
  [590.2,-1.8,'Vor dem Nest'],
  [523.2,-1.9,'Wo der Weg sich findet'],
  [557,-2,'Ende des Jagdpfads'],
+ [705,-1.8,'Aschenrand'],
+ [826,-2.2,'Zerbrochenes Heerlager'],
+ [842,-30,'Feldlazarett'],
+ [880,-2,'Vor dem Gelübde'],
+ [934,-1.5,'Weg zum Archiv'],
 ];
 const BLAU=[.16,.42,1.],HELL=[.62,.82,1.],WEIT=30,DAUER=2.9;
 

@@ -1,5 +1,6 @@
 // Saren, neues Aussehen: Figur, Aderstab, Mantel als Federkette, Aderleuchten, Blutfäden.
 // Benutzung: const s=await sarenBauen(T,laden,clips); s.spiele('Idle_Loop'); je Bild s.schritt(dt,{magie:0..1})
+import {feldKante} from './feld-kante.js';
 export const SAREN_DATEIEN=['assets/figuren/saren.glb','assets/figuren/aderstab.glb'];
 const KETTEN=8,GLIEDER=3;
 export async function sarenBauen(T,laden,clips,klon){
@@ -58,7 +59,7 @@ export async function sarenBauen(T,laden,clips,klon){
     fliessRand=clamp(max(1.-smoothstep(0.,.30,fr),fliess82*1.5),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.002,.004),fliessRand);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.020,.0008,.0012),fliessRand);`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    roughnessFactor=mix(roughnessFactor,.62,fliessRand);`);};
-  s.customProgramCacheKey=()=>key+'-fliess';}
+  s.customProgramCacheKey=()=>key+'-fliess';feldKante(s,1.25);}
  function fliessen(f,richtung){
   if(richtung)fliessR.value.copy(richtung);fliess.value=f;gruppe.getWorldPosition(fliessO.value);
   gruppe.visible=f<.985;faeden.visible=f<.2;if(f>.2)band.visible=false;

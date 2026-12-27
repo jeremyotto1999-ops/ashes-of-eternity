@@ -1,7 +1,7 @@
 // Ladebildschirm (V. 0.9.44): im Stil des Startmenüs. Drei selbst in Blender gerechnete Bilder (assets/start/lade-1 bis 3.webp, gleiche
 // Werkstatt wie das Startbild), der Name des Gebiets in derselben Schrift, ziehender Dunst, Glut, eine große Prozentzahl.
 // Bewegt wird nur mit transform und opacity: Das läuft auch weiter, während das Spiel im Hintergrund rechnet, und kostet keine Ladezeit.
-const ORT=[['Der vergessene','Friedhof'],['Der verlassene','Pilgerweg'],['Der Rote','Wald']];
+const ORT=[['Der vergessene','Friedhof'],['Der verlassene','Pilgerweg'],['Der Rote','Wald'],['Die','Aschefelder']];
 const RAT=['Lass Gegner zuerst zuschlagen. Danach ist ihre Deckung offen.','Wer in Bewegung bleibt, den trifft kein geworfener Brocken.','Stirbst du, bleibt deine Asche liegen. Du kannst sie dir zurückholen.','Eine Rune zeigt dir, wo jemand wartet. Ist sie nicht im Bild, glimmt ein Funke am Rand.','Violette Steine machen dich für immer stärker.','Am Aschenfeuer kehren Leben und Heiltränke zurück. Die Gegner auch.'];
 // Der echte Fortschritt: jeder Abschnitt des Ladens bekommt so viel vom Balken, wie er im Mittel dauert. [Kennwort, von, bis, Anzeige]
 const TEILE=[[/Ritter|Spielwelt/,.01,.03,'Die Ewigkeit ruft'],[/Welt wird geladen/,.03,.66,'Die Welt erwacht'],[/Schatten und Licht/,.66,.84,'Schatten und Licht finden ihren Platz'],[/Asche legt sich/,.84,.98,'Die Asche legt sich'],[/Erstes Bild/,.99,.99,'Die Asche legt sich']];

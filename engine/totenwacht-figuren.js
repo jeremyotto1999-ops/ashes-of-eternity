@@ -11,7 +11,7 @@ const OSTEN=[10.5,14];
 
 export function totenwachtFiguren(T,{scene,kapitel2=()=>false}){
  const ueberall={value:0},zeit={value:0},fertig=new WeakSet(),liste=m=>Array.isArray(m)?m:[m];
- const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fUeberall,fAsche,fRiss,fAlt,fGrau,fZeitA;
+ const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fUeberall,fAsche,fRiss,fAlt,fGrau,fZeitA,fKante;
 float fH(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(fH(i),fH(i+vec3(1,0,0)),f.x),mix(fH(i+vec3(0,1,0)),fH(i+vec3(1,1,0)),f.x),f.y),mix(mix(fH(i+vec3(0,0,1)),fH(i+vec3(1,0,1)),f.x),mix(fH(i+vec3(0,1,1)),fH(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -35,12 +35,16 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.105,.10)*(.6+fZ),fV);roughnessFactor=mix(roughnessFactor,1.,fV);
    totalEmissiveRadiance=totalEmissiveRadiance*(1.-fV)+vec3(1.,.26,.05)*fR*fR*1.7*smoothstep(0.,.06,fAsche);
   }
+  if(fWx>660.){ // Aschefelder: kühles Kantenlicht vom Himmel, damit sich jede Figur vom dunklen Boden abhebt
+   float fK=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),fO=.35+.65*clamp(normalize(normal).y*.6+.5,0.,1.);
+   totalEmissiveRadiance+=(vec3(.40,.49,.60)*pow(fK,2.4)*fO*.62+diffuseColor.rgb*vec3(.30,.33,.37)*(.45+.55*fO))*fKante*(1.-smoothstep(0.,.3,fAsche));
+  }
  }`;
  function material(m,mass,alt,grau=0){
   if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.fremd||m.userData.eigen82)return;fertig.add(m);
-  m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};
+  m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};m.fKante={value:1};
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
-  m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;s.uniforms.fUeberall=ueberall;
+  m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass','fKante'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;s.uniforms.fUeberall=ueberall;
    s.vertexShader='varying vec3 fRuhe;varying float fWx;uniform float fMass;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n fRuhe=position*fMass;fWx=(modelMatrix*vec4(transformed,1.)).x;');
    s.fragmentShader=KOPF+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>TEIL);};
   m.customProgramCacheKey=function(){return key.call(this)+'-totenwacht';};m.needsUpdate=true;
@@ -81,7 +85,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  const tote=new Set();
  function tod(u){
   if(!west(u.wrap))return;const eigene=[];
-  u.wrap.traverse(o=>{if(!o.isMesh)return;const neu=liste(o.material).map(m=>{if(!m?.fAsche)return m;const c=m.clone();c.userData.fremd=true;c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;for(const k of ['fRiss','fAlt','fGrau','fMass'])c[k]={value:m[k].value};c.fAsche={value:0};eigene.push(c);return c;});
+  u.wrap.traverse(o=>{if(!o.isMesh)return;const neu=liste(o.material).map(m=>{if(!m?.fAsche)return m;const c=m.clone();c.userData.fremd=true;c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;for(const k of ['fRiss','fAlt','fGrau','fMass','fKante'])c[k]={value:m[k].value};c.fAsche={value:0};eigene.push(c);return c;});
    o.material=Array.isArray(o.material)?neu:neu[0];o.userData.own801=true;});
   u.zerfall={m:eigene,gesamt:u.left,boss:u.key==='boss',dreh:null};tote.add(u);
  }
@@ -135,5 +139,5 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  function staubTick(dt){for(const m of wellen)if(m.visible){const a=m.userData.t+=dt/.55;if(a>=1){m.visible=false;continue;}m.scale.setScalar(m.userData.r*(.45+.6*(1-(1-a)**3)));m.material.opacity=.55*(1-a)**1.4;}}
 
  function tick(dt,{gegner}){zeit.value=performance.now()*.001%600;ueberall.value=kapitel2()?1:0;staubTick(dt);toteTick(dt);hiebe(gegner);wolkeTick(dt);}
- return {modell,neu,helden,staub,tod,tick,garran,pose,zerbersten,ergaenzen,flocke,graeber:GRAEBER,wolke,faecher,get tote(){return tote.size}};
+ return {modell,neu,helden,staub,tod,tick,garran,pose,zerbersten,ergaenzen,stoff82:(m,g,alt=.35)=>material(m,g?maximum(g)*1.9:1,alt),flocke,graeber:GRAEBER,wolke,faecher,get tote(){return tote.size}};
 }

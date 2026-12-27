@@ -34,7 +34,7 @@ export function waldLeben(T,Q){
 body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(#jorin760:not([hidden])) #titel82{opacity:0!important}`;document.head.append(css);
  const mach=id=>{const d=document.createElement('div');d.id=id;d.setAttribute('role','status');document.body.append(d);return d;},dT=mach('titel82'),dS=mach('satz82');let tT=0,tS=0;
  function titel(a,b='',s=3.4){dT.textContent=a;const e=document.createElement('span');e.textContent=b;dT.append(e);dT.classList.add('an');tT=s;}
- function satz(t,s=3.2){dS.textContent='„'+t+'“';dS.classList.add('an');tS=s;}
+ function satz(t,s=3.2){if(!t){tS=0;dS.classList.remove('an');return;}dS.textContent='„'+t+'“';dS.classList.add('an');tS=s;}
 
  // ---------- Lichter der Seelen ----------
  const schein=(k,f=0xffd9d6)=>{const s=new T.Sprite(new T.SpriteMaterial({map:Q.glanz(),color:f,transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending}));s.scale.setScalar(k);s.visible=false;g.add(s);return s;};
@@ -123,6 +123,7 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
  function nahe(q){
   const n=(x,z,d)=>hypot(q.x-x,q.z-z)<d;
   if(q.x<380)return !reist&&Q.torOffen()&&n(TOR[0],TOR[1],3.8)?{id:'wald-hin',label:'Hindurchgehen'}:null;
+  if(q.x>660)return reist?null:Q.feld?.()?.nahe(q)||null;
   if(q.x<390||Q.kampf())return null;
   if(!Q.vorschau()&&n(HEIM[0],HEIM[1],1.75))return {id:'wald-heim',label:'Zurück zu Ilar'};
   if(F.durnhelm&&n(...DURNHELM,3.5))return {id:'wald-durnhelm',label:'Ansprechen'};
@@ -132,26 +133,27 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
   for(const l of lichter)if(!hat(l.id)&&n(l.x,l.z,2.1))return {id:'wald-licht',ding:l,label:'Berühren'};
   if(!hat('link-wald')&&hypot(q.x-RIEGEL[0],q.z-RIEGEL[1])<3.4)return {id:'wald-stamm',label:q.x>RIEGEL[0]?'Abkürzung öffnen':'Untersuchen'};
   if(!wegFrei()){for(const [i,[x,z]] of JAGDZEICHEN.entries())if(!hat('jagd.'+(i+1))&&n(x,z+.4,2.2))return {id:'wald-jagd',nr:i,label:'Berühren'};if(jagdZahl()<3&&Math.abs(q.x-SPERRE[0])<8.5&&q.z>SPERRE[1]&&q.z<SPERRE[1]+3)return {id:'wald-sperre',label:'Untersuchen'};}
-  if(q.x>619.5)return {id:'wald-ende',label:'Weitersehen'};
+  if(q.x>619.5)return hat('wald.grossespinne')&&!Q.vorschau()&&Q.feld?.()?{id:'asche-hin',label:'Hinabsteigen'}:{id:'wald-ende',label:'Weitersehen'};
   return null;
  }
  function nutze(a){
+  if(a.id.startsWith('asche-'))return Q.feld?.()?.nutze(a);
   if(a.id==='wald-hin'||a.id==='wald-heim'){if(reist)return;reist=true;Q.klang('fluestern',.5,Q.held().position.x,Q.held().position.z);Q.reise(a.id==='wald-hin').finally(()=>reist=false);return;}
   if(a.id==='wald-durnhelm')return durnhelm();if(a.id==='wald-schmied')return schmied();if(a.id==='wald-stimme')return stimme();
   if(a.id==='wald-kokon'){Q.merken('q.bruder.frei');frei=.01;Q.ORT().befreien?.();Q.klang('netz',.6,...ATEM);satz(hat('q.bruder')?'Sie wartet am Weg, nicht wahr?':'Am Weg wartet meine Schwester.');Q.melden('Der Bruder ist frei · Zurück zur Stimme am Weg');return;}
   if(a.id==='wald-licht'){Q.merken(a.ding.id);const n=zahl('q.licht.');Q.klang('fluestern',.6,a.ding.x,a.ding.z);Q.melden(hat('q.lichter')?n===3?'Alle drei Lichter folgen dir · Zurück zu Durnhelm':`Ein Licht folgt dir · ${n} von 3`:'Ein verlaufenes Licht folgt dir');return;}
   if(a.id==='wald-stamm'){if(Q.held().position.x>RIEGEL[0]){Q.merken('link-wald');Q.ORT().oeffnen?.();Q.klang('wurzel',.6,...RIEGEL);Q.melden('Der gestürzte Baum · Abkürzung geöffnet');}else Q.sagen('Der gestürzte Baum','Der Stamm ist hohl, aber ein Pfropf aus Wurzeln steckt darin. Er sitzt von der anderen Seite.',[['Zurücktreten',null]],'AUF DEM WEG');return;}
   if(a.id==='wald-jagd')return jagdBeruehren(a.nr);if(a.id==='wald-sperre')return stammLesen();
-  if(a.id==='wald-ende')Q.sagen('Der Waldsaum',hat('wald.grossespinne')?'Hinter den letzten Bäumen fällt das Land ab. Dort unten brennt nichts mehr, und doch steigt Asche auf.\n\nDer Weg geht weiter. Heute noch nicht.':'Zwischen den Stämmen ist es hell. Aber hinter dir hängt noch ein ganzer Wald an seinen Fäden.',[['Umkehren',null]],'WO DER WALD ENDET');
+  if(a.id==='wald-ende')Q.sagen('Der Waldsaum',hat('wald.grossespinne')?'Hinter den letzten Bäumen fällt das Land ab. Dort unten brennt nichts mehr, und doch steigt Asche auf.\n\nEs riecht nach Regen.':'Zwischen den Stämmen ist es hell. Aber hinter dir hängt noch ein ganzer Wald an seinen Fäden.',[['Umkehren',null]],'WO DER WALD ENDET');
  }
 
  // ---------- Lohn der Bosse ----------
- function sieg(art,ort){Q.merken('wald.'+art);if(art!=='jaegermeister')Q.ORT().stellung?.();Q.lohn(art);}
+ function sieg(art,ort){if(Q.feld?.()?.BOSSE.has(art))return Q.feld().sieg(art);Q.merken('wald.'+art);if(art!=='jaegermeister')Q.ORT().stellung?.();Q.lohn(art);}
 
  const V=new T.Vector3();
  function tick(dt,q){
   if(tT>0&&(tT-=dt)<=0)dT.classList.remove('an');if(tS>0&&(tS-=dt)<=0)dS.classList.remove('an');
-  const wald=q.x>380,amTor=!wald&&q.x>280&&q.z>-20;g.visible=wald||amTor;
+  Q.feld?.()?.tick(dt,q);const wald=q.x>380&&q.x<660,amTor=!wald&&q.x>280&&q.z>-20;g.visible=wald||amTor;
   nebel[0].visible=amTor&&Q.torOffen();nebel[1].visible=wald&&!Q.vorschau()&&q.x<425;if(torLicht)torLicht.intensity=nebel[0].visible?13+3*sin(uhr*1.7):0;
   // Durnhelms Funke: Verborgenes schimmert, in jedem Gebiet
   if(hat('q.lichter.fertig')&&q.x>14){g.visible=true;const l=Q.offeneFunde().map(([x,z])=>[hypot(x-q.x,z-q.z),x,z]).filter(a=>a[0]<26).sort((a,b)=>a[0]-b[0]);funken.forEach((s,i)=>{const a=l[i];s.visible=!!a;if(a){s.position.set(a[1],Q.boden(a[1],a[2])+1.5+.35*sin(uhr*1.4+i),a[2]);s.scale.setScalar(.55+.18*sin(uhr*3.1+i*2));}});}else for(const s of funken)s.visible=false;
@@ -175,8 +177,8 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
    const folgt=hat('q.bruder.frei')&&!hat('q.bruder.fertig')&&!(frei>0&&frei<4.2);brueder[0].visible=folgt||zusammen>0&&zusammen<9;if(folgt)brueder[0].position.set(q.x+cos(-uhr*.6)*1.6,q.y+1.5+.2*sin(uhr*1.1),q.z+sin(-uhr*.6)*1.6);
    brueder[1].visible=zusammen>3&&zusammen<9;if(zusammen>0&&zusammen<9){const h=max(0,zusammen-3);for(const [i,s] of brueder.entries())s.position.set(STIMME[0]+cos(uhr*1.4+i*PI)*.45,Q.boden(...STIMME)+1.4+h*h*.13,STIMME[1]+sin(uhr*1.4+i*PI)*.45);}}
  }
- const erreicht=q=>q.x>390&&!angekommen&&(angekommen=true);let angekommen=false;
+ const erreicht=q=>q.x>390&&q.x<660&&!angekommen&&(angekommen=true);let angekommen=false;
  function personen(){const l=[];if(F.durnhelm)l.push({id:'durnhelm',name:hat('q.durnhelm')?'Durnhelm, der Laternenwächter':'Jemand mit einer Laterne',x:DURNHELM[0],z:DURNHELM[1],h:2.6,still:true},{id:'waldschmied',name:'Der zweite Schmied',x:SCHMIED[0],z:SCHMIED[1],h:2.05});if(!hat('q.bruder.fertig'))l.push({id:'stimme',name:'Die Stimme am Weg',x:STIMME[0],z:STIMME[1],h:2.1});return l;}
  function probe(an,q){if(!an){for(const o of [...nebel,...brueder])o.visible=false;return;}g.visible=true;for(const o of [...nebel,...lichter.flatMap(l=>[l.s,l.kern]),...brueder,...funken]){o.visible=true;if(!nebel.includes(o))o.position.set(q.x,q.y+1,q.z);}for(const n of ['durnhelm','stimme','bruder'])if(F[n])F[n].w.visible=true;if(F.schmied)F.schmied.s.visible=true;}
- return {truhenLicht,vorab,tick,nahe,nutze,titel,satz,sieg,personen,stand,probe,erreicht,JAGDBUCH,gruppe:g,F,schmiedNah:q=>!!F.schmied&&hypot(q.x-SCHMIED[0]-.6,q.z-SCHMIED[1]-.8)<3.1,harz(){const n=zahl('q.harz.');if(n<3&&!hat('q.harz.fertig')){Q.merken('q.harz.'+(n+1));setTimeout(()=>Q.zeigen('Schwarzes Harzherz',n===2?'Alle drei. Der Schmied auf der Lichtung wartet.':`${n+1} von 3 für den Schmied auf der Lichtung der Namen.`),1700);}},neu(){tT=tS=0;dT.classList.remove('an');dS.classList.remove('an');heim=zusammen=frei=0;angekommen=false;reist=false;stammUhr=-1;lichter.forEach(l=>l.p.set(l.x,0,l.z));},ruhen(){for(const n of ['durnhelm','schmied','stimme','bruder']){const o=F[n]?.w||F[n]?.s;o?.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();m.skeleton?.boneTexture?.dispose();if(m.skeleton)m.skeleton.boneTexture=null;for(const a of [].concat(m.material))for(const t of Object.values(a))if(t?.isTexture)t.dispose();});}},get bereit(){return !!F.stimme;},get figuren(){return [F.durnhelm?.w,F.schmied?.s].filter(o=>o?.visible);}};
+ return {truhenLicht,vorab,tick,nahe,nutze,titel,satz,sieg,personen,stand,probe,erreicht,JAGDBUCH,gruppe:g,F,schmiedNah:q=>!!F.schmied&&hypot(q.x-SCHMIED[0]-.6,q.z-SCHMIED[1]-.8)<3.1,harz(){const n=zahl('q.harz.');if(n<3&&!hat('q.harz.fertig')){Q.merken('q.harz.'+(n+1));setTimeout(()=>Q.zeigen('Schwarzes Harzherz',n===2?'Alle drei. Der Schmied auf der Lichtung wartet.':`${n+1} von 3 für den Schmied auf der Lichtung der Namen.`),1700);}},neu(){tT=tS=0;dT.classList.remove('an');dS.classList.remove('an');heim=zusammen=frei=0;angekommen=false;reist=false;Q.feld?.()?.neu();stammUhr=-1;lichter.forEach(l=>l.p.set(l.x,0,l.z));},ruhen(){for(const n of ['durnhelm','schmied','stimme','bruder']){const o=F[n]?.w||F[n]?.s;o?.traverse(m=>{if(!m.isMesh)return;m.geometry.dispose();m.skeleton?.boneTexture?.dispose();if(m.skeleton)m.skeleton.boneTexture=null;for(const a of [].concat(m.material))for(const t of Object.values(a))if(t?.isTexture)t.dispose();});}},get bereit(){return !!F.stimme;},get figuren(){return [F.durnhelm?.w,F.schmied?.s].filter(o=>o?.visible);}};
 }

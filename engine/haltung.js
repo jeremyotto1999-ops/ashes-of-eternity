@@ -63,7 +63,7 @@ export function haltung(T,api){
 
  // Wirft dorthin, wo der Held gerade steht. Wer weitergeht, wird nicht getroffen.
  function wurf(e,schaden){
-  const o=w.find(o=>o.t<0);if(!o)return;const a=e.g.position,q=api.held().position,wald=a.x>380;o.t=0;o.n=schaden;o.e=e;
+  const o=w.find(o=>o.t<0);if(!o)return;const a=e.g.position,q=api.held().position,wald=a.x>380&&a.x<660;o.t=0;o.n=schaden;o.e=e;
   o.von.set(a.x+sin(e.g.rotation.y)*.45,a.y+1.45,a.z+cos(e.g.rotation.y)*.45);o.zu.set(q.x,api.boden(q.x,q.z),q.z);
   o.s.material=wald?blass:schweif;o.k.material.uniforms.innen.value.setHex(wald?0xd9cbbb:0x82210f);o.k.material.uniforms.rand.value.setHex(wald?0xff2618:0xbd4720);
   o.k.position.set(o.zu.x,o.zu.y+(wald?.40:.08),o.zu.z);o.k.scale.setScalar(WURF.radius);o.m.position.copy(o.von);o.m.visible=o.s.visible=o.k.visible=true;o.s.scale.setScalar(.75);
@@ -73,7 +73,7 @@ export function haltung(T,api){
   for(const o of w){if(o.t<0)continue;o.t+=dt;const v=min(1,o.t/WURF.flug);o.m.position.lerpVectors(o.von,o.zu,v);o.m.position.y+=4*1.7*v*(1-v);o.m.rotation.set(o.t*7,o.t*5,0);o.s.position.copy(o.m.position);o.k.material.uniforms.v.value=v;
    if(v<1)continue;
    if(hypot(q.x-o.zu.x,q.z-o.zu.z)<WURF.radius&&Math.abs(q.y-o.zu.y)<1.2&&api.treffbar())api.schaden(o.n,o.zu);
-   api.funken(o.zu.clone().setY(o.zu.y+.1),o.zu.x>380?0xcfc4bf:0x8a7a68,9);api.klang(o.zu);aus(o);}
+   api.funken(o.zu.clone().setY(o.zu.y+.1),o.zu.x>380&&o.zu.x<660?0xcfc4bf:0x8a7a68,9);api.klang(o.zu);aus(o);}
  }
  // Kurz vor dem Aufschlag und im Kreis? Zählt für gutes Ausweichen
  const droht=q=>w.some(o=>o.t>=0&&WURF.flug-o.t<.42&&hypot(q.x-o.zu.x,q.z-o.zu.z)<WURF.radius+.3);

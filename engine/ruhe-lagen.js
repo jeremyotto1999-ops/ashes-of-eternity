@@ -7,6 +7,10 @@
 export function ruheLagen(T,{renderer,scene}){
  const P=T.Object3D.prototype,TAKT=24;let imBild=false,runde=0;
  class Lage{constructor(){this.x=NaN;this.y=this.z=this.a=this.b=this.c=this.d=this.u=this.v=this.w=0;this.eltern=undefined;}}
+ // Auch lookAt und getWorldPosition rechnen die Lage neu, an der Prüfung unten vorbei. Darum merkt sich jede Berechnung selbst,
+ // für welche Lage sie gilt. Bis V. 0.9.49 sprang die Kamera sonst in Bossszenen zurück, sobald sie dort still stand.
+ const rechnen=P.updateMatrix;
+ P.updateMatrix=function(){rechnen.call(this);const m=this._lage82;if(m!==undefined){const p=this.position,q=this.quaternion,s=this.scale;m.x=p.x;m.y=p.y;m.z=p.z;m.a=q._x;m.b=q._y;m.c=q._z;m.d=q._w;m.u=s.x;m.v=s.y;m.w=s.z;}};
  P.updateMatrixWorld=function(force){
   let m=this._lage82;if(m===undefined)Object.defineProperty(this,'_lage82',{value:m=new Lage(),configurable:true});
   if(this.matrixAutoUpdate){

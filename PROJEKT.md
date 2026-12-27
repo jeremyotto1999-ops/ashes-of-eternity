@@ -793,6 +793,17 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Aschefelder:** nur eine Probe, NICHT im Spiel. Sie liegt mit Karte, Bildern und Testserver in `_sicherung/test-werkzeug/v0949/`. Gebaut wird erst nach Jeremys Ja. Wichtig dann: Alles mit x > 380 gilt im Code als Wald, das braucht vorher eine obere Grenze. Neue Feuer nur hinten an `FEUER` anhängen.
 - **Einmal gesehen:** In einem von vier Testläufen im Wald kam viermal die Meldung „Texture marked for update but image is incomplete“ beim Laden. Nicht wieder aufgetreten, Ursache offen.
 
+## 8u. Die Aschefelder (V. 0.9.50, 27.12.2026)
+
+- **Lage:** x 698 bis 941, `gebiet82(x)` gibt 3 zurück, Grenze zum Wald bei x 660. Hinein geht es am Ende des Waldes über „Hinabsteigen“.
+- **Dateien:** `aschefelder.js` (Ablauf), `asche-plan.js` (Wege, Boden, Orte), `asche-bau.js` (Landschaft), `asche-wetter.js` (Regen, Blitz, Wolken), `asche-gegner.js` und `asche-gegner-plan.js` (Gegner und Bewegungen), `ysolde.js`, `asche-pferd.js`, `asche-leben.js` (Truhen, Ausgang, Siegelstelle), `feld-kante.js` (Kantenlicht nur hier), `siegel.js`.
+- **Neues Siegel hinzufügen:** ein Eintrag in `SIEGEL` in `engine/siegel.js`, die Anleitung steht oben in der Datei. Merker nach Ysolde: `siegel.stelle.2`.
+- **Neue Feuer, Truhen, Gegnerplätze:** nur hinten anhängen, sonst verrutschen alte Spielstände.
+- **Behoben:** In Bossszenen sprang die Kamera nach kurzer Zeit auf die normale Ansicht zurück. `lookAt` rechnete die Lage neu, ohne dass `ruhe-lagen.js` es merkte. Jetzt merkt sich jede Berechnung ihre Lage. Große Bosse haben in `bosse.js` unter `WEIT` mehr Abstand, weil die Nahaufnahme jetzt wirklich zu sehen ist.
+- **Behoben:** Der gemeinsame Figurenstoff kam bei den neuen Gegnern zuerst nicht an. Er heißt `stoff82` in `totenwacht-figuren.js`.
+- **Meldung beim Gebietswechsel:** „Texture marked for update but image is incomplete“ ist harmlos. `speicher.js` lädt die Bilder bei Bedarf neu.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0950/`, Stand davor: `_sicherung/vor-0.9.50/`.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

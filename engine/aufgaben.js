@@ -47,7 +47,7 @@ export function aufgaben(T,Q){
    ziel:()=>zahl('jagd.',3)===3?'Alle drei Zeichen brennen. Geh zum umgestürzten Stamm am Hochsitz.':`Berühre die drei Jagdzeichen: wo die Netze der Schlucht enden, wo die Käfige des Hains enden und am Feuer, an dem der Jagdpfad aufhört. ${zahl('jagd.',3)} von 3.`,
    orte:()=>zahl('jagd.',3)===3?[[SPERRE[0],SPERRE[1]+1.6]]:JAGDZEICHEN.filter((_,i)=>!hat('jagd.'+(i+1)))}
  ];
- const gegend=q=>q.x<14?1:q.x>380?3:2,von=id=>L.find(a=>a.id===id),aktiv=()=>L.filter(a=>{const s=a.stand();return s===1||s===2;});
+ const gegend=q=>q.x<14?1:q.x>660?4:q.x>380?3:2,von=id=>L.find(a=>a.id===id),aktiv=()=>L.filter(a=>{const s=a.stand();return s===1||s===2;});
 
  // ---- Kleine Dinge in der Welt ----
  const welt=new T.Group();welt.name='Aufgaben';Q.scene.add(welt);const kerzen=[],scherben=[];let schein=null,marke=null,rune=null,F=null,mixerUhr=0,licht=null,bereit=false,lauf=null,uhr=0,ziel=null,sucht=0;const kn={},V=new T.Vector3();
