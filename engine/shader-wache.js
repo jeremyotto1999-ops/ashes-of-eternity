@@ -78,11 +78,12 @@ export function shaderWache(T,{scene,camera,renderer}){
   const n=vorne.length;arbeiten(ms);
   return ernten()>0&&n>0;
  }
- const pause=()=>new Promise(r=>setTimeout(r,0));
+ const pause=(ms=0)=>new Promise(r=>setTimeout(r,ms));
  // Ladebildschirm: die ganze Szene übersetzen. fortschritt(0..1)
  async function alles(hoechstens=30000,fortschritt=()=>{}){
-  const bis=performance.now()+hoechstens;vormerken(scene);let alle=1;
-  while((vorne.length||hinten.length||laeuft.size)&&performance.now()<bis){arbeiten(12);ernten(1<<23);const rest=vorne.length+hinten.length+laeuft.size;alle=Math.max(alle,rest);fortschritt(1-rest/alle);await pause();}
+  const bis=performance.now()+hoechstens,imSpiel=hoechstens<5000;   // im Spiel ein Bild je Durchgang, sonst steht die Anzeige
+ vormerken(scene);let alle=1;
+  while((vorne.length||hinten.length||laeuft.size)&&performance.now()<bis){arbeiten(imSpiel?5:12);ernten(imSpiel?1<<19:1<<23);const rest=vorne.length+hinten.length+laeuft.size;alle=Math.max(alle,rest);fortschritt(1-rest/alle);await pause(imSpiel?16:0);}
   return !laeuft.size;
  }
  // Ein Objekt oder Bild hat die Grafikkarte verlassen: beim nächsten Mal neu vorbereiten

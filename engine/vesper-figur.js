@@ -14,7 +14,7 @@ export async function vesperBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
    ...ROCK.map(n=>({n,glieder:3,ende:.26,halt:.10,reib:.91,beine:.135,weit:.75,schwer:.9})),
    ...['haar_l','haar_r','haar_h'].map(n=>({n,glieder:3,ende:.10,halt:.12,reib:.93,weit:.6,schwer:.8,wind:.00012}))],bahnen:[BAHN,[...ROCK,ROCK[0]]]});
  netz.name='Rotvesper Leib';netz.frustumCulled=false;netz.castShadow=netz.receiveShadow=true;const fl=fliessStand(T);
- netz.material.defines={...netz.material.defines,HL_TEIL:'clamp(dot(diffuseColor.rgb,vec3(.3,.59,.11))*16.+.16,0.,1.)'};netz.material=fliessStoff(heldStoff(T,netz.material,k.u,{an:true,kante:[1.1,.05,.05],rand:[.85,.16,.15],randKraft:.16,eigen:.15,entfaerben:.42,glut:1}),fl);
+ netz.material=fliessStoff(heldStoff(T,netz.material,k.u,{an:true,kante:[1.1,.05,.05],rand:[.85,.16,.15],randKraft:.16,eigen:.15,entfaerben:.42,glut:1}),fl);
  k.u.form.value=1;const K=k.knochen,mat=netz.material,blut=vesperBlut(T,{rücken:K('spine_03'),gruppe});gruppe.add(blut.leib,blut.hof);
  // Hand und Unterarm teilen sich die Drehung, sonst schnürt der Ärmel am Handgelenk ein
  const arme=['l','r'].map(s=>({u:K('lowerarm_'+s),h:K('hand_'+s),achse:k.rig.l('hand_'+s).clone().sub(k.rig.l('lowerarm_'+s)).normalize()})),dq=new T.Quaternion(),dv=new T.Vector3();

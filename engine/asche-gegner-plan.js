@@ -254,7 +254,11 @@ export const PLAN={
  }
 };
 // Aschehund: bringt eigene Bewegungen mit (Quaternius, CC0), hier neu getaktet, siehe umspielen in wald-plan.js
-export const TIER={aschehund:{
+export const TIER={
+// Streitross (V. 0.9.64): eigene Bewegungen aus dem Modell, gebaut mit _sicherung/d-bau-0964/ross.py
+streitross:{Lauer:{von:'Lauer',d:5.6,rund:true},Idle:{von:'Idle',d:3.2,rund:true},Walk:{von:'Walk',d:1.10,rund:true},Galopp:{von:'Galopp',d:.50,rund:true},Auftritt:{von:'Scheuen',d:1.15},Scharren:{von:'Scharren',d:.80,rund:true},
+ Attack:{von:'Attack',d:1.7,daten:{schlag:1.02}},Tritt:{von:'Tritt',d:1.2,daten:{schlag:.56}},Hit:{von:'Hit',d:.44},Taumel:{von:'Taumel',d:2.2},Death:{von:'Death',d:2.6}},
+aschehund:{
  Lauer:{von:'Eating',d:3.6,rund:true,keys:[[0,.7],[1.8,1.5],[3.6,.7]]},Idle:{von:'Idle_2_HeadLow',d:2.6,rund:true},Walk:{von:'Gallop',d:.56,rund:true},Kreis:{von:'Walk',d:.80,rund:true},
  Auftritt:{von:'Idle_2_HeadLow',d:.9,keys:[[0,.2],[.9,1.6]]},
  Attack:{von:'Attack',d:1.25,keys:[[0,0],[.46,.34],[.60,.40],[.70,.62],[1.25,1.33]],daten:{schlag:.70}},

@@ -60,9 +60,11 @@ export function glutSpiel(W,{T,V,J,HOEHE={},scene}){
   if(laut)klang('glut_treffer',{ort:h.g.position});W.hud();return true;
  }
  /** Eine Explosion: Bild, Klang, Brandfleck und Flächenschaden. direkt: bekommt vollen Schaden, alle anderen den Anteil rand */
- function sprengen(ort,n,{umkreis,rand,direkt=null,gross=1.25,ton='glut_knall',glut=1,glutRand=1}){
+ function sprengen(ort,n,{umkreis,rand,direkt=null,gross=1.25,ton='glut_knall',glut=1,glutRand=1,regen=0}){
   const by=W.boden(ort.x,ort.z);V.knall(ort.x,ort.y,ort.z,{gross,dauer:.80,art:0});V.knall(ort.x,ort.y+.05,ort.z,{gross:gross*.72,dauer:.30,art:1,hell:1.5,wuchs:.55});klang(ton,{ort,tempo:.94+zf()*.14,weit:24});
   for(let j=9;j--;){const q=zf()*6.28,d=2+zf()*4;V.hauch(ort.x,ort.y,ort.z,{vx:Math.sin(q)*d,vz:Math.cos(q)*d,vy:1.5+zf()*4,gross:.035+zf()*.04,leben:.5+zf()*.5,art:j%3?1:2,farbe:j%3?'glut':'staub',staerke:1,steigt:j%3?-2:5});}
+  // Glutregen: Brocken steigen hoch auf und fallen als Funken zurück
+  for(let j=regen;j--;){const q=zf()*6.28,d=.5+zf()*2.6;V.hauch(ort.x,ort.y+.1,ort.z,{vx:Math.sin(q)*d,vz:Math.cos(q)*d,vy:4.2+zf()*3.4,gross:.028+zf()*.034,leben:.85+zf()*.55,art:1,farbe:'glut',staerke:1,steigt:-9.5});}
   if(ort.y-by<1.6){v.set(ort.x,by,ort.z);V.ring(v,umkreis*1.15,{dauer:.38,farbe:'glut',staerke:.75});const i=L.narbe++%4;V.flaeche(i,v,umkreis*.62,.95,{glut:1.5,farbe:'glut',schnell:16});narben[i]=1.5;}
   let k=0;const l=W.feinde(99,ort,umkreis+1.4);if(direkt&&!l.some(h=>h.g===direkt.g)&&lebt(direkt))l.unshift(direkt);
   for(const h of l){const g=h.g.position,ich=direkt&&h.g===direkt.g;if(!ich&&(Math.hypot(g.x-ort.x,g.z-ort.z)>umkreis+W.radius(h.g)*.6||Math.abs(g.y-by)>1.9||!W.sicht(ort.x,ort.z,g.x,g.z)))continue;w.set(g.x-ort.x,0,g.z-ort.z).normalize();o.set(g.x,brust(h),g.z);if(treffen(h,ich?n:n*rand,{ort:o,richt:w,glut:ich?glut:glutRand}))k++;}
@@ -107,15 +109,15 @@ export function glutSpiel(W,{T,V,J,HOEHE={},scene}){
   V.knall(o.x,o.y+.1,o.z,{gross:.5,dauer:.4,art:0,vy:2,hell:1.3});V.wolke(o,5,{hoch:.1,unten:0,streu:.1,weg:.8,auf:1.6,gross:.28,leben:.9,staerke:.55});for(let j=10;j--;)V.hauch(o.x,o.y,o.z,{vx:(zf()-.5)*3,vy:2+zf()*3,vz:(zf()-.5)*3,gross:.03+zf()*.03,leben:.8,art:1,farbe:'glut',staerke:1,steigt:-1});
   for(let zuviel=kaefer.filter(q=>!q.weg).length+zahl-S.hoechstens;zuviel>0;zuviel--)zuenden(kaefer.find(q=>!q.weg&&q.lage!=='flug')||kaefer.find(q=>!q.weg));
   const feinde=W.feinde(S.sicht+2);for(let i=0;i<zahl;i++){const h=feinde.length?feinde[i%feinde.length]:null,wk=(h?zuZiel(h):W.p.rotation.y)+(i-(zahl-1)/2)*.62,s=1.5+zf()*1.0;let x=a.x+Math.sin(wk)*s*1.15,z=a.z+Math.cos(wk)*s*1.15;if(!gangbar(x,z,a.x,a.z)){x=a.x+Math.sin(wk)*.5;z=a.z+Math.cos(wk)*.5;if(!gangbar(x,z,a.x,a.z)){x=a.x;z=a.z;}}
-   kaefer.push({ort:o.clone(),von:o.clone(),nach:new T.Vector3(x,W.boden(x,z),z),t:-i*.035,lage:'flug',blick:wk,neig:0,roll:0,gross:.39+zf()*.07,phase:zf()*6,tempo:1,glut:1,zittern:0,alter:0,ziel:h,seite:zf()<.5?-1:1,eil:.88+zf()*.26,platz:i,such:zf()*.2,rauch:0});}
+   kaefer.push({ort:o.clone(),von:o.clone(),nach:new T.Vector3(x,W.boden(x,z),z),t:-i*.035,lage:'flug',blick:wk,neig:0,roll:0,gross:.585+zf()*.105,phase:zf()*6,tempo:1,glut:1,zittern:0,alter:0,ziel:h,seite:zf()<.5?-1:1,eil:.88+zf()*.26,platz:i,such:zf()*.2,rauch:0});}
  }
  const gangbar=(x,z,x0,z0)=>!W.wand(x,z)&&W.begehbar(x,z)&&W.sicht(x0,z0,x,z)&&Math.abs(W.boden(x,z)-W.boden(x0,z0))<.8;
- function zuenden(q){if(!q||q.weg)return;q.weg=true;const S=J.kaefer;v.copy(q.ort);v.y+=.28;sprengen(v.clone(),S.schaden,{umkreis:S.umkreis,rand:S.rand,direkt:q.nahe||null,gross:1.05,glut:0,glutRand:0});}
+ function zuenden(q){if(!q||q.weg)return;q.weg=true;const S=J.kaefer;v.copy(q.ort);v.y+=.28;sprengen(v.clone(),S.schaden,{umkreis:S.umkreis,rand:S.rand,direkt:q.nahe||null,gross:1.05,glut:0,glutRand:0,regen:16});}
  function krabbeln(dt){
   if(!kaefer.length){if(schwarm?.netz.visible)schwarm.setze([]);return;}const S=J.kaefer,a=W.p.position;let feinde=null;
   for(const q of kaefer){q.alter+=dt;
    if(q.lage==='flug'){q.t+=dt;const f=kl(q.t/.46,0,1);q.ort.lerpVectors(q.von,q.nach,f);q.ort.y+=Math.sin(f*Math.PI)*.95;q.neig=-1.2+f*1.4;q.roll=Math.sin(f*9+q.phase)*.7;q.phase+=dt*26;q.glut=1.5;if(q.t<0){q.ort.copy(figur()?.schacht(w)||q.von);q.klein=.01;}else q.klein=Math.min(1,.45+f);if(f>=1){q.lage='lauf';q.neig=q.roll=0;q.klein=1;q.huepf=.12;V.wolke(q.ort,1,{hoch:.05,unten:.02,streu:.05,weg:.6,gross:.2,leben:.45,staerke:.45});}continue;}
-   if(q.lage==='zuender'){q.t-=dt;const k=1-Math.max(0,q.t)/.30;q.glut=1.4+k*3.4;q.zittern=.4+k;q.tempo=.2;q.gross0??=q.gross;q.gross=q.gross0*(1+.35*k*k);if(q.t<=0)zuenden(q);continue;}
+   if(q.lage==='zuender'){q.t-=dt;const k=1-Math.max(0,q.t)/.30;q.glut=1.4+k*2.2;q.zittern=.4+k;q.tempo=.2;q.gross0??=q.gross;q.gross=q.gross0*(1+.35*k*k);if(q.t<=0)zuenden(q);continue;}
    if(q.ziel&&!lebt(q.ziel))q.ziel=null;
    if((q.such-=dt)<=0){q.such=.25+zf()*.1;feinde??=W.feinde(S.sicht+4,q.ort,99);if(!q.ziel){let best=null,bw=99;for(const h of feinde){const d=Math.hypot(h.g.position.x-q.ort.x,h.g.position.z-q.ort.z);if(d>S.sicht||Math.abs(h.g.position.y-q.ort.y)>2.2)continue;const n=kaefer.filter(k=>k!==q&&k.ziel?.g===h.g).length,g=d+n*2.2+(W.sicht(q.ort.x,q.ort.z,h.g.position.x,h.g.position.z)?0:6);if(g<bw){bw=g;best=h;}}if(best&&bw<S.sicht+4)q.ziel=best;}}
    // Ohne Gegner trippeln sie hinter ihm her und verglühen nach einer Weile
@@ -126,14 +128,14 @@ export function glutSpiel(W,{T,V,J,HOEHE={},scene}){
     for(const neb of [0,.6,-.6,1.2,-1.2,1.9,-1.9]){const wk=(neb?will:q.blick)+neb*q.seite,s=Math.min(d,eil*dt),x=q.ort.x+Math.sin(wk)*s,z=q.ort.z+Math.cos(wk)*s;if(W.wand(x+Math.sin(wk)*.16,z+Math.cos(wk)*.16)||!W.begehbar(x,z)||Math.abs(W.boden(x,z)-q.ort.y)>.7)continue;q.ort.x=x;q.ort.z=z;if(neb){q.blick+=drall(wk,q.blick)*(1-Math.exp(-dt*14));if(Math.abs(neb)>1.5&&zf()<dt)q.seite*=-1;}gut=true;break;}
     q.klemmt=gut?0:(q.klemmt||0)+dt;if(q.klemmt>.8){if(q.ziel)zuenden(q);else q.weg=true;continue;}q.tempo+=((gut?1:0)-q.tempo)*(1-Math.exp(-dt*14));q.phase+=dt*eil*9.5;}
    else{q.tempo*=Math.exp(-dt*10);q.phase+=dt*2;}
-   for(const k of kaefer)if(k!==q&&k.lage==='lauf'){const x=q.ort.x-k.ort.x,z=q.ort.z-k.ort.z,e=Math.hypot(x,z);if(e<.42&&e>.001){const s=(.42-e)*Math.min(1,dt*7);const nx=q.ort.x+x/e*s,nz=q.ort.z+z/e*s;if(!W.wand(nx,nz)&&W.begehbar(nx,nz)){q.ort.x=nx;q.ort.z=nz;}}}
+   for(const k of kaefer)if(k!==q&&k.lage==='lauf'){const x=q.ort.x-k.ort.x,z=q.ort.z-k.ort.z,e=Math.hypot(x,z);if(e<.62&&e>.001){const s=(.62-e)*Math.min(1,dt*7);const nx=q.ort.x+x/e*s,nz=q.ort.z+z/e*s;if(!W.wand(nx,nz)&&W.begehbar(nx,nz)){q.ort.x=nx;q.ort.z=nz;}}}
    q.ort.y=W.boden(q.ort.x,q.ort.z)+.012;q.glut=1.05+.30*Math.sin(q.alter*7+q.platz);q.zittern=0;if(q.tempo>.4&&(q.spur=(q.spur||0)-dt)<=0){q.spur=.075+zf()*.05;const s=(zf()-.5)*.16;V.hauch(q.ort.x-Math.sin(q.blick)*.16+Math.cos(q.blick)*s,q.ort.y+.035,q.ort.z-Math.cos(q.blick)*.16-Math.sin(q.blick)*s,{vx:0,vy:.02,vz:0,gross:.026+zf()*.022,leben:.75+zf()*.5,art:1,farbe:'glut',staerke:.75,steigt:0});}if((q.rauch-=dt)<=0){q.rauch=.10+zf()*.1;V.hauch(q.ort.x,q.ort.y+.16,q.ort.z,{vx:(zf()-.5)*.6,vy:.5+zf()*.8,vz:(zf()-.5)*.6,gross:.020+zf()*.014,leben:.5,art:1,farbe:'glut',staerke:.9,steigt:.3});}
   }
   for(let i=kaefer.length-1;i>=0;i--)if(kaefer[i].weg)kaefer.splice(i,1);
   schwarm?.setze(kaefer.map(q=>({...q,gross:q.gross*(q.klein??1)})));
  }
  // ---- Ausweichen: ein Schuss in den Boden, der Rückstoß trägt ihn ----
- function weichen(richt){L.sprung=0;L.sprungFeuer=true;L.nr++;L.vor=L.folgt=L.rueck=0;L.brennt=0;return !!klang('glut_schuss1',{laut:.55,tempo:1.35});}
+ function weichen(richt){L.sprung=0;L.sprungFeuer=true;L.nr++;L.vor=L.folgt=L.rueck=0;L.brennt=0;return !!klang('rutschen',{laut:.95,tempo:.92});}
  function tick(dt){
   const a=W.p.position,u=W.p.userData;if(u.reaction>0||W.dash>0){L.vor=L.folgt=L.rueck=0;}
   for(let i=spaeter.length-1;i>=0;i--){const q=spaeter[i];if(q.nr!==u.attackSerial||u.reaction>0||W.dash>0)spaeter.splice(i,1);else if((q.t-=dt)<=0){spaeter.splice(i,1);q.fn();}}
@@ -158,7 +160,7 @@ export function glutSpiel(W,{T,V,J,HOEHE={},scene}){
   if(W.aktiv&&g.walk&&W.dash<=0&&geht&&dt>0){const d=s.aktion.getClip().duration,a=vor/d,e=s.aktion.time/d;if([.02,.52].some(q=>e>=a?q>a&&q<=e:q>a||q<=e)){W.schritt(n==='Jog_Fwd_Loop');s.deckel(0,1.1);}}
   if(L.frei>0&&(L.frei-=dt)<=0)s.deckel(0);
   s.glut=Math.min(1,(W.schmiede||0)*.07);s.glutHell(.45+.55*Math.min(1,W.mp/J.kaefer.glut));s.nach(dt,{luft:(W.innen?.25:.6)+Math.min(1,g.speed*.14)+(L.sprung<.4?1.2:0)});
-  if(L.sprungFeuer&&L.sprung>.03){L.sprungFeuer=false;s.muendung(m,mr);if(isFinite(m.x)&&m.distanceTo(W.p.position)<3.2){muendungsfeuer(.62,5);const by=W.boden(m.x,m.z);v.set(m.x+mr.x*.3,by,m.z+mr.z*.3);V.ring(v,1.4,{dauer:.34,farbe:'glut',staerke:.8});W.shake=Math.max(W.shake,.10);}}
+  if(L.sprungFeuer&&L.sprung>.03){L.sprungFeuer=false;const a=W.p.position,by=W.boden(a.x,a.z);v.set(a.x,by,a.z);V.wolke(v,5,{hoch:.18,unten:0,streu:.30,weg:1.1,gross:.42,leben:.6,staerke:.45});for(let j=9;j--;){const q=zf()*6.28,d=.8+zf()*1.8;V.hauch(a.x,by+.08,a.z,{vx:Math.sin(q)*d,vz:Math.cos(q)*d,vy:1+zf()*2,gross:.026+zf()*.02,leben:.4+zf()*.35,art:1,farbe:'glut',staerke:.9,steigt:-4});}}
   // Der Schornstein raucht, die Glut im Rost glimmt
   if((L.rauch-=dt)<=0&&dt>0&&!tot){L.rauch=.17+zf()*.16;s.rauch(o);if(isFinite(o.x)&&o.distanceTo(W.p.position)<4){V.hauch(o.x,o.y,o.z,{vx:(zf()-.5)*.25,vy:.55,vz:(zf()-.5)*.25,gross:.13,leben:1.25,steigt:.42,staerke:.34});if(zf()<.55)V.hauch(o.x,o.y,o.z,{vx:(zf()-.5)*.6,vy:.8+zf()*.6,vz:(zf()-.5)*.6,gross:.018+zf()*.012,leben:1.1,art:1,farbe:'glut',staerke:.9,steigt:.3});}}
   const c=W.anim>0&&n==='Kolben'?s.schlag(n):null,t=s.aktion?.time||0;V.spur(dt,0,s.kolben(paar),!!c&&t>c.ab&&t<c.schlag+.09&&halt===1,W.schmiede>=6?'glut':'stahl');

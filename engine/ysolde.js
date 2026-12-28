@@ -23,13 +23,30 @@ export const YSOLDE_ORT=['ysolde',OX+3.4,OZ,{ry:-PI/2}];
 export function ysolde(T,K){
  const {api,setze,geh,klang,dauer,trifft,beginne,kreis,bahn,ring,platz,ablauf,treffe,glatt,drin,schritt}=K,V=T.Vector3,X=YSOLDE_ANGRIFF.ysolde,held=()=>api.held().position,bod=(x,z)=>api.boden(x,z);
  const B=buehne(T,K,[OX,OZ,OR]),W=wandel(T),Y3=K.Y3;K.Y3k.B=B;let wan=0;
- const P={streifen:[],seile:[],glut:[],tuch:null,kranz:null};let g=null,uhr=0,wer=null;const dummy=new T.Object3D(),frei=l=>l.find(o=>o.userData.t<0),aus=o=>{o.visible=false;o.userData.t=-1;};
+ const P={streifen:[],seile:[],glut:[],tuch:null,kranz:null};const bandUhr={value:0};let g=null,uhr=0,wer=null;const dummy=new T.Object3D(),frei=l=>l.find(o=>o.userData.t<0),aus=o=>{o.visible=false;o.userData.t=-1;};
  const bild=(b,h,z)=>{const c=document.createElement('canvas');c.width=b;c.height=h;z(c.getContext('2d'),b,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
  function bauen(gruppe){g=gruppe;
   // Streifen mit Schrift, der über den Boden schießt
-  const schrift=bild(64,512,(q,b,h)=>{q.fillStyle='#a5977a';q.fillRect(0,0,b,h);for(let i=0;i<200;i++){q.fillStyle=`rgba(${i%2?'70,50,30':'215,200,165'},.10)`;q.fillRect(random()*b,random()*h,random()*30,1+random()*8);}q.fillStyle='#2b1712';for(let y=12;y<h-8;y+=17){let x=8;while(x<b-10){const w=4+random()*10;q.fillRect(x,y+random()*2,min(w,b-8-x),5);x+=w+4;}}});
-  const sg=new T.PlaneGeometry(1,1,1,18);sg.rotateX(-PI/2);sg.translate(0,0,.5);{const p=sg.attributes.position;for(let i=0;i<p.count;i++){const z=p.getZ(i);p.setY(i,.10*sin(z*17)+.05*p.getX(i)*sin(z*9));}sg.computeVertexNormals();}
-  const sm=new T.MeshStandardMaterial({map:schrift,roughness:.9,side:T.DoubleSide,name:'Gelübde'});for(let i=0;i<10;i++)P.streifen.push(new T.Mesh(sg,sm));
+  // (ab V. 0.9.64: grobes Leinen, von Hand beschrieben, an den Rändern ausgefranst und glimmend. Rot = Tuch, Grün = Schrift, Blau = Zerfall)
+  const schrift=bild(128,1024,(q,b,h)=>{const id=q.createImageData(b,h),D=id.data,zw=[...Array(4096)].map(random),ra=(x,y,p)=>{const X=floor(x),Y=floor(y),u=x-X,v=y-Y,U=u*u*(3-2*u),W=v*v*(3-2*v),g=(i,j)=>zw[(((j%p+p)%p)*61+((i%64+64)%64)*7)&4095];return (g(X,Y)*(1-U)+g(X+1,Y)*U)*(1-W)+(g(X,Y+1)*(1-U)+g(X+1,Y+1)*U)*W;};
+    for(let y=0;y<h;y++)for(let x=0;x<b;x++){const o=(y*b+x)*4,gr=ra(x/20,y/32,32)*.6+ra(x/7,y/8,128)*.4,web=(sin(x*1.57)*.5+.5)*.5+(sin(y*1.57+(x%4<2?PI:0))*.5+.5)*.5;D[o]=255*(.25+.50*gr+.25*web);D[o+1]=0;D[o+2]=255*(ra(x/9,y/14,73)*.55+ra(x/3.5,y/4,256)*.45);D[o+3]=255;}q.putImageData(id,0,0);
+    q.globalCompositeOperation='lighter';q.strokeStyle='#00ff00';q.lineCap='round';q.translate(b,0);q.rotate(PI/2);for(const Z of [30,64,98]){let x=random()*20;while(x<h-40){const n=3+floor(random()*6);for(let i=0;i<n;i++){const H=7+random()*7;q.lineWidth=2+random()*2.2;q.beginPath();q.moveTo(x,Z-H*(random()<.3?1.7:.8));q.quadraticCurveTo(x+2,Z,x+3+random()*3,Z+H*(random()<.2?1.5:.6));if(random()<.7)q.quadraticCurveTo(x+7,Z+H*.4,x+10,Z-H*.5);q.stroke();x+=9+random()*3;}x+=13;}}});schrift.colorSpace=T.NoColorSpace;schrift.wrapT=T.RepeatWrapping;schrift.anisotropy=4;
+  const sg=new T.PlaneGeometry(1,1,6,64);sg.rotateX(-PI/2);sg.translate(0,0,.5);  // Das Band wird im Schatzierer gelegt: x quer in Metern, z läuft 0..1 über die Länge. uB: Länge, Vortrieb, Zerfall, Zufall
+  const bandStoff=()=>new T.ShaderMaterial({uniforms:{karte:{value:schrift},zeit:bandUhr,uB:{value:new T.Vector4(8,1,0,random()*9)}},side:T.DoubleSide,name:'Gelübde',
+   vertexShader:`uniform float zeit;uniform vec4 uB;varying vec2 u;varying vec3 nn,ss;varying float vz;
+    vec3 lage(float x,float s){float m=s*uB.x,frei=smoothstep(0.,.8,m)*(1.-uB.z*.6),spitze=smoothstep(.72,1.,s),w=(sin(m*1.15-zeit*9.+uB.w)*.30+sin(m*.47+uB.w*2.)*.22)*frei+spitze*sin(m*2.3-zeit*13.)*.6;
+     float br=mix(.24,.50,smoothstep(0.,1.4,m));float wulst=(1.-x*x*4.)*.05;return vec3(x*br*cos(w)+sin(m*.9-zeit*6.+uB.w)*.10*frei,sin(m*1.7-zeit*11.+uB.w)*.10*frei+x*br*sin(w)+wulst-uB.z*.38+spitze*.12*sin(zeit*8.),m*uB.y);}
+    void main(){float x=position.x,s=position.z;u=vec2(x*2.,s*uB.x);vz=s;vec3 p=lage(x,s),px=lage(x+.05,s)-p,pz=lage(x,s+.01)-p;nn=normalize(mat3(modelViewMatrix)*cross(pz,px));vec4 q=modelViewMatrix*vec4(p,1.);ss=-q.xyz;gl_Position=projectionMatrix*q;}`,
+   fragmentShader:`uniform sampler2D karte;uniform float zeit;uniform vec4 uB;varying vec2 u;varying vec3 nn,ss;varying float vz;
+    void main(){vec4 t=texture2D(karte,vec2(u.x*.5+.5,u.y*.21+uB.w)),g=texture2D(karte,vec2(u.x*.3+.4,u.y*.07+uB.w*.3));
+     // Fransen am Rand, Risse, Zerfall von außen und von der Spitze
+     float rand=1.-abs(u.x),zer=t.b*.6+g.b*.4,rest=rand-.34*zer*zer-.02;rest=min(rest,(1.-vz)*4.-zer*.55);rest=min(rest,zer-.25);rest=min(rest,mix(1.,abs(abs(u.x+.1*sin(u.y*2.))-.36)*1.4-.03,smoothstep(.84,.90,vz)));rest=min(rest,zer*1.25+rand*.35+.12-uB.z*1.75);if(rest<0.)discard;
+     vec3 N=normalize(nn)*(gl_FrontFacing?1.:-1.),S=normalize(ss);float ld=.30+.70*max(0.,dot(N,normalize(vec3(-.3,.9,.3))));
+     vec3 c=mix(vec3(.030,.025,.021),vec3(.250,.215,.170),t.r)*mix(.55,1.1,g.r)*mix(.45,1.,smoothstep(.0,.45,rest))*ld;float sch=smoothstep(.35,.75,t.g),puls=pow(.5+.5*sin(u.y*1.1-zeit*12.+uB.w),6.);
+     c=mix(c,vec3(.016,.006,.004),sch*.92);float gl=exp(-rest*30.)*(.10+.45*smoothstep(.4,.7,g.b)+uB.z*.9)+sch*.55*puls*(1.-uB.z);c+=vec3(1.,.27,.045)*gl;gl_FragColor=vec4(c,1.);
+     #include <tonemapping_fragment>
+     #include <colorspace_fragment>
+    }`});for(let i=0;i<10;i++){const o=new T.Mesh(sg,bandStoff());o.frustumCulled=false;P.streifen.push(o);}
   // Seile: drei verdrehte Stränge, die aus dem Boden greifen
   const teile=[];for(let k=0;k<4;k++){const w=k*PI/2+.4,pk=[];for(let i=0;i<=6;i++){const t=i/6;pk.push(new V(cos(w+t*1.5)*(.95-.62*t*t),1.7*sin(t*1.9),sin(w+t*1.5)*(.95-.62*t*t)));}teile.push(new T.TubeGeometry(new T.CatmullRomCurve3(pk),12,.055,5,false));}
   const ges=teile.reduce((n,t)=>n+t.attributes.position.count,0),pos=new Float32Array(ges*3),nor=new Float32Array(ges*3),ix=[];let o0=0;for(const t of teile){pos.set(t.attributes.position.array,o0*3);nor.set(t.attributes.normal.array,o0*3);for(const i of t.index.array)ix.push(i+o0);o0+=t.attributes.position.count;t.dispose();}
@@ -48,11 +65,11 @@ export function ysolde(T,K){
  function probe(an,o){B.probe(an);for(const m of alle()){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}}
  const knochen=(e,n)=>{const w=api.figur?.(e.g);if(!w)return null;const u=e.g.userData;if(u.kn82w!==w){u.kn82={};u.fl82=null;u.kn82w=w;}if(!u.kn82[n]){let b=null;w.traverse(o=>{if(o.isBone&&o.name===n)b=o;});u.kn82[n]=b;}return u.kn82[n];};
 
- function streifen(x,z,w,L,s,T0){bahn(x,z,w,L,.62,T0,()=>{const o=frei(P.streifen);if(o){Object.assign(o.userData,{t:0,L,w});o.position.set(x,bod(x,z)+.55,z);o.rotation.y=w;o.scale.set(.42,1,.01);o.visible=true;}const q=held(),dx=q.x-x,dz=q.z-z,l=dx*sin(w)+dz*cos(w),r=abs(dx*cos(w)-dz*sin(w));if(l>0&&l<L&&r<.62&&api.treffbar())api.schaden(s,new V(x,q.y,z));},['schrift','geluebde']);}
+ function streifen(x,z,w,L,s,T0){bahn(x,z,w,L,.62,T0,()=>{const o=frei(P.streifen);if(o){Object.assign(o.userData,{t:0,L,w});o.position.set(x,bod(x,z)+.55,z);o.rotation.y=w;o.material.uniforms.uB.value.set(o.userData.L,.01,0,random()*9);o.visible=true;}const q=held(),dx=q.x-x,dz=q.z-z,l=dx*sin(w)+dz*cos(w),r=abs(dx*cos(w)-dz*sin(w));if(l>0&&l<L&&r<.62&&api.treffbar())api.schaden(s,new V(x,q.y,z));},['schrift','geluebde']);}
  function seil(x,z,s,T0,r=1.35){kreis(x,z,r,T0,()=>{const o=frei(P.seile);if(o){o.userData.t=0;o.position.set(x,bod(x,z)-.05,z);o.rotation.y=random()*6.28;o.visible=true;}api.wirbel?.(x,bod(x,z),z,7,.8);api.klang2('ysolde_seil',.30,x,z);if(treffe(x,z,r,s))api.netz(1.2);},['wurzel','geluebde']);}
 
  function tick(dt,u){uhr=u;if(!g)return;const q=held();B.tick(dt,q);
-  for(const o of P.streifen){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/.13),z=glatt((u.t-.5)/.35);o.scale.z=max(.01,u.L*v*(1-z));o.scale.x=.42*(1-.6*z);if(u.t>.85)aus(o);}
+  for(const o of P.streifen){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/.13),z=glatt((u.t-.42)/.70);bandUhr.value=uhr%600;const B4=o.material.uniforms.uB.value;B4.set(u.L,max(.01,v),z,B4.w);if(u.t>1.15)aus(o);}
   for(const o of P.seile){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/.16),z=glatt((u.t-.9)/.45);o.scale.set(1-.25*v,max(.01,v*(1-z)),1-.25*v);o.rotation.y+=dt*.5*(1-v);if(u.t>1.4)aus(o);}
   if(P.tuch.userData.t>=0){const o=P.tuch,u=o.userData;u.t+=dt;const b=bod(o.position.x,o.position.z)+.06;if(o.position.y>b){o.position.x+=dt*(1.7+sin(u.t*2));o.position.z+=dt*.5*sin(u.t*1.3);o.position.y+=dt*(u.t<.5?1.1:-1.0-.3*sin(u.t*4));o.rotation.x=-.4-1.1*min(1,u.t/2.4)+.3*sin(u.t*3);o.rotation.z=.6*sin(u.t*1.8);}else{o.position.y=b;o.rotation.x=-PI/2;}if(u.t>24)aus(o);}
   const e=wer,z=e?.n82,nackt=!!(z&&(z.zwei||z.schleierweg)),lebt=e&&e.g.visible&&e.life>0;
@@ -76,7 +93,7 @@ export function ysolde(T,K){
    if(!z.k){if(z.g0<2&&z.t>1.5){z.g0=2;api.untertitel?.('Wieder einer, der nicht schlafen kann.');}if(z.t<3.7)return true;z.k=1;api.untertitel?.('');geh(z,'Auftritt',1);z.t=0;}
    if(z.k<2&&z.t>1.2){z.k=2;api.klang2('ysolde_chor',.5,a.x,a.z);api.untertitel?.('Leg dich hin. Es ist gleich vorbei.');}
    if(z.t>1.6&&z.t<3.6)api.dreh(e.g,q.x,q.z,dt*.9);
-   if(z.k<3&&z.t>3.96){z.k=3;api.klang2('ysolde_glocke',.9,a.x,a.z);api.beben(.5);B.laeuten(1.6);api.welle(a,0xcdbf9f,9);api.wirbel?.(a.x,a.y,a.z,24,2);for(let i=0;i<8;i++){const o=frei(P.streifen);if(o){const w=(i+.5)/8*2*PI;Object.assign(o.userData,{t:0,L:7.5,w});o.position.set(a.x+sin(w)*.8,bod(a.x,a.z)+.6,a.z+cos(w)*.8);o.rotation.y=w;o.scale.set(.42,1,.01);o.visible=true;}}api.titel?.('YSOLDE','Mutter der Gelübde');api.kampf?.('ysolde',true);}
+   if(z.k<3&&z.t>3.96){z.k=3;api.klang2('ysolde_glocke',.9,a.x,a.z);api.beben(.5);B.laeuten(1.6);api.welle(a,0xcdbf9f,9);api.wirbel?.(a.x,a.y,a.z,24,2);for(let i=0;i<8;i++){const o=frei(P.streifen);if(o){const w=(i+.5)/8*2*PI;Object.assign(o.userData,{t:0,L:7.5,w});o.position.set(a.x+sin(w)*.8,bod(a.x,a.z)+.6,a.z+cos(w)*.8);o.rotation.y=w;o.material.uniforms.uB.value.set(o.userData.L,.01,0,random()*9);o.visible=true;}}api.titel?.('YSOLDE','Mutter der Gelübde');api.kampf?.('ysolde',true);}
    if(z.t>dauer(e,'Auftritt')){z.fest=false;z.kalt=.5;z.hx=a.x;z.hz=a.z;z.schwur=11;z.seile=8;z.ruf=3.5;z.folge=0;setze(z,'gang','Idle');}return true;}
   if(z.z==='phase'){z.fest=true;
    if(!z.p0){z.p0=true;api.stille?.();api.blick?.(new V(a.x,a.y+2.4,a.z),6.4,.7);klang(e,'weh',.5,.9);}

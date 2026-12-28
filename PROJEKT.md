@@ -848,7 +848,7 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Testen:** Im Testmodus ist der Held unverwundbar und jeder Treffer tötet. Für echte Schadenswerte `dev=false` setzen und `found700` um `ilar.79` und `wear79.0` ergänzen (`k1.mjs`). Werkzeug und Bauskripte in `_sicherung/test-werkzeug/v0956`.
 
 ## 8zb. Heldenlicht, Hohler Anführer, Bodenzeichen (V. 0.9.57, 28.12.2026)
-- **Heldenlicht:** `engine/heldenlicht.js` hängt über `wache82.vorher` einen hellen Saum und eine Füllung an den Stoff des gespielten Helden, ohne Licht in der Szene. Werte je Held und Siegel in `TON`. `HL_TEIL` in `m.defines` dämpft einzelne Stellen (Büchsenkrone). `?heldenlicht=aus` zeigt den Vergleich.
+- **Heldenlicht: ausgebaut in V. 0.9.61.** Jeremys Entscheidung vom 28.12.2026: kein Randlicht, keine Aufhellung, jede Figur behält ihren dunklen Charakter. Nicht wieder einbauen. Alte Datei: `_sicherung/vor-0.9.61/heldenlicht-ausgebaut.js`.
 - **Hohler Anführer:** Modell `assets/gegner/hohler.glb` (17.454 Dreiecke, 48 Gelenke, ein Stoff), Stoff und Leben der Maske in `engine/hohler-stoff.js`, Bewegungen weiter in `asche-gegner-plan.js` (`mild` neigt den Kopf weniger, sonst taucht die Maske in den Kragen). Bauskripte in `_sicherung/hohler-bau/`, alte Fassung in `_sicherung/vor-0.9.57-hohler/`.
 - **Bodenzeichen:** vier neue Arten in `engine/warnung.js`: `bolzen` (Schuss), `sturm` (Ansturm), `gespinst` (Webmutter), `grabplatte` (Garran). `stoss` ist neu gezeichnet. Ränder langer Bahnen sind dunkler und gebrochen.
 - **Aschefelder:** Punktmuster (`LOCH`) durch weiche Durchsichtigkeit ersetzt (`FREI` in `aschefelder.js`).
@@ -880,6 +880,30 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Klang:** Gruppe `wild` in `klang.js`, 40 Dateien, Skript `_sicherung/test-werkzeug/v0960/wild.py`.
 - **Ruckler:** Im Testmodus wärmt `heldWechsel82` Geister und Wurfholz jetzt vor. Vorher standen beim ersten Ruf zwei Bilder von 118 und 133 ms am PC.
 
+## 8zf. Wildhüter überarbeitet, Krallenspuren und Warnränder (V. 0.9.62, 28.12.2026)
+- **Figur:** `assets/figuren/wildhueter.glb` neu gebaut (30.087 Dreiecke, grob 4.468). Bauskripte in `_sicherung/wild-bau-0962/`, neue Einzelteile in `b1e.py`, Bemalung in `b3.py`. Haltung in `engine/wild-plan.js`.
+- **Bär verdeckt niemanden:** `fern` in `wild-spiel.js` wählt die Seite, die weiter von der Kamera weg ist. `freihalten` gibt dem Shader in `tiergeist.js` den Helden und bis zu fünf Gegner, davor wird der Geist auf 12 Prozent ausgeblendet. Läuft auch in der Verwandlung.
+- **Krallenspuren:** Art `kralle` in `warnung.js` zeichnet jetzt Furchen mit aufgeworfener Erde, Licht- und Schattenseite, Glut nur unten im Riss. `furchen` in `wild-spiel.js` legt sie nach Bär und Wolf auf den Boden (`held:true`, ohne Warnrand).
+- **Warnränder:** Kein durchgehender Lichtstreifen mehr, sondern verkohlte Erde mit einzelnen glimmenden Körnern. Gilt für alle Gegner. Auch `stoss`, `bolzen`, `bruch` und die Beine im Netz der Webmutter glühen nur noch stellenweise.
+- **Offen:** In den Aschefeldern steht beim ersten Kampf nach der Ankunft manchmal ein Bild rund 125 ms (PC). Das gab es schon in V. 0.9.60 und bei jedem Helden. Kein neuer Shader, kein neu sichtbares Objekt, im Profil Zeit außerhalb des Spielcodes. Ursache nicht gefunden. Prüfskripte: `h62.mjs`, `h62s.mjs`, `h62p.mjs` in `_sicherung/wild-bau-0962/`.
+
+## 8zg. Nachtschleier überarbeitet (V. 0.9.63, 28.12.2026)
+- **Figur:** `assets/figuren/nachtschleier.glb` neu gebaut (25.123 Dreiecke, grob 8.746, Farbe 2048, Normalen 1024). Bauskripte in `_sicherung/nacht-bau-0963/`: `b2.py` Netz (Tuchlagen über dem Umhang, neue Klingenform), `b3.py` Bemalung. Bauen: `NG=1024 GROB=4500 node baue.mjs nacht aus/nacht.glb 2048 1024 512`.
+- **Schattenrippen:** `engine/nachtschleier.js`. Acht gebogene Knochen, jeder eine weiche Kurve durch vier Stützpunkte (`RIPPE`, `STOSS`, `AUF`, `ZU`), im Shader mit Grat, Dornen und Rauchspitze gezeichnet. Dieselbe Form gibt es ein zweites Mal als Aura. Zusammen zwei Zeichenaufrufe.
+- **Schattenarme:** `arme(ort, zu, auf)` baut aus denselben Knochen die Hülle der Verwandlung, `stacheln(ort, richtung)` den Ausbruch beim Todesstoß. Ohne Arme werden nur die acht Rippen gezeichnet.
+- **Entfernt:** `klingen` in `engine/schleier.js`, die flachen schwarzen Zacken. Die Grundform nutzte sie nicht.
+- **Risse in der Luft:** schmaler, mit feinen Sprüngen, violettem Nebel dahinter und rauchendem Rand.
+
+## 8zh. Weitere Punkte und zwei neue Gegner (V. 0.9.64, 28.12.2026)
+- **Streitross und Aschenkrähen:** `engine/ross-schwarm.js` (Stoff, Krähennetz, Flug, Sturmwerte `STURM`), Verhalten und Plätze in `engine/asche-gegner.js` (`sturmAn`, `sturmVor`, `rossGang`, `schwarmTick`). Neue Plätze stehen am Ende von `ASCHE_ORTE`, die Reihenfolge darf sich wegen alter Spielstände nie ändern.
+- **Streitross:** `assets/gegner/streitross.glb`, 11.209 Dreiecke, elf Bewegungen, gebaut mit `_sicherung/d-bau-0964/ross.py` und `bild.mjs`. Läuft es im Sturm gegen ein Hindernis, taumelt es. Hinter ihm tritt es aus.
+- **Krähen:** kein Modell, ein Netz für alle Schwärme und ein Zeichenaufruf, höchstens drei Schwärme mit je 13 Vögeln zugleich. Je weniger Leben, desto weniger Vögel.
+- **Ausweichen im Sturm** zählt als gutes Ausweichen (`droht` in `totenweg-gegner.js`).
+- **Zerfall toter Gegner:** `engine/totenwacht-figuren.js`. Verkohlt erst, dann frisst sich ein Glutrand von den Füßen zum Kopf. Vorher war es das graue Punktmuster. Zweite Quelle: Der Gebrochene und einige Waffen hatten Bilder ohne Glättung (Pixelklötze, Flimmern), `glatt` in derselben Datei stellt sie auf weich.
+- **Randlicht in den Aschefeldern:** `feld-kante.js` und `totenwacht-figuren.js`, bei allen Figuren stark gesenkt. Die Landschaft ist unverändert.
+- **Glutkäfer:** gerechnet in `engine/glutschuetze.js`, `glutkaefer.glb` wird nicht mehr geladen. Glutregen über `regen` in `sprengen`.
+- **Glutschütze weicht ohne Schuss aus**, die acht anderen Formen hatten beim Messen kein Schussgeräusch.
+
 ## 8v. Menüs auf dem iPhone (V. 0.9.51, 28.12.2026)
 
 - **Schnellreise:** Ein lebender Gegner im Umkreis von 5 m sperrte die Reise, auch wenn er nur neben dem Feuer stand. Die Meldung dazu lag unsichtbar hinter dem Menü. Am Aschenfeuer greift ohnehin niemand an, die Sperre ist weg (`travel694` in `index.html`). Andere Gründe stehen jetzt sichtbar oben im Menü.
@@ -895,3 +919,68 @@ Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git
 Die Lore und die internen Dokumente in `Dokumentation/` sollten laut Übergabe nicht öffentlich werden. Dasselbe empfehle ich für diese Datei und für `ASSETS_FRIEDHOF.md`.
 
 Passende Modelle, Texturen und Sounds für den Friedhof stehen in `ASSETS_FRIEDHOF.md`.
+
+## 8zi. Aschenlanzer, zweites Siegel des Gebrochenen (V. 0.9.65, 28.12.2026)
+- Figur `engine/aschenlanzer.js` (Flügel als Federn je Wert, Spitzen hinken nach), Bewegungen `engine/lanzer-plan.js` (21, die Lanze führt beide Hände), Spiel `engine/lanzer-spiel.js`, Werte `LANZER` in `engine/balance.js`, Text `SIEGEL[0][2]`.
+- Regeln: `spitze.ab` = Abstand, ab dem die Klinge trifft (sonst Schaft, weniger Schaden und Auftrieb). Sturzflug und Himmelsturz heben nur `gruppe.position.y`, die Spielposition bleibt am Boden. `tuer82.schutz` setzt die Unverwundbarkeit im Flug.
+- `gestaltWandel82(ziel)` in index.html: allgemeiner Siegelwechsel für die Helden 0, 4 und 5, sobald Siegel 2 oder höher beteiligt ist. Neue Siegel brauchen nur `GEST82[held][nr]` und `SIEGEL[held][nr]`. HUD-Klassen stehen in der Liste neben `wild83`.
+- Klänge `assets/klang/lanze_*`, `wandel_l`, Gruppe `LANZE` in `engine/klang.js`.
+- Gemessen am PC (1688 x 780, Dauerkampf): Friedhof 132 Zeichenaufrufe und 273.000 Dreiecke, Roter Wald 120 und 255.000, Aschefelder 70 und 281.000, Ysoldes Platz 51 und 132.000; im Mittel 6,5 ms je Bild.
+- Bekannt: rund eine Zehntelsekunde Hänger kurz nach der Ankunft in den Aschefeldern, mit jedem Siegel, Ursache offen.
+
+## 8zj. Blutflut, zweites Siegel von Saren (V. 0.9.66, 28.12.2026)
+- Figur `engine/blutflut.js`, Bewegungen `engine/flut-plan.js`, Blut `engine/flut-blut.js` (Arme als Federketten, Wellen auf Kreisbögen, Säulen, Lachen, alles im Shader, drei Zeichenaufrufe), Spiel `engine/flut-spiel.js`, Werte `FLUT` in `engine/balance.js`, Text `SIEGEL[4][2]`.
+- Regeln: Eine Welle trifft jeden Gegner einmal. Lachen (höchstens 6) nehmen Gegnern einen Teil ihres Wegs (`zaeh`, `schwer`, `boss`) und schaden ohne Zucken.
+- Neu in `tuer82`: `gross(h)` (klein, schwer, boss), `still(h,n)` leiser Schaden, `schieben(h,x,z,v)` Stoß, Bosse bleiben stehen. HUD-Beschriftung für das Ausweichen über `hud.weich`.
+- Klänge `assets/klang/flut_*`, `wandel_f`, Gruppe `FLUT` in `engine/klang.js`.
+- Gemessen am PC (1688 x 780, Dauerkampf): Friedhof 119 Zeichenaufrufe und 269.000 Dreiecke, Roter Wald 117 und 273.000, Aschefelder 71 und 299.000, Ysoldes Platz 47 und 134.000; im Mittel 6,5 ms je Bild.
+
+## 8zk. Seelenernte, zweites Siegel des Assassinen (V. 0.9.67, 28.12.2026)
+- Figur `engine/seelenernte.js`, Bewegungen `engine/ernte-plan.js`, Schattenklinge `engine/ernte-schatten.js` (ein Streifen am Gelenk der Sense, ein Zeichenaufruf), Spiel `engine/ernte-spiel.js`, Werte `ERNTE` in `engine/balance.js`, Text `SIEGEL[5][2]`.
+- `mp` sind die Seelen, Start 0, kein Nachfluss. Stufe = `mp/25`: mehr Schaden, mehr Reichweite, längere Klinge. `risse` merkt sich Entseelte.
+- Neu in index.html: `gestaltWandel82` kann auch zum Nachtschleier und zur Schleierpirsch zurück (Schattenrippen über `RP`), `anfang` im Spielteil setzt den Startwert der Leiste nach Wandel und Rast.
+- Klänge `assets/klang/ernte_*`, `wandel_e`, Gruppe `ERNTE` in `engine/klang.js`.
+- Gemessen am PC (1688 x 780, Dauerkampf): Friedhof 133 Zeichenaufrufe und 269.000 Dreiecke, Roter Wald 122 und 251.000, Aschefelder 72 und 281.000, Ysoldes Platz 40 und 106.000; im Mittel 6,5 ms je Bild.
+
+## 8zl. Wildhüter, gemeinsamer Ruf und neue Figur (V. 0.9.68, 28.12.2026)
+- Werte `WILD` in `engine/balance.js` (`ruf`, `wolf`, `baer`, `hirsch`, `hilfe`, `kraft`), Spiel `engine/wild-spiel.js` (`spezial`, `faehrtEin`, `beistand`, `anzeigen`), Bewegung `Ruf` in `engine/wild-plan.js`.
+- `L.rest` ist die gemeinsame Restzeit. Sie bleibt beim Rasten und über Gebietsgrenzen, endet bei Tod und Siegelwechsel. Anzeige `#geister83` in `#stats`, Symbole `assets/effects/geisterzeichen.webp`.
+- `engine/warnung.js`: Zeichen `kralle` mit `held:true` zeichnet echte Furchen, das Zeichen der Gegner ist unverändert.
+- `engine/held-kern.js`: `heldStoff({glanz})` regelt den Glanz nichtmetallischer Teile, Vorgabe 1 lässt alle anderen Figuren gleich.
+- Figur `assets/figuren/wildhueter.glb` mit 41.557 Dreiecken, Schattenfassung 4.479. Bauskripte in `_sicherung/wild-bau-0968/`.
+- Gemessen am PC (1688 x 780, Dauerkampf): Friedhof 124 Zeichenaufrufe und 275.000 Dreiecke, Roter Wald 116 und 281.000, Aschefelder 67 und 298.000, Ysoldes Platz 41 und 138.000; im Mittel 6,5 ms je Bild. Die Aschefelder liegen damit knapp unter der Grenze.
+
+## 8zm. Aschenlanzer dunkler, Flügelschatten, Startmenü (V. 0.9.69, 28.12.2026)
+- `engine/wirkung.js`: neue Bodenfläche `art:3` (Schatten eines Geflügelten, `glut` 0 bis 1 = kommt näher). Stoßringe und Lachen haben zerrissene statt glatter Ränder, das gilt für alle Helden.
+- `engine/lanzer-spiel.js`: Himmelsturz ohne Lichtstrahl, Glut statt Goldstaub. Textur neu gemalt, Skripte in `_sicherung/lanzer-bau-0969/`.
+- `engine/glut-spiel.js`: Glutkäfer Größe .585 bis .69 (vorher .39 bis .46).
+- Startmenü: `#save59[data-zahl]` ist ein Raster (2 Spalten, ab 5 Spielständen 3), Stil in `engine/startbild.js`.
+- Gemessen am PC (1688 x 780, Dauerkampf, Aschenlanzer): Friedhof 129 Zeichenaufrufe und 264.000 Dreiecke, Roter Wald 122 und 268.000, Aschefelder 69 und 281.000; im Mittel 6,5 ms je Bild.
+
+## 8zn. Blutflut: flüssiges Blut (V. 0.9.70, 28.12.2026)
+- `engine/flut-blut.js` neu: Kern, drei lose Stränge und drei Enden je Arm, 56 Tropfen, Wellen, Fontänen (Wurfbahnen) in einem Netz; dazu dunkler Hauch und Lachen. Lache 0 ist der Saum, der unter ihm mitläuft.
+- Haltungen `ARME`: jede hat eine zweite Fassung (`ruhe2` usw.) für den anderen Arm, beide gleiten langsam ineinander.
+- Neue Aufrufe: `blut.tropfen`, `blut.schwall`, `blut.boden(fn)`. Bauskripte in `_sicherung/flut-bau-0970/`.
+- Gemessen am PC (1688 x 780, Dauerkampf): Friedhof 127 Zeichenaufrufe und 278.000 Dreiecke, Roter Wald 116 und 276.000, Aschefelder 65 und 267.000, Ysolde 40 und 136.000; im Mittel 6,5 ms je Bild, längstes Bild 10,5 ms.
+
+## 8zo. Seelenernte ohne Neonglas, Aussetzer beim Anlegen (V. 0.9.71, 28.12.2026)
+- `engine/wirkung.js`: Farbe `schatten`; Funken (Art 1) laufen als Nadel in Flugrichtung, für alle Helden; neue Art 3 = taumelnde Schattenfetzen.
+- `engine/ernte-spiel.js`: `bruch()` ersetzt die violetten `V.knall`-Wolken. Der Sensenbogen ist nur im Hieb sichtbar (`klinge()`), die Reichweite im Spiel ist unverändert.
+- `engine/treffer.js`: eigene Trefferfarbe `ernte` mit schwachem Blitz.
+- Aussetzer beim Anlegen, gemessene Ursachen: Bewegungen in einem Stück berechnet (jetzt höchstens 5 ms am Stück), Abfrage der Shader-Protokolle (jetzt nur mit `?shader=pruefen`), 2048er-Bilder wurden im Spiel auf 1024 verkleinert (jetzt gleich in 1024 in den GLB-Dateien, Skript `bild1024.cjs`), vier Bilder auf einmal hochgeladen (jetzt einzeln, `bilderHoch82`), beim Jäger fehlte `wache82.alles` vor der Szene.
+- Gemessen am PC (Aschefelder): Wechsel vorher ein Bild mit 174 bis 241 ms, jetzt längstes Bild Seelenernte 52, Blutflut 80, Glutschütze 66, Wildhüter 128 ms, alle hinter dem Ladetext. In der Szene selbst bleiben Splitterring 55 und Glutschütze 53 ms.
+- Dauerkampf Seelenernte (1688 x 780): Aschefelder 64 Zeichenaufrufe und 231.000 Dreiecke, Roter Wald 132 und 280.000, Friedhof 67 und 156.000; im Mittel 6,5 ms, längstes Bild 10,4 ms.
+
+## 8zp. Glutschütze: Büchse statt Blüte (V. 0.9.72, 28.12.2026)
+- `assets/figuren/jaeger-glut.glb`: 416 Dreiecke der alten Krone raus, 1.076 neue rein (Skript `muend.cjs`, liest die Sicherung vor-0.9.72). Mündung reicht bis y = -.86 im Raum des Knochens `waffe_r`, weiter geht der Zahlenbereich der Datei nicht.
+- `engine/glutschuetze.js`: Farbe, Metall und Glut der Mündung kommen aus dem Shader (Lage im Büchsenraum), dazu Glutschlitze im alten Lauf. `mat.userData.krone` steuert die Hitze.
+- `engine/wirkung.js`: Kern der Explosionen orange statt weiß, gilt für alle Explosionen.
+- Gemessen am PC (1688 x 780, Dauerkampf): Aschefelder 68 Zeichenaufrufe und 235.000 Dreiecke, Roter Wald 129 und 277.000, Friedhof 59 und 132.000; im Mittel 6,5 ms je Bild. Einmal je Sitzung ein Bild mit rund 125 ms: Die Aufzeichnung zeigt dort Chromes eigene Oberflächengrafik (Dawn), keinen Aufruf des Spiels.
+
+## 8zq. Krähen, Rossfeuer, Zerfall, Hohler Anführer (V. 0.9.73, 28.12.2026)
+- `assets/gegner/kraehe.bin`: Punkte, Dreiecke und 20 Haltungen aus `crow.glb` (Skript `c2.py`). Haltungen 0 bis 15 Flügelschlag, 16 Gleiten, 17 Sitzen, 18 Picken, 19 Sturzflug. `engine/ross-schwarm.js` legt sie in zwei Zahlenbilder, der Shader mischt je Vogel. Ein Zeichenaufruf für alle Schwärme.
+- `engine/ross-feuer.js` (neu, steht in der Importkarte): Flammen, Funken und Rauch für bis zu vier Figuren in einem Zeichenaufruf. Beim Ross sitzen sie auf Mähne und Schweif, beim Hohlen Anführer auf der Linie von Schulter zu Schulter. Mit dem Leben gehen sie aus.
+- `engine/totenwacht-figuren.js`: Zerfall läuft als Front am Körper entlang, dahinter verkohlt, davor ein haarfeiner Glutsaum, dazu wehende Ascheflocken. 1,7 Sekunden. Gilt in allen Gebieten.
+- `engine/asche-gegner.js`: Hohler Anführer h 5,7 statt 4,7, Reichweite der Nahangriffe um rund 15 Prozent mitgewachsen.
+- Erzeugt werden `ross-schwarm.js` und `asche-gegner.js` aus der Sicherung vor-0.9.73 mit `r1.mjs` und danach `r2.mjs`, `totenwacht-figuren.js` mit `z1.mjs`.
+- Gemessen am PC (1688 x 780, Dauerkampf): Aschefelder 78 Zeichenaufrufe und 285.000 Dreiecke, beim Hohlen Anführer 82 und 265.000, Roter Wald 133 und 273.000, Friedhof 84 und 150.000; im Mittel 6,5 ms je Bild.

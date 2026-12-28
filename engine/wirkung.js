@@ -3,7 +3,8 @@
 // Farben kommen aus PALETTE: jede Gestalt bekommt ihren eigenen Ton, ohne einen neuen Shader zu bauen.
 export const PALETTE={ // dunkel, hell (linear)
  staub:[[.055,.043,.034],[.30,.25,.20]],wind:[[.030,.040,.028],[.50,.64,.42]],glut:[[.060,.018,.006],[1.6,.58,.12]],stahl:[[.05,.05,.055],[1.0,1.0,.95]],
- blut:[[.050,.003,.006],[.85,.03,.05]],violett:[[.030,.008,.062],[.62,.28,1.2]],geist:[[.026,.032,.042],[.52,.68,.90]],gold:[[.050,.034,.014],[1.3,.86,.34]]};
+ blut:[[.050,.003,.006],[.85,.03,.05]],violett:[[.030,.008,.062],[.62,.28,1.2]],geist:[[.026,.032,.042],[.52,.68,.90]],gold:[[.050,.034,.014],[1.3,.86,.34]],
+ schatten:[[.010,.006,.017],[.24,.13,.42]]};
 const NAMEN=Object.keys(PALETTE),NR=Object.fromEntries(NAMEN.map((n,i)=>[n,i]));
 export function wirkungBauen(T,{scene}){
  const g=new T.Group();g.name='Wirkung';g.userData.beweglich=true;scene.add(g);let uhr=0;const zeit={value:0},zf=Math.random,Z=NAMEN.length;
@@ -17,13 +18,17 @@ export function wirkungBauen(T,{scene}){
  const A=['ort','fahrt','werte','sorte'].map((n,i)=>{const z=i<2?3:4,a=new T.InstancedBufferAttribute(new Float32Array(N*z),z);a.setUsage(T.DynamicDrawUsage);ecke.setAttribute(n,a);return a;});for(let i=0;i<N;i++)A[2].setXYZW(i,-99,1,0,0);
  const topfStoff=new T.ShaderMaterial({uniforms:{zeit,bild,...farben},...mischung,vertexShader:kopf+`attribute vec3 ort,fahrt;attribute vec4 werte,sorte;uniform float zeit;varying vec2 q;varying float vA,vS,vF,vT;varying vec3 vD,vH;
   void main(){float a=zeit-werte.x,t=a/werte.y;q=position.xy;vS=werte.w;vF=sorte.x;vT=t;int n=int(sorte.w+.5);vD=dunkel[n];vH=hell[n];if(t<0.||t>1.){gl_Position=vec4(2.,2.,2.,1.);vA=0.;return;}
-   float zaeh=vF>1.5?1.1:2.6,br=(1.-exp(-zaeh*a))/zaeh;vec3 m=ort+fahrt*br;m.y+=vF>1.5?-sorte.y*a*a:sorte.y*a*(.6+.4*a);if(vF<1.5){m.x+=sin(a*2.6+werte.w*40.)*.07*t;m.z+=cos(a*2.2+werte.w*70.)*.07*t;}
-   float gr=vF>1.5?werte.z:vF>.5?werte.z*(1.-.7*t):werte.z*(.55+.75*sqrt(t));vA=(vF>.5?smoothstep(0.,.06,t)*(1.-t*t):smoothstep(0.,.14,t)*pow(1.-t,1.35))*sorte.z;
-   vec4 mv=viewMatrix*vec4(m,1.);float w=werte.w*6.28+(vF>1.5?a*(8.+werte.w*9.):vF>.5?0.:a*(werte.w-.5)*1.4);vec2 e=vF>1.5?vec2(q.x*(.25+.75*abs(cos(a*9.+werte.w*20.))),q.y*1.7):q;e=vec2(cos(w)*e.x-sin(w)*e.y,sin(w)*e.x+cos(w)*e.y);mv.xy+=(vF>.5&&vF<1.5?q:e)*gr;gl_Position=projectionMatrix*mv;}`,
+   float zaeh=vF>1.5?1.1:2.6,br=(1.-exp(-zaeh*a))/zaeh;vec3 m=ort+fahrt*br;m.y+=vF>1.5&&vF<2.5?-sorte.y*a*a:sorte.y*a*(.6+.4*a);if(vF>2.5){m.x+=sin(a*3.7+werte.w*40.)*.16*t;m.z+=cos(a*3.1+werte.w*70.)*.16*t;}if(vF<1.5){m.x+=sin(a*2.6+werte.w*40.)*.07*t;m.z+=cos(a*2.2+werte.w*70.)*.07*t;}
+   float gr=vF>1.5?werte.z*(vF>2.5?.7+.3*smoothstep(0.,.2,t):1.):vF>.5?werte.z*(1.-.7*t):werte.z*(.55+.75*sqrt(t));vA=(vF>.5?smoothstep(0.,.06,t)*(1.-t*t):smoothstep(0.,.14,t)*pow(1.-t,1.35))*sorte.z;
+   vec4 mv=viewMatrix*vec4(m,1.);float w=werte.w*6.28+(vF>1.5?a*(8.+werte.w*9.):vF>.5?0.:a*(werte.w-.5)*1.4);vec2 e=vF>1.5?vec2(q.x*(.25+.75*abs(cos(a*9.+werte.w*20.))),q.y*1.7):q;e=vec2(cos(w)*e.x-sin(w)*e.y,sin(w)*e.x+cos(w)*e.y);
+   if(vF>2.5){float k=a*(2.+werte.w*3.)*(werte.w>.5?1.:-1.)+werte.w*9.;e=vec2(q.x*(.45+.55*abs(cos(a*4.+werte.w*31.))),q.y*1.7);e=vec2(cos(k)*e.x-sin(k)*e.y,sin(k)*e.x+cos(k)*e.y);}
+   else if(vF>.5&&vF<1.5){vec3 fl=fahrt*exp(-zaeh*a)+vec3(0.,sorte.y*(.6+.8*a),0.);vec2 d=(viewMatrix*vec4(fl,0.)).xy;float l=length(d);d=l>.02?d/l:vec2(cos(w),sin(w));e=d*q.y*(1.25+min(4.2,l*1.15))+vec2(-d.y,d.x)*q.x*.62;}
+   mv.xy+=e*gr;gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`uniform sampler2D bild;varying vec2 q;varying float vA,vS,vF,vT;varying vec3 vD,vH;
   void main(){float r=dot(q,q);if(vA<.003)discard;
+   if(vF>2.5){float n=texture2D(bild,q*vec2(.21,.13)+vS*5.3).r,f=texture2D(bild,q*vec2(.55,.34)+vS*3.1).g,k=(1.-abs(q.x+.25*sin(q.y*2.6+vS*20.))*(1.5+.9*q.y))*(1.-q.y*q.y)-.20-(n-.5)*1.3-(f-.5)*1.3-vT*.75;float al=smoothstep(0.,.46,k)*vA*(.95-.35*vT),rand=smoothstep(.02,.16,k)*(1.-smoothstep(.16,.42,k));if(al<.01)discard;gl_FragColor=vec4((vD*(.8+.9*n)+vH*(.10*n+rand*.42*(1.-vT)))*al,al*.88);return;}
    if(vF>1.5){if(abs(q.x)+abs(q.y)*.62>.62)discard;vec3 c=mix(vD*2.,vH*.55,.35+.5*vS+.3*q.x);gl_FragColor=vec4(c*vA,vA);return;}if(r>1.)discard;
-   if(vF>.5){float k=pow(1.-r,3.);gl_FragColor=vec4(mix(vH*.6,vH+.35*dot(vH,vec3(.33)),k)*k*vA*1.4,k*vA*.35);}
+   if(vF>.5){float s=q.y*.5+.5,b=mix(.10,1.,pow(s,1.3))*smoothstep(1.,.84,s),k=max(0.,1.-abs(q.x)/max(.02,b));k*=k*(.25+.75*s);gl_FragColor=vec4(mix(vH*.75,vH+.35*dot(vH,vec3(.33)),k)*k*vA*1.9,k*vA*.35);}
    else{vec2 p=q*.34+vS*7.;float n=texture2D(bild,p+vec2(0.,-vT*.10)).r,f2=texture2D(bild,p*1.9+vec2(vT*.12,.3)).g,al=(1.-r)*(1.-r)*smoothstep(.30,.74,n*.72+f2*.42+(1.-r)*.10)*vA;
     float h=smoothstep(.46,.78,f2+.22*n)*(1.-.6*vT);gl_FragColor=vec4(mix(vD,vH*.62,h*(.35+.65*vS))*al,al*.86);}
   }`});topfStoff.name='Wirkung Topf';
@@ -39,20 +44,25 @@ export function wirkungBauen(T,{scene}){
    mv.xy+=vec2(cos(w)*position.x-sin(w)*position.y,sin(w)*position.x+cos(w)*position.y)*gr*1.3;vec4 vorn=projectionMatrix*(mv+vec4(0.,0.,gr*1.7,0.));vec2 q=position.xy*.5+.5;
    uvA=vec4((sorte.x+(mod(f0,5.)+q.x)/5.)*.5,1.-(floor(f0/5.)+1.-q.y)/5.,(sorte.x+(mod(f1,5.)+q.x)/5.)*.5,1.-(floor(f1/5.)+1.-q.y)/5.);vK=vec3(fract(b),sorte.z,t);gl_Position=projectionMatrix*mv;/* Tiefe weiter vorn, damit der Boden den Ball nicht abschneidet */gl_Position.z=vorn.z/vorn.w*gl_Position.w;}`,
   fragmentShader:`uniform sampler2D folge;varying vec4 uvA;varying vec3 vK,vD,vH;void main(){vec4 s=mix(texture2D(folge,uvA.xy),texture2D(folge,uvA.zw),vK.x);float a=s.a*(1.-smoothstep(.45,1.,vK.z))*min(1.,vK.y);if(a<.004)discard;
-   float h=s.r;vec3 c=vD*(.5+2.2*s.g)+mix(vH*.55,vH*1.25+.55,h*h)*h*vK.y;gl_FragColor=vec4(c*a,a*(1.-.5*h));}`});knallStoff.name='Wirkung Knall';
+   float h=s.r;vec3 c=vD*(.5+2.2*s.g)+mix(vH*.42,vH*vec3(1.25,.80,.55)+vec3(.16,.05,.01),h*h*h)*h*vK.y;gl_FragColor=vec4(c*a,a*(1.-.5*h));}`});knallStoff.name='Wirkung Knall';
  const knaller=new T.Mesh(kGeo,knallStoff);knaller.name='Wirkung Knall';knaller.frustumCulled=false;knaller.renderOrder=6;knaller.visible=false;g.add(knaller);let kPlatz=0,kEnde=-99,kBild=null;
  // Das Bild kommt erst, wenn eine Gestalt es braucht
  const knallLaden=()=>kBild??=new T.TextureLoader().loadAsync('./assets/wirkung/knall.webp').then(t=>{t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;folge.value=t;return t;}).catch(e=>{kBild=null;console.warn('Knall:',e);});
  // art 0 zerrissen, 1 rund · wuchs: Anfangsgröße als Anteil · hell über 1 überstrahlt
  function knall(x,y,z,{gross=1.1,dauer=.75,art=0,farbe='glut',vx=0,vy=0,vz=0,wuchs=.45,hell=1.15,dreh=zf()}={}){if(folge.value===rausch)return;const i=kPlatz++%KN;KA[0].setXYZ(i,x,y,z);KA[1].setXYZ(i,vx,vy,vz);KA[2].setXYZW(i,uhr,dauer,gross,dreh);KA[3].setXYZW(i,art,wuchs,hell,NR[farbe]||0);for(const a of KA)a.needsUpdate=true;kEnde=Math.max(kEnde,uhr+dauer);}
- // ---- Boden: acht Flächen. art 0 Lache, 1 Zielkreis (füllt sich), 2 Stoßring (läuft nach außen) ----
+ // ---- Boden: acht Flächen. art 0 Lache, 1 Zielkreis (füllt sich), 2 Stoßring (läuft nach außen), 3 Schatten eines Geflügelten, der näher kommt ----
  const F=8,scheibe=new T.InstancedBufferGeometry(),kreis=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2);scheibe.setAttribute('position',kreis.attributes.position);scheibe.setIndex(kreis.index);scheibe.instanceCount=F;
  const FA=new T.InstancedBufferAttribute(new Float32Array(F*4),4),FB=new T.InstancedBufferAttribute(new Float32Array(F*4),4);FA.setUsage(T.DynamicDrawUsage);FB.setUsage(T.DynamicDrawUsage);scheibe.setAttribute('lage',FA);scheibe.setAttribute('kraft',FB);
  const bodenStoff=new T.ShaderMaterial({uniforms:{zeit,bild,...farben},...mischung,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:kopf+`attribute vec4 lage,kraft;varying vec2 q;varying vec4 k;varying vec3 vD,vH;void main(){q=position.xz;k=kraft;int n=int(kraft.w+.5);vD=dunkel[n];vH=hell[n];vec3 m=lage.xyz+position*lage.w;gl_Position=kraft.x<.004?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(m,1.);}`,
   fragmentShader:`uniform sampler2D bild;uniform float zeit;varying vec2 q;varying vec4 k;varying vec3 vD,vH;void main(){float r=length(q);if(r>1.)discard;float w=atan(q.y,q.x)/6.2832,n=texture2D(bild,vec2(w*2.+r*.35-zeit*.03,r*.55-zeit*.10)).r,f=texture2D(bild,vec2(w*3.-r*.6+zeit*.05,r*.8+zeit*.04)).g;
-   if(k.z<.5){float kante=r+(n-.5)*.62,al=(1.-smoothstep(.45,.92,kante))*k.x,gl=smoothstep(.40,.70,kante)*(1.-smoothstep(.70,.95,kante))*smoothstep(.40,.72,f)*k.y*k.x;gl_FragColor=vec4(vD*.6*al+vH*gl*.6,min(1.,al*.85+gl*.12));}
+   if(k.z<.5){float kante=r+(n-.5)*.62,al=(1.-smoothstep(.45,.92,kante))*k.x,fk=texture2D(bild,q*1.9+vec2(zeit*.04,-zeit*.05)).g,gl=smoothstep(.40,.70,kante)*(1.-smoothstep(.70,.95,kante))*smoothstep(.36,.66,f)*(.12+1.25*smoothstep(.46,.72,fk))*k.y*k.x;gl_FragColor=vec4(vD*.6*al+vH*gl*.6,min(1.,al*.85+gl*.12));}
    else if(k.z<1.5){float rand=smoothstep(.90,.955,r)*(1.-smoothstep(.975,1.,r)),kerbe=smoothstep(.30,.36,abs(fract(w*4.)-.5)),fuell=(1.-smoothstep(k.y-.05,k.y,r)),al=(rand*(.35+.65*kerbe)*.85+fuell*(.10+.10*f)+smoothstep(.70,.95,r)*.10*(1.-step(.96,r)))*k.x;gl_FragColor=vec4(vH*al*.75,al*.42);}
-   else{float a=k.y,ring=smoothstep(a-.30,a-.02,r+(n-.5)*.10)*(1.-smoothstep(a-.015,a,r)),al=ring*(1.-a*a)*k.x;gl_FragColor=vec4(mix(vD,vH*.8,smoothstep(.35,.75,f)*ring)*al,al*.62);}
+   else if(k.z<2.5){float g=texture2D(bild,q*.9+vec2(k.y*.12,.3)).r,a=k.y,s=r+(n-.5)*.16+(g-.5)*.26,ring=smoothstep(a-.42,a-.10,s)*(1.-smoothstep(a-.16,a-.01,s)),al=ring*(1.-a*a)*k.x*(.35+.9*g);gl_FragColor=vec4(mix(vD,vH*.8,smoothstep(.60,.80,f)*ring*.8)*al,al*.62);}
+   else{float u=k.y,x=abs(q.x),g=texture2D(bild,q*.8+vec2(zeit*.05,-zeit*.03)).r,weich=.20-.13*u,s=1.50-.36*u;vec2 z=vec2(x,q.y)*s;
+    // Leib, Flügel mit gezacktem Hinterrand; je näher er kommt, desto kleiner und schärfer
+    float leib=1.-smoothstep(.5,1.+weich*3.,length(z/vec2(.10,.34))),bogen=-.16-.20*sin(min(z.x,.9)*3.3),zack=.30-.30*z.x+.15*abs(sin(z.x*9.5)),flug=smoothstep(bogen-weich*.5,bogen+weich*.5,z.y)*(1.-smoothstep(zack-weich*.6,zack+weich*.6,z.y))*(1.-smoothstep(.80-weich,.80+weich,z.x)),sch=max(leib,flug)*(.55+.40*u);
+    // Rand: aufgewirbelte Asche in Fetzen, darin einzelne Glut
+    float s2=r+(g-.5)*.22,rand=smoothstep(.70,.86,s2)*(1.-smoothstep(.90,1.,s2+(n-.5)*.1))*smoothstep(.36,.60,n*.6+g*.5),fk=texture2D(bild,q*2.6+vec2(-zeit*.05,zeit*.04)).g,gl=rand*smoothstep(.56,.74,fk)*smoothstep(.40,.62,f)*(.25+.5*u),al=max(sch,rand*.42)*k.x;gl_FragColor=vec4(vD*.35*rand*k.x*.6+vH*gl*k.x*.75,min(.92,al));}
   }`});bodenStoff.name='Wirkung Boden';const boden=new T.Mesh(scheibe,bodenStoff);boden.name='Wirkung Boden';boden.frustumCulled=false;boden.renderOrder=3;g.add(boden);
  const flaechen=[...Array(F)].map(()=>({x:0,y:0,z:0,r:1,k:0,ziel:0,q:0,dq:0,art:0,farbe:0,schnell:8}));let fNaechst=4;
  // Plätze 0 bis 3 gehören fest einer Aufgabe, 4 bis 7 laufen für Stoßringe um

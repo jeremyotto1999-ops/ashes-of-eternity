@@ -39,6 +39,23 @@ const CSS=`
 #menu.screen[data-page59=class] #selection #classes .class.selected{background:linear-gradient(100deg,#64161a,#2e0f13)!important;border-color:#a5534c!important;border-left-color:#d8463f!important}
 body:has(#menu:not(.hide)) #settingsPanel{background:rgba(8,6,9,.78)!important}
 body:has(#menu:not(.hide)) #settingsPanel .settingsInner{background:linear-gradient(150deg,#1e181c,#141115 55%,#0f0d10)!important;border:1px solid #6b5535!important;box-shadow:0 0 0 3px #0a090b,0 0 0 4px #3a2e1f,0 24px 80px #000,inset 0 0 70px rgba(120,16,20,.13)!important}
+/* Mit Spielständen: Helden als Raster, darunter Fortsetzen über die ganze Breite, Neues Spiel und Einstellungen nebeneinander. So passt alles ab 320 Punkten Höhe. */
+#menu.screen[data-page59=home]:has(#continue:not(.hide)){grid-template-columns:min(410px,49vw) minmax(0,1fr)!important;grid-template-rows:auto auto 1fr!important}
+#menu[data-page59=home]:has(#continue:not(.hide)) #home59{width:100%;justify-self:stretch}
+#menu.screen[data-page59=home]:has(#continue:not(.hide)) #save59{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(5px,1.6vh,8px)!important;width:100%;max-width:none;margin-top:clamp(5px,2.4vh,14px)!important}
+#menu.screen[data-page59=home] #save59[data-zahl="1"]{grid-template-columns:minmax(0,1fr)!important}
+#menu.screen[data-page59=home] #save59:is([data-zahl="5"],[data-zahl="6"],[data-zahl="7"]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#menu.screen[data-page59=home] #save59 button{display:flex!important;align-items:center;justify-content:space-between;gap:6px;width:100%!important;min-width:0;min-height:clamp(36px,11vh,46px)!important;margin:0!important;padding:3px 10px!important;text-align:left;background:rgba(23,19,22,.80)!important;border-left:3px solid #6d5f5c!important}
+#menu.screen[data-page59=home] #save59 button b{font:400 clamp(14px,4.3vh,18px)/1.05 'Pirata One',Georgia,serif;letter-spacing:.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menu.screen[data-page59=home] #save59 button small{flex:none;font:clamp(10.5px,2.9vh,12.5px)/1.1 Georgia,serif;color:#a89c96;pointer-events:none}
+#menu.screen[data-page59=home] #save59:is([data-zahl="5"],[data-zahl="6"],[data-zahl="7"]) button{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;padding:2px 8px!important}
+#menu.screen[data-page59=home] #save59 button[aria-pressed=true]{border-left-color:#d8463f!important;background:linear-gradient(95deg,rgba(100,22,26,.86),rgba(46,15,19,.80))!important}
+#menu.screen[data-page59=home] #save59 button[aria-pressed=true] small{color:#dcb9a4}
+#menu.screen[data-page59=home]:has(#continue:not(.hide)) #menuFooter{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));max-width:none!important;width:100%}
+#menu.screen[data-page59=home]:has(#continue:not(.hide)) #menuFooter #continue{grid-column:1/-1}
+#menu.screen[data-page59=home]:has(#continue:not(.hide)) #menuFooter button{width:100%;min-width:0;padding:4px 14px}
+@media(max-width:720px){#menu.screen[data-page59=home] #save59 button{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}#menu.screen[data-page59=home] #save59 button b{max-width:100%}}
+@media(max-width:600px){#menu[data-page59=class] #classStats59{display:none}}
 @media(max-height:345px){#menu[data-page59=home]:has(#continue:not(.hide)) #home59 p{display:none}#menu.screen[data-page59=home]{row-gap:0}#menu.screen[data-page59=home] #menuFooter button{min-height:38px!important}#menu[data-page59=home]:has(#continue:not(.hide)) h1 strong{font-size:44px}}
 #start82wahl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font:12px Georgia,serif;color:#b9ab96;margin:6px 0}
 #start82wahl button{font:12px Georgia,serif;padding:7px 11px;min-height:36px;border-radius:3px;border:1px solid #ffffff22;background:#1a171b;color:#d9cfba}

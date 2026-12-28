@@ -7,15 +7,17 @@ export const FARBEN={
  glut:{f:[1,.33,.055],h:[1,.80,.46],r:[.235,.215,.205],g:[.85,.20,.03]},      // normale Schläge: Glut und Asche
  blut:{f:[.98,.055,.06],h:[1,.52,.42],r:[.155,.030,.038],g:[.70,.03,.04]},     // Saren
  schatten:{f:[.44,.14,1],h:[.85,.68,1],r:[.095,.040,.190],g:[.42,.14,.92]},    // Assassine
+ ernte:{f:[.30,.17,.50],h:[.58,.47,.74],r:[.050,.036,.078],g:[.15,.07,.26],blitz:.42},      // Seelenernte: Schatten, kaum Licht
  asche:{f:[.86,.66,.46],h:[1,.92,.80],r:[.270,.255,.245],g:[.30,.20,.13]},     // Gegner treffen, Stein, Staub
  jagd:{f:[.62,.70,.50],h:[.94,.98,.86],r:[.225,.225,.195],g:[.20,.17,.10]},      // Jäger: Stahl und Knochen, kühl
  wild:{f:[.95,.58,.22],h:[1,.91,.72],r:[.25,.22,.18],g:[.50,.27,.08]},      // Wildhüter: Knochen und Glutgold
+ lanze:{f:[1,.72,.30],h:[1,.96,.82],r:[.26,.235,.195],g:[.60,.36,.12]},      // Aschenlanzer: heller Stahl und Goldglut
  grab:{f:[.20,.72,.47],h:[.78,1,.88],r:[.105,.165,.140],g:[.12,.42,.28]},      // Grabgrün
 };
 // Woraus der Getroffene besteht: Farbe der Splitter, Anteil Funken und Splitter
 const STOFFE={eisen:{s:[.30,.31,.34],funken:1.25,splitter:.7},knochen:{s:[.60,.54,.44],funken:.8,splitter:1.25},stein:{s:[.32,.31,.30],funken:.8,splitter:1.4},holz:{s:[.27,.17,.10],funken:.7,splitter:1.4},panzer:{s:[.12,.085,.095],funken:.8,splitter:1.1},tuch:{s:[.22,.20,.19],funken:.7,splitter:.55},geist:{s:[.42,.44,.46],funken:.7,splitter:.35}};
-export const WOVON={pilger:'tuch',ertrunkener:'tuch',namenlos:'knochen',glocke:'eisen',kriecher:'knochen',chor:'tuch',hueter:'eisen',torknecht:'eisen',gruftwacht:'eisen',spinnenbrut:'panzer',jaegerin:'panzer',seele:'geist',wurzeltraeger:'holz',dornhirsch:'holz',webmutter:'panzer',jaegermeister:'eisen',grossespinne:'panzer',soldat:'eisen',maske:'tuch',aschehund:'knochen',trommler:'eisen',ungesehen:'geist',hohler:'eisen',ysolde:'tuch',versunken:'tuch',schuetze:'eisen',fahne:'eisen'};
-export const HOEHE={spinnenbrut:.42,kriecher:.75,jaegerin:.95,webmutter:1.35,grossespinne:1.7,dornhirsch:1.35,wurzeltraeger:1.5,glocke:1.45,jaegermeister:1.6,hueter:1.45,aschehund:.8,trommler:1.3,hohler:1.6,ysolde:1.6,ysolde3:2.6,versunken:1.0,fahne:1.4};
+export const WOVON={pilger:'tuch',ertrunkener:'tuch',namenlos:'knochen',glocke:'eisen',kriecher:'knochen',chor:'tuch',hueter:'eisen',torknecht:'eisen',gruftwacht:'eisen',spinnenbrut:'panzer',jaegerin:'panzer',seele:'geist',wurzeltraeger:'holz',dornhirsch:'holz',webmutter:'panzer',jaegermeister:'eisen',grossespinne:'panzer',soldat:'eisen',maske:'tuch',aschehund:'knochen',trommler:'eisen',ungesehen:'geist',hohler:'eisen',ysolde:'tuch',versunken:'tuch',schuetze:'eisen',fahne:'eisen',streitross:'eisen',kraehen:'tuch'};
+export const HOEHE={spinnenbrut:.42,kriecher:.75,jaegerin:.95,webmutter:1.35,grossespinne:1.7,dornhirsch:1.35,wurzeltraeger:1.5,glocke:1.45,jaegermeister:1.6,hueter:1.45,aschehund:.8,trommler:1.3,hohler:1.6,ysolde:1.6,ysolde3:2.6,versunken:1.0,fahne:1.4,streitross:1.4,kraehen:1.5};
 
 export function treffer(T,{scene,boden=()=>0}){
  const N=230,M=72,FUNKE=0,RAUCH=1,BLITZ=2,TROPFEN=3,FLECK=4,BOGEN=5;
@@ -80,7 +82,7 @@ export function treffer(T,{scene,boden=()=>0}){
   const F=FARBEN[farbe]||FARBEN.glut,W=STOFFE[stoff]||STOFFE.tuch;let dx=von?ort.x-von.x:sin(R()*6.28),dz=von?ort.z-von.z:cos(R()*6.28),d=hypot(dx,dz)||1;dx/=d;dz/=d;seite=-seite;
   const y0=ort.y||0,x=ort.x-dx*radius*.75,z=ort.z-dz*radius*.75,y=y0+hoehe*(.92+R()*.16),m=still?.55:1,gross=1+.55*wucht+(tod?.25:0),qx=-dz*seite,qz=dx*seite; // qx,qz: quer zum Schlag, wechselt mit jedem Hieb die Seite
   // Blitz und Schnitt
-  if(!still)stueck(BLITZ,x,y,z,{vx:qx+dx*.35,vy:.30,vz:qz+dz*.35,gr:.50*gross,gr2:.86*gross,l:.12+.04*wucht,k:1.0,f:F.f,h:F.h});
+  if(!still)stueck(BLITZ,x,y,z,{vx:qx+dx*.35,vy:.30,vz:qz+dz*.35,gr:.50*gross,gr2:.86*gross,l:.12+.04*wucht,k:F.blitz??1,f:F.f,h:F.h});
   stueck(BOGEN,x+dx*.1,y,z+dz*.1,{vx:qx*1.2+dx*.2,vy:(R()-.35)*.9,vz:qz*1.2+dz*.2,gr:.42*gross,gr2:.70*gross,l:.17,k:.95*m,f:F.f,h:F.h});
   // Funken: die meisten folgen der Klinge, einige spritzen zurück zur Kamera
   for(let i=round((13+10*wucht)*W.funken*m);i--;){const vor=R()<.72,q=wurf(vor?qx*.75+dx*.7:-dx,vor?qz*.75+dz*.7:-dz,1.05,0),v=(vor?5.6:3.3)*(.40+R()*1.05)*(1+.25*wucht);stueck(FUNKE,x,y,z,{vx:q[0]*v,vy:(R()*1.25-.25)*3.1,vz:q[2]*v,g:8.5,zieh:2.8,gr:.012+R()*.013,l:.24+R()*.38,k:1.5,f:F.f,h:F.h,auf:1});}

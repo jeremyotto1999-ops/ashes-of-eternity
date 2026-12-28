@@ -8,6 +8,7 @@ import {leib,clips as mutterClips,HOEHE as MUTTERHOCH} from './webmutter.js';
 import {morvan} from './morvan.js';
 import {WALD_ART,WALD_ANGRIFF,WALD_ORTE,KLANGART,GROSSE,waldVerhalten} from './wald-gegner.js';
 import {ASCHE_ART,ASCHE_ANGRIFF,ASCHE_ORTE,ASCHE_KLANG,ASCHE_EXTRA,ASCHE_GROSS,ascheVerhalten,ungesehenStoff} from './asche-gegner.js';
+import {STURM,rossStoff,schwarmClips} from './ross-schwarm.js';
 import {PLAN as ASCHEPLAN,TIER as ASCHETIER} from './asche-gegner-plan.js';
 import {AB} from './asche-plan.js';
 import {PLAN as Y3PLAN} from './ysolde-plan.js';
@@ -76,6 +77,7 @@ export function totenwegGegner(T,api){
  function augen(a){a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){if(m.userData.auge82)continue;m.userData.auge82=true;m.roughness=1.4;const vor=m.onBeforeCompile,ks=m.customProgramCacheKey?.bind(m);m.onBeforeCompile=function(s,r){vor?.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n{float au=step(3.*totalEmissiveRadiance.g+.02,totalEmissiveRadiance.r),kn=pow(clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.2);totalEmissiveRadiance*=mix(1.,.05+.62*kn,au);if(au>.5)totalEmissiveRadiance=vec3(min(totalEmissiveRadiance.r,.62),0.,0.);}');};m.customProgramCacheKey=()=>(ks?ks():'')+'|auge';m.needsUpdate=true;}});}
  async function fertig(art,a){
   if(art==='webmutter'||art==='grossespinne'){const l=mutterClips(T,art);clips.set(art,new Map(l.map(c=>[c.name,c])));api.stoff?.(a.scene,art==='grossespinne'?.055:.22);await api.texturen?.(a.scene);if(art==='grossespinne')augen(a);return {scene:a.scene,animations:l,mass:new T.Box3(new V(-1,0,-1),new V(1,MUTTERHOCH,1))};}
+  if(art==='kraehen'){const l=schwarmClips(T);clips.set(art,new Map(l.map(c=>[c.name,c])));return {scene:a.scene,animations:l,mass:new T.Box3(new V(-1,0,-1),new V(1,1,1))};}
   if(TIERE[art])return tier(art,a);if(art==='seele')seelenstoff(a.scene);if(art==='ungesehen')ungesehenStoff(T,a.scene);
   const rig=rigLesen(T,a.scene);await new Promise(r=>setTimeout(r,0));
   let zeit=performance.now();const takt=()=>performance.now()-zeit<3?undefined:new Promise(r=>setTimeout(()=>{zeit=performance.now();r();},0));
@@ -89,7 +91,7 @@ export function totenwegGegner(T,api){
  async function tier(art,a){
   const l=umspielen(T,a.animations,TIERE[art]);clips.set(art,new Map(l.map(c=>[c.name,c])));await new Promise(r=>setTimeout(r,0));
   const m=new T.AnimationMixer(a.scene);m.clipAction(l.find(c=>c.name==='Idle')).play();m.update(0);a.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(a.scene,true);m.stopAllAction();m.uncacheRoot(a.scene);b.min.set(-1,0,-1);b.max.set(1,b.max.y,1);
-  api.stoff?.(a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:b};
+  api.stoff?.(a.scene);if(art==='streitross')rossStoff(T,a.scene);await api.texturen?.(a.scene);return {scene:a.scene,animations:l,mass:b};
  }
  // Verlorene Seele: blass und durchscheinend, unten löst sie sich auf
  function seelenstoff(s){s.traverse(o=>{if(!o.isMesh)return;const alt=[].concat(o.material)[0],m=new T.MeshStandardMaterial({map:alt.map,normalMap:alt.normalMap,color:0xffe9e6,emissive:0xe9a7a4,emissiveMap:alt.map,emissiveIntensity:1.25,roughness:.9,transparent:true,opacity:.86,name:'Seele'});
@@ -133,7 +135,7 @@ export function totenwegGegner(T,api){
  const still=e=>!!e.art82&&(z=>z.z==='lauer'||z.z==='schatten')(zu(e));
  const zielbar=(e,d)=>!e.art82||!still(e)&&!(e.art82==='ertrunkener'&&zu(e).z==='auftritt'&&zu(e).t<1.5)||e.art82==='pilger'&&d<2.5||['namenlos','glocke','chor'].includes(e.art82);
  // Kurz vor dem Schlag und nah genug? Zählt für gutes Ausweichen.
- const droht=(e,d)=>{const z=e.n82;if(e.art82==='hueter'&&M.droht(api.held().position))return true;if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.a.clip||z.name).schlag;return s-z.t<.42&&d<(z.a.r||z.a.nah||0)+(z.a.l||0)+.5;};
+ const droht=(e,d)=>{const z=e.n82;if(e.art82==='hueter'&&M.droht(api.held().position))return true;if(STURM[e.art82]&&(z?.z==='sturm'&&!z.hat||z?.z==='anlauf'&&z.t>STURM[e.art82].ansage-.12)){const X=STURM[e.art82],q=api.held().position,a=e.g.position,x=q.x-a.x,y=q.z-a.z,v=x*Math.sin(z.winkel)+y*Math.cos(z.winkel);return v>-.6&&v<X.v*.40+X.treffer&&Math.abs(x*Math.cos(z.winkel)-y*Math.sin(z.winkel))<X.breite*.5+.35;}if(z?.z!=='angriff'||z.tat||!z.a)return false;const s=daten(e,z.a.clip||z.name).schlag;return s-z.t<.42&&d<(z.a.r||z.a.nah||0)+(z.a.l||0)+.5;};
  const imKampf=e=>e.art82&&!still(e)&&zu(e).gier>0;
  function abbruch(e){const z=e.n82;if(z?.ansage){z.ansage.visible=false;z.ansage=null;}if(z?.schatten){z.schatten.visible=false;z.schatten=null;}if(halt.e===e)halt.e=null;e.strike760=null;}
  function ruhe(e){if(!e.art82||!e.n82||e.n82.frisch)return;abbruch(e);if(IM_WALD.has(e.art82))W.ruhe(e);else if(IN_ASCHE.has(e.art82))Q4.ruhe(e);e.n82=neu(e);e.n82.frisch=true;stellen(e);e.segen82=e.ruf82=0;}

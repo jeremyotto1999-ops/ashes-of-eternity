@@ -11,7 +11,7 @@ export async function wildhueterBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
  const k=await heldKern(T,{modell,gruppe,plan,ketten:KETTEN,takt,skelett:netz.skeleton,
   baender:[...BAHN.map(n=>({n,glieder:4,ende:.24,halt:.055,reib:.94,koerper:.18})),{n:'schurz',glieder:3,ende:.05,halt:.12,reib:.90,schwer:1,beine:.12,weit:.8},{n:'rock',glieder:3,ende:.05,halt:.14,reib:.90,schwer:1,beine:.12,weit:.6},
    {n:'tros',glieder:2,ende:.10,halt:.16,reib:.90,schwer:1.2,beine:.10,weit:.6}],bahnen:[BAHN]});
- netz.name='Wildhueter';netz.frustumCulled=false;netz.castShadow=netz.receiveShadow=true;const mat=netz.material=heldStoff(T,netz.material,k.u,{an:true,kante:[1.2,.62,.20],rand:[.86,.66,.42],randKraft:.17,eigen:.17,entfaerben:.42,umhang:[1.42,.55],glut:1.2});mat.color.setRGB(.70,.585,.45);
+ netz.name='Wildhueter';netz.frustumCulled=false;netz.castShadow=netz.receiveShadow=true;const mat=netz.material=heldStoff(T,netz.material,k.u,{an:true,kante:[1.2,.62,.20],rand:[.30,.22,.14],randKraft:.04,eigen:.0,entfaerben:.20,umhang:[1.42,.55],glut:1.2,glanz:.32});mat.envMapIntensity=.5;
  k.u.form.value=1;const grund=grob(T,netz),K=k.knochen,beil=K('waffe_r'),holz=K('waffe_l');
  // ---------- Das Wurfholz als eigenes Netz für den Flug: dieselben Dreiecke, in der Lage der Hand ----------
  const flug=(()=>{const g=netz.geometry,ix=netz.skeleton.bones.indexOf(holz),si=g.attributes.skinIndex,sw=g.attributes.skinWeight,voll=netz.userData.voll||g.index.count,M=netz.skeleton.boneInverses[ix].clone().multiply(netz.bindMatrix),N=new T.Matrix3().getNormalMatrix(M),mein=i=>{for(const q of ['getX','getY','getZ','getW'])if(si[q](i)===ix&&sw[q](i)>.6)return true;return false;};
@@ -21,7 +21,7 @@ export async function wildhueterBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
   const m=new T.MeshStandardMaterial({name:'Knochenwurfholz',map:mat.map,normalMap:mat.normalMap,roughnessMap:mat.roughnessMap,metalnessMap:mat.metalnessMap,emissiveMap:mat.emissiveMap,emissive:mat.emissive,emissiveIntensity:1.8,side:T.DoubleSide});m.envMapIntensity=.6;m.userData.eigen82=m.userData.fremd=true;
   const w=new T.Mesh(q,m);w.name='Knochenwurfholz';w.castShadow=true;w.frustumCulled=false;w.visible=false;w.userData.mitte=c;return w;})();
  // ---------- Runenfarbe ----------
- const farbe=new T.Color(...FARBEN.ruhe),will=farbe.clone();mat.emissive=farbe;flug.material.emissive=farbe;flug.material.color.setRGB(.60,.47,.31);let blitz=0,hell=1,fort=false,heulen=0;
+ const farbe=new T.Color(...FARBEN.ruhe),will=farbe.clone();mat.emissive=farbe;flug.material.emissive=farbe;let blitz=0,hell=1,fort=false,heulen=0;
  const lauf=[[0,-.02,.38],[0,-.24,.50]],a0=new T.Vector3();
  const kernNach=k.nach;
  function nach(dt,o){farbe.lerp(will,1-Math.exp(-dt*6));blitz*=Math.exp(-dt*5);const f=1+.10*Math.sin(k.uhr*5.1)*Math.sin(k.uhr*2.3);mat.emissiveIntensity=(1.15*hell)*f+blitz*1.6;flug.material.emissiveIntensity=1.7*f+blitz;k.u.blitz.value=blitz*.35;holz.scale.setScalar(fort?.0001:1);kernNach(dt,o);}

@@ -43,9 +43,18 @@ export function ysolde3(T,K){
    }`}),FN);federn.frustumCulled=false;hilf.scale.setScalar(0);hilf.updateMatrix();for(let i=0;i<FN;i++)federn.setMatrixAt(i,hilf.matrix);
   // Feuerwand am Rand der Arena
   const wg=new T.CylinderGeometry(1,1,1,72,1,true);wg.translate(0,.5,0);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const oben=p.getY(i)>.5,x=OX+p.getX(i)*OR,z=OZ+p.getZ(i)*OR;p.setXYZ(i,x*1+p.getX(i)*(oben?.5:0),oben?1:0,z+p.getZ(i)*(oben?.5:0));}const b=new Float32Array(p.count);for(let i=0;i<p.count;i++)b[i]=0;wg.setAttribute('grund',new T.BufferAttribute(b,1));}
-  wand=new T.Mesh(wg,new T.ShaderMaterial({uniforms:{zeit:uhrU,an:wandU},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,name:'Feuerwand',
+  wand=new T.Mesh(wg,new T.ShaderMaterial({uniforms:{zeit:uhrU,an:wandU},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,name:'Feuerwand',
    vertexShader:'attribute float grund;uniform float an;varying vec2 u;void main(){u=vec2(uv.x*82.,position.y);gl_Position=projectionMatrix*viewMatrix*vec4(position.x,grund-.15+position.y*2.7*an,position.z,1.);}',
-   fragmentShader:`uniform float zeit,an;varying vec2 u;${RAU}void main(){float n=fb(vec2(u.x*.9,u.y*1.7-zeit*1.55)),m=fb(vec2(u.x*2.6+4.,u.y*2.6-zeit*2.5)),h=u.y+.10;float f=smoothstep(h*.92,h*.92+.30,n*.75+m*.35)*(1.-smoothstep(.55,1.,u.y));vec3 c=mix(vec3(.50,.07,.012),vec3(1.,.42,.10),f*(1.-u.y));gl_FragColor=vec4(c*f*an*.85,1.);}`}));wand.frustumCulled=false;
+   fragmentShader:`uniform float zeit,an;varying vec2 u;${RAU}// Zungen in verschiedener Höhe, dunkle Lücken, heißer Kern nur unten, Rauch und Funken darüber
+   void main(){float y=u.y,hoch=.20+.95*smoothstep(.25,.75,fb(vec2(u.x*.16,zeit*.13))),x=u.x+(fb(vec2(u.x*.7,y*1.6-zeit*1.1))-.5)*1.9*y;
+    float n=fb(vec2(x*1.05,y*1.5-zeit*1.45)),m=fb(vec2(x*3.1+4.,y*2.9-zeit*2.7)),h=y/hoch,d=n*.95+m*.50-.30-h*.62;
+    float a=smoothstep(.0,.30,d),b=smoothstep(.22,.55,d),k=smoothstep(.42,.72,d)*(1.-smoothstep(.0,.5,h)),aus=1.-smoothstep(.75,1.,y);
+    vec3 c=vec3(.20,.018,.004)*a+vec3(.62,.135,.018)*b+vec3(.55,.36,.12)*k;
+    vec2 z=vec2(u.x*3.2+sin(y*9.+zeit)*.3,y*5.-zeit*1.9),i=floor(z);float w=zu(i);vec2 o=fract(z)-.5-vec2(w-.5,zu(i+5.)-.5)*.6;c+=vec3(1.,.42,.10)*smoothstep(.085,.02,length(o*vec2(1.,.55)))*step(.86,w)*(1.-y);
+    float rauch=smoothstep(-.42,.08,d)*.55*(1.-y);gl_FragColor=vec4(c*aus,max(rauch,a*.5)*aus)*an;
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`}));wand.frustumCulled=false;
   // Glühende Risse im Boden, die von ihr ausgehen
   const N=13,M=44,p=[],u=[],ix=[];for(let j=0;j<=N;j++)for(let i=0;i<=M;i++){const r=OR*.97*j/N,w=i/M*2*PI;p.push(OX+sin(w)*r,0,OZ+cos(w)*r);u.push(sin(w)*r,cos(w)*r);}for(let j=0;j<N;j++)for(let i=0;i<M;i++){const a=j*(M+1)+i,b=a+M+1;ix.push(a,b,a+1,a+1,b,b+1);}
   const rg=new T.BufferGeometry();rg.setAttribute('position',new T.Float32BufferAttribute(p,3));rg.setAttribute('uv',new T.Float32BufferAttribute(u,2));rg.setIndex(ix);

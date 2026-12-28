@@ -29,18 +29,21 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
    float fT=(fL*.9+fK*fL)*smoothstep(.30,.62,fN(fRuhe*2.3+9.)+fRiss*.25);
    totalEmissiveRadiance+=vec3(1.,.17,.035)*fT*fRiss*(1.15+.45*sin(fZeitA*2.6));
   }
-  if(fAsche>0.){ // Zerfall
-   float fZ=fN(fRuhe*8.)*.62+fN(fRuhe*24.)*.38,fM=fAsche*1.12-.10;if(fZ<fM)discard;
-   float fR=1.-smoothstep(fM,fM+.10,fZ),fV=smoothstep(0.,.3,fAsche);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.105,.10)*(.6+fZ),fV);roughnessFactor=mix(roughnessFactor,1.,fV);
-   totalEmissiveRadiance=totalEmissiveRadiance*(1.-fV)+vec3(1.,.26,.05)*fR*fR*1.7*smoothstep(0.,.06,fAsche);
+  if(fAsche>0.){ // Zerfall (ab V. 0.9.64): verkohlt erst schwarz, dann frisst sich ein Glutrand von den Füßen zum Kopf. Vorher: graues Punktmuster überall zugleich
+   float fL0=clamp(fRuhe.y*.50,0.,1.),fZ=fL0*.58+fN(fRuhe*4.2)*.34+fN(fRuhe*13.)*.08,fM=fAsche*1.10-.09;if(fZ<fM)discard;
+   float fR=1.-smoothstep(fM,fM+.055,fZ),fW=1.-smoothstep(fM,fM+.26,fZ),fV=smoothstep(0.,.22,fAsche);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030,.026,.024)*(.45+1.1*fN(fRuhe*11.)),fV);roughnessFactor=mix(roughnessFactor,1.,fV);
+   totalEmissiveRadiance=totalEmissiveRadiance*(1.-fV)+(vec3(1.,.20,.03)*fR*fR*.95+vec3(.42,.045,.008)*fW*fW*smoothstep(.52,.74,fN(fRuhe*21.))*.45)*smoothstep(0.,.06,fAsche);
   }
   if(fWx>660.){ // Aschefelder: kühles Kantenlicht vom Himmel, damit sich jede Figur vom dunklen Boden abhebt
    float fK=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),fO=.35+.65*clamp(normalize(normal).y*.6+.5,0.,1.);
-   totalEmissiveRadiance+=(vec3(.40,.49,.60)*pow(fK,2.4)*fO*.62+diffuseColor.rgb*vec3(.30,.33,.37)*(.45+.55*fO))*fKante*(1.-smoothstep(0.,.3,fAsche));
+   totalEmissiveRadiance+=(vec3(.40,.49,.60)*pow(fK,2.4)*fO*.15+diffuseColor.rgb*vec3(.165,.18,.20)*(.45+.55*fO))*fKante*(1.-smoothstep(0.,.3,fAsche));
   }
  }`;
+ // Manche Modelle bringen Bilder ohne Glättung mit: aus der Nähe Pixelklötze, aus der Ferne graues Flimmern (V. 0.9.64)
+ const glatt=m=>{if(/palette/i.test(m?.name||''))return;for(const n of ['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap','specularColorMap','specularIntensityMap']){const t=m?.[n];if(t&&!t.isDataTexture&&t.magFilter===1003){t.magFilter=1006;t.minFilter=1008;t.generateMipmaps=true;t.anisotropy=4;if(t.image?.width&&t.image.complete!==false)t.needsUpdate=true;}}};
  function material(m,mass,alt,grau=0){
+  glatt(m);
   if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.fremd||m.userData.eigen82)return;fertig.add(m);
   m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};m.fKante={value:.55};
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
@@ -95,6 +98,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
    if(z.boss){ // Garran kniet und wendet sich den drei Gräbern zu
     const w=Math.atan2(GRAEBER[0]-o.x,GRAEBER[1]-o.z);q0.setFromAxisAngle(oben,w);u.wrap.quaternion.slerp(q0,1-Math.exp(-dt*2.6));}
    for(const m of z.m)m.fAsche.value=a;
+   if(a>.60&&!z.ohne){z.ohne=true;u.wrap.traverse(o=>{if(o.isMesh){o.castShadow=false;o.userData.ohneSchatten82=true;}});} // wer zu Asche wird, wirft keinen Schatten mehr
    if(a>.02&&a<.97){z.rest=(z.rest||0)+dt*(z.boss?85:46);while(z.rest>1){z.rest--;const r=z.boss?.75:.42;flocke(o.x+(Math.random()-.5)*r*1.6,o.y+Math.random()*(z.boss?1.9:.95),o.z+(Math.random()-.5)*r*1.6,Math.random()<.3);}}
   }
  }

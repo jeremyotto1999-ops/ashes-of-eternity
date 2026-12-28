@@ -9,9 +9,9 @@ float hk_n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix
 /** Stoff einer Gestalt.
  *  u: gemeinsame Werte der Figur, siehe heldKern. an: ab form .5 sichtbar (true) oder bis dahin (false).
  *  kante: Farbe der Verwandlungskante, rand: Farbe des Lichtsaums, entfaerben: wie stark buntes Lampenlicht gedämpft wird */
-export function heldStoff(T,m,u,{an=false,kante=[1,.5,.15],rand=[.42,.46,.40],randKraft=.22,entfaerben=.55,eigen=.12,hoehe=2.2,umhang=[1.40,.55],glut=1}={}){
+export function heldStoff(T,m,u,{an=false,kante=[1,.5,.15],rand=[.42,.46,.40],randKraft=.22,entfaerben=.55,eigen=.12,hoehe=2.2,umhang=[1.40,.55],glut=1,glanz=1}={}){
  m=m.clone();m.envMapIntensity=.6;m.side=T.DoubleSide;m.userData.eigen82=m.userData.fremd=true;m.emissiveIntensity=glut;
- const ein={hkAn:{value:an?1:0},hkKante:{value:new T.Vector3(...kante)},hkRand:{value:new T.Vector3(...rand)},hkWerte:{value:new T.Vector4(randKraft,entfaerben,eigen,hoehe)},hkUmhang:{value:new T.Vector2(...umhang)}};
+ const ein={hkAn:{value:an?1:0},hkKante:{value:new T.Vector3(...kante)},hkRand:{value:new T.Vector3(...rand)},hkWerte:{value:new T.Vector4(randKraft,entfaerben,eigen,hoehe)},hkUmhang:{value:new T.Vector2(...umhang)},hkGlanz:{value:glanz}};
  m.userData.held=ein;
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,ein,{hkForm:u.form,hkZeit:u.zeit,hkWehen:u.wehen,hkStoff:u.stoff,hkFuss:u.fuss,hkBlitz:u.blitz});
   s.vertexShader='uniform float hkZeit,hkWehen;uniform vec2 hkStoff,hkUmhang;uniform vec3 hkFuss;varying vec3 vHk;\n'+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
@@ -20,7 +20,7 @@ export function heldStoff(T,m,u,{an=false,kante=[1,.5,.15],rand=[.42,.46,.40],ra
      hkR.xz=r*h*(sin(a)+.45*sin(b));objectNormal=normalize(objectNormal-vec3(0.,h*(7.*cos(a)-5.4*cos(b)),0.)*sign(dot(objectNormal.xz,r)));}}`)
    .replace('#include <begin_vertex>','#include <begin_vertex>\n   transformed+=hkR;').replace('#include <project_vertex>',`#include <project_vertex>
    vHk=(modelMatrix*vec4(transformed,1.)).xyz-hkFuss;`);
-  s.fragmentShader='uniform float hkForm,hkZeit,hkAn,hkBlitz;uniform vec3 hkKante,hkRand;uniform vec4 hkWerte;varying vec3 vHk;\n'+RAUSCH+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  s.fragmentShader='uniform float hkForm,hkZeit,hkAn,hkBlitz,hkGlanz;uniform vec3 hkKante,hkRand;uniform vec4 hkWerte;varying vec3 vHk;\n'+RAUSCH+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    float hkG=0.;
    if(hkForm>.001&&hkForm<.999){float w=hk_n(vHk*vec3(7.,4.5,7.)-vec3(0.,hkZeit*1.6,0.))*.62+hk_n(vHk*19.)*.38,d=(hkForm*1.36-.18-vHk.y/hkWerte.w-(w-.5)*.32)*(hkAn>.5?1.:-1.);if(d<0.)discard;hkG=1.-smoothstep(0.,.075,d);}
    else if(hkAn>.5?hkForm<.5:hkForm>.5)discard;
@@ -29,7 +29,7 @@ export function heldStoff(T,m,u,{an=false,kante=[1,.5,.15],rand=[.42,.46,.40],ra
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
    if(texelRoughness.r<.13)discard;`)
    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
-   {vec3 al=max(diffuseColor.rgb,vec3(.004)),w=vec3(.36,.44,.20),e=reflectedLight.directDiffuse/al,i=reflectedLight.indirectDiffuse/al;reflectedLight.directDiffuse=mix(e,vec3(dot(e,w)),hkWerte.y)*al;reflectedLight.indirectDiffuse=mix(i,vec3(dot(i,w)),hkWerte.y)*al;}`)
+   {vec3 al=max(diffuseColor.rgb,vec3(.004)),w=vec3(.36,.44,.20),e=reflectedLight.directDiffuse/al,i=reflectedLight.indirectDiffuse/al;reflectedLight.directDiffuse=mix(e,vec3(dot(e,w)),hkWerte.y)*al;reflectedLight.indirectDiffuse=mix(i,vec3(dot(i,w)),hkWerte.y)*al;float gz=mix(hkGlanz,1.,metalnessFactor);reflectedLight.directSpecular*=gz;reflectedLight.indirectSpecular*=gz;}`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    totalEmissiveRadiance+=diffuseColor.rgb*hkWerte.z+hkKante*hkG*hkG*1.6;`)
    .replace('#include <opaque_fragment>',`float hkS=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.8);outgoingLight+=hkRand*hkS*hkS*hkWerte.x+hkKante*hkBlitz*(.02+.98*hkS);

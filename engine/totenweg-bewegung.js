@@ -13,6 +13,8 @@ export function rigLesen(T,wurzel){
 }
 // takt: gibt zwischendurch Zeit frei, damit das Rechnen im Spiel kein Bild aufhält
 export async function bewegungen(T,rig,plan,takt=()=>{}){
+ // Auch ohne eigenen Takt nach je 5 ms Luft holen. Sonst stand das Bild beim Anlegen eines Siegels bis zu 240 ms (V. 0.9.71)
+ {const eigen=takt;let seit=performance.now();takt=()=>eigen()||(performance.now()-seit<5?undefined:new Promise(r=>{let da=false;const weiter=()=>{if(da)return;da=true;seit=performance.now();r();};requestAnimationFrame(()=>setTimeout(weiter,0));setTimeout(weiter,40);}));}
  const V=T.Vector3,Q=T.Quaternion,{P,E,reihe}=rig,R=n=>P.get(n),v=a=>new V(a[0],a[1],a[2]),eu=new T.Euler();
  const dreh=(a,f=1,o='YXZ')=>new Q().setFromEuler(eu.set(a[0]*G*f,a[1]*G*f,a[2]*G*f,o));
  const mb=new T.Matrix4(),basis=(d,p)=>{const x=d.clone().normalize(),y=p.clone().addScaledVector(x,-p.dot(x));if(y.lengthSq()<1e-8)y.set(x.y,-x.x,.01).addScaledVector(x,-(x.y*x.x-x.x*x.y+.01*x.z));y.normalize();return new Q().setFromRotationMatrix(mb.makeBasis(x,y,new V().crossVectors(x,y)));};

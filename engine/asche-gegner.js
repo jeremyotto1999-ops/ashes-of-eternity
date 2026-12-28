@@ -1,9 +1,10 @@
 // Gegner der Aschefelder (Gebiet 4, Entwurf): Werte, Plätze, Verhalten. Gefallene Soldaten, Maskenträger, Aschehunde,
-// Klagender Trommler, Der Ungesehene und der freiwillige Boss Der Hohle Anführer. Ysolde steht in ysolde.js.
+// Klagender Trommler, Der Ungesehene, Streitross und Aschenkrähen (Bild und Stoff: ross-schwarm.js) und der freiwillige Boss Der Hohle Anführer. Ysolde steht in ysolde.js.
 // Grundlage (Zustände, Treffer, Ansagen) ist totenweg-gegner.js, Zeichen am Boden kommen aus wald-gegner.js, Bewegungen aus asche-gegner-plan.js.
 import {ORTE as FELD} from './asche-plan.js';
 import {YSOLDE_ART,YSOLDE_ANGRIFF,YSOLDE_ORT,ysolde} from './ysolde.js';
 import {hohlerTick} from './hohler-stoff.js';
+import {STURM,schwaermeBauen} from './ross-schwarm.js';
 import {YSOLDE3_ART,YSOLDE3_ANGRIFF,YSOLDE3_ORT,ysolde3} from './ysolde3.js';
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random,abs,floor}=Math,W0=-PI/2;
 const H0=FELD.hohler;
@@ -13,10 +14,13 @@ export const ASCHE_ART={
  aschehund:{name:'Aschehund',hp:160,h:1.42,v:4.6,vz:5.0,steht:1,asche:95},
  trommler:{name:'Klagender Trommler',hp:300,h:2.10,v:1.35,vz:.85,steht:3,asche:210},
  ungesehen:{name:'Der Ungesehene',hp:220,h:2.12,v:1.75,vz:1.35,steht:2,asche:190},
- hohler:{name:'Der Hohle Anführer',hp:3300,h:3.9,v:1.95,vz:1.35,steht:12,asche:1900},
+ hohler:{name:'Der Hohle Anführer',hp:3300,h:4.7,v:1.95,vz:1.35,steht:12,asche:1900},
  versunken:{name:'Versunkener',hp:130,h:1.86,v:1.35,vz:.95,steht:1,asche:55},
  schuetze:{name:'Gefallener Schütze',hp:175,h:1.94,v:1.9,vz:1.28,steht:1,asche:150},
  fahne:{name:'Fahnenträger',hp:640,h:2.26,v:1.35,vz:1.15,steht:4,asche:420},
+ // [V. 0.9.64] Zwei Gestalten, die keine Männer in Rüstung sind (Namen Entwurf)
+ streitross:{name:'Herrenloses Streitross',hp:620,h:2.72,v:4.6,vz:.80,steht:5,asche:380},
+ kraehen:{name:'Aschenkrähen',hp:230,h:1.9,v:3.6,vz:3,steht:2.4,asche:120},
  ...YSOLDE_ART,...YSOLDE3_ART,
 };
 export const ASCHE_BOSSE=['hohler','ysolde','ysolde3'];
@@ -32,6 +36,8 @@ export const ASCHE_ANGRIFF={
  versunken:{Attack:{r:1.55,w:.75,s:20,l:.4,bis:1.8,k:1.3,rat:'Griff nach den Beinen · zurückweichen!'},Sturz:{r:1.0,w:.6,s:28,l:2.3,ab:1.7,bis:3.7,k:1.8,rat:'Er wirft sich nach vorn · zur Seite!'}},
  schuetze:{Attack:{r:0,w:0,s:38,l:0,ab:2.3,bis:14,k:.2,rat:'Bolzen · aus der Linie!',fern:true},Kolben:{r:1.7,w:.7,s:22,l:.4,bis:1.9,k:1.4,rat:'Kolbenstoß · zurückweichen!'}},
  fahne:{Attack:{r:3.4,w:1.0,s:44,l:.5,bis:3.5,k:1.4,rat:'Das Banner schwingt · zurückweichen!'},Stich:{r:2.7,w:.30,s:50,l:1.5,ab:2.6,bis:4.6,k:1.5,rat:'Stoß mit der Spitze · zur Seite!'},Ruf:{r:0,w:0,s:0,l:0,bis:99,k:1.6,rat:'Er ruft die Gefallenen zurück · unterbrich ihn!',fern:true}},
+ streitross:{Attack:{r:2.9,w:.80,s:46,l:.5,bis:3.3,k:1.5,rat:'Es bäumt sich auf · weg von den Hufen!'},Tritt:{r:2.8,w:.62,s:40,l:0,bis:2.7,k:1.1,rat:'Es schlägt nach hinten aus!'}},
+ kraehen:{Attack:{r:2.25,w:PI,s:15,s2:17,l:0,bis:2.3,k:1.7,rat:'Schnäbel und Krallen · heraus aus dem Schwarm!'}},
  ...YSOLDE_ANGRIFF,...YSOLDE3_ANGRIFF,
 };
 // Reihenfolge nie ändern, nur anhängen (Spielstände)
@@ -84,12 +90,15 @@ export const ASCHE_ORTE=[
  ['fahne',866.4,26.4,{ry:-2.4,gr:'f2'}],['soldat',862.6,24.2,{ry:-2.4,gr:'f2'}],['soldat',864.6,23.0,{ry:-2.4,gr:'f2'}],['schuetze',868.8,25.0,{ry:-2.4,gr:'f2'}],['schuetze',865.4,28.8,{ry:-2.4,gr:'f2'}],
  // Dritte Gestalt von Ysolde: kommt erst, wenn sie gerufen wird (steht ganz hinten, damit alte Spielstände ihre Nummern behalten)
  YSOLDE3_ORT,
+ // [V. 0.9.64] Streitrösser und Krähen
+ ['streitross',764.4,1.2,{ry:-1.2}],['streitross',826.5,.4,{ry:-1.9}],
+ ['kraehen',728.6,-9.4,{ry:0,gr:'k0'}],['kraehen',745.4,10.4,{ry:0,gr:'k1'}],['kraehen',803.2,-19.2,{ry:0,gr:'k2'}],['kraehen',857.2,8.2,{ry:0,gr:'k3'}],
 ];
-export const ASCHE_KLANG={soldat:['soldat',1],maske:['maske',1],aschehund:['aschehund',1],trommler:['trommler',1],ungesehen:['ungesehen',1],hohler:['hohler',1],ysolde:['ysolde',1],ysolde3:['ysolde3',1],versunken:['versunken',1],schuetze:['schuetze',1],fahne:['fahne',1]};
-export const ASCHE_EXTRA={trommler:['trommel'],hohler:['hohler_soldat','hohler_kind','hohler_mutter','hohler_riss','trommel','hohler_wurf'],ysolde:['ysolde_glocke','ysolde_seil','ysolde_wandel','ysolde3_schwingen','ysolde_chor'],ysolde3:['ysolde3_laeuten','ysolde3_schrei','ysolde3_schwingen','ysolde3_schwung','ysolde3_wucht','ysolde3_sturz','ysolde3_feder','ysolde3_aufstieg','ysolde_chor'],soldat:['schild'],ungesehen:['spur'],versunken:['schlamm'],schuetze:['bolzen','spannen'],fahne:['banner']};
-export const ASCHE_GROSS=['trommler','fahne',...ASCHE_BOSSE];
-const LEIB={soldat:.95,maske:.85,aschehund:.95,trommler:1.15,ungesehen:.95,hohler:1.25,ysolde:1.75,ysolde3:2.0,versunken:.8,schuetze:.9,fahne:1.1},STEHT=new Set(['gang','angriff','taumel','treffer','stimme','laden']);
-const REVIER={soldat:15,maske:16,aschehund:20,trommler:13,ungesehen:15,hohler:40,ysolde:40,ysolde3:60,versunken:13,schuetze:17,fahne:18},DREH={versunken:.55,schuetze:.9,fahne:.6,soldat:.55,trommler:.55,maske:1.1,aschehund:1.1,ungesehen:.6,hohler:.7,ysolde:.7,ysolde3:1.1};
+export const ASCHE_KLANG={soldat:['soldat',1],maske:['maske',1],aschehund:['aschehund',1],trommler:['trommler',1],ungesehen:['ungesehen',1],hohler:['hohler',1],ysolde:['ysolde',1],ysolde3:['ysolde3',1],versunken:['versunken',1],schuetze:['schuetze',1],fahne:['fahne',1],streitross:['streitross',1],kraehen:['kraehen',1]};
+export const ASCHE_EXTRA={streitross:['huf'],kraehen:['kraehen_fluegel'],trommler:['trommel'],hohler:['hohler_soldat','hohler_kind','hohler_mutter','hohler_riss','trommel','hohler_wurf'],ysolde:['ysolde_glocke','ysolde_seil','ysolde_wandel','ysolde3_schwingen','ysolde_chor'],ysolde3:['ysolde3_laeuten','ysolde3_schrei','ysolde3_schwingen','ysolde3_schwung','ysolde3_wucht','ysolde3_sturz','ysolde3_feder','ysolde3_aufstieg','ysolde_chor'],soldat:['schild'],ungesehen:['spur'],versunken:['schlamm'],schuetze:['bolzen','spannen'],fahne:['banner']};
+export const ASCHE_GROSS=['trommler','fahne','streitross',...ASCHE_BOSSE];
+const LEIB={soldat:.95,maske:.85,aschehund:.95,trommler:1.15,ungesehen:.95,hohler:1.25,ysolde:1.75,ysolde3:2.0,versunken:.8,schuetze:.9,fahne:1.1,streitross:1.25,kraehen:0},STEHT=new Set(['gang','angriff','taumel','treffer','stimme','laden']);
+const REVIER={soldat:15,maske:16,aschehund:20,trommler:13,ungesehen:15,hohler:40,ysolde:40,ysolde3:60,versunken:13,schuetze:17,fahne:18,streitross:26,kraehen:20},DREH={versunken:.55,schuetze:.9,fahne:.6,soldat:.55,trommler:.55,maske:1.1,aschehund:1.1,ungesehen:.6,hohler:.7,ysolde:.7,ysolde3:1.1};
 const STIMMEN=[['In die Reihe.','hohler_soldat'],['Fang mich.','hohler_kind'],['Bleib bei mir.','hohler_mutter']];
 
 // Der Ungesehene: nur Regen auf der Haut und ein Rand aus Wasser. Ein Blitz zeigt ihn ganz
@@ -103,7 +112,7 @@ export function ungesehenStoff(T,s){s.traverse(o=>{if(!o.isMesh)return;const alt
 export function ascheVerhalten(T,H){
  const {api,setze,geh,lauf,schritt,beginne,trifft,klang,zu,still,daten,dauer,wald}=H,V=T.Vector3,A=ASCHE_ANGRIFF,{kreis,bahn,ring,platz,ablauf,treffe,glatt}=wald;
  const g=new T.Group();g.name='Asche-Kampf';let gebaut=false,uhr=0,ohr=0,wiederT=1;const held=()=>api.held().position,bod=(x,z)=>api.boden(x,z),drin=()=>held().x>660;
- const P={spuren:[],masken:[],bolzen:[]};let spurN=0;
+ const P={spuren:[],masken:[],bolzen:[]};let spurN=0,S=null;
  const bild=(b,h,z)=>{const c=document.createElement('canvas');c.width=b;c.height=h;z(c.getContext('2d'),b,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
  // Holzmaske: gewölbt, aufgemalte Tränen, Riss
  function maskenForm(){const N=8,M=11,p=[],u=[],ix=[],f=(a,b)=>{const x=(a-.5)*2,y=(b-.5)*2,r=Math.sqrt(max(0,1-(abs(y)**2.6)*(y>0?.96:.86))),w=x*r*(y>0?1-.2*y:1);return [w*.17,-y*.24,-.10*w*w-.05*y*y+.045*Math.exp(-((x/.16)**2))*max(0,min(1,(y+.35)/.55))*(y<.22?1:max(0,1-(y-.22)*7))];};
@@ -116,10 +125,11 @@ export function ascheVerhalten(T,H){
   // Bolzen: Schaft, Spitze, ein kurzer Glutfaden dahinter
   {const b=new T.BoxGeometry(.035,.035,.62),c=[],n=b.attributes.position.count;for(let i=0;i<n;i++)c.push(...(b.attributes.position.getZ(i)>0?[.55,.5,.46]:[.10,.07,.05]));b.setAttribute('color',new T.Float32BufferAttribute(c,3));const bm=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,name:'Bolzen'}),f=new T.PlaneGeometry(.10,2.6);f.rotateX(-PI/2);f.translate(0,0,-1.55);const fm=new T.MeshBasicMaterial({map:bild(16,128,(q,b,h)=>{const v=q.createLinearGradient(0,h,0,0);v.addColorStop(0,'rgba(255,150,70,.9)');v.addColorStop(.35,'rgba(210,80,26,.35)');v.addColorStop(1,'rgba(120,30,8,0)');q.fillStyle=v;q.fillRect(b*.3,0,b*.4,h);}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,name:'Bolzenspur'});for(let i=0;i<8;i++){const o=new T.Mesh(b,bm);o.add(new T.Mesh(f,fm));P.bolzen.push(o);}}
   for(const l of Object.values(P))for(const o of l){o.visible=false;o.userData.t=-1;o.userData.ohneSchatten82=true;o.renderOrder=l===P.spuren?1:0;g.add(o);}
+  S=schwaermeBauen(T,{scene:g,boden:bod,wirbel:(...a)=>api.wirbel?.(...a)});
   Y.bauen(g);Y3.bauen(g);}
  const frei=l=>l.find(o=>o.userData.t<0),aus=o=>{o.visible=false;o.userData.t=-1;};
- function leer(){wache.length=0;if(!gebaut)return;for(const l of Object.values(P))for(const o of l)aus(o);SICHT.zeigt82.value=0;Y.leer();Y3.leer();}
- function probe(an,o){if(!gebaut)bauen();for(const l of Object.values(P))for(const m of l){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}Y.probe(an,o);Y3.probe(an,o);if(!an)leer();}
+ function leer(){wache.length=0;if(!gebaut)return;for(const l of Object.values(P))for(const o of l)aus(o);SICHT.zeigt82.value=0;S?.leer();Y.leer();Y3.leer();}
+ function probe(an,o){if(!gebaut)bauen();for(const l of Object.values(P))for(const m of l){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}S.probe(an,o);Y.probe(an,o);Y3.probe(an,o);if(!an)leer();}
  function spur(x,z,w,s){const o=P.spuren[spurN++%P.spuren.length];Object.assign(o.userData,{t:0});o.position.set(x+cos(w)*.12*s,bod(x,z)+.035,z-sin(w)*.12*s);o.rotation.y=w+PI;o.visible=true;api.klang2('spur',.16,x,z);api.wirbel?.(x,bod(x,z),z,2,.4);}
  // Geworfene Maske: fliegt aus, bleibt stehen, kommt zurück und trifft auch dann
  function werfen(e,w,s,weit=9){const o=frei(P.masken);if(!o)return;const a=e.g.position;Object.assign(o.userData,{t:0,art:'wurf',w,s,weit,x:a.x+sin(w)*.8,z:a.z+cos(w)*.8,hat:-1,e});o.scale.setScalar(1.7);o.visible=true;api.klang2('hohler_wurf',.45,a.x,a.z);}
@@ -139,7 +149,7 @@ export function ascheVerhalten(T,H){
    if(!u.hat&&seite<.46&&vor>u.l-28*dt-.35&&vor<u.l+.35&&api.treffbar()){u.hat=true;api.schaden(u.s,new V(u.x,q.y,u.z));aus(o);continue;}
    if(u.l>u.weit||api.versperrt(x,z)){u.steckt=true;u.t=0;o.children[0].visible=false;o.position.set(x0,bod(x0,z0)+.16,z0);o.rotation.x=.5;api.wirbel?.(x0,bod(x0,z0),z0,3,.5);}}
   for(let i=wache.length-1;i>=0;i--){const w=wache[i];w.t-=dt;if(w.t>0)continue;wache.splice(i,1);auferstehen(w.e,w.von);}
-  Y.tick(dt,uhr);Y3.tick(dt,q);
+  schwarmTick(dt,q);Y.tick(dt,uhr);Y3.tick(dt,q);
   // Floh der Held oder fiel er vor dem wahren Ende, beginnt der Kampf wieder bei der ersten Gestalt
   if((wiederT-=dt)<=0){wiederT=1;const l=api.gegner(),e1=l.find(o=>o.art82==='ysolde');if(e1&&e1.life<=0&&!api.hat?.('asche.ysolde')&&Y3.ruhig()&&!(l.find(o=>o.art82==='ysolde3')?.life<=0))api.beleben?.(e1);}
  }
@@ -152,11 +162,50 @@ export function ascheVerhalten(T,H){
   klang(n,'ruf',.3,.86);api.klang2('schlamm',.45,x,z);api.wirbel?.(x,bod(x,z),z,12,1);api.funken(new V(x,bod(x,z)-.4,z),0xc0561f,10);}
  function splittern(o){const p=o.position;api.funken(p.clone().setY(p.y-.9),0x8d7a5c,14);api.klang2('hohler_riss',.4,p.x,p.z);Object.assign(o.userData,{t:0,art:'splitter',v:new V((random()-.5)*3,2.4,(random()-.5)*3)});}
 
+ // ---------- Sturm auf einer Bahn: Streitross und Aschenkrähen ----------
+ const LINIEN=new Set();
+ const bahnLang=(e,w,weit)=>{const a=e.g.position;let s=0;for(let i=.4;i<=weit;i+=.4){if(!api.wegFrei(e,a.x+sin(w)*i,a.z+cos(w)*i))break;s=i;}return s;};
+ function sturmAn(e,z){const X=STURM[e.art82],a=e.g.position,q=held(),w=atan2(q.x-a.x,q.z-a.z);z.winkel=w;z.runde++;z.weit=min(X.weit,hypot(q.x-a.x,q.z-a.z)+5.5);setze(z,'anlauf',e.art82==='streitross'?'Scharren':'Anlauf');klang(e,'ruf',e.art82==='streitross'?.5:.34);
+  z.linie=api.warnung?.neu({x:a.x,z:a.z,w,bahn:true,r:z.weit,breite:X.breite,wie:X.wie,kraft:1});LINIEN.add(e);}
+ function sturmVor(e,z,dt,busy,d){const art=e.art82,X=STURM[art],a=e.g.position,q=held(),ross=art==='streitross';
+  if(z.linie&&z.z!=='anlauf'){api.warnung?.weg(z.linie,z.z==='sturm');z.linie=null;}
+  if(z.z==='anlauf'){if(z.t<X.ansage*.6){const w=atan2(q.x-a.x,q.z-a.z);let k=w-z.winkel;k=atan2(sin(k),cos(k));z.winkel+=k*min(1,dt*5);}
+   let k=z.winkel-e.g.rotation.y;k=atan2(sin(k),cos(k));e.g.rotation.y+=k*min(1,dt*9);if(z.linie){z.linie.x=a.x;z.linie.z=a.z;z.linie.w=z.winkel;z.linie.v=min(1,z.t/X.ansage);}
+   if(ross&&z.t>.18+(z.scharr||0)*.42&&(z.scharr||0)<2){z.scharr=(z.scharr||0)+1;api.klang2('huf',.4,a.x,a.z);api.wirbel?.(a.x+sin(z.winkel)*.9,a.y,a.z+cos(z.winkel)*.9,6,.7);}
+   e.wind=true;e.strike760={hint:X.rat};if(z.t>=X.ansage){z.scharr=0;setze(z,'sturm',ross?'Galopp':'Sturm',1.55);z.weg=0;z.hat=false;z.huf=0;e.g.rotation.y=z.winkel;klang(e,'hieb',ross?.5:.36);if(ross)api.beben(.10);}return true;}
+  if(z.z==='sturm'){let s=X.v*min(1,.45+z.t*3)*dt;e.wind=!z.hat;e.strike760={hint:X.rat};
+   while(s>0){const w=min(.2,s);s-=w;if(!schritt(e,a.x+sin(z.winkel)*w,a.z+cos(z.winkel)*w)){api.aufBoden(e.g);if(ross&&z.weg>1.5){api.beben(.26);api.wirbel?.(a.x+sin(z.winkel),a.y,a.z+cos(z.winkel),20,1.3);klang(e,'weh',.5,.9);z.kalt=1.2;setze(z,'taumel','Taumel');}else setze(z,'auslauf',ross?'Galopp':'Idle');return true;}z.weg+=w;
+    const x=q.x-a.x,y=q.z-a.z,vor=x*sin(z.winkel)+y*cos(z.winkel),quer=abs(x*cos(z.winkel)-y*sin(z.winkel));if(!z.hat&&quer<X.breite*.5+.12&&vor>-X.treffer&&vor<X.treffer+(ross?.45:0)&&api.treffbar()&&api.sicht(a.x,a.z,q.x,q.z)){z.hat=true;if(api.schaden(round(X.s*(e.segen82>0?1.25:1)),a))api.stoss(new V(q.x-sin(z.winkel),q.y,q.z-cos(z.winkel)),X.stoss);}}
+   api.aufBoden(e.g);if(ross&&(z.huf-=dt)<=0){z.huf=.155;api.klang2('huf',.42,a.x,a.z);api.wirbel?.(a.x-sin(z.winkel)*.8,a.y,a.z-cos(z.winkel)*.8,5,.8);api.beben(.035*max(0,1-d/12));}
+   if(z.weg>=z.weit)setze(z,'auslauf',ross?'Galopp':'Idle',1.1);return true;}
+  if(z.z==='auslauf'){e.recover541=true;const v=X.v*.62*max(0,1-z.t/X.brems);if(ross&&v<2.2)geh(z,v>.2?'Walk':'Idle',1.6);else z.tempo=ross?max(.45,1.2*(1-z.t/X.brems)):1;if(v>.2&&schritt(e,a.x+sin(z.winkel)*v*dt,a.z+cos(z.winkel)*v*dt))api.aufBoden(e.g);if(z.t>=X.aus){z.kalt=X.k*(.8+random()*.5);setze(z,'gang',ross?'Walk':'Idle');}return busy;}
+  return undefined;}
+ // Das Ross läuft Bögen um den Helden und schaut dabei nach vorn, nie seitwärts. Dann dreht es sich ein und greift an
+ function rossGang(e,z,dt,busy,d,vorn){const g0=e.g,a=g0.position,q=held();
+  if(!busy&&z.kalt<.5&&d<2.5&&vorn<-.35){beginne(e,z,'Tritt');z.los=true;z.winkel=g0.rotation.y+PI;return true;}
+  let x,y,v,dreh;const bereit=!(z.kalt>0)&&!busy;
+  if(bereit&&d<13.5){x=q.x;y=q.z;v=d>3.1?1.5:0;dreh=1.7;
+   if(vorn>.93&&d<3.1){beginne(e,z,'Attack');return true;}
+   if(vorn>.96&&d>4.2&&api.sicht(a.x,a.z,q.x,q.z)&&bahnLang(e,atan2(q.x-a.x,q.z-a.z),d+1.5)>=d-.6){sturmAn(e,z);return true;}}
+  else{const wk=atan2(a.x-q.x,a.z-q.z),F=platz(e,wk+(z.runde%2?.62:-.62),d>13?5.4:5.7)||platz(e,wk+(z.runde%2?-.62:.62),5.2);[x,y]=F||[q.x,q.z];v=ASCHE_ART.streitross.v*(e.hetze82>0?1.2:1);dreh=1.15;}
+  let k=atan2(x-a.x,y-a.z)-g0.rotation.y;k=atan2(sin(k),cos(k));g0.rotation.y+=max(-dt*dreh*2.4,min(dt*dreh*2.4,k));z.kurve=(z.kurve||0)+(k-(z.kurve||0))*min(1,dt*4);
+  let tempo=0;if(v>0){const s=v*max(.35,1-abs(k)*.45),w=g0.rotation.y;if(schritt(e,a.x+sin(w)*s*dt,a.z+cos(w)*s*dt)){api.aufBoden(g0);tempo=s;}else tempo=lauf(e,x,y,s*.8,dt);}
+  z.v=(z.v||0)+(tempo-(z.v||0))*min(1,dt*6);if(z.v>2.3){geh(z,'Galopp',max(.62,min(1.3,z.v/6.7)));if((z.huf=(z.huf||0)-dt)<=0){z.huf=.26;api.klang2('huf',.16*max(.2,1-d/18),a.x,a.z);}}else if(z.v>.25||abs(k)>.3)geh(z,'Walk',max(.9,min(2.2,z.v/ASCHE_ART.streitross.vz)));else geh(z,'Idle',1);
+  return busy;}
+ // Der Schwarm: Was der Gegner tut, bestimmt, wie die Krähen fliegen. Je weniger Leben, desto weniger Krähen
+ function schwarmTick(dt,q){if(!S)return;const l=api.gegner();for(const e of S.traeger())if(!l.includes(e))e.life<=0?S.verlieren(e):S.los(e);
+  for(const e of LINIEN)if(!e.n82?.linie||e.life<=0||!l.includes(e)){if(e.n82?.linie){api.warnung?.weg(e.n82.linie);e.n82.linie=null;}LINIEN.delete(e);}
+  for(const e of l){if(e.art82!=='kraehen')continue;
+   if(e.life<=0){S.verlieren(e);continue;}if(!e.g.visible){S.los(e);continue;}const z=zu(e),a=e.g.position,d=hypot(a.x-q.x,a.z-q.z);if(d>34){S.los(e);continue;}
+   const art=z.z==='lauer'?'lauer':z.z==='anlauf'?'anlauf':z.z==='sturm'?'sturm':z.z==='angriff'?'hacken':z.z==='taumel'||z.z==='treffer'?'streu':z.z==='auftritt'?'auftritt':'kreis';
+   S.fliegen(e,art,z.winkel||0,dt,e.life/e.hp,uhr);if(art!=='lauer'&&(z.fl=(z.fl||0)-dt)<=0){z.fl=.7+random()*.5;api.klang2('kraehen_fluegel',.22*max(.1,1-d/20),a.x,a.z);}if(art==='lauer'&&d<18&&(z.kr=(z.kr??2+random()*5)-dt)<=0){z.kr=5+random()*7;klang(e,'ruf',.12*max(.2,1-d/20),.96);}}
+  S.tick(dt,uhr);}
+
  // ---------- Aufmerken ----------
  const imKampf=e=>e.art82&&e.life>0&&e.g.visible&&!still(e);
  function bemerkt(e,z,d,aggro){const q=held(),art=e.art82;if(api.amFeuer())return false;if(e.o82?.ruf)return !!z.gerufen;
   if(art==='ysolde')return Y.bemerkt(e);if(art==='hohler')return hypot(q.x-H0[0],q.z-H0[1])<7.6;
-  if(art==='versunken')return d<4.4&&api.sicht(e.g.position.x,e.g.position.z,q.x,q.z);if(art==='schuetze')return aggro&&d<11;if(art==='fahne')return d<11&&api.sicht(e.g.position.x,e.g.position.z,q.x,q.z)||d<16&&api.gegner().some(o=>o!==e&&o.o82?.gr===e.o82?.gr&&imKampf(o));
+  if(art==='versunken')return d<4.4&&api.sicht(e.g.position.x,e.g.position.z,q.x,q.z);if(art==='kraehen')return d<7.2;if(art==='streitross')return aggro&&d<13;if(art==='schuetze')return aggro&&d<11;if(art==='fahne')return d<11&&api.sicht(e.g.position.x,e.g.position.z,q.x,q.z)||d<16&&api.gegner().some(o=>o!==e&&o.o82?.gr===e.o82?.gr&&imKampf(o));
   if(art==='ungesehen')return d<9;if(art==='trommler')return d<10.5||d<15&&api.gegner().some(o=>o!==e&&IM.has(o.art82)&&imKampf(o)&&hypot(o.g.position.x-e.x,o.g.position.z-e.z)<11);
   return aggro&&d<({aschehund:10,maske:8.2}[art]||8);}
  const IM=new Set(Object.keys(ASCHE_ART));
@@ -171,6 +220,7 @@ export function ascheVerhalten(T,H){
  function vor(e,z,dt,busy,aggro,d){
   const art=e.art82,a=e.g.position,q=held();if(!gebaut)bauen();
   if(z.zeigt>0)z.zeigt=max(0,z.zeigt-dt*.9);
+  if(STURM[art]){const v=sturmVor(e,z,dt,busy,d);if(v!==undefined)return v;}
   if(d<LEIB[art]&&STEHT.has(z.z)){const w=d>.05?atan2(a.x-q.x,a.z-q.z):e.g.rotation.y+PI,s=min(LEIB[art]-d,dt*2.4);if(!schritt(e,a.x+sin(w)*s,a.z+cos(w)*s)||d<LEIB[art]*.6)api.stoss(d>.05?a:new V(q.x-sin(e.g.rotation.y),0,q.z-cos(e.g.rotation.y)),.1);}
   if(art==='ysolde')return Y.vor(e,z,dt,busy,d);if(art==='ysolde3'){const v=Y3.vor(e,z,dt,busy,d);if(v!==undefined)return v;}
   if(z.z==='lauer'){
@@ -194,7 +244,7 @@ export function ascheVerhalten(T,H){
  // ---------- Der Hohle Anführer ----------
  // Erst eine Maske, die kämpft wie ein Fremder. Dann reißt sie, und drei Stimmen streiten sich um die Rüstung
  function anfuehrer(e,z,dt,busy,d){
-  const a=e.g.position,q=held();hohlerTick(dt,{riss:z.zwei||z.z==='phase'&&z.p2?1:0,stimme:z.zwei?z.st:z.z==='phase'?(z.pst||0)-1:-1,schlag:z.z==='angriff'&&!z.tat?1:z.z==='phase'||z.z==='stimme'?.8:0});
+  const a=e.g.position,q=held();hohlerTick(dt,{wo:e.g,in:P.masken[0]?.parent,riss:z.zwei||z.z==='phase'&&z.p2?1:0,stimme:z.zwei?z.st:z.z==='phase'?(z.pst||0)-1:-1,schlag:z.z==='angriff'&&!z.tat?1:z.z==='phase'||z.z==='stimme'?.8:0});
   if(z.z==='kino'){z.fest=true;
    if(!z.k){z.k=1;api.stille?.();api.blick?.(new V(H0[0],2.2,H0[1]+2.4),5.6,.6);api.kampf?.('hohler',true,true);geh(z,'Auftritt',1);}
    if(z.k<2&&z.t>1){z.k=2;klang(e,'weh',.35,.7);}if(z.k<3&&z.t>2.9){z.k=3;api.beben(.22);api.klang2('trommel',.7,a.x,a.z);api.wirbel?.(a.x,a.y,a.z,14,1.1);api.titel?.('DER HOHLE ANFÜHRER','Hinter der Maske steht niemand');api.kampf?.('hohler',true);klang(e,'ruf',.55);}
@@ -230,6 +280,7 @@ export function ascheVerhalten(T,H){
   // Die Versunkenen kommen zu zweit gleichzeitig
   if(art==='versunken'){if(busy&&api.gegner().filter(o=>o!==e&&o.life>0&&o.wind).some(o=>o.art82!=='versunken')||api.gegner().filter(o=>o.art82==='versunken'&&o.life>0&&o.n82?.z==='angriff').length>1)return null;return geht('Attack')?'Attack':geht('Sturz')&&(z.runde+e.i)%2?'Sturz':null;}
   if(busy)return null;
+  if(art==='kraehen'){const q=held(),a=e.g.position;return geht('Attack')?'Attack':d>3&&d<8.5&&bahnLang(e,atan2(q.x-a.x,q.z-a.z),d+1.5)>=d-.4?'Sturm':null;}
   if(art==='soldat'){const l=reihe(e),i=l.indexOf(e);if(d<1.6)return 'Schild';if(!geht('Attack'))return null;if(l.length>1){const n=floor(uhr/1.15)%l.length;if(n!==i)return null;}return 'Attack';}
   if(art==='maske'){const l=reihe(e),i=max(0,l.indexOf(e)),p=((uhr+i*TAKT/max(1,l.length))%TAKT)/TAKT;return p<.12?(geht('Attack')?'Attack':geht('Sprung')?'Sprung':null):null;}
   if(art==='aschehund'){if(api.trinkt?.()&&d<7&&d>1.8){z.gelegt=uhr;return 'Sprung';}return geht('Attack')?'Attack':geht('Sprung')&&(hinter(e)||z.runde%3===2)?'Sprung':null;}
@@ -244,10 +295,12 @@ export function ascheVerhalten(T,H){
   const jagd=z.gier>0&&heim<REVIER[art]&&!api.amFeuer();
   if(!jagd){const l=hypot(z.hx-a.x,z.hz-a.z);if(l>.5){api.dreh(g0,z.hx,z.hz,dt*.7);const s=lauf(e,z.hx,z.hz,W.v*.7,dt);geh(z,s>.1?'Walk':'Idle',s>.1?s/W.vz:1);}else geh(z,'Idle',1);return busy;}
   const vorn=d<.45?1:((q.x-a.x)*sin(g0.rotation.y)+(q.z-a.z)*cos(g0.rotation.y))/d;
+  if(art==='streitross')return rossGang(e,z,dt,busy,d,vorn);
   // Solange man ihn ansieht, steht er still
   if(art==='ungesehen'){const h=api.held(),sieht=((a.x-q.x)*sin(h.rotation.y)+(a.z-q.z)*cos(h.rotation.y))/max(.1,d);if(sieht>.55&&d>2.4&&!(z.wut>0)){z.starr=(z.starr||0)+dt;if(z.starr>5)z.wut=3;geh(z,'Idle',.25);api.dreh(g0,q.x,q.z,dt*.5);return busy;}z.starr=0;if(z.wut>0)z.wut-=dt;}
   api.dreh(g0,q.x,q.z,dt*(DREH[art]||.9));
   const w=(aggro||boss||art==='trommler'||art==='ungesehen')&&vorn>.88?waehle(e,z,d,busy):null;
+  if(w==='Sturm'){sturmAn(e,z);return true;}
   if(w){beginne(e,z,w);if(w==='Attack'&&art==='schuetze'){z.schlagT=daten(e,'Attack').schlag;z.fertig=false;z.linie=api.warnung?.neu({x:a.x,z:a.z,w:z.winkel,bahn:true,r:13,breite:.92,wie:['bolzen','glut'],kraft:.95});}if(z.a.clip){z.clip=z.a.clip;}if(w==='Umarmen'){z.zieh=daten(e,'Ruf').schlag;z.schlag=z.zieh;api.klang2('hohler_mutter',.8,a.x,a.z);api.untertitel?.(STIMMEN[2][0]);}return !z.a.fern||busy;}
   let x=q.x,zz=q.z,s=e.hetze82>0?W.v*1.25:W.v,nah=1.4,clip='Walk',rueck=1;if(e.hetze82>0)e.hetze82-=dt;
   if(art==='soldat'){ // Schulter an Schulter: die Reihe rückt gemeinsam vor
@@ -263,6 +316,7 @@ export function ascheVerhalten(T,H){
    else if(d>10||!frei_){x=q.x;zz=q.z;nah=frei_?8:2.5;}else{const wk=atan2(a.x-q.x,a.z-q.z)+.30*sin(uhr*.4+i*2.6),F=platz(e,wk,8);if(F){[x,zz]=F;s=1.1;}else{x=a.x;zz=a.z;}}}
   else if(art==='fahne'){ // bleibt hinter der Reihe, bis niemand mehr vor ihm steht
    const vorne=api.gegner().some(o=>o!==e&&o.o82?.gr===e.o82?.gr&&o.art82!=='schuetze'&&imKampf(o));if(vorne&&d<6&&d>2.6){x=a.x;zz=a.z;nah=0;}else nah=vorne?6.4:2.5;}
+  else if(art==='kraehen'){nah=z.kalt>.3?0:1.5;if(z.kalt>.3){const wk=atan2(a.x-q.x,a.z-q.z)+.5,F=platz(e,wk,4.6);if(F)[x,zz]=F;}}
   else if(art==='ungesehen'){nah=1.7;s=z.wut>0||hinter(e)?W.v*1.35:W.v;}
   else if(art==='ysolde'){[x,zz,s,nah]=Y.weg(e,z,d);}else if(art==='ysolde3'){[x,zz,s,nah]=Y3.weg(e,z,d);}
   else if(z.zwei&&z.st===1){const F=platz(e,atan2(a.x-q.x,a.z-q.z)+.7,5.2);if(F){[x,zz]=F;nah=0;}s=3.6;}       // Kind
@@ -288,7 +342,8 @@ export function ascheVerhalten(T,H){
   if(n==='Schild'&&traf)api.stoss(a,1.5);if(n==='Stoss'&&traf)api.stoss(a,2);if(art==='ungesehen'&&traf)api.netz(1.1);
   if(art==='hohler'){api.beben(n==='Kreis'?.2:.12);if(n==='Kreis')api.welle(a,0xa8977f,3.3);}
   if(art==='versunken'){api.klang2('schlamm',.35,a.x,a.z);if(traf)api.netz(n==='Sturz'?1.3:.7);}if(art==='fahne'){api.beben(.10);api.klang2('banner',.4,a.x,a.z);if(traf&&n==='Attack')api.stoss(a,1.6);}
-  if(art==='maske'&&n==='Sprung')api.welle(a,0x7d756a,1.2);}
+  if(art==='maske'&&n==='Sprung')api.welle(a,0x7d756a,1.2);
+  if(art==='streitross'){api.klang2('huf',.75,a.x,a.z);api.beben(n==='Attack'?.22:.10);api.wirbel?.(sx,bod(sx,sz),sz,n==='Attack'?16:6,1.1);if(traf)api.stoss(n==='Attack'?a:a,n==='Attack'?1.8:2.6);}}
  const round=Math.round;
  function gefallen(art,ort){const P0=ort.clone();if(art==='ysolde')return Y.gefallen(P0);if(art==='ysolde3')return Y3.gefallen(P0);
   if(art==='fahne'){api.klang2('banner',.7,P0.x,P0.z);const l=api.gegner().filter(o=>o.auf82&&o.life>0&&hypot(o.g.position.x-P0.x,o.g.position.z-P0.z)<24);ablauf(l.map((o,i)=>[.9+i*.28,()=>{if(o.life>0)api.umfallen?.(o);}]));return;}
