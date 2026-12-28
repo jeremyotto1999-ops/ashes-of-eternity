@@ -6,12 +6,12 @@
 import {schlankeGeometrie} from './totenwacht-schlank.js';
 import {GRAEBER} from './totenwacht-welt.js';
 
-export const ASCHE={zerfall:1.25,teilchen:240};
+export const ASCHE={zerfall:1.7,teilchen:560};
 const OSTEN=[10.5,14];
 
 export function totenwachtFiguren(T,{scene,warnung=null,kapitel2=()=>false}){
  const ueberall={value:0},zeit={value:0},fertig=new WeakSet(),liste=m=>Array.isArray(m)?m:[m];
- const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fUeberall,fAsche,fRiss,fAlt,fGrau,fZeitA,fKante;
+ const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fUeberall,fAsche,fRiss,fAlt,fGrau,fZeitA,fKante;uniform vec4 fSpanne;
 float fH(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(fH(i),fH(i+vec3(1,0,0)),f.x),mix(fH(i+vec3(0,1,0)),fH(i+vec3(1,1,0)),f.x),f.y),mix(mix(fH(i+vec3(0,0,1)),fH(i+vec3(1,0,1)),f.x),mix(fH(i+vec3(0,1,1)),fH(i+vec3(1,1,1)),f.x),f.y),f.z);}
@@ -29,11 +29,11 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
    float fT=(fL*.9+fK*fL)*smoothstep(.30,.62,fN(fRuhe*2.3+9.)+fRiss*.25);
    totalEmissiveRadiance+=vec3(1.,.17,.035)*fT*fRiss*(1.15+.45*sin(fZeitA*2.6));
   }
-  if(fAsche>0.){ // Zerfall (ab V. 0.9.64): verkohlt erst schwarz, dann frisst sich ein Glutrand von den Füßen zum Kopf. Vorher: graues Punktmuster überall zugleich
-   float fL0=clamp(fRuhe.y*.50,0.,1.),fZ=fL0*.58+fN(fRuhe*4.2)*.34+fN(fRuhe*13.)*.08,fM=fAsche*1.10-.09;if(fZ<fM)discard;
-   float fR=1.-smoothstep(fM,fM+.055,fZ),fW=1.-smoothstep(fM,fM+.26,fZ),fV=smoothstep(0.,.22,fAsche);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.030,.026,.024)*(.45+1.1*fN(fRuhe*11.)),fV);roughnessFactor=mix(roughnessFactor,1.,fV);
-   totalEmissiveRadiance=totalEmissiveRadiance*(1.-fV)+(vec3(1.,.20,.03)*fR*fR*.95+vec3(.42,.045,.008)*fW*fW*smoothstep(.52,.74,fN(fRuhe*21.))*.45)*smoothstep(0.,.06,fAsche);
+  if(fAsche>0.){ // Zerfall (V. 0.9.73): Der Leib verkohlt, reißt fein auf und blättert von den Füßen her in dünnen Schuppen ab. Glut nur als haarfeiner Saum
+   float fL0=clamp(dot(fRuhe,fSpanne.xyz)+fSpanne.w,0.,1.),fF=fN(fRuhe*19.),fS2=fN(fRuhe*vec3(58.,34.,58.)),fZ=fL0*.66+smoothstep(.2,.8,fN(fRuhe*4.2))*.15+smoothstep(.2,.8,fF)*.11+fS2*.08,fM=fAsche*1.10-.09;if(fZ<fM)discard;
+   float fV=smoothstep(0.,.20,fAsche),fNah=1.-smoothstep(fM,fM+.20,fZ),fRand=1.-smoothstep(fM,fM+.013,fZ),fRi=smoothstep(.034,.006,abs(fN(fRuhe*13.+3.)-.5))*smoothstep(.35,.65,fF);
+   vec3 fKo=mix(vec3(.012,.010,.010),vec3(.085,.078,.074),smoothstep(.46,.72,fS2*.6+fF*.4)*(.35+.65*fNah));diffuseColor.rgb=mix(diffuseColor.rgb,fKo,fV);roughnessFactor=mix(roughnessFactor,1.,fV);
+   totalEmissiveRadiance=totalEmissiveRadiance*(1.-fV)+(vec3(.95,.17,.018)*fRand*(.35+.65*fS2)+vec3(.55,.055,.006)*fRi*(.25+.75*fNah)*(.6+.4*sin(fZeitA*5.+fF*30.)))*smoothstep(0.,.08,fAsche)*(1.-smoothstep(.72,1.,fAsche)*.6);
   }
   if(fWx>660.){ // Aschefelder: kühles Kantenlicht vom Himmel, damit sich jede Figur vom dunklen Boden abhebt
    float fK=1.-clamp(dot(normalize(normal),normalize(vViewPosition)),0.,1.),fO=.35+.65*clamp(normalize(normal).y*.6+.5,0.,1.);
@@ -45,11 +45,11 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  function material(m,mass,alt,grau=0){
   glatt(m);
   if(!m?.isMeshStandardMaterial||fertig.has(m)||m.userData.fremd||m.userData.eigen82)return;fertig.add(m);
-  m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};m.fKante={value:.55};
+  m.fAsche={value:0};m.fRiss={value:0};m.fAlt={value:alt};m.fGrau={value:grau};m.fMass={value:mass};m.fKante={value:.55};m.fSpanne={value:new T.Vector4(0,.5,0,0)};
   const vor=m.onBeforeCompile,key=m.customProgramCacheKey;
-  m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass','fKante'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;s.uniforms.fUeberall=ueberall;
+  m.onBeforeCompile=function(s,r){vor.call(this,s,r);for(const k of ['fAsche','fRiss','fAlt','fGrau','fMass','fKante','fSpanne'])s.uniforms[k]=this[k];s.uniforms.fZeitA=zeit;s.uniforms.fUeberall=ueberall;
    s.vertexShader='varying vec3 fRuhe;varying float fWx;uniform float fMass;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n fRuhe=position*fMass;fWx=(modelMatrix*vec4(transformed,1.)).x;');
-   s.fragmentShader=KOPF+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>TEIL);};
+   s.fragmentShader=KOPF+s.fragmentShader.replace('#include <emissivemap_fragment>',()=>TEIL).replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\n if(fAsche>0.){float fO=1.-.92*smoothstep(0.,.2,fAsche);material.specularColor*=fO;material.specularF90*=fO;}');};
   m.customProgramCacheKey=function(){return key.call(this)+'-totenwacht';};m.needsUpdate=true;
  }
  const maximum=g=>{if(!g.boundingBox)g.computeBoundingBox();const s=g.boundingBox.getSize(new T.Vector3());return 1/Math.max(1e-6,s.x,s.y,s.z);};
@@ -74,23 +74,27 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 
  // ---- Aschewolke: ein Punktobjekt für alle ----
  const N=ASCHE.teilchen,pos=new Float32Array(N*3),farbe=new Float32Array(N*3),v=Array.from({length:N},()=>({t:0,x:0,y:0,z:0}));let naechster=0,lebend=0;pos.fill(-999);
- const cv=document.createElement('canvas');cv.width=cv.height=32;{const c=cv.getContext('2d'),g=c.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,32,32);}
- const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));pg.setAttribute('color',new T.BufferAttribute(farbe,3));
- const wolke=new T.Points(pg,new T.PointsMaterial({size:.12,map:new T.CanvasTexture(cv),vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));wolke.frustumCulled=false;wolke.name='Totenwacht-Asche';scene.add(wolke);
- function flocke(x,y,z,glut=false,weit=1){const i=naechster=(naechster+1)%N,q=v[i];pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;q.t=q.d=1.1+Math.random()*1.5;q.x=(Math.random()-.35)*.75*weit;q.y=.25+Math.random()*.7;q.z=(Math.random()-.5)*.5*weit;q.g=glut;}
+ const art=new Float32Array(N*3),pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));pg.setAttribute('farbe',new T.BufferAttribute(farbe,3));pg.setAttribute('art',new T.BufferAttribute(art,3));
+ // art: Größe, Drehung, Deckkraft. Jede Flocke ist eine taumelnde Schuppe mit unregelmäßigem Rand
+ const wolke=new T.Points(pg,new T.ShaderMaterial({name:'Ascheschuppen',transparent:true,depthWrite:false,uniforms:{hoehe:{value:700}},vertexShader:`attribute vec3 farbe,art;varying vec3 vF;varying vec2 vA;uniform float hoehe;void main(){vF=farbe;vA=art.yz;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=min(64.,art.x*projectionMatrix[1][1]*.5*hoehe/max(.1,-mv.z));}`,
+  fragmentShader:`varying vec3 vF;varying vec2 vA;void main(){vec2 p=gl_PointCoord*2.-1.;float c=cos(vA.x),s=sin(vA.x);if(vA.y>0.){p=vec2(c*p.x-s*p.y,s*p.x+c*p.y);p.y/=.16+.60*abs(cos(vA.x*1.7));}float r=length(p);if(vA.y<0.){float a=(1.-r)*(1.-r)*-vA.y;if(r>1.||a<.004)discard;gl_FragColor=vec4(vF,a);return;}r=max(abs(p.x+.35*p.y),abs(p.y-.2*p.x*p.x)*1.15)+.14*sin(p.x*9.+vA.x*.1)+.1*sin(p.y*13.+vA.x*.2);float a=smoothstep(.80,.50,r)*vA.y;if(a<.02)discard;gl_FragColor=vec4(vF*(.7+.45*p.x*p.x),a);}`}));wolke.frustumCulled=false;wolke.name='Totenwacht-Asche';scene.add(wolke);wolke.onBeforeRender=k=>{wolke.material.uniforms.hoehe.value=k.domElement.height;};
+ function flocke(x,y,z,glut=false,weit=1,zug=1){const i=naechster=(naechster+1)%N,q=v[i];pos[i*3]=x;pos[i*3+1]=y;pos[i*3+2]=z;q.t=q.d=1.3+Math.random()*1.7;q.x=(Math.random()-.35)*.6*weit;q.y=.15+Math.random()*.65;q.z=(Math.random()-.5)*.45*weit;q.g=glut;q.h=!glut&&Math.random()<.24;q.s=q.h?.55+.6*Math.random():(.026+.060*Math.random()**2.2)*(glut?.75:1);q.w=Math.random()*40;q.dr=(Math.random()-.5)*9;q.zug=zug;}
  function wolkeTick(dt){
-  lebend=0;for(let i=0;i<N;i++){const q=v[i];if(q.t<=0)continue;q.t-=dt;if(q.t<=0){pos[i*3+1]=-999;continue;}lebend++;const a=q.t/q.d;
-   pos[i*3]+=(q.x+.3)*dt;pos[i*3+1]+=q.y*dt*(.4+a*.6);pos[i*3+2]+=q.z*dt;const h=.09+.12*a;if(q.g&&a>.45)farbe.set([.95*a,.26*a,.05],i*3);else farbe.set([h,h*.98,h*.95],i*3);}
-  wolke.visible=lebend>0;if(lebend){pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;}
+  lebend=0;for(let i=0;i<N;i++){const q=v[i];if(q.t<=0)continue;q.t-=dt;if(q.t<=0){pos[i*3+1]=-999;continue;}lebend++;const a=q.t/q.d,u=(1-a)*q.zug;q.w+=q.dr*dt;
+   pos[i*3]+=(q.x+.25+1.5*u+.35*Math.sin(q.w*.8))*dt;pos[i*3+1]+=(q.y*(.35+a*.65)+.22*Math.cos(q.w*.9))*dt;pos[i*3+2]+=(q.z-.45*u+.3*Math.cos(q.w*.7))*dt;const h=.016+.040*((i*.618)%1);if(q.h)farbe.set([.040,.035,.032],i*3);else if(q.g&&a>.2){const g=(a-.2)/.8;farbe.set([.03+1.1*g,.02+.24*g*g,.012+.02*g],i*3);}else farbe.set([h*1.05,h,h*.98],i*3);
+   art[i*3]=q.h?q.s*(1+1.6*(1-a)):q.s;art[i*3+1]=q.w;art[i*3+2]=Math.min(1,(1-a)*9)*Math.min(1,a*2.6)*(q.h?-.50*a:.95);}
+  wolke.visible=lebend>0;if(lebend)for(const n in pg.attributes)pg.attributes[n].needsUpdate=true;
  }
 
  // ---- Tod: eigene Materialkopien, damit nur dieser Gegner zerfällt ----
  const tote=new Set();
  function tod(u){
-  if(!west(u.wrap))return;const eigene=[];
-  u.wrap.traverse(o=>{if(!o.isMesh)return;const neu=liste(o.material).map(m=>{if(!m?.fAsche)return m;const c=m.clone();c.userData.fremd=true;c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;for(const k of ['fRiss','fAlt','fGrau','fMass','fKante'])c[k]={value:m[k].value};c.fAsche={value:0};eigene.push(c);return c;});
+  if(!west(u.wrap))return;const eigene=[];const alle=new T.Box3();let haut=null;u.wrap.traverse(o=>{if(o.isSkinnedMesh){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();alle.union(o.geometry.boundingBox);haut??=o;}});
+  // Der Zerfall läuft einmal der Länge nach durch den Leib: beim Menschen von den Füßen zum Kopf, beim Tier vom Schweif zum Kopf
+  const achse=b=>{const g=b.getSize(new T.Vector3()),l=Math.max(g.x,g.y,g.z);return g.z>g.y*1.05&&g.z>g.x*1.5?'z':g.y>l*.6?'y':g.z>=g.x?'z':'x';},spanne=(o,m)=>{const b=o.isSkinnedMesh?alle:(o.geometry.boundingBox||(o.geometry.computeBoundingBox(),o.geometry.boundingBox)),k=achse(b),g=Math.max(1e-6,b.max[k]-b.min[k]),q=new T.Vector4(0,0,0,-b.min[k]/g);q[k]=1/(g*m);return q;};
+  u.wrap.traverse(o=>{if(!o.isMesh)return;const neu=liste(o.material).map(m=>{if(!m?.fAsche)return m;const c=m.clone();c.userData.fremd=true;c.onBeforeCompile=m.onBeforeCompile;c.customProgramCacheKey=m.customProgramCacheKey;for(const k of ['fRiss','fAlt','fGrau','fMass','fKante'])c[k]={value:m[k].value};c.fAsche={value:0};c.fSpanne={value:spanne(o,c.fMass.value)};eigene.push(c);return c;});
    o.material=Array.isArray(o.material)?neu:neu[0];o.userData.own801=true;});
-  u.zerfall={m:eigene,gesamt:u.left,boss:u.key==='boss',dreh:null};tote.add(u);
+  const kn=[];u.wrap.traverse(o=>{if(o.isBone&&!/ende?$|^root$|^wurzel$/i.test(o.name))kn.push(o);});if(haut){const k=achse(alle),g=Math.max(1e-6,alle.max[k]-alle.min[k]),zu=haut.bindMatrix.clone().invert(),m=new T.Matrix4(),S=haut.skeleton;for(const o of kn){const i=S.bones.indexOf(o);o.userData.f82=i<0?.5:(new T.Vector3().setFromMatrixPosition(m.copy(S.boneInverses[i]).invert().premultiply(zu))[k]-alle.min[k])/g;}}u.zerfall={kn,m:eigene,gesamt:u.left,boss:u.key==='boss',dreh:null};tote.add(u);
  }
  const q0=new T.Quaternion(),oben=new T.Vector3(0,1,0);
  function toteTick(dt){
@@ -99,7 +103,7 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
     const w=Math.atan2(GRAEBER[0]-o.x,GRAEBER[1]-o.z);q0.setFromAxisAngle(oben,w);u.wrap.quaternion.slerp(q0,1-Math.exp(-dt*2.6));}
    for(const m of z.m)m.fAsche.value=a;
    if(a>.60&&!z.ohne){z.ohne=true;u.wrap.traverse(o=>{if(o.isMesh){o.castShadow=false;o.userData.ohneSchatten82=true;}});} // wer zu Asche wird, wirft keinen Schatten mehr
-   if(a>.02&&a<.97){z.rest=(z.rest||0)+dt*(z.boss?85:46);while(z.rest>1){z.rest--;const r=z.boss?.75:.42;flocke(o.x+(Math.random()-.5)*r*1.6,o.y+Math.random()*(z.boss?1.9:.95),o.z+(Math.random()-.5)*r*1.6,Math.random()<.3);}}
+   if(a>.02&&a<.97){z.rest=(z.rest||0)+dt*(z.boss?260:210)*Math.min(1,a*5);while(z.rest>1){z.rest--;const r=z.boss?.75:.42,nah=z.kn.filter(k=>Math.abs((k.userData.f82??.5)-a*1.05)<.17),l=nah.length?nah:z.kn,k=l[Math.floor(Math.random()*l.length)];if(k){const e=k.matrixWorld.elements;flocke(e[12]+(Math.random()-.5)*.32,Math.max(o.y+.04,e[13]+(Math.random()-.5)*.28),e[14]+(Math.random()-.5)*.32,Math.random()<.34);}else flocke(o.x+(Math.random()-.5)*r*1.6,o.y+Math.random()*(z.boss?1.9:.95),o.z+(Math.random()-.5)*r*1.6,Math.random()<.3);}}
   }
  }
 

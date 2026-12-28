@@ -5,6 +5,7 @@ import {ORTE as FELD} from './asche-plan.js';
 import {YSOLDE_ART,YSOLDE_ANGRIFF,YSOLDE_ORT,ysolde} from './ysolde.js';
 import {hohlerTick} from './hohler-stoff.js';
 import {STURM,schwaermeBauen} from './ross-schwarm.js';
+import {feuerBauen} from './ross-feuer.js';
 import {YSOLDE3_ART,YSOLDE3_ANGRIFF,YSOLDE3_ORT,ysolde3} from './ysolde3.js';
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random,abs,floor}=Math,W0=-PI/2;
 const H0=FELD.hohler;
@@ -14,7 +15,7 @@ export const ASCHE_ART={
  aschehund:{name:'Aschehund',hp:160,h:1.42,v:4.6,vz:5.0,steht:1,asche:95},
  trommler:{name:'Klagender Trommler',hp:300,h:2.10,v:1.35,vz:.85,steht:3,asche:210},
  ungesehen:{name:'Der Ungesehene',hp:220,h:2.12,v:1.75,vz:1.35,steht:2,asche:190},
- hohler:{name:'Der Hohle Anführer',hp:3300,h:4.7,v:1.95,vz:1.35,steht:12,asche:1900},
+ hohler:{name:'Der Hohle Anführer',hp:3300,h:5.7,v:1.95,vz:1.35,steht:12,asche:1900},
  versunken:{name:'Versunkener',hp:130,h:1.86,v:1.35,vz:.95,steht:1,asche:55},
  schuetze:{name:'Gefallener Schütze',hp:175,h:1.94,v:1.9,vz:1.28,steht:1,asche:150},
  fahne:{name:'Fahnenträger',hp:640,h:2.26,v:1.35,vz:1.15,steht:4,asche:420},
@@ -30,8 +31,8 @@ export const ASCHE_ANGRIFF={
  aschehund:{Attack:{r:1.55,w:.65,s:24,l:.6,bis:2.0,k:1.2,rat:'Biss · zurückweichen!'},Sprung:{r:1.15,w:.6,s:32,l:4.0,ab:2.2,bis:5.4,k:1.6,rat:'Sprung · zur Seite!'}},
  trommler:{Attack:{r:0,w:0,s:36,l:0,ab:2.4,bis:9,k:2.6,rat:'Trommelschlag · durch die Welle ausweichen!'},Segen:{r:0,w:0,s:0,l:0,bis:14,k:1.4,rat:'Er treibt die anderen an!',fern:true},Stoss:{r:2.2,w:1.1,s:30,l:.4,bis:2.3,k:1.4,rat:'Beide Schlägel · zurückweichen!'}},
  ungesehen:{Attack:{r:2.3,w:1.0,s:46,l:1.2,bis:3.1,k:2.0,rat:'Umklammerung · weg!'}},
- hohler:{Attack:{r:3.5,w:1.15,s:50,l:.6,bis:3.7,k:.8,rat:'Stangenhieb · zurückweichen!'},Stich:{r:2.5,w:.32,s:56,l:3.0,ab:2.8,bis:6.2,k:.9,rat:'Langer Stich · zur Seite!'},Doppel:{r:3.2,w:.75,s:42,s2:48,l:.7,bis:3.5,k:1.0,rat:'Erst oben, dann quer · zweimal ausweichen!'},
-  Wurf:{r:0,w:0,s:40,l:0,ab:3.2,bis:15,k:.9,rat:'Maskenwurf · sie kommt zurück!',fern:true},Kreis:{r:3.3,w:PI,s:46,l:0,bis:3.2,k:.9,rat:'Mantelkreis · weg von ihm!'},Ruf:{r:0,w:0,s:0,l:0,k:.5,rat:'Die Masken lösen sich · erst sie zerschlagen!',fern:true},
+ hohler:{Attack:{r:4.0,w:1.15,s:50,l:.7,bis:4.2,k:.8,rat:'Stangenhieb · zurückweichen!'},Stich:{r:2.9,w:.32,s:56,l:3.5,ab:3.2,bis:6.9,k:.9,rat:'Langer Stich · zur Seite!'},Doppel:{r:3.7,w:.75,s:42,s2:48,l:.8,bis:4.0,k:1.0,rat:'Erst oben, dann quer · zweimal ausweichen!'},
+  Wurf:{r:0,w:0,s:40,l:0,ab:3.2,bis:15,k:.9,rat:'Maskenwurf · sie kommt zurück!',fern:true},Kreis:{r:3.8,w:PI,s:46,l:0,bis:3.7,k:.9,rat:'Mantelkreis · weg von ihm!'},Ruf:{r:0,w:0,s:0,l:0,k:.5,rat:'Die Masken lösen sich · erst sie zerschlagen!',fern:true},
   Umarmen:{r:3.6,w:PI,s:52,l:0,k:1.0,clip:'Ruf',rat:'Sie zieht dich zu sich · dagegen laufen!'},Schritte:{r:0,w:0,s:38,l:0,k:.8,clip:'Ruf',rat:'In Bewegung bleiben!',fern:true}},
  versunken:{Attack:{r:1.55,w:.75,s:20,l:.4,bis:1.8,k:1.3,rat:'Griff nach den Beinen · zurückweichen!'},Sturz:{r:1.0,w:.6,s:28,l:2.3,ab:1.7,bis:3.7,k:1.8,rat:'Er wirft sich nach vorn · zur Seite!'}},
  schuetze:{Attack:{r:0,w:0,s:38,l:0,ab:2.3,bis:14,k:.2,rat:'Bolzen · aus der Linie!',fern:true},Kolben:{r:1.7,w:.7,s:22,l:.4,bis:1.9,k:1.4,rat:'Kolbenstoß · zurückweichen!'}},
@@ -112,7 +113,7 @@ export function ungesehenStoff(T,s){s.traverse(o=>{if(!o.isMesh)return;const alt
 export function ascheVerhalten(T,H){
  const {api,setze,geh,lauf,schritt,beginne,trifft,klang,zu,still,daten,dauer,wald}=H,V=T.Vector3,A=ASCHE_ANGRIFF,{kreis,bahn,ring,platz,ablauf,treffe,glatt}=wald;
  const g=new T.Group();g.name='Asche-Kampf';let gebaut=false,uhr=0,ohr=0,wiederT=1;const held=()=>api.held().position,bod=(x,z)=>api.boden(x,z),drin=()=>held().x>660;
- const P={spuren:[],masken:[],bolzen:[]};let spurN=0,S=null;
+ const P={spuren:[],masken:[],bolzen:[]};let spurN=0,S=null,F=null;
  const bild=(b,h,z)=>{const c=document.createElement('canvas');c.width=b;c.height=h;z(c.getContext('2d'),b,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
  // Holzmaske: gewölbt, aufgemalte Tränen, Riss
  function maskenForm(){const N=8,M=11,p=[],u=[],ix=[],f=(a,b)=>{const x=(a-.5)*2,y=(b-.5)*2,r=Math.sqrt(max(0,1-(abs(y)**2.6)*(y>0?.96:.86))),w=x*r*(y>0?1-.2*y:1);return [w*.17,-y*.24,-.10*w*w-.05*y*y+.045*Math.exp(-((x/.16)**2))*max(0,min(1,(y+.35)/.55))*(y<.22?1:max(0,1-(y-.22)*7))];};
@@ -126,10 +127,10 @@ export function ascheVerhalten(T,H){
   {const b=new T.BoxGeometry(.035,.035,.62),c=[],n=b.attributes.position.count;for(let i=0;i<n;i++)c.push(...(b.attributes.position.getZ(i)>0?[.55,.5,.46]:[.10,.07,.05]));b.setAttribute('color',new T.Float32BufferAttribute(c,3));const bm=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,name:'Bolzen'}),f=new T.PlaneGeometry(.10,2.6);f.rotateX(-PI/2);f.translate(0,0,-1.55);const fm=new T.MeshBasicMaterial({map:bild(16,128,(q,b,h)=>{const v=q.createLinearGradient(0,h,0,0);v.addColorStop(0,'rgba(255,150,70,.9)');v.addColorStop(.35,'rgba(210,80,26,.35)');v.addColorStop(1,'rgba(120,30,8,0)');q.fillStyle=v;q.fillRect(b*.3,0,b*.4,h);}),transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,name:'Bolzenspur'});for(let i=0;i<8;i++){const o=new T.Mesh(b,bm);o.add(new T.Mesh(f,fm));P.bolzen.push(o);}}
   for(const l of Object.values(P))for(const o of l){o.visible=false;o.userData.t=-1;o.userData.ohneSchatten82=true;o.renderOrder=l===P.spuren?1:0;g.add(o);}
   S=schwaermeBauen(T,{scene:g,boden:bod,wirbel:(...a)=>api.wirbel?.(...a)});
-  Y.bauen(g);Y3.bauen(g);}
+  F=feuerBauen(T,{scene:g,figur:k=>api.figur?.(k)});Y.bauen(g);Y3.bauen(g);}
  const frei=l=>l.find(o=>o.userData.t<0),aus=o=>{o.visible=false;o.userData.t=-1;};
  function leer(){wache.length=0;if(!gebaut)return;for(const l of Object.values(P))for(const o of l)aus(o);SICHT.zeigt82.value=0;S?.leer();Y.leer();Y3.leer();}
- function probe(an,o){if(!gebaut)bauen();for(const l of Object.values(P))for(const m of l){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}S.probe(an,o);Y.probe(an,o);Y3.probe(an,o);if(!an)leer();}
+ function probe(an,o){if(!gebaut)bauen();for(const l of Object.values(P))for(const m of l){m.visible=an;if(an)m.position.set(o.x,o.y+.1,o.z);}S.probe(an,o);F.probe(an,o);Y.probe(an,o);Y3.probe(an,o);if(!an)leer();}
  function spur(x,z,w,s){const o=P.spuren[spurN++%P.spuren.length];Object.assign(o.userData,{t:0});o.position.set(x+cos(w)*.12*s,bod(x,z)+.035,z-sin(w)*.12*s);o.rotation.y=w+PI;o.visible=true;api.klang2('spur',.16,x,z);api.wirbel?.(x,bod(x,z),z,2,.4);}
  // Geworfene Maske: fliegt aus, bleibt stehen, kommt zurück und trifft auch dann
  function werfen(e,w,s,weit=9){const o=frei(P.masken);if(!o)return;const a=e.g.position;Object.assign(o.userData,{t:0,art:'wurf',w,s,weit,x:a.x+sin(w)*.8,z:a.z+cos(w)*.8,hat:-1,e});o.scale.setScalar(1.7);o.visible=true;api.klang2('hohler_wurf',.45,a.x,a.z);}
@@ -149,7 +150,7 @@ export function ascheVerhalten(T,H){
    if(!u.hat&&seite<.46&&vor>u.l-28*dt-.35&&vor<u.l+.35&&api.treffbar()){u.hat=true;api.schaden(u.s,new V(u.x,q.y,u.z));aus(o);continue;}
    if(u.l>u.weit||api.versperrt(x,z)){u.steckt=true;u.t=0;o.children[0].visible=false;o.position.set(x0,bod(x0,z0)+.16,z0);o.rotation.x=.5;api.wirbel?.(x0,bod(x0,z0),z0,3,.5);}}
   for(let i=wache.length-1;i>=0;i--){const w=wache[i];w.t-=dt;if(w.t>0)continue;wache.splice(i,1);auferstehen(w.e,w.von);}
-  schwarmTick(dt,q);Y.tick(dt,uhr);Y3.tick(dt,q);
+  F.tick(dt,uhr,api.gegner().filter(e=>e.art82==='streitross'||e.art82==='hohler'),q);schwarmTick(dt,q);Y.tick(dt,uhr);Y3.tick(dt,q);
   // Floh der Held oder fiel er vor dem wahren Ende, beginnt der Kampf wieder bei der ersten Gestalt
   if((wiederT-=dt)<=0){wiederT=1;const l=api.gegner(),e1=l.find(o=>o.art82==='ysolde');if(e1&&e1.life<=0&&!api.hat?.('asche.ysolde')&&Y3.ruhig()&&!(l.find(o=>o.art82==='ysolde3')?.life<=0))api.beleben?.(e1);}
  }
@@ -340,7 +341,7 @@ export function ascheVerhalten(T,H){
   const traf=trifft(e,v.r,v.w,zweiter&&v.s2||v.s,w),k=min(2.4,v.r*.65),sx=a.x+sin(w)*k,sz=a.z+cos(w)*k;
   if(art!=='ungesehen')api.wirbel?.(sx,bod(sx,sz),sz,art==='hohler'?12:5,art==='hohler'?1:.6);
   if(n==='Schild'&&traf)api.stoss(a,1.5);if(n==='Stoss'&&traf)api.stoss(a,2);if(art==='ungesehen'&&traf)api.netz(1.1);
-  if(art==='hohler'){api.beben(n==='Kreis'?.2:.12);if(n==='Kreis')api.welle(a,0xa8977f,3.3);}
+  if(art==='hohler'){api.beben(n==='Kreis'?.2:.12);if(n==='Kreis')api.welle(a,0xa8977f,3.8);}
   if(art==='versunken'){api.klang2('schlamm',.35,a.x,a.z);if(traf)api.netz(n==='Sturz'?1.3:.7);}if(art==='fahne'){api.beben(.10);api.klang2('banner',.4,a.x,a.z);if(traf&&n==='Attack')api.stoss(a,1.6);}
   if(art==='maske'&&n==='Sprung')api.welle(a,0x7d756a,1.2);
   if(art==='streitross'){api.klang2('huf',.75,a.x,a.z);api.beben(n==='Attack'?.22:.10);api.wirbel?.(sx,bod(sx,sz),sz,n==='Attack'?16:6,1.1);if(traf)api.stoss(n==='Attack'?a:a,n==='Attack'?1.8:2.6);}}
