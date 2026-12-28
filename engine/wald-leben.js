@@ -125,7 +125,7 @@ body:has(#menu:not(.hide)) #titel82,body:has(#menu:not(.hide)) #satz82,body:has(
   if(q.x<380)return !reist&&Q.torOffen()&&n(TOR[0],TOR[1],3.8)?{id:'wald-hin',label:'Hindurchgehen'}:null;
   if(q.x>660)return reist?null:Q.feld?.()?.nahe(q)||null;
   if(q.x<390||Q.kampf())return null;
-  if(!Q.vorschau()&&n(HEIM[0],HEIM[1],1.75))return {id:'wald-heim',label:'Zurück zu Ilar'};
+  if(!Q.vorschau()&&q.x<401.3&&n(HEIM[0],HEIM[1],1.75))return {id:'wald-heim',label:'Zurück zu Ilar'};
   if(F.durnhelm&&n(...DURNHELM,3.5))return {id:'wald-durnhelm',label:'Ansprechen'};
   if(F.schmied&&n(SCHMIED[0]+.6,SCHMIED[1]+.8,3.1))return {id:'wald-schmied',label:'Schmied'};
   if(F.stimme&&!hat('q.bruder.fertig')&&n(...STIMME,3.2))return {id:'wald-stimme',label:'Zuhören'};

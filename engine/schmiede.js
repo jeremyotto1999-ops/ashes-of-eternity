@@ -21,23 +21,32 @@ const STAERKE=[0,0,0,.30,.36,.43,.72,.82,.92,1.04,1.75];
 export function waffenglut(T,{scene,camera}){
  const zeit={value:0},hoehe={value:0},WARM=[[.34,.020,.002],[1.,.21,.022],[1.,.66,.30]],BLUT=[[.30,.004,.016],[1.,.055,.050],[1.,.46,.34]],SCHATTEN=[[.060,.006,.26],[.27,.050,1.],[.50,.24,1.]];
  const v3=a=>new T.Vector3(...a);
- const stoff=(paar=false)=>new T.ShaderMaterial({defines:paar?{PAAR:1}:{},uniforms:{zeit,knochen:{value:[new T.Matrix4(),new T.Matrix4()]},staerke:hoehe,zu:{value:new T.Matrix4()},spanne:{value:new T.Vector4()},f0:{value:v3(WARM[0])},f1:{value:v3(WARM[1])},f2:{value:v3(WARM[2])}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+ const stoff=(paar=false)=>new T.ShaderMaterial({defines:paar?{PAAR:1}:{},uniforms:{zeit,knochen:{value:[new T.Matrix4(),new T.Matrix4(),new T.Matrix4()]},staerke:hoehe,zu:{value:new T.Matrix4()},spanne:{value:new T.Vector4()},f0:{value:v3(WARM[0])},f1:{value:v3(WARM[1])},f2:{value:v3(WARM[2])}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
   vertexShader:`uniform mat4 zu;varying vec3 vP,vN,vS;
 #ifdef PAAR
-uniform mat4 knochen[2];attribute float seite;
+uniform mat4 knochen[3];attribute float seite,lauf;varying float vL;
 #endif
 void main(){vP=(zu*vec4(position,1.)).xyz;
 #ifdef PAAR
-mat4 k=viewMatrix*(seite<.5?knochen[0]:knochen[1]);vN=normalize(mat3(k)*normal);vec4 mv=k*vec4(position,1.);
+vL=lauf;mat4 k=viewMatrix*(seite<.5?knochen[0]:seite<1.5?knochen[1]:knochen[2]);vN=normalize(mat3(k)*normal);vec4 mv=k*vec4(position,1.);
 #else
 vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);
 #endif
 vS=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
   fragmentShader:`uniform float zeit,staerke;uniform vec4 spanne;uniform vec3 f0,f1,f2;varying vec3 vP,vN,vS;
+#ifdef PAAR
+varying float vL;
+#endif
   float h3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
   float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
   void main(){
-   float l=(vP.y-spanne.x)/(spanne.y-spanne.x),maske=smoothstep(spanne.z,spanne.w,l);if(maske<.01)discard;
+   
+#ifdef PAAR
+float l=vL;
+#else
+float l=(vP.y-spanne.x)/(spanne.y-spanne.x);
+#endif
+float maske=smoothstep(spanne.z,spanne.w,l);if(maske<.01)discard;
    vec3 q=vP*vec3(26.,15.,26.);float a=n3(q+vec3(0.,-zeit*.55,0.)),b=n3(q*2.3+vec3(3.,-zeit*.9,7.));
    float ader=pow(1.-abs(a*2.-1.),7.)+.55*pow(1.-abs(b*2.-1.),9.);
    float rand=pow(1.-abs(dot(normalize(vN),normalize(vS))),1.8),puls=.86+.14*sin(zeit*2.3-l*5.);
@@ -82,20 +91,20 @@ vS=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
  const inv=new T.Matrix4(),kasten=new T.Box3(),teil=new T.Box3(),m4=new T.Matrix4();
  // Zwei Waffen an den Handknochen einer Figur (Assassine): aus dem Netz werden nur die Klingen herausgelöst, beide in einem Zeichenaufruf
  const paare=new WeakMap();let paarNetz=null;
- function paarForm(netz,knochen){
+ function paarForm(netz,knochen,lauf){
   let g=paare.get(netz);if(g)return g;const q=netz.geometry,{position:P,normal:N,skinIndex:I,skinWeight:W}=q.attributes,namen=netz.skeleton.bones,nr=knochen.map(k=>namen.indexOf(k)),ins=nr.map(i=>netz.skeleton.boneInverses[i].clone().multiply(netz.bindMatrix)),ax='XYZW';
-  const zu=new Int32Array(P.count).fill(-1),p=[],n=[],s=[],idx=[],v=new T.Vector3(),lang=[1e9,-1e9];
-  for(let i=0;i<P.count;i++)for(let j=0;j<2;j++){let w=0;for(let k=0;k<4;k++)if(I['get'+ax[k]](i)===nr[j])w+=W['get'+ax[k]](i);if(w<.5)continue;zu[i]=s.length;v.fromBufferAttribute(P,i).applyMatrix4(ins[j]);p.push(v.x,v.y,v.z);lang[0]=Math.min(lang[0],v.z);lang[1]=Math.max(lang[1],v.z);v.fromBufferAttribute(N,i).transformDirection(ins[j]);n.push(v.x,v.y,v.z);s.push(j);}
+  const zu=new Int32Array(P.count).fill(-1),L=[],p=[],n=[],s=[],idx=[],v=new T.Vector3(),lang=[1e9,-1e9];
+  for(let i=0;i<P.count;i++)for(let j=0;j<knochen.length;j++){let w=0;for(let k=0;k<4;k++)if(I['get'+ax[k]](i)===nr[j])w+=W['get'+ax[k]](i);if(w<.5)continue;zu[i]=s.length;v.fromBufferAttribute(P,i).applyMatrix4(ins[j]);L.push(lauf?lauf(j,v):v.z);p.push(v.x,v.y,v.z);lang[0]=Math.min(lang[0],v.z);lang[1]=Math.max(lang[1],v.z);v.fromBufferAttribute(N,i).transformDirection(ins[j]);n.push(v.x,v.y,v.z);s.push(j);}
   const z=q.index,m=z?z.count:P.count;for(let i=0;i<m;i+=3){const a=[0,1,2].map(k=>zu[z?z.getX(i+k):i+k]);if(a.every(x=>x>=0))idx.push(...a);}
-  g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('seite',new T.Float32BufferAttribute(s,1));g.setIndex(idx);g.userData.lang=lang;paare.set(netz,g);return g;
+  g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('seite',new T.Float32BufferAttribute(s,1));g.setAttribute('lauf',new T.Float32BufferAttribute(lauf?L:L.map(z=>(z-lang[0])/(lang[1]-lang[0])),1));g.setIndex(idx);g.userData.lang=lang;paare.set(netz,g);return g;
  }
  function setzePaar(w,u){
   const netz=w.netz;stufe=u;sicht=w.sicht??1;hoehe.value=(STAERKE[u]||0)*sicht*1.12;if(!STAERKE[u]){if(huellen.length)weg();return;}
   if(paar===w&&waffe===netz&&huellen.length)return;weg();da();
-  const g=paarForm(netz,w.knochen);if(!paarNetz){const s=stoff(true);s.uniforms.f0.value.set(...SCHATTEN[0]);s.uniforms.f1.value.set(...SCHATTEN[1]);s.uniforms.f2.value.set(...SCHATTEN[2]);s.uniforms.zu.value.set(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1);
+  const g=paarForm(netz,w.knochen,w.lauf),F3=w.farbe==='warm'?WARM:w.farbe==='blut'?BLUT:SCHATTEN;if(!paarNetz){const s=stoff(true);s.uniforms.zu.value.set(1,0,0,0, 0,0,1,0, 0,-1,0,0, 0,0,0,1);
    paarNetz=new T.Mesh(g,s);paarNetz.name='Waffenglut Paar';paarNetz.frustumCulled=false;paarNetz.renderOrder=3;paarNetz.userData.paar82=paarNetz.userData.glut82=paarNetz.userData.ohneSchatten82=true;halter.add(paarNetz);
-   paarNetz.onBeforeRender=()=>{if(paar)for(let i=0;i<2;i++)s.uniforms.knochen.value[i].copy(paar.knochen[i].matrixWorld);s.uniformsNeedUpdate=true;};}
-  paarNetz.geometry=g;paarNetz.visible=true;[lo,hi]=g.userData.lang;von=w.von??.22;paarNetz.material.uniforms.spanne.value.set(lo,hi,von,von+.14);scheinU.f.value.set(...SCHATTEN[1]);funken.material.uniforms.f2.value.set(...SCHATTEN[2]);
+   paarNetz.onBeforeRender=()=>{if(paar)for(let i=0;i<paar.knochen.length;i++)s.uniforms.knochen.value[i].copy(paar.knochen[i].matrixWorld);s.uniformsNeedUpdate=true;};}
+  paarNetz.geometry=g;paarNetz.visible=true;[lo,hi]=g.userData.lang;von=w.von??.22;['f0','f1','f2'].forEach((f,i)=>paarNetz.material.uniforms[f].value.set(...F3[i]));paarNetz.material.uniforms.spanne.value.set(lo,hi,von,von+.14);scheinU.f.value.set(...F3[1]);funken.material.uniforms.f2.value.set(...F3[2]);
   huellen=[paarNetz];waffe=netz;paar=w;
  }
  // w: Gruppe der Waffe, Klinge zeigt nach +y. griff: Anteil der Länge, der nicht glüht
@@ -114,7 +123,7 @@ vS=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}`,
   zeit.value=(zeit.value+dt)%3600;const an=sichtbar&&huellen.length&&hoehe.value>0;for(const h of huellen)h.visible=!!an;
   schein.visible=!!an&&stufe>=6;funken.visible=!!an&&stufe>=6;if(!an){spur.visible=false;bahn.length=0;return;}
   const zwei=!!paar;sg.setDrawRange(0,zwei?12:6);
-  if(zwei){for(let i=0;i<2;i++){const k=paar.knochen[i];k.updateWorldMatrix(true,false);paar.enden(i,ENDEN[i]);}spur.visible=false;}
+  if(zwei){for(const k of paar.knochen)k.updateWorldMatrix(true,false);for(let i=0;i<2;i++)paar.enden(i,ENDEN[i]);spur.visible=false;}
   else{const x=(kasten.min.x+kasten.max.x)/2,z=(kasten.min.z+kasten.max.z)/2;waffe.updateWorldMatrix(true,false);
    A.set(x,lo+(hi-lo)*(von+.04),z).applyMatrix4(waffe.matrixWorld);B.set(x,hi,z).applyMatrix4(waffe.matrixWorld);if(dt>0)ziehen(dt,A,B);}
   if(stufe<6)return;for(let i=0;i<2;i++){scheinU.a.value[i].copy(zwei?ENDEN[i][0]:A);scheinU.b.value[i].copy(zwei?ENDEN[i][1]:B);}scheinU.breit.value=zwei?.78:1;scheinU.staerke.value=(stufe>=10?1.35:.55+.1*(stufe-6))*sicht;

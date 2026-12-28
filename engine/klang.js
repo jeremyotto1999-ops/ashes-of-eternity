@@ -18,6 +18,8 @@ export const EFFEKTE={
  amboss1:{laut:.46},amboss2:{laut:.46},amboss3:{laut:.46},zischen:{laut:.34,pause:2},
  ruf:{laut:.30,pause:.35},garran:{laut:.50,akzent:.45},ilar:{laut:.50,akzent:2.65},
  schatten_hieb:{laut:.27},schatten_sprung:{laut:.30},schatten_sichel:{laut:.31},schatten_treffer:{laut:.33,pause:.05},schatten_krit:{laut:.40,pause:.08},schatten_weg:{laut:.30},schatten_schritt:{laut:.34},schatten_tarnung:{laut:.36},schatten_auf:{laut:.28},schatten_stoss:{laut:.48,akzent:.20},schatten_wunde:{laut:.36},wandel_v:{laut:.58,akzent:1.25},
+ // Jäger (V. 0.9.52): aufgenommener Reflexbogen, Langbogen, Köcher und Axt (CC0)
+ pfeil_griff:{laut:.20},pfeil_spannen:{laut:.30},pfeil_schuss1:{laut:.40},pfeil_schuss2:{laut:.40},pfeil_schuss3:{laut:.50},pfeil_treffer:{laut:.34,pause:.05},pfeil_boden:{laut:.24,pause:.06},pfeil_himmel:{laut:.34},pfeil_regen:{laut:.40,pause:.3},beil_schwung1:{laut:.34,akzent:.16},beil_schwung2:{laut:.34,akzent:.14},beil_treffer:{laut:.42,pause:.06},beil_schwer:{laut:.50,pause:.08},rutschen:{laut:.32},
  // Aschefelder (V. 0.9.50): aufgenommener Donner, nah und fern
  donner1:{laut:.62},donner2:{laut:.62},donner3:{laut:.62},donner4:{laut:.60},donner5:{laut:.60},donner6:{laut:.60},
  tod:{laut:.38},beute:{laut:.21,pause:.15},tuer:{laut:.40,akzent:4.35},feuer_an:{laut:.39,akzent:.95},kraehe:{laut:.10,pause:6}
@@ -42,14 +44,15 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
 
  // Wasser und Falter gibt es nur im zweiten Gebiet, entpackt sind das rund 17 MB.
- const NUR_OST=['wasser','falter'],SCHATTEN=Object.keys(EFFEKTE).filter(n=>/^schatten_|^wandel_v$/.test(n)),ohne=new Set(SCHATTEN);
+ const NUR_OST=['wasser','falter'],SCHATTEN=Object.keys(EFFEKTE).filter(n=>/^schatten_|^wandel_v$/.test(n)),JAGD=Object.keys(EFFEKTE).filter(n=>/^pfeil_|^beil_|^rutschen$/.test(n)),ohne=new Set([...SCHATTEN,...JAGD]);
  // Donner gibt es nur in den Aschefeldern
  const DONNER=Object.keys(EFFEKTE).filter(n=>/^donner/.test(n));for(const n of DONNER)ohne.add(n);let donnerZ=-1,imFeld=false;
  function feld(an){if(an===imFeld)return;imFeld=an;for(const n of DONNER){if(!an){ohne.add(n);puffer.delete(n);const i=wartet.indexOf(n);if(i>=0)wartet.splice(i,1);}else if(ohne.delete(n)&&wartet.fertig&&!puffer.has(n)&&!wartet.includes(n)){wartet.push(n);naechste();}}}
  // d: Entfernung in Metern, k: Kraft. Der Schall kommt später als das Licht, ferner Donner dumpfer und tiefer. Nie zweimal dieselbe Aufnahme hintereinander
  function donner(d,k,x,z){const nah=d<70,l=nah?[1,2,3]:[4,5,6];let n;do n=l[Math.floor(Math.random()*3)];while(n===donnerZ);donnerZ=n;return spiel('donner'+n,{laut:Math.min(1.1,(nah?1:.40+.5*Math.exp(-d/420))*(.75+.35*k)),tempo:(nah?1:.92)*(.90+.2*Math.random()),streu:0,nach:Math.min(4.2,.10+d/(nah?95:300)),dumpf:nah?0:Math.max(500,2600-d*2.4)});}
  // Die Klänge der Schleierpirsch werden erst geholt, wenn sie gespielt wird
- function schatten(an){for(const n of SCHATTEN)if(an&&ohne.delete(n)&&wartet.fertig&&!puffer.has(n)){wartet.unshift(n);naechste();}}
+ function eigene(liste){for(const n of liste)if(ohne.delete(n)&&wartet.fertig&&!puffer.has(n)){wartet.unshift(n);naechste();}}
+ const schatten=an=>an&&eigene(SCHATTEN),jagd=()=>eigene(JAGD);
  function gebiet(ost){
   for(const n of NUR_OST){
    if(!ost){ohne.add(n);if(puffer.has(n)&&!laeuft[n])puffer.delete(n);const i=wartet.indexOf(n);if(i>=0)wartet.splice(i,1);}
@@ -166,6 +169,6 @@ function legen(m,b,i){
  }
  // Fertiger Puffer mit Grenzen der Schleife, für Feuer und Falter mit eigener Steuerung
  const rohr=n=>puffer.has(n)?{b:puffer.get(n).b,von:.3,bis:.3+SCHLEIFEN[n].lang}:null;
- return {donner,laden,gebiet,schatten,spiel,treffen,halt,schritt,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
+ return {donner,laden,gebiet,schatten,jagd,spiel,treffen,halt,schritt,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
   stand:()=>({musik:jetztM?.id||'',teil:jetztM?.i,geladen:puffer.size,schleifen:Object.fromEntries(Object.entries(laeuft).map(([k,a])=>[k,+a.v.toFixed(3)])),stimmen:[...stimmen].map(a=>a.n)})};
 }

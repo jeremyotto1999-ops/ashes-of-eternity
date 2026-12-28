@@ -804,6 +804,24 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Meldung beim Gebietswechsel:** „Texture marked for update but image is incomplete“ ist harmlos. `speicher.js` lädt die Bilder bei Bedarf neu.
 - **Werkzeug:** `_sicherung/test-werkzeug/v0950/`, Stand davor: `_sicherung/vor-0.9.50/`.
 
+## 8w. Der Jäger und der Testmodus (V. 0.9.52, 28.12.2026)
+
+- **Held 6** in `C` (`index.html`). Kampf: `engine/jaeger-spiel.js`, Figur: `engine/jaeger.js` mit `jaeger-plan.js` (Bewegungen), Werte: `JAEGER` in `engine/balance.js`. `mp` ist bei ihm der Köcher.
+- **Gemeinsam für alle neuen Formen:** `engine/held-kern.js` (Skelett, Stoff mit Federn, Bewegungen, Beine getrennt vom Oberkörper) und `engine/wirkung.js` (Rauch, Funken, Splitter, Flächen, Ringe, Spuren, Geschosse in acht Farben, höchstens 6 Zeichenaufrufe).
+- **Tür zum Spiel:** `tuer82` in `index.html` gibt einem Heldenmodul alles, was es vom Spiel braucht. Neue Helden und Siegel sollen nur darüber gehen.
+- **Köcher** wird erst beim Loslassen des Pfeilregens bezahlt, ein Treffer davor kostet nichts.
+- **Testmodus:** `probeHeld82` und `heldWechsel82(held,siegel)`. `save()` schreibt immer den eigenen Helden. `wirkungLeer82()` räumt Rauch und Pfeile des vorigen Helden weg.
+- **Neuer Held heißt:** `C`, `weapons`, `armors`, `lore`, die Grenze in `reset()` (`saved.sel`), `validSave60`, Bosswaffen, Beute und `totenwacht-dialoge.js` ergänzen. Fehlt `weapons`, bricht die Beute ab.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0952/`: `sp/` spielt mit Held 6 durch (`spielt.mjs`), duelliert (`duell48.mjs`) und misst alle Gebiete (`fps.mjs`), `t3/zeit.mjs` hält die Uhr an und geht Bild für Bild. Höchstens drei Spiele gleichzeitig starten, bei sieben lädt die Seite nicht mehr. Stand davor: `_sicherung/vor-0.9.52/`.
+
+## 8v. Menüs auf dem iPhone (V. 0.9.51, 28.12.2026)
+
+- **Schnellreise:** Ein lebender Gegner im Umkreis von 5 m sperrte die Reise, auch wenn er nur neben dem Feuer stand. Die Meldung dazu lag unsichtbar hinter dem Menü. Am Aschenfeuer greift ohnehin niemand an, die Sperre ist weg (`travel694` in `index.html`). Andere Gründe stehen jetzt sichtbar oben im Menü.
+- **Garrans Tor:** Wer reiste, bevor das Tor ganz offen war, landete bei x = 12. Die Reise öffnet es jetzt ganz.
+- **Waldrand:** Neben dem Feuer hieß die Taste „Zurück zu Ilar“ statt „Rasten“. Der Rückweg gilt erst links vom Feuer (x < 401,3, `wald-leben.js`).
+- **Menü:** „Zurück“ steht fest oben rechts, alle Tasten sind mindestens 36 Punkte hoch (auf sehr kleinen iPhones 34), die Reiseliste ist nach Gebieten geordnet und hat zwei Spalten.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0951/`: `m2.mjs` reist per Fingertipp durch alle Feuer, `m4.mjs` und `pruef.js` prüfen jede Taste (verdeckt, zu klein, außerhalb), `m7.mjs` das Wischen. Mit `TOUCH=1` und `SICHER=oben,rechts,unten,links` für die Aussparung. Stand davor: `_sicherung/vor-0.9.51/`.
+
 ## 9. Zu diesem Ordner
 
 Der Ordner heißt „AOE BACKUP 1 24.12“ und hat keine Versionsverwaltung (Git). Alle 439 Dateien aus `Manifest_SHA256_0014.json` sind vorhanden und unverändert. Es ist also der vollständige Stand von Build 8200.

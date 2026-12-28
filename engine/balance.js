@@ -52,4 +52,11 @@ export const SCHLEIER={
  stoss:{weite:6.5,schaden:[46,40],ausdauer:20,pause:6},
  wunde:{schaden:20,ausdauer:22,nach:36,dauer:4.5,takt:.5},
 };
+// Der Jäger: leicht zu lernen, nah und fern mittelstark (V. 0.9.52, Entwurf). mp ist bei ihm der Köcher
+export const JAEGER={
+ schuss:{schaden:[10,10.5,7.4],dauer:[.50,.48,.80],ausdauer:[8,8,13],weit:8.5,tempo:26},   // der dritte Schuss schickt drei Pfeile
+ beil:{schaden:[14.5,15,31],dauer:[.52,.50,.80],ausdauer:[10,10,17],weit:2.15,ziele:[1,2,3],weitere:.7},
+ regen:{koecher:45,schaden:6.6,takt:.29,lang:2.05,radius:2.35,faellt:.62,weit:10,dauer:1.05,pause:4},
+ koecher:{start:60,pfeil:3,beil:7,nachfluss:3},   // Pfeile im Köcher: Anfang, je Treffer, je Sekunde
+};
 export const naehe=d=>d<SAREN.nah?'nah':d>SAREN.fern?'fern':'mittel';

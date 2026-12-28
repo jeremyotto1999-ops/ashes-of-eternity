@@ -28,14 +28,16 @@ export const FUNDE=[
  {id:'ewig.1',art:'herz',x:-59.7,z:-12.6,wann:'traene'}   // eigener Merker im Spielstand (secret), stand bis V. 0.9.35 bei -54/4 am Weg
  ,...FUNDE_WALD,
  {id:'waffe.wache',art:'dolche',x:8,z:2,wann:'garran',held:5},
- {id:'waffe.lampen',art:'dolche',x:283,z:18,held:5}
+ {id:'waffe.lampen',art:'dolche',x:283,z:18,held:5},
+ {id:'waffe.turm',art:'bogen',x:8,z:2,wann:'garran',held:6},
+ {id:'waffe.saite',art:'bogen',x:283,z:18,held:6}
 ];
 
 // Truhensorte je Versteck in Gebiet 2
 export const TRUHEN={crypt:'alt',relic:'selten',camp:'eisen',hide:'alt',village:'eisen',cave:'selten',abbey:'eisen',abbey2:'eisen',terrace750:'alt',grove750:'alt',path750:'alt',water750:'alt',garden750:'alt','wald.meer':'eisen','wald.kaefig':'alt','wald.jagdbuch':'selten','wald.hain':'eisen','wald.baum':'alt','wald.faden':'selten',wall750:'eisen',records750:'alt',upper750:'alt',rest750:'alt',cloister750:'alt'};
 
 // Spuren: ein paar matte Glutpunkte vom Weg zum Fund
-const SPUREN={'ewig.1':[[-65.3,-4.2],[-64.6,-8.2],[-60.4,-8.8]],'ewig.2':[[-70,3],[-67.5,8]],'ewig.4':[[44,13],[43,22],[45,28]],'ewig.5':[[104,0]],'ewig.6':[[249,-6],[249.5,-12]],'ewig.7':[[272,-28],[283,-31.5],[289.5,-34]],'trank.glas':[[199,1],[201,9]],'trank.tinktur':[[236,6],[234,12]],'trank.salz':[[-120,-4]],'amulett.band':[[281,14],[288,22]],'waffe.chor':[[274,6],[278,13]],'waffe.lampen':[[274,6],[278,13]],'seite.3':[[150,6],[153,13]],'amulett.ring':[[96,1]]};
+const SPUREN={'ewig.1':[[-65.3,-4.2],[-64.6,-8.2],[-60.4,-8.8]],'ewig.2':[[-70,3],[-67.5,8]],'ewig.4':[[44,13],[43,22],[45,28]],'ewig.5':[[104,0]],'ewig.6':[[249,-6],[249.5,-12]],'ewig.7':[[272,-28],[283,-31.5],[289.5,-34]],'trank.glas':[[199,1],[201,9]],'trank.tinktur':[[236,6],[234,12]],'trank.salz':[[-120,-4]],'amulett.band':[[281,14],[288,22]],'waffe.chor':[[274,6],[278,13]],'waffe.lampen':[[274,6],[278,13]],'waffe.saite':[[274,6],[278,13]],'seite.3':[[150,6],[153,13]],'amulett.ring':[[96,1]]};
 
 export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  // ---------- Stoffe ----------
@@ -154,7 +156,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
  const seiteStoff=M({map:seitenBild,roughness:.95,side:T.DoubleSide,emissive:0x1c160c});
  const sprite=(farbe,deck,s)=>{const o=new T.Sprite(new T.SpriteMaterial({map:glimmBild,color:farbe,transparent:true,opacity:deck,depthWrite:false,blending:T.AdditiveBlending}));o.scale.set(s,s,1);return o;};
  const flach=new T.PlaneGeometry(1,1);flach.rotateX(-Math.PI/2);
- const FARBE={herz:0x6a2cf0,traene:0xd0141c,salz:0x9d9684,flasche:0x8fa8a0,tinktur:0x2e7a48,seite:0x9a8a64,kerze:0xc07a32,ring:0x6f8a94,band:0x8a2a22,schwert:0x9a3a24,dolche:0x5a35a0,stab:0x7a1420,glocke:0x9a7a3a};
+ const FARBE={bogen:0x5f7a48,herz:0x6a2cf0,traene:0xd0141c,salz:0x9d9684,flasche:0x8fa8a0,tinktur:0x2e7a48,seite:0x9a8a64,kerze:0xc07a32,ring:0x6f8a94,band:0x8a2a22,schwert:0x9a3a24,dolche:0x5a35a0,stab:0x7a1420,glocke:0x9a7a3a};
  // Kristall wie im Bild der Anzeige: unregelmäßige Säule mit Spitze
  function kristall(h,r,n,s,ob=.34,un=.12){let q=s*7919;const z=()=>((q=(Math.imul(q,1664525)+1013904223)>>>0)/4294967296),R=[],P=[];for(const [y,k] of [[-h/2+h*un,.72],[h/2-h*ob,1]])for(let i=0;i<n;i++){const a=(i+z()*.35)/n*6.2832,w=r*k*(.85+z()*.3);R.push([Math.cos(a)*w,y+(z()-.5)*h*.05,Math.sin(a)*w]);}
   const u=[0,-h/2,0],o=[r*.12,h/2,0];for(let i=0;i<n;i++){const j=(i+1)%n;for(const k of [u,R[i],R[j],R[i],R[n+i],R[n+j],R[i],R[n+j],R[j],R[n+i],o,R[n+j]])P.push(...k);}
@@ -172,6 +174,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
   else if(art==='band')t.push([new T.TorusGeometry(.11,.016,4,20),stoffRot,[0,.14,0],[.5,0,0],[1,1.25,1]],[kasten(.035,.16,.006),stoffRot,[.05,0,.05],[0,0,.35]],[kasten(.09,.055,.012),messing,[0,.01,.05],[.5,0,0]]);
   else if(art==='schwert')t.push([kasten(.085,.82,.022),eisen,[0,.55,0]],[new T.ConeGeometry(.0425,.12,4),eisen,[0,1.02,0],[0,Math.PI/4,0],[1,1,.36]],[kasten(.014,.66,.028),rune,[0,.50,0]],[kasten(.34,.05,.06),eisen,[0,.135,0]],[zyl(.022,.025,.22,7),holzDunkel,[0,0,0]],[new T.OctahedronGeometry(.04,0),messing,[0,-.13,0]]);
   else if(art==='dolche')for(const s of [-1,1]){const w=s*.42,X=s*.03,ort=(x,y)=>[X+x*Math.cos(w)-y*Math.sin(w),y*Math.cos(w)+x*Math.sin(w)+.02,s*.03];t.push([kasten(.042,.40,.014),eisen,ort(0,.02),[0,0,w]],[kasten(.10,.022,.03),messing,ort(0,.23),[0,0,w]],[zyl(.013,.015,.12,7),holzDunkel,ort(0,.30),[0,0,w]],[new T.OctahedronGeometry(.02,0),messing,ort(0,.37),[0,0,w]]);}
+  else if(art==='bogen'){for(const s of [-1,1]){const k=new T.CatmullRomCurve3([[0,0],[.045,.16],[.02,.36],[-.06,.50],[-.045,.58]].map(([x,y])=>new T.Vector3(x,s*y+.55,0)));t.push([new T.TubeGeometry(k,12,.017,6),holzDunkel],[new T.TorusGeometry(.021,.007,4,10),messing,[.032,.55+s*.12,0],[Math.PI/2,0,0]]);}t.push([zyl(.0035,.0035,1.15,4),bein,[-.047,.55,0]],[zyl(.024,.024,.15,8),stoffRot,[.006,.55,0]]);}
   else if(art==='stab'){t.push([zyl(.022,.028,1.15,7),holzDunkel,[0,.55,0]],[new T.TorusGeometry(.09,.014,5,14,Math.PI*1.5),bein,[0,1.17,0],[0,0,-.75]],[new T.OctahedronGeometry(.055,0),splitterStoff,[0,1.17,0],[0,0,0],[.8,1.6,.8]]);for(const y of [.35,.8])t.push([new T.TorusGeometry(.03,.009,4,10),messing,[0,y,0],[Math.PI/2,0,0]]);}
   const g=new T.Group();for(const [geo,m] of mischen(t)){const o=new T.Mesh(geo,m);g.add(o);}return g;
  }
@@ -183,7 +186,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
   g.position.set(f.x,0,f.z);bodenGlimm.position.y=.04;bodenGlimm.scale.setScalar(G?5.2:1.9);
   let stein=null;if(f.art!=='glocke'){const q=form(f.art);kern.add(q);if(f.art==='herz')stein=q;}let kreis=null;if(G&&!stein){kreis=new T.Mesh(trabant,blutStoff);g.add(kreis);}
   const funke=sprite(FARBE[f.art],.4,G?3.4:f.art==='glocke'?1.3:.9);if(!G)funke.position.y=f.art==='glocke'?.3:.12;if(!stein)kern.add(funke);if(!G)kern.scale.setScalar(1.35);else kern.scale.setScalar(1.25);
-  kern.position.y=G?1.42:f.art==='schwert'?.42:f.art==='dolche'?.22:f.art==='stab'?.12:.6;g.add(kern,bodenGlimm);g.visible=false;g.userData.retired692=true;scene.add(g);
+  kern.position.y=G?1.42:f.art==='schwert'?.42:f.art==='dolche'?.22:f.art==='bogen'?.10:f.art==='stab'?.12:.6;g.add(kern,bodenGlimm);g.visible=false;g.userData.retired692=true;scene.add(g);
   return {f,g,kern,kreis,funke,boden:bodenGlimm,stein,y:kern.position.y,phase:i*1.7,summT:0,hoehe:false,gross:G};
  });
 
@@ -230,7 +233,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
 @media(prefers-reduced-motion:reduce){.fund82 *,.fund82 *:before,.fund82 *:after{animation:none!important}}`;document.head.append(css);
  const BILDER={herz:'Ewigkeitsfragment',traene:'Ewigkeitsfragment',flasche:'Heilung',tinktur:'Heilung',salz:'Heilung',seite:'Schrift',kerze:'Andenken',ring:'Ring',band:'Andenken',amulett:'Amulett',talisman:'Talisman',schwert:'Waffe',waffe:'Waffe',stab:'Waffe',glocke:'Siegelkraft',asche:'Fund',splitter:'Fund',truhe:'Truhe',schluessel:'Schlüssel',helm:'Helm',ruestung:'Rüstung',hand:'Handschuhe',bein:'Beinschutz'},vorrat={};
  // Jede Waffenart hat ihr eigenes Bild, gerendert aus dem Modell im Spiel
- for(const n of ['dolche','claymore','estoc','dagger','mace','magic','axe','ironlong740','falchion740','warhammer740'])BILDER['w-'+n]='Waffe';0;
+ for(const n of ['dolche','bogen','claymore','estoc','dagger','mace','magic','axe','ironlong740','falchion740','warhammer740'])BILDER['w-'+n]='Waffe';0;
  // Bilder früh holen, damit die Karte nie leer aufgeht
  const holen=n=>vorrat[n]??=(()=>{const i=new Image();i.src='./assets/funde/'+n+'.webp';i.decode?.().catch(()=>{});return i;})();
  setTimeout(()=>Object.keys(BILDER).forEach((n,i)=>setTimeout(()=>holen(n),i*60)),2500);
@@ -280,7 +283,7 @@ export function fundwerk(T,{scene,boden,klang,hat,bedingung,held,nimm,zustand}){
    o.g.visible=da;if(!da)continue;
    if(!o.hoehe){o.hoehe=true;o.g.position.y=boden(f.x,f.z);}
    const puls=.5+.5*Math.sin(uhr*2.1+o.phase),nah=Math.max(0,1-d/9);
-   o.kern.position.y=o.y+Math.sin(uhr*1.6+o.phase)*(f.art==='schwert'||f.art==='dolche'||f.art==='stab'?.015:.06);
+   o.kern.position.y=o.y+Math.sin(uhr*1.6+o.phase)*(f.art==='schwert'||f.art==='dolche'||f.art==='bogen'||f.art==='stab'?.015:.06);
    if(f.art!=='schwert')o.kern.rotation.y=uhr*(o.gross?.42:.6)+o.phase;
    if(o.gross){o.kern.position.y=o.y+Math.sin(uhr*1.15+o.phase)*.13;o.kern.rotation.z=Math.sin(uhr*.8+o.phase)*.07;if(o.stein){o.kern.rotation.set(0,0,0);o.kern.position.y=o.y;o.stein.tick(uhr+o.phase);}else{o.kreis.position.y=o.kern.position.y+Math.sin(uhr*1.7)*.04;o.kreis.rotation.set(Math.sin(uhr*.33)*.22,-uhr*.75,Math.cos(uhr*.41)*.18);}if(d<nahD){nahD=d;nahF=o;}}
    o.funke.material.opacity=o.gross?.34+.12*puls:.18+.22*puls+.25*nah;o.boden.material.opacity=o.gross?.30+.12*puls:.28*nah*(.65+.35*puls);

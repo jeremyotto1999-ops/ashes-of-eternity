@@ -27,15 +27,17 @@ const CSS=`
 #pause60 .teil83{border-top:1px solid #ffffff14;padding-top:clamp(5px,1.8vh,10px)}#pause60 .teil83>h3{font:400 15px/1 'Pirata One',Georgia,serif;letter-spacing:.03em;color:#c9a25d;margin:0 0 clamp(2px,1vh,6px)}
 #pause60 #regler82 label{display:grid;grid-template-columns:86px minmax(0,1fr) 34px;align-items:center;gap:10px;font:14px Georgia,serif;color:#d9cfba;min-height:clamp(28px,8.6vh,36px)}
 #pause60 #regler82 output{text-align:right;font:12.5px Georgia,serif;color:#a39a88;font-variant-numeric:tabular-nums}
-#pause60 #regler82 input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;background:none;touch-action:pan-x}
+#pause60 #regler82 input{-webkit-appearance:none;appearance:none;width:100%;height:36px;margin:0;background:none;touch-action:pan-x}
 #pause60 #regler82 input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#a8262a,#d3a65c) 0/var(--w,65%) 100% no-repeat,#ffffff1f}
 #pause60 #regler82 input::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,#a8262a,#d3a65c) 0/var(--w,65%) 100% no-repeat,#ffffff1f}
 #pause60 #regler82 input::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;margin-top:-6.500px;transform:rotate(45deg);border-radius:2px;border:1px solid #f1d59b;background:linear-gradient(135deg,#f3dfb4,#8d6a35);box-shadow:0 0 8px #000}
 #pause60 #regler82 input::-moz-range-thumb{width:15px;height:15px;transform:rotate(45deg);border-radius:2px;border:1px solid #f1d59b;background:#c9a25d}
-#pause60 .grafik82{margin:0;text-align:left}#pause60 .grafik82>span{display:none}#pause60 .grafik82>div{margin:0 0 3px}#pause60 .grafik82 button{width:auto;min-height:clamp(32px,10vh,40px)!important;border-radius:3px;border:1px solid #ffffff1c;background:#ffffff08;color:#b9ad97;font:14px Georgia,serif}
+#pause60 .grafik82{margin:0;text-align:left}#pause60 .grafik82>span{display:none}#pause60 .grafik82>div{margin:0 0 3px}#pause60 .grafik82 button{width:auto;min-height:clamp(36px,10vh,40px)!important;border-radius:3px;border:1px solid #ffffff1c;background:#ffffff08;color:#b9ad97;font:14px Georgia,serif}
 #pause60 .grafik82 button[aria-pressed=true]{background:linear-gradient(#6b1a1c,#3f1217)!important;border-color:#c9a25d!important;color:#fbe9c6!important}
 #pause60 .grafik82 small{font:12px Georgia,serif!important;color:#938977!important;min-height:0!important}
 #pause{font-family:Georgia!important;color:#d9bd81!important}body:has(#pause60:not(.hide)) :is(#controls,#topActions,.topActions,#hint,#fps){visibility:hidden}
+#pause60 #probe83{display:none}#pause60.probe83 #probe83{display:block}#pause60.probe83 #klang83{display:none}#probe83 div{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:5px;margin:0 0 6px}#probe83 button{min-height:clamp(36px,10vh,40px);padding:3px 6px;border-radius:3px;border:1px solid #ffffff1c;background:#ffffff08;color:#b9ad97;font:13.5px/1.1 Georgia,serif;touch-action:manipulation}
+#probe83 button[aria-pressed=true]{background:linear-gradient(#6b1a1c,#3f1217);border-color:#c9a25d;color:#fbe9c6}#probe83 button:disabled{opacity:.5}
 #saveNotice60{bottom:calc(env(safe-area-inset-bottom) + 8px)!important;top:auto!important;pointer-events:none}
 @media(max-height:330px){#pause60 .kopf83 span,#pause60 .weg83 small,#pause60 .grafik82 small{display:none}#pause60 .reise83 p{-webkit-line-clamp:1}}
 @media(orientation:portrait){#pause60 .rahmen83{grid-template-columns:1fr}#pause60 .links83{border-right:0}}
@@ -44,18 +46,21 @@ const Z={weiter:'M7 4l13 8-13 8zM4 4v16',tasche:'M5 9h14l1.500 11h-17zM8.500 9c0
 const zeichen=(n,f='#d9b777')=>`<svg viewBox="0 0 24 24" fill="none" stroke="${f}" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${Z[n]}"/></svg>`;
 const SIEGEL='<svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 2l22 22-22 22L2 24z" stroke="#c9a25d" stroke-width="1.400"/><path d="M24 7l17 17-17 17L7 24z" stroke="#c9a25d55"/><path d="M24 13c2 6 8 9 7 16-1 5-4 7-7 7s-6-2-7-7c0-4 3-6 4-9 2 1 2 3 2 5 2-3 2-7 1-12z" fill="#8e1a1c" stroke="#e2894a" stroke-width="1"/></svg>';
 
-export function pausemenue({$,ansehen,ausruestung}){
+export function pausemenue({$,ansehen,ausruestung,probe,wechsel}){
  const stil=document.createElement('style');stil.textContent=CSS;document.getElementById('pause710css')?.replaceWith(stil);if(!stil.isConnected)document.head.append(stil);
  const w=$('pause60');w.setAttribute('role','dialog');w.setAttribute('aria-label','Pause');
  const weiter=$('resume710'),ende=$('exit710'),grafik=w.querySelector('.grafik82');
  w.innerHTML=`<section class="rahmen83"><div class="links83"><div class="kopf83">${SIEGEL}<div><h2>Die Reise ruht</h2><span id="held83"></span></div></div></div>
-<div class="rechts83"><div class="reise83"><b id="ort83"></b><i id="asche83"></i><p id="ziel83"></p></div><div class="teil83" id="klang83"><h3>Klang</h3></div><div class="teil83" id="grafik83"><h3>Grafik</h3></div></div></section>`;
+<div class="rechts83"><div class="reise83"><b id="ort83"></b><i id="asche83"></i><p id="ziel83"></p></div><div class="teil83" id="probe83"><h3>Testmodus · Held und Siegel</h3><div></div><div></div></div><div class="teil83" id="klang83"><h3>Klang</h3></div><div class="teil83" id="grafik83"><h3>Grafik</h3></div></div></section>`;
  if(grafik)$('grafik83').append(grafik);else $('grafik83').remove();
  const links=w.querySelector('.links83'),knopf=(b,cls,z,t,u)=>{b.className='weg83 '+cls;b.type='button';b.innerHTML=zeichen(z,cls?'#ffe0a4':undefined)+`<span>${t}<small>${u}</small></span>`;links.append(b);return b;};
  knopf(weiter,'erst','weiter','Weiter','Zurück in die Asche');
  knopf(document.createElement('button'),'','tasche','Ausrüstung & Journal','Waffen, Tasche, Aufträge').onclick=ausruestung;
  knopf(ende,'','haus','Speichern & zum Hauptmenü','Dein Stand wird sofort gesichert');
- const zeigen=()=>{if(w.classList.contains('hide'))return;const a=ansehen();$('held83').textContent=a.held+' · Stufe '+a.stufe;$('ort83').textContent=a.ort;$('asche83').textContent=a.asche.toLocaleString('de-DE')+' Asche';$('ziel83').textContent=a.ziel;};
+ // Nur im Testmodus: Held und Siegel sofort wechseln
+ let laeuft=false;const probeZeigen=()=>{const q=probe?.()||null;w.classList.toggle('probe83',!!q);if(!q)return;const [a,b]=$('probe83').querySelectorAll('div'),reihe=(z,l,an,tun)=>z.replaceChildren(...l.map(([i,n])=>{const k=document.createElement('button');k.type='button';k.textContent=n;k.disabled=laeuft;k.setAttribute('aria-pressed',String(i===an));k.onclick=async()=>{if(laeuft||i===an)return;laeuft=true;probeZeigen();try{await tun(i);}finally{laeuft=false;zeigen();}};return k;}));
+  reihe(a,q.helden,q.held,i=>wechsel(i,0));reihe(b,q.siegel,q.an,i=>wechsel(q.held,i));};
+ const zeigen=()=>{if(w.classList.contains('hide'))return;probeZeigen();const a=ansehen();$('held83').textContent=a.held+' · Stufe '+a.stufe;$('ort83').textContent=a.ort;$('asche83').textContent=a.asche.toLocaleString('de-DE')+' Asche';$('ziel83').textContent=a.ziel;};
  new MutationObserver(zeigen).observe(w,{attributes:true,attributeFilter:['class']});
  return {zeigen};
 }
