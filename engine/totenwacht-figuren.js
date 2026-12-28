@@ -9,7 +9,7 @@ import {GRAEBER} from './totenwacht-welt.js';
 export const ASCHE={zerfall:1.25,teilchen:240};
 const OSTEN=[10.5,14];
 
-export function totenwachtFiguren(T,{scene,kapitel2=()=>false}){
+export function totenwachtFiguren(T,{scene,warnung=null,kapitel2=()=>false}){
  const ueberall={value:0},zeit={value:0},fertig=new WeakSet(),liste=m=>Array.isArray(m)?m:[m];
  const KOPF=`varying vec3 fRuhe;varying float fWx;uniform float fUeberall,fAsche,fRiss,fAlt,fGrau,fZeitA,fKante;
 float fH(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -107,6 +107,9 @@ float fN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  for(let i=0;i<4;i++){const g=new T.Group(),mk=(o,v=false)=>new T.MeshBasicMaterial({color:0x6e1a12,vertexColors:v,transparent:true,opacity:o,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
   g.add(new T.Mesh(feld,mk(.55,true)),new T.Mesh(flaeche,mk(.3)));g.visible=false;g.name='Totenwacht-Hieb';scene.add(g);faecher.push(g);}
  function hiebe(gegner){
+  if(warnung){for(const e of gegner){const s=e.wruf82;if(!s&&!e.wind)continue;const an=e.wind&&e.life>0&&!e.role760&&!e.ilar79&&(!e.chapter750||kapitel2())&&west(e.g);if(!an){e.hieb82=0;if(s){warnung.weg(s,s.v>.88&&e.life>0);e.wruf82=null;}continue;}
+    if(!s||e.clock>(e.hiebT82||0)+.05){if(s)warnung.weg(s);e.hieb82=Math.max(.2,e.clock);e.wruf82=warnung.neu({an:e.g,r:e.reach750||e.reichweite82||2.1,halb:WINKEL/2,wie:warnung.wieVon(e.elite?'wache':/hunger|Knochen/i.test(e.name750||e.name||'')?'namenlos':'ruhelos')});}
+    e.hiebT82=e.clock;if(e.wruf82)e.wruf82.v=1-e.clock/e.hieb82;}return;}
   let n=0;for(const e of gegner){if(n>=4||!e.wind||e.life<=0||e.role760||e.ilar79||e.chapter750&&!kapitel2()||!west(e.g)){if(!e.wind)e.hieb82=0;continue;}
    e.hieb82||=Math.max(.2,e.clock);const f=faecher[n++],a=Math.max(0,Math.min(1,1-e.clock/e.hieb82));f.visible=true;f.position.set(e.g.position.x,e.g.position.y+.05,e.g.position.z);f.rotation.y=e.g.rotation.y;f.scale.setScalar(e.reach750||e.reichweite82||2.1);
    f.children[1].scale.setScalar(.15+.85*a);f.children[1].material.opacity=.08+.22*a;f.children[0].material.opacity=.22+.38*a;}

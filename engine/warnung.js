@@ -1,0 +1,162 @@
+// Ankündigungen am Boden und Druckwellen, für alle Helden, Gegner und Bosse (ab V. 0.9.54). Ersetzt die flachen Kreise und Tortenstücke.
+// Zwei Zeichnungen für alles: "Zeichen" liegt als Netz auf dem Gelände, "Woge" ist eine aufrechte Wand aus Staub, Glut oder Schrift.
+// Regel für alle Gegnerzeichen: Der helle Rand liegt genau dort, wo der Angriff trifft. Das Muster füllt sich bis zum Augenblick des Treffers.
+const {sin,cos,hypot,min,max,abs,atan2,random,PI,floor,exp}=Math;
+export const STILE=['bruch','schnitt','stoss','kralle','wurzel','netz','zeichen','schrift','rauch','glut','wasser','jagd'];
+const SN=Object.fromEntries(STILE.map((n,i)=>[n,i])),WOGEN={staub:0,glut:1,schrift:2,seele:3,wasser:4,dornen:5},WN=Object.keys(WOGEN).length;
+// dunkel, hell, Rand (linear)
+export const TON={
+ eisen:[[.030,.013,.008],[1.30,.42,.13],[1.45,.36,.10]],grab:[[.024,.020,.017],[.80,.66,.46],[1.25,.36,.13]],kalt:[[.012,.018,.026],[.42,.62,.86],[1.10,.50,.30]],
+ blut:[[.026,.004,.006],[1.15,.09,.09],[1.45,.16,.10]],seele:[[.020,.014,.018],[1.00,.66,.66],[1.35,.26,.22]],wurzel:[[.016,.010,.010],[1.10,.15,.09],[1.40,.20,.10]],
+ seide:[[.016,.014,.017],[.98,.92,.90],[1.35,.24,.18]],namen:[[.018,.016,.014],[.86,.80,.64],[1.20,.52,.22]],gold:[[.030,.020,.009],[1.40,.90,.36],[1.50,.62,.18]],wein:[[.026,.006,.012],[1.35,.20,.28],[1.50,.30,.18]],
+ glut:[[.020,.012,.009],[1.60,.52,.11],[1.70,.48,.10]],geluebde:[[.022,.017,.012],[1.35,1.06,.70],[1.50,.62,.26]],wasser:[[.008,.018,.024],[.46,.78,.90],[1.05,.62,.40]],violett:[[.016,.006,.030],[.74,.32,1.40],[1.10,.34,1.10]],
+ bein:[[.016,.008,.010],[1.30,1.06,.98],[1.90,.34,.26]], // Roter Wald: heller Knochen, damit man es auf den Blüten sieht
+ wind:[[.012,.018,.010],[.56,.74,.44],[.62,.80,.48]],stahl:[[.018,.018,.020],[.95,.95,.92],[.95,.92,.85]],
+};
+const NAMEN=Object.keys(TON),NR=Object.fromEntries(NAMEN.map((n,i)=>[n,i]));
+// Wer kündigt sich wie an? "art.Angriff", sonst "art"
+export const WER={
+ ruhelos:['kralle','grab'],hetzer:['kralle','blut'],koloss:['bruch','grab'],wache:['schnitt','grab'],
+ 'garran.slash':['schnitt','eisen'],'garran.slam':['bruch','eisen'],'garran.bolt':['rauch','blut'],'garran.charge':['stoss','eisen'],
+ 'vaelthar.thorn':['wurzel','violett'],'vaelthar.roots':['wurzel','violett'],'vaelthar.spores':['rauch','violett'],
+ 'ilar.bogen':['schnitt','gold'],'ilar.kreis':['zeichen','gold'],'ilar2.bogen':['schnitt','wein'],'ilar2.kreis':['zeichen','wein'],
+ pike:['stoss','eisen'],kick:['bruch','grab'],vow:['zeichen','namen'],hieb:['schnitt','eisen'],biss:['kralle','blut'],
+ pilger:['bruch','grab'],'pilger.Sturz':['stoss','grab'],ertrunkener:['kralle','wasser'],'ertrunkener.Schwall':['wasser','wasser'],namenlos:['kralle','grab'],
+ glocke:['bruch','eisen'],'glocke.Schwung':['schnitt','eisen'],'glocke.Gelaeut':['zeichen','eisen'],kriecher:['kralle','kalt'],'kriecher.Auftritt':['rauch','kalt'],chor:['zeichen','namen'],
+ hueter:['schnitt','namen'],'hueter.Laterne':['rauch','kalt'],'hueter.Stich':['stoss','namen'],
+ torknecht:['schnitt','eisen'],'torknecht.Hieb':['bruch','eisen'],'torknecht.Sturm':['stoss','eisen'],gruftwacht:['schnitt','grab'],'gruftwacht.Hieb':['bruch','grab'],'gruftwacht.Sturm':['stoss','grab'],
+ spinnenbrut:['kralle','seide'],'spinnenbrut.Sprung':['stoss','seide'],'spinnenbrut.Fall':['netz','seide'],jaegerin:['kralle','bein'],'jaegerin.Sprung':['stoss','bein'],netz:['netz','seide'],
+ seele:['rauch','seele'],wurzeltraeger:['wurzel','wurzel'],dornhirsch:['kralle','bein'],'dornhirsch.Sturm':['stoss','bein'],
+ webmutter:['kralle','bein'],'webmutter.Biss':['stoss','bein'],'webmutter.Sturz':['bruch','bein'],'webmutter.Rund':['schnitt','bein'],
+ jaegermeister:['schnitt','bein'],'jaegermeister.Stich':['stoss','bein'],'jaegermeister.Satz':['wurzel','bein'],'jaegermeister.Ruf':['rauch','seele'],
+ grossespinne:['bruch','bein'],soldat:['stoss','glut'],'soldat.Schild':['bruch','glut'],maske:['schnitt','gold'],'maske.Sprung':['stoss','gold'],aschehund:['kralle','glut'],trommler:['bruch','glut'],ungesehen:['rauch','wasser'],
+ hohler:['schnitt','gold'],'hohler.Stich':['stoss','gold'],'hohler.Kreis':['rauch','gold'],'hohler.Umarmen':['rauch','seele'],'hohler.Schritte':['glut','gold'],
+ versunken:['kralle','wasser'],'versunken.Sturz':['stoss','wasser'],schuetze:['stoss','glut'],'schuetze.Kolben':['bruch','glut'],fahne:['schnitt','glut'],'fahne.Stich':['stoss','glut'],
+ ysolde:['schnitt','geluebde'],ysolde3:['schnitt','geluebde'],'ysolde3.Rasen':['schnitt','geluebde'],'ysolde.Schwinge':['schnitt','glut'],'ysolde.Doppel':['bruch','geluebde'],'ysolde.Antwort':['schrift','geluebde'],'ysolde.Umarmen':['rauch','geluebde'],'ysolde.Band':['schrift','geluebde'],'ysolde.Seile':['wurzel','geluebde'],'ysolde.Litanei':['schrift','geluebde'],
+};
+export const wieVon=(art,angriff)=>WER[art+'.'+angriff]||WER[art]||['bruch','eisen'];
+
+export function warnungBauen(T,{scene,boden}){
+ const SL=22,K=13,V=K*K,uhrU={value:0},leer=new T.DataTexture(new Uint8Array(4),1,1);leer.needsUpdate=true;
+ const Aa={value:leer},Bb={value:leer},ta=new Float32Array(SL*4),tb=new Float32Array(SL*4),tc=new Float32Array(SL*4);let uhr=0,da=false;
+ // Acht graue Bilder werden zu zwei Texturen mit je vier Kanälen
+ const laden=(async()=>{const im=new Image();im.src='./assets/wirkung/boden.webp';await im.decode();const n=512,c=document.createElement('canvas');c.width=n*4;c.height=n*2;const q=c.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);
+  for(const [z,ziel] of [[0,Aa],[1,Bb]]){const d=new Uint8Array(n*n*4);for(let k=0;k<4;k++){const s=q.getImageData(k*n,z*n,n,n).data;for(let i=0;i<n*n;i++)d[i*4+k]=s[i*4];}
+   const t=new T.DataTexture(d,n,n);t.wrapS=t.wrapT=z?T.ClampToEdgeWrapping:T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;ziel.value=t;await new Promise(r=>setTimeout(r,0));}
+  c.width=c.height=0;da=true;})().catch(e=>console.warn('Bodenzeichen:',e));
+ const farbe=i=>({value:NAMEN.map(n=>new T.Vector3(...TON[n][i]))}),farben={dunkel:farbe(0),hell:farbe(1),rot:farbe(2)},kopf=`uniform vec3 dunkel[${NAMEN.length}],hell[${NAMEN.length}],rot[${NAMEN.length}];`;
+ const mischung={transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation};
+ const g=new T.Group();g.name='Bodenzeichen';g.userData.beweglich=true;scene.add(g);
+
+ // ---------- Zeichen ----------
+ const geo=new T.BufferGeometry(),ort=new T.BufferAttribute(new Float32Array(SL*V*3),3),lok=new T.BufferAttribute(new Float32Array(SL*V*2),2),nr=new Float32Array(SL*V),ix=[];
+ for(let s=0;s<SL;s++)for(let j=0;j<K;j++)for(let i=0;i<K;i++){const a=s*V+j*K+i;nr[a]=s;if(i<K-1&&j<K-1)ix.push(a,a+K,a+1,a+1,a+K,a+K+1);}
+ ort.setUsage(T.DynamicDrawUsage);lok.setUsage(T.DynamicDrawUsage);geo.setAttribute('position',ort);geo.setAttribute('lokal',lok);geo.setAttribute('nummer',new T.BufferAttribute(nr,1));geo.setIndex(ix);geo.setDrawRange(0,0);const JE=(K-1)*(K-1)*6;
+ // a: Form, Reichweite, halber Winkel oder Breite, Fortschritt · b: Stil, Farbe, Drehung, Kraft · c: Zufall, Ende 0..1, getroffen, Hub für die Tiefe
+ const stoff=new T.ShaderMaterial({uniforms:{A:Aa,B:Bb,zeit:uhrU,ta:{value:ta},tb:{value:tb},tc:{value:tc},...farben},...mischung,
+  vertexShader:kopf+`uniform vec4 ta[${SL}],tb[${SL}],tc[${SL}];attribute vec2 lokal;attribute float nummer;varying vec2 p;flat varying vec4 a,b,c;flat varying vec3 vD,vH,vR;
+  void main(){int n=int(nummer+.5);a=ta[n];b=tb[n];c=tc[n];if(b.w<.004){gl_Position=vec4(2.,2.,2.,1.);return;}int f=int(b.y+.5);vD=dunkel[f];vH=hell[f];vR=rot[f];float s=sin(b.z),k=cos(b.z);p=vec2(lokal.x*k-lokal.y*s,lokal.x*s+lokal.y*k);
+   vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;vec4 v=projectionMatrix*(m+vec4(0.,0.,c.w,0.));gl_Position.z=v.z/v.w*gl_Position.w;}`,
+  fragmentShader:`uniform sampler2D A,B;uniform float zeit;varying vec2 p;flat varying vec4 a,b,c;flat varying vec3 vD,vH,vR;
+  float kern(float t){return smoothstep(.52,.80,t);}float hof(float t){return smoothstep(.04,.62,t);}
+  void main(){
+   float R=a.y,H=a.z,v=a.w,r=length(p),w=atan(p.x,p.y),z=c.x;int stil=int(b.x+.5);bool bahn=a.x>.5,rund=!bahn&&H>3.;
+   vec4 n1=texture2D(A,p*.21+z),n2=texture2D(A,p*.55-z*1.7+vec2(zeit*.015,0.));float n=n1.g,f=n2.g,sd,l,q; // sd: Abstand zum Rand in Metern, l: Strecke 0..1, q: quer -1..1
+   float seite=-9.,vorn;if(bahn){l=p.y/R;q=p.x/H;seite=abs(p.x)-H*(1.-.62*pow(clamp((p.y-R+H*1.5)/(H*1.5),0.,1.),1.6));vorn=p.y-R;sd=max(seite,max(-p.y,vorn));}else{sd=vorn=r-R;l=r/R;q=w/H;if(!rund){float s=abs(w)-H;seite=s<1.57?r*sin(max(s,-1.57)):r;sd=max(sd,seite);}}
+   // Jede Art hat ihren eigenen Rand: x Unruhe, y Kraft, z wie stark er zerbricht, w Breite
+   vec4 rd=stil==0?vec4(.34,.95,.95,1.):stil==1?vec4(.05,.85,.25,.8):stil==2?vec4(.07,.92,.45,1.):stil==3?vec4(.16,.55,.90,1.):stil==4?vec4(.30,.50,.75,1.2):stil==5?vec4(.04,.60,.35,.7):stil<8?vec4(0.,.80,.10,.7):stil==8?vec4(.42,.62,.50,2.2):stil==9?vec4(.30,.55,.85,1.1):stil==11?vec4(.05,.0,.95,.8):vec4(.14,.55,.55,1.1);
+   if(stil==5&&rund)sd+=.16*(1.-abs(sin(w*7.5+z*9.)))*min(1.,R*.5)-.05;
+   float s=sd+(n-.5)*rd.x,innen=1.-smoothstep(-.05,.03,s);if(innen<.004)discard;
+   float vv=v*1.03,ko=n*.12-.06,voll=1.-smoothstep(vv-.07,vv+.015,l+ko),front=exp(-abs(l+ko-vv)*13.)*smoothstep(0.,.08,v)*(1.-smoothstep(.93,1.,v)),bl=smoothstep(.84,1.,v),D=.20*(.6+.8*n);vec3 L=vec3(0.),F=vD;
+   vec2 kr=vec2(cos(z*40.),sin(z*40.)),e=p/R*.5;e=vec2(e.x*kr.x-e.y*kr.y,e.x*kr.y+e.y*kr.x)+.5;if(bahn)e=vec2(q*.32+.5,abs(fract(p.y/H*.16+z)*2.-1.)*.86+.07);
+   if(stil==0){ // Der Boden reißt auf, unten glüht es
+    float t=max(texture2D(B,e).r,texture2D(A,p*.30+z).r*.92*smoothstep(-.1,.5,l+n-.5)),k=kern(t)*voll,h=hof(t)*voll,heiss=.30+1.5*exp(-max(0.,vv-l)*3.2)+1.2*bl;D+=voll*.30*(.4+n)+k*.55;L=vH*(k*1.15+h*.24)*heiss+vH*front*.30*(.4+f);}
+   else if(stil==1){ // Klingenbahn: Schlieren laufen im Bogen über die Fläche
+    float u=(rund?w/6.2832+.5:q*.5+.5),weg=z>.5?u:1.-u,k=1.-smoothstep(vv*1.06-.10,vv*1.06,weg),t=texture2D(A,vec2(r*.62+z,w*.30+z*3.)).b,aus=smoothstep(.12,1.,l),kante=exp(-abs(weg-vv*1.06+.03)*26.)*step(weg,vv*1.06+.02)*(1.-smoothstep(.94,1.,v)),sichel=smoothstep(.50,.97,l)*(rund?1.:1.-pow(abs(q),4.));
+    D+=k*(.16+.22*t)*aus;L=vH*(k*pow(t,1.35)*aus*(.55+1.5*sichel)+kante*aus*(.35+t)*1.1)*(1.+bl);}
+   else if(stil==2){ // Stoß: Schlieren schießen nach vorn, vorn die Spitze
+    float qq=min(1.,abs(q)),t=texture2D(A,vec2((bahn?p.x:q*R*.45)*.55+z,-p.y*.13+zeit*1.15)).b,sp=l+qq*(bahn?H/R*1.5:.22),k=1.-smoothstep(vv-.03,vv+.01,sp),spitze=exp(-abs(sp-vv)*(bahn?R*3.6:16.))*(1.-smoothstep(.95,1.,v)),mitte=pow(1.-qq,1.4);
+    D+=k*.24*(.5+t);L=vH*(k*(pow(t,1.3)*(.30+1.25*mitte)+mitte*.10)+spitze*(1.05-.4*qq)*smoothstep(0.,.1,v))*(1.+.8*bl);}
+   else if(stil==3){ // Klauen: vier Furchen, die nach vorn aufreißen
+    bool quer=!bahn&&H>.7;float zug=z>.5?q:-q,la=quer?(zug*.5+.5):l;vec2 u=quer?vec2(clamp((l-.30)/.70,0.,1.)*.60+.18,1.-(la*.86+.07)):vec2(.5+q*(bahn?.42:.40),1.-(l*.93+.02));float vq=1.-smoothstep(vv-.06,vv+.02,la),t=texture2D(B,u).a*(quer?smoothstep(.26,.34,l):1.),k=kern(t)*vq,h=hof(t)*vq,innenK=smoothstep(.80,.97,t)*vq;D+=k*.78+vq*.12*f*l;L=vH*(h*.42+k*.95*(1.-innenK*.86))*(.65+.9*exp(-max(0.,vv-la)*4.)+bl);}
+   else if(stil==4){ // Dornenranken kriechen vom Rand zur Mitte
+    float l2=bahn?1.-abs(q):1.-l,k0=1.-smoothstep(vv-.10,vv+.02,l2+ko),t=texture2D(B,e).g,k=kern(t)*k0,h=hof(t)*k0,pu=.65+.35*sin(zeit*7.-l2*9.);D+=k*.88+k0*.14;F=mix(vD,vD*2.6+vH*.03,k*f);L=vH*(h-k*.90*smoothstep(.62,.95,t))*(.55+.8*bl)*pu+vH*exp(-abs(l2-vv)*10.)*h*.9;}
+   else if(stil==5){ // Netz: Fäden spannen sich
+    float t=texture2D(B,bahn?vec2(q*.46+.5,abs(fract(p.y/H*.25+z)*2.-1.)):e).b,k=kern(t)*voll,h=hof(t)*voll;D+=voll*.22+h*.12;L=vH*(k*(1.0+.6*bl+.35*sin(zeit*22.+r*8.)*bl)+h*.34)+vH*front*(.14+k);}
+   else if(stil==6||stil==7){ // Schriftzeichen im Kreis, eins nach dem anderen glimmt auf
+    float zeile=stil==6?0.:1.,k=0.,h=0.,li=0.;
+    if(bahn){float u=p.y/(H*3.4)-zeit*.10,y=q*.62+.5;float t=texture2D(A,vec2(u,.5+(y<.5?y*.5:.25+(y-.5)*.5)*.999)).a*step(abs(q),.80);k=kern(t);h=hof(t);li=smoothstep(.10,.0,abs(abs(q)-.88));float an=voll;L=vH*(k*(.35+.9*an)+h*.18+li*.5)*(.7+.8*bl);D+=.18+h*.2;}
+    else{float um=rund?w/6.2832+.5:q*.5+.5,br=min(.30*R,.62);for(int i=0;i<2;i++){float ra=i==0?R-.10-br*.5:R*.50,b2=i==0?br:br*.74;if(i==1&&R<2.)break;float y=(ra+b2*.5-r)/b2;float dreh=i==0?1.:-1.,wd=max(1.,floor(6.2832*ra/(b2*(stil==6?4.6:7.6))+.5));
+      li=max(li,smoothstep(.035,.0,abs(r-ra-b2*.56))+smoothstep(.03,.0,abs(r-ra+b2*.56)));if(y>0.&&y<1.){float u=-(w/6.2832)*wd+zeit*.035*dreh+z;vec2 tu=stil==6?vec2(u,y*.5):vec2(u,.5+y*.25+(i==1?.25:0.));float t=textureGrad(A,tu,dFdx(p)*wd/(6.2832*ra),dFdy(p)*wd/(6.2832*ra)).a,an=1.-smoothstep(vv*1.05-.05,vv*1.05,i==0?um:1.-um);k=max(k,kern(t)*(.28+.95*an));h=max(h,hof(t)*(.3+.7*an));}}
+     float gl=(1.-smoothstep(0.,1.,l))*voll;L=vH*(k*1.15+h*.22+li*.55+gl*.10*(.5+f))*(.8+.9*bl);D+=.14+h*.25+k*.15;}}
+   else if(stil==8){ // Rauch zieht im Wirbel nach innen
+    vec2 u=vec2((bahn?p.x*.35:w/6.2832*3.+(1.-l)*.9)-zeit*.10,(bahn?p.y*.22:l*.8)+zeit*.22+z);float t=texture2D(A,u).g*.62+texture2D(A,u*vec2(2.,1.9)+.37).g*.46,k=smoothstep(.42,.86,t),da=mix(.35,1.,voll);D+=k*.62*da;L=vH*(smoothstep(.60,1.,t)*.62*da+front*.30*t+pow(l,3.)*k*.28)*(.8+.9*bl);}
+   else if(stil==9){ // Die Asche brennt von der Mitte her auf
+    float br=l+(n-.5)*.34,k=1.-smoothstep(vv-.02,vv+.01,br),saum=exp(-abs(br-vv)*20.)*(1.-smoothstep(.95,1.,v)),t=texture2D(A,p*.42+z).r,fl=.55+.45*sin(zeit*9.+n*40.);D+=k*.58;L=vH*(k*(kern(t)*1.0+hof(t)*.24)*(.35+fl*.8+bl)+saum*1.35*(.5+f));}
+   else if(stil==11){ // Jagd: Pfeilspitzen zeigen vom Rand nach innen, danach schlägt es überall ein
+    float N=max(8.,floor(R*5.2)),u=w/6.2832*N+.5,zelle=floor(u),x=(fract(u)-.5)*6.2832*r/N,y=R-r-.10-.16*(1.-min(1.,v*1.1)),an=smoothstep(0.,.12,v*1.15-fract(zelle*.38197)*.8),kopf=step(.26,y)*step(y,.74)*smoothstep(.02,-.02,abs(x)-.13*(.74-y)/.48),schaft=step(0.,y)*step(y,.30)*smoothstep(.012,-.006,abs(x)-.014),feder=step(-.02,y)*step(y,.13)*smoothstep(.014,-.004,abs(abs(x)-.035-.12*(.13-y)));
+    float k=(kopf+schaft*.8+feder*.7)*an,gr=0.;if(v>=.999){for(int i=0;i<2;i++){vec2 c0=p*1.15+float(i)*.47,ce=floor(c0),fr=fract(c0)-.5;float h=fract(sin(dot(ce,vec2(12.99,78.23))+float(i)*3.7+z)*43758.5),t=fract(zeit*1.9+h),d=length(fr-(vec2(fract(h*17.),fract(h*31.))-.5)*.5);gr+=smoothstep(.05,0.,abs(d-t*.42))*(1.-t)*(1.-t)+smoothstep(.10,0.,d)*step(t,.16)*1.2;}}
+    D=k*.6+min(1.,gr)*.22+.16*smoothstep(.30,.95,n+.25*f)*(1.-smoothstep(.55,1.,l));L=vH*(k*(.55+.9*bl*step(v,.999))+gr*.75*(.5+f));}
+   else{ // Wasser: Ringe laufen, der Boden wird nass
+    float t=sin((r-zeit*1.5)*10.+n*7.),t2=sin((r*1.3-zeit*1.1)*17.-f*8.),k=pow(.5+.5*t,9.)*.8+pow(.5+.5*t2,12.)*.4;D+=.30+voll*.30;L=vH*(k*(.20+.75*voll)+front*.5*(.4+f)+voll*smoothstep(.62,.95,f)*.18)*(.8+.7*bl);}
+   // Rand: liegt immer genau auf der Trefferlinie. Beim Fächer trägt ihn der äußere Bogen, bei der Bahn laufen die Seiten nach vorn zu
+   float stark=1.;if(!rund){float am=smoothstep(-.30,-.05,vorn);stark=bahn?smoothstep(0.,.45,l):mix(.34*smoothstep(.25,.95,l),1.-.75*pow(abs(q),8.),am);}
+   float bruchstueck=mix(1.,smoothstep(.36,.60,texture2D(A,p*.95+z*3.1).g),rd.z),rand=smoothstep(-.15*rd.w,-.035*rd.w,s)*(1.-smoothstep(-.02,.03,s))*bruchstueck,schein=pow(clamp(1.+s/(.35+.16*R),0.,1.),2.2)*(.45+.55*f);
+   L+=vR*(rand*rd.y*(.55+.55*v+.9*bl)+schein*(stil==11?0.:.12+.20*v+.30*bl))*stark*(c.z<-.5?.5:1.);D+=schein*(stil==11?.0:.14)*stark;
+   if(c.w>.8){L*=1.45;D=D*1.25+.20;} // Blütenteppich: mehr Kontrast
+   float en=c.y,al=innen*b.w;if(en>0.){float u=1.-en;L*=c.z>.5?u*u*(1.+1.1*exp(-en*9.)):u;D*=c.z>.5?1.-en*en:u;}
+   gl_FragColor=vec4((F*D+L*.62)*al,min(.93,D)*al);
+  }`});stoff.name='Bodenzeichen';stoff.glslVersion=null;
+ const netz=new T.Mesh(geo,stoff);netz.name='Bodenzeichen';netz.frustumCulled=false;netz.renderOrder=3;netz.userData.ohneSchatten82=true;netz.visible=false;g.add(netz);
+ const slots=[...Array(SL)].map((_,i)=>({i,da:false}));
+ const zuSehen=o=>{for(;o.parent;o=o.parent)if(!o.visible)return false;return o===scene;};
+ const hubVon=x=>x>=660?.22:x>380?1.0:.14;
+ function legen(s){const {x,z,w}=s,r=s.r+.12,sw=sin(w),cw=cos(w);let k=s.i*V;s.lx=x;s.lz=z;s.lw=w;
+  for(let j=0;j<K;j++)for(let i=0;i<K;i++,k++){const u=i/(K-1)*2-1,v=j/(K-1),q=s.bahn?u*(s.h+.1):u*r,l=s.bahn?-.1+v*(r+.1):s.fach?(v*(1+s.hin)-s.hin)*r:(v*2-1)*r,X=x+sw*l+cw*q,Z=z+cw*l-sw*q;ort.setXYZ(k,X,(s.y??boden(X,Z))+.045+s.i*.0012,Z);lok.setXY(k,q,l);}
+  for(const a of [ort,lok]){a.addUpdateRange?.(s.i*V*a.itemSize,V*a.itemSize);a.needsUpdate=true;}}
+ // an: Object3D, dessen Ort, Drehung und Sichtbarkeit gelten. Ohne an: feste Stelle x, z, w. dauer: füllt sich von selbst
+ function neu({an=null,dreh=0,x=0,z=0,w=0,y,r=1,halb=PI,bahn=false,breite=1,wie=['bruch','eisen'],dauer=0,kraft=1,held=false,ausklang=.42}={}){
+  const i=slots.findIndex(s=>!s.da);if(i<0)return null;const s=slots[i]={i};Object.assign(s,{da:true,an,dreh,x,z,w,y,r,h:bahn?breite*.5:halb,bahn,fach:!bahn&&halb<1.6,hin:bahn||halb<1.2?0:min(1,max(0,-cos(halb)+.1)),v:0,dauer,t:0,k:0,kraft,ende:0,treffer:0,held,ausklang,stil:SN[wie[0]]??0,farbe:NR[wie[1]]??0,saat:random(),lx:1e9,lz:0,lw:w});
+  if(s.fach)s.hin=halb>1.45?.12:.04;if(an){s.x=an.position.x;s.z=an.position.z;s.w=an.rotation.y+dreh;}return s;}
+ function weg(s,treffer=false){if(!s?.da||s.ende>0)return;s.ende=.001;s.treffer=treffer?1:0;s.an=null;}
+ // Alte Aufrufe nennen nur eine Farbe: daraus wird die passende Art
+ const ART={eisen:'staub',grab:'staub',namen:'staub',seide:'staub',stahl:'staub',wind:'staub',kalt:'seele',wasser:'wasser',seele:'seele',violett:'seele',blut:'seele',wein:'seele',bein:'dornen',wurzel:'seele',gold:'glut',glut:'glut',geluebde:'staub'},gemerkt=new Map(),fc=new T.Color();
+ function nahe(hex){let n=gemerkt.get(hex);if(n)return n;fc.setHex(hex);const m=max(fc.r,fc.g,fc.b,1e-4),a=[fc.r/m,fc.g/m,fc.b/m];if(min(...a)>.2)n='grab';else{let d=9;for(const k of ['glut','gold','violett','blut','wasser','kalt','wind']){const h=TON[k][1],q=max(...h),x=h.reduce((s,v,i)=>s+(v/q-a[i])**2,0);if(x<d){d=x;n=k;}}}gemerkt.set(hex,n);return n;}
+ function welle(o,hex,r,{art,farbe=nahe(hex),kraft=.9,dauer=.30+.05*r}={}){return woge(o.x,o.z,{r0:r*.22,r1:r,dauer,hoch:.24+.10*r,art:art||ART[farbe]||'staub',farbe,kraft,y:o.x<14?(o.y||0):undefined});}
+ // ---------- Wogen ----------
+ const WO=7,WS=80,wg=new T.BufferGeometry(),wOrt=new T.BufferAttribute(new Float32Array(WO*(WS+1)*3*3),3),wLage=new T.BufferAttribute(new Float32Array(WO*(WS+1)*3*4),4),wArt=new T.BufferAttribute(new Float32Array(WO*(WS+1)*3*3),3),wIx=[];
+ for(let o=0;o<WO;o++)for(let i=0;i<WS;i++)for(let j=0;j<2;j++){const a=(o*(WS+1)+i)*3+j;wIx.push(a,a+3,a+1,a+1,a+3,a+4);}for(const [n,a] of [['position',wOrt],['lage',wLage],['art',wArt]]){a.setUsage(T.DynamicDrawUsage);wg.setAttribute(n,a);}wg.setIndex(wIx);wg.setDrawRange(0,0);const WJE=WS*12;
+ const wStoff=new T.ShaderMaterial({uniforms:{A:Aa,zeit:uhrU,...farben},...mischung,
+  vertexShader:kopf+`attribute vec4 lage;attribute vec3 art;varying vec4 l;varying vec2 q;flat varying int st;varying vec3 vD,vH,vR;void main(){l=lage;q=art.xy;int f=int(art.z+.5);st=f/${NAMEN.length};f-=st*${NAMEN.length};vD=dunkel[f];vH=hell[f];vR=rot[f];gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
+  // l: Umlauf in Metern, Reihe (0 hinten, 1 Fuß, 2 Kamm), Kraft, Alter 0..1 · q: Umlauf in Wiederholungen, Zufall
+  fragmentShader:`uniform sampler2D A;uniform float zeit;varying vec4 l;varying vec2 q;flat varying int st;varying vec3 vD,vH,vR;void main(){float h=l.y-1.,k=l.z,t=l.w,n=texture2D(A,vec2(q.x*.5+q.y,h*.35-t*.9)).g,f=texture2D(A,vec2(q.x*1.5-q.y,h*.7-t*1.7)).g,fa=texture2D(A,vec2(q.x*2.+q.y,h*.30-t*.6)).b;vec3 L=vec3(0.);float D;
+   if(h<0.){float u=1.+h;D=u*u*(.20+.45*n)*(1.-t);float kr=texture2D(A,vec2(q.x*2.,h*.8+q.y)).r;L=(st==0?vH*.10:vH*.34)*u*u*(.25+smoothstep(.3,.8,kr))*(1.-t);float fuss=smoothstep(-.22,0.,h)*smoothstep(.34,.66,n*.6+f*.4);L+=vR*fuss*(.40+.6*f);}
+   else{float oben=1.-h,rauh=smoothstep(h*.80-.06,h*.80+.30,n*.72+f*.42);D=rauh*pow(oben,1.1)*.62;float fuss=smoothstep(.16,0.,h)*smoothstep(.34,.66,n*.6+f*.4);
+    if(st==0){L=vH*.20*rauh*oben*(.4+f)+vR*fuss*.55*(.5+f);}
+    else if(st==1){float zu=smoothstep(h*.95-.05,h*.95+.25,fa*.8+n*.35);L=vH*zu*oben*(.65+1.1*oben*fa)+vR*fuss*.9;D*=.8;}
+    else if(st==2){float y=1.-h;float s=texture2D(A,vec2(q.x*2.,.5+y*.25)).a;L=vH*(smoothstep(.52,.8,s)*1.25+smoothstep(.04,.6,s)*.28+.10*rauh*oben)+vR*(fuss*.8+smoothstep(.93,.99,h)*.4);D=D*.55+smoothstep(.04,.6,s)*.25;}
+    else if(st==3){L=vH*(rauh*oben*.42*(.3+n)+pow(fa,2.)*oben*.35)+vR*fuss*.6;D*=.75;}
+    else if(st==4){float ka=smoothstep(.10,.0,abs(h-.55-(n-.5)*.7));L=vH*(ka*.7+rauh*oben*.22+fuss*.5*f)+vR*fuss*.35;D*=1.05;}
+    else{float za=abs(fract(q.x*9.+n*.4)*2.-1.),dorn=1.-smoothstep(.0,.10,h-(1.-za)*(.45+.75*f));L=vH*dorn*smoothstep(.5,.0,abs(za-.5))*.35+vR*(fuss*.9+dorn*.16);D=max(dorn*.92,D*.6);}}
+   float al=k*min(1.,t*14.);gl_FragColor=vec4((vD*D+L*.62)*al,min(.9,D)*al);}`});wStoff.name='Bodenwoge';
+ const wand=new T.Mesh(wg,wStoff);wand.name='Bodenwoge';wand.frustumCulled=false;wand.renderOrder=4;wand.userData.ohneSchatten82=true;wand.visible=false;g.add(wand);
+ const wogen=[...Array(WO)].map((_,i)=>({i,da:false}));
+ // Läuft von r0 nach r1. dauer: gleichmäßig in dieser Zeit. Ohne dauer setzt der Aufrufer jedes Bild s.r (Wellen, die treffen)
+ function woge(x,z,{r0=.4,r1=4,dauer=0,hoch=.7,art='staub',farbe='grab',kraft=1,y}={}){const a=wogen.find(s=>!s.da)||wogen.filter(s=>s.dauer).sort((a,b)=>b.t/b.dauer-a.t/a.dauer)[0];if(!a)return null;const s=wogen[a.i]={i:a.i};Object.assign(s,{da:true,x,z,y,r0,r1,r:r0,dauer,t:0,hoch,kraft,k:kraft,alter:0,art:(WOGEN[art]??0)*NAMEN.length+(NR[farbe]??0),saat:random(),ende:false});return s;}
+ function wogeLegen(s){const o=s.i*(WS+1)*3,wd=max(2,Math.round(s.r1*.55)),r=max(.05,s.r),tief=min(r,.5+s.r1*.10),h=s.hoch*min(1,.35+s.alter*3)*(1-.55*s.alter);for(let i=0;i<=WS;i++){const w=i/WS*2*PI,sx=sin(w),cz=cos(w),x=s.x+sx*r,z=s.z+cz*r,y=(s.y??boden(x,z))+.06,k=o+i*3,hi=r-tief,yi=s.y??boden(s.x+sx*hi,s.z+cz*hi);
+   wOrt.setXYZ(k,s.x+sx*hi,yi+.07,s.z+cz*hi);wOrt.setXYZ(k+1,x,y,z);wOrt.setXYZ(k+2,s.x+sx*(r+h*.22),y+h,s.z+cz*(r+h*.22));for(let j=0;j<3;j++){wLage.setXYZW(k+j,i,j,s.k,s.alter);wArt.setXYZ(k+j,i/WS*wd,s.saat,s.art);}}}
+ function tick(dt){uhr+=dt;uhrU.value=uhr;let hoechst=-1;
+  for(const s of slots){if(!s.da)continue;const i=s.i*4;
+   if(s.an){if(!zuSehen(s.an)){weg(s,s.v>.9);}else{s.x=s.an.position.x;s.z=s.an.position.z;s.w=s.an.rotation.y+s.dreh;}}
+   if(s.ende>0){s.ende+=dt/(s.treffer?s.ausklang:.16);if(s.ende>=1){s.da=false;tb[i+3]=0;continue;}}else if(s.dauer){s.t+=dt;s.v=min(1,s.t/s.dauer);if(s.t>=s.dauer)weg(s,true);}
+   s.k=min(1,s.k+dt*9);if(abs(s.x-s.lx)+abs(s.z-s.lz)>.05||s.h<3&&abs(s.w-s.lw)>.03)legen(s);
+   ta[i]=s.bahn?1:0;ta[i+1]=s.r;ta[i+2]=s.h;ta[i+3]=min(1,max(0,s.v));tb[i]=s.stil;tb[i+1]=s.farbe;tb[i+2]=s.lw-s.w;tb[i+3]=s.k*s.kraft;tc[i]=s.saat;tc[i+1]=s.ende;tc[i+2]=s.held?-1:s.treffer;tc[i+3]=hubVon(s.x);hoechst=s.i;}
+  netz.visible=hoechst>=0&&da;geo.setDrawRange(0,(hoechst+1)*JE);
+  let wh=-1;for(const s of wogen){if(!s.da)continue;if(s.dauer){s.t+=dt;const u=min(1,s.t/s.dauer);s.r=s.r0+(s.r1-s.r0)*(1-(1-u)*(1-u));s.alter=u;s.k=s.kraft*(1-u*u);if(u>=1)s.ende=true;}else{s.alter=min(1,max(0,(s.r-s.r0)/(s.r1-s.r0)));s.k=s.kraft*(1-s.alter**6);}
+   if(s.ende){s.da=false;s.k=0;wogeLegen(s);continue;}wogeLegen(s);wh=s.i;}
+  wand.visible=wh>=0&&da;if(wh>=0||wand.war){wOrt.needsUpdate=wLage.needsUpdate=wArt.needsUpdate=true;}wand.war=wh>=0;wg.setDrawRange(0,(wh+1)*WJE);}
+ function ruhe(){for(const s of slots){s.da=false;tb[s.i*4+3]=0;}for(const s of wogen)s.da=false;netz.visible=wand.visible=false;}
+ return {g,neu,weg,woge,welle,tick,ruhe,slots,wogen,laden,wieVon,farbe:n=>NR[n]??0,
+  // Einmal alles sichtbar, damit die Shader schon beim Laden entstehen
+  probe(an,o){if(an){const s=neu({x:o.x,z:o.z,y:o.y||0,r:1});if(s)s.v=.5;woge(o.x,o.z,{r1:1,dauer:9,y:o.y||0});tick(.02);netz.visible=wand.visible=true;}else ruhe();}};
+}

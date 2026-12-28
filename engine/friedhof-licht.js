@@ -182,11 +182,11 @@ export function friedhofLicht(T,{scene,camera,renderer,sun,fillMoon,playerFill,k
    s.uniforms.randFarbe82=rand.farbe;s.uniforms.randStaerke82=rand.staerke;s.uniforms.randRichtung82=rand.richtung;
    s.fragmentShader='uniform vec3 randFarbe82;uniform float randStaerke82;uniform vec3 randRichtung82;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    if(randStaerke82>0.){
-    float r82=1.-saturate(dot(normalize(vViewPosition),nonPerturbedNormal));
+    float r82=1.-saturate(dot(normalize(vViewPosition),nonPerturbedNormal));${m.userData.fahne82?'if(vMapUv.x>.33&&vMapUv.x<.67&&vMapUv.y>.5)r82*=.2;':''}
     outgoingLight+=randFarbe82*(randStaerke82*r82*r82*r82*(.22+.78*smoothstep(-.25,.75,dot(nonPerturbedNormal,randRichtung82))));
    }
    #include <opaque_fragment>`);};
-  m.customProgramCacheKey=function(){return key.call(this)+'-rand82';};m.needsUpdate=true;
+  m.customProgramCacheKey=function(){return key.call(this)+'-rand82'+(m.userData.fahne82?'f':'');};m.needsUpdate=true;
  }
  // Eigenes Tiefenmaterial je Bauart. Ein gemeinsames müsste Three.js in jedem Bild mehrfach umstellen, das kostet Zeit und Speicher.
  const tiefen=new Map();

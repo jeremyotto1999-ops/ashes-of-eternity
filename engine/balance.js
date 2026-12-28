@@ -59,4 +59,13 @@ export const JAEGER={
  regen:{koecher:45,schaden:6.6,takt:.29,lang:2.05,radius:2.35,faellt:.62,weit:10,dauer:1.05,pause:4},
  koecher:{start:60,pfeil:3,beil:7,nachfluss:3},   // Pfeile im Köcher: Anfang, je Treffer, je Sekunde
 };
+// Der Glutschütze, erstes Siegel des Jägers (V. 0.9.53, Entwurf). Langsam und schwer, dafür trifft fast alles auf Fläche. mp ist die Glut im Kessel
+export const GLUT={
+ schuss:{schaden:[22,23],dauer:[.98,1.02],ausdauer:[12,12],weit:9,tempo:21,umkreis:1.65,rand:.45,rueck:[.20,.24]},
+ schrot:{schaden:33,dauer:1.42,ausdauer:20,weit:7,winkel:.50,fern:.5,rueck:.75},   // fern: Anteil am Ende der Reichweite
+ kolben:{schaden:16,dauer:.62,ausdauer:9,weit:2.2,weitere:.6},
+ flamme:{schaden:8.5,stoesse:4,dauer:1.06,ausdauer:16,weit:3.5,winkel:.62},
+ kaefer:{glut:45,zahl:5,hoechstens:12,schaden:14.5,umkreis:1.75,rand:.5,tempo:5.4,sicht:9,lebt:14,dauer:1.10,pause:2.5},
+ kessel:{start:60,schuss:5,rand:1,kolben:7,flamme:2},
+};
 export const naehe=d=>d<SAREN.nah?'nah':d>SAREN.fern?'fern':'mittel';

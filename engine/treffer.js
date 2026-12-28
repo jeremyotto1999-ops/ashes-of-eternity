@@ -8,12 +8,13 @@ export const FARBEN={
  blut:{f:[.98,.055,.06],h:[1,.52,.42],r:[.155,.030,.038],g:[.70,.03,.04]},     // Saren
  schatten:{f:[.44,.14,1],h:[.85,.68,1],r:[.095,.040,.190],g:[.42,.14,.92]},    // Assassine
  asche:{f:[.86,.66,.46],h:[1,.92,.80],r:[.270,.255,.245],g:[.30,.20,.13]},     // Gegner treffen, Stein, Staub
+ jagd:{f:[.62,.70,.50],h:[.94,.98,.86],r:[.225,.225,.195],g:[.20,.17,.10]},      // Jäger: Stahl und Knochen, kühl
  grab:{f:[.20,.72,.47],h:[.78,1,.88],r:[.105,.165,.140],g:[.12,.42,.28]},      // Grabgrün
 };
 // Woraus der Getroffene besteht: Farbe der Splitter, Anteil Funken und Splitter
 const STOFFE={eisen:{s:[.30,.31,.34],funken:1.25,splitter:.7},knochen:{s:[.60,.54,.44],funken:.8,splitter:1.25},stein:{s:[.32,.31,.30],funken:.8,splitter:1.4},holz:{s:[.27,.17,.10],funken:.7,splitter:1.4},panzer:{s:[.12,.085,.095],funken:.8,splitter:1.1},tuch:{s:[.22,.20,.19],funken:.7,splitter:.55},geist:{s:[.42,.44,.46],funken:.7,splitter:.35}};
-export const WOVON={pilger:'tuch',ertrunkener:'tuch',namenlos:'knochen',glocke:'eisen',kriecher:'knochen',chor:'tuch',hueter:'eisen',torknecht:'eisen',gruftwacht:'eisen',spinnenbrut:'panzer',jaegerin:'panzer',seele:'geist',wurzeltraeger:'holz',dornhirsch:'holz',webmutter:'panzer',jaegermeister:'eisen',grossespinne:'panzer',soldat:'eisen',maske:'tuch',aschehund:'knochen',trommler:'eisen',ungesehen:'geist',hohler:'eisen',ysolde:'tuch'};
-export const HOEHE={spinnenbrut:.42,kriecher:.75,jaegerin:.95,webmutter:1.35,grossespinne:1.7,dornhirsch:1.35,wurzeltraeger:1.5,glocke:1.45,jaegermeister:1.6,hueter:1.45,aschehund:.8,trommler:1.3,hohler:1.6,ysolde:1.6};
+export const WOVON={pilger:'tuch',ertrunkener:'tuch',namenlos:'knochen',glocke:'eisen',kriecher:'knochen',chor:'tuch',hueter:'eisen',torknecht:'eisen',gruftwacht:'eisen',spinnenbrut:'panzer',jaegerin:'panzer',seele:'geist',wurzeltraeger:'holz',dornhirsch:'holz',webmutter:'panzer',jaegermeister:'eisen',grossespinne:'panzer',soldat:'eisen',maske:'tuch',aschehund:'knochen',trommler:'eisen',ungesehen:'geist',hohler:'eisen',ysolde:'tuch',versunken:'tuch',schuetze:'eisen',fahne:'eisen'};
+export const HOEHE={spinnenbrut:.42,kriecher:.75,jaegerin:.95,webmutter:1.35,grossespinne:1.7,dornhirsch:1.35,wurzeltraeger:1.5,glocke:1.45,jaegermeister:1.6,hueter:1.45,aschehund:.8,trommler:1.3,hohler:1.6,ysolde:1.6,ysolde3:2.6,versunken:1.0,fahne:1.4};
 
 export function treffer(T,{scene,boden=()=>0}){
  const N=230,M=72,FUNKE=0,RAUCH=1,BLITZ=2,TROPFEN=3,FLECK=4,BOGEN=5;

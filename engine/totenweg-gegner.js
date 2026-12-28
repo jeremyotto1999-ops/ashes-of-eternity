@@ -10,6 +10,8 @@ import {WALD_ART,WALD_ANGRIFF,WALD_ORTE,KLANGART,GROSSE,waldVerhalten} from './w
 import {ASCHE_ART,ASCHE_ANGRIFF,ASCHE_ORTE,ASCHE_KLANG,ASCHE_EXTRA,ASCHE_GROSS,ascheVerhalten,ungesehenStoff} from './asche-gegner.js';
 import {PLAN as ASCHEPLAN,TIER as ASCHETIER} from './asche-gegner-plan.js';
 import {AB} from './asche-plan.js';
+import {PLAN as Y3PLAN} from './ysolde-plan.js';
+import {YWANDEL,ysoldeStoff,schwingeMerken,rueckenMerken} from './ysolde-stoff.js';
 
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random}=Math;
 // h Höhe im Spiel (Ruhehaltung), v Tempo, vz Tempo des Gang-Clips bei normaler Geschwindigkeit, steht Haltung bis zum Taumeln
@@ -32,6 +34,8 @@ const IM_WALD=new Set(Object.keys(WALD_ART));
 Object.assign(ART,ASCHE_ART); // Gebiet 4, Verhalten in asche-gegner.js
 const IN_ASCHE=new Set(Object.keys(ASCHE_ART)),EIGEN=new Set([...IM_WALD,...IN_ASCHE]),TIERE={...TIER,...ASCHETIER};
 // Im Gewölbe ist es dunkel: helle, kalte Haut, damit man ihn kommen sieht
+// Kantenlicht in den Aschefeldern: flaches Tuch und nasse Haut brauchen weniger, sonst werden sie weiß
+const KANTE={fahne:.16,versunken:.55,schuetze:.8,ysolde3:.6};
 const HELL={hueter:1.75,kriecher:1.9,pilger:1.25,torknecht:1.4,gruftwacht:1.15};
 // r Reichweite, w halber Winkel, s Schaden, l Vorstoß in Metern, ab/bis Abstand für den Einsatz, k Pause danach
 const ANGRIFF={
@@ -74,9 +78,9 @@ export function totenwegGegner(T,api){
   if(TIERE[art])return tier(art,a);if(art==='seele')seelenstoff(a.scene);if(art==='ungesehen')ungesehenStoff(T,a.scene);
   const rig=rigLesen(T,a.scene);await new Promise(r=>setTimeout(r,0));
   let zeit=performance.now();const takt=()=>performance.now()-zeit<3?undefined:new Promise(r=>setTimeout(()=>{zeit=performance.now();r();},0));
-  const l=await bewegungen(T,rig,(PLAN[art]||WALDPLAN[art]||ASCHEPLAN[art])(T,rig),takt);clips.set(art,new Map(l.map(c=>[c.name,c])));
+  const l=await bewegungen(T,rig,(PLAN[art]||WALDPLAN[art]||ASCHEPLAN[art]||Y3PLAN[art])(T,rig),takt);clips.set(art,new Map(l.map(c=>[c.name,c])));
   a.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(a.scene,true);b.min.set(-1,0,-1);b.max.set(1,b.max.y,1);
-  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});if(art!=='ungesehen')api.stoff?.(a.scene);await api.texturen?.(a.scene);
+  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});if(art!=='ungesehen')api.stoff?.(a.scene);if(KANTE[art]!==undefined)a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.fKante){m.fKante.value=KANTE[art];/* wenig Randlicht auf dem Bannertuch, sonst leuchtet es ganz (friedhof-licht.js) */if(art==='fahne')m.userData.fahne82=true;}});if(art==='ysolde3'){ysoldeStoff(a.scene);try{schwingeMerken(T,a.scene);}catch(e){console.warn('Schwingen:',e);}}if(art==='ysolde'){rueckenMerken(T,a.scene);YWANDEL.u=ysoldeStoff(a.scene,{bild:false,an:0,feuer:.6});}await api.texturen?.(a.scene);
   return {scene:a.scene,animations:l,mass:b};
  }
 
@@ -94,7 +98,7 @@ export function totenwegGegner(T,api){
  const basis=(farbe,o={})=>new T.MeshBasicMaterial({color:farbe,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,...o});
  const formen=new Map(),form=w=>{const k=w.toFixed(2);if(!formen.has(k)){const f=new T.CircleGeometry(1,w>2?48:22,PI/2-w,2*w),r=new T.RingGeometry(.955,1,w>2?56:26,1,PI/2-w,2*w);for(const g of [f,r]){g.rotateX(-PI/2);g.rotateY(PI);}formen.set(k,[f,r]);}return formen.get(k);};
  for(const l of Object.values(ANGRIFF))for(const a of Object.values(l))if(a.r)form(a.w);
- const ansagen=Array.from({length:6},()=>{const g=new T.Group(),[f,r]=form(.36);g.add(new T.Mesh(f,basis(0x82210f)),new T.Mesh(f,basis(0x82210f)),new T.Mesh(r,basis(0xbd4720)));g.visible=false;g.renderOrder=2;buehne.add(g);return g;});
+ const ansagen=Array.from({length:6},()=>{if(api.warnung){const o=new T.Object3D();o.visible=false;buehne.add(o);return o;}const g=new T.Group(),[f,r]=form(.36);g.add(new T.Mesh(f,basis(0x82210f)),new T.Mesh(f,basis(0x82210f)),new T.Mesh(r,basis(0xbd4720)));g.visible=false;g.renderOrder=2;buehne.add(g);return g;});
  const bild=(n,zeichne)=>{const c=document.createElement('canvas');c.width=c.height=n;zeichne(c.getContext('2d'),n);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
  const weich=bild(64,(c,n)=>{const g=c.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.55,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,n,n);});
  let saat=5;const zz=()=>(saat=(saat*16807)%2147483647)/2147483647;
@@ -151,9 +155,9 @@ export function totenwegGegner(T,api){
   if(!api.treffbar()||!api.sicht(a.x,a.z,q.x,q.z))return false;return api.schaden(Math.round(s*staerke(e)),a);
  }
  function ansage(e,z,a,schlag){
-  const m=frei(ansagen);if(!m||!a.r)return;const hell=e.g.position.x>380&&e.g.position.x<AB,glut=e.g.position.x>=AB;for(let i=0;i<3;i++)m.children[i].material.color.setHex(i<2?hell?0xd9cbbb:glut?0x9c2c10:0x82210f:hell?0xff2618:glut?0xff6a24:0xbd4720);const [f,r]=form(a.l>1?.36:a.w);m.children[0].geometry=m.children[1].geometry=f;m.children[2].geometry=r;m.visible=true;m.scale.setScalar(a.r+a.l);z.ansage=m;z.schlag=schlag;zeige(e,z);
+  const m=frei(ansagen);if(!m||!a.r)return;if(api.warnung){const sprung=a.l>1;m.visible=true;z.ansage=m;z.schlag=schlag;z.wruf=null;zeige(e,z);z.wruf=api.warnung.neu({an:m,wie:api.warnung.wieVon(e.art82,z.z==='schatten'?'Auftritt':z.name),...(sprung?{bahn:true,r:a.r+a.l,breite:max(1.3,1.9*a.r*sin(min(a.w,1.2)))}:{r:a.r+a.l,halb:a.w})});return;}const hell=e.g.position.x>380&&e.g.position.x<AB,glut=e.g.position.x>=AB;for(let i=0;i<3;i++)m.children[i].material.color.setHex(i<2?hell?0xd9cbbb:glut?0x9c2c10:0x82210f:hell?0xff2618:glut?0xff6a24:0xbd4720);const [f,r]=form(a.l>1?.36:a.w);m.children[0].geometry=m.children[1].geometry=f;m.children[2].geometry=r;m.visible=true;m.scale.setScalar(a.r+a.l);z.ansage=m;z.schlag=schlag;zeige(e,z);
  }
- function zeige(e,z){const m=z.ansage;if(!m)return;const v=min(1,z.t/z.schlag),a=e.g.position;if(!z.los)m.position.set(a.x,a.y+(a.x>=AB?.17:a.x>380?.40:.075),a.z);m.rotation.y=z.winkel;m.children[1].scale.setScalar(.12+.88*v);const gr=z.a?.w>3?.45:1;m.children[0].material.opacity=.15*gr;m.children[1].material.opacity=(.14+.30*v)*gr;m.children[2].material.opacity=.32+.45*v;}
+ function zeige(e,z){const m=z.ansage;if(!m)return;const v=min(1,z.t/z.schlag),a=e.g.position;if(!z.los)m.position.set(a.x,a.y+(a.x>=AB?.17:a.x>380?.40:.075),a.z);m.rotation.y=z.winkel;if(api.warnung){if(z.wruf?.an===m)z.wruf.v=v;return;}m.children[1].scale.setScalar(.12+.88*v);const gr=z.a?.w>3?.45:1;m.children[0].material.opacity=.15*gr;m.children[1].material.opacity=(.14+.30*v)*gr;m.children[2].material.opacity=.32+.45*v;}
  function schritt(e,x,z){const a=e.g.position;if(!api.schrittFrei(e,x,z))return false;a.x=x;a.z=z;return true;}
  function lauf(e,x,z,v,dt){ // weicht seitlich aus, wenn etwas im Weg steht
   const a=e.g.position,dx=x-a.x,dz=z-a.z,l=hypot(dx,dz);if(l<.08)return 0;const s=min(l,v*dt),w=atan2(dx,dz);
@@ -171,9 +175,9 @@ export function totenwegGegner(T,api){
   const q=api.held().position;
   for(const f of flug){if(f.t<=0)continue;f.t-=dt;const o=f.s.position;o.addScaledVector(f.v,dt*(f.v0||5.6));const y=api.boden(o.x,o.z);o.y+=(y+1.15-o.y)*min(1,dt*4);f.s.material.rotation=f.boss?f.t*9:sin(f.t*3)*.25;f.b.position.set(o.x,y+.06,o.z);f.b.material.opacity=.30;
    const nah=hypot(o.x-q.x,o.z-q.z)<.62&&Math.abs(y-q.y)<1.5,wand=api.versperrt(o.x,o.z);if(nah&&api.treffbar())api.schaden(f.n,f.von);if(nah||wand||f.t<=0){f.t=0;f.s.visible=f.b.visible=false;api.funken(o.clone().setY(o.y-.9),f.s.material===rot?0xc23a22:f.boss?0x6b543f:0xa8a291,7);}}
-  for(const m of wellen){if(!m.visible)continue;const u=m.userData;u.t+=dt;const r=.5+u.t*8.4,v=u.t/.72;m.scale.setScalar(r);m.material.opacity=.75*(1-v*v);
+  for(const m of wellen){if(!m.visible)continue;const u=m.userData;u.t+=dt;const r=.5+u.t*8.4,v=u.t/.72;m.scale.setScalar(r);m.material.opacity=.75*(1-v*v);if(u.wo){u.wo.r=r;if(v>=1){u.wo.ende=true;u.wo=null;}}
    const d=hypot(m.position.x-q.x,m.position.z-q.z);if(!u.hat&&Math.abs(d-r)<.42&&Math.abs(m.position.y-q.y)<1.5&&api.treffbar()&&u.e.life>0){u.hat=true;api.schaden(u.s,m.position);}if(v>=1)m.visible=false;}
-  let i=0;for(const e of api.gegner()){if(!(e.segen82>0))continue;e.segen82=e.life>0?max(0,e.segen82-dt):0;if(i<segen.length&&e.g.visible&&e.segen82>0){const m=segen[i++];m.visible=true;m.position.set(e.g.position.x,e.g.position.y+.06,e.g.position.z);m.scale.setScalar(.95);m.rotation.y+=dt*.6;m.material.opacity=.55*min(1,e.segen82);}}
+  let i=0;for(const e of api.gegner()){if(!(e.segen82>0))continue;e.segen82=e.life>0?max(0,e.segen82-dt):0;if(api.warnung){if(e.segen82>0&&e.g.visible){if(!e.wsegen?.da||e.wsegen.an!==e.g){e.wsegen=api.warnung.neu({an:e.g,r:1.05,wie:['zeichen',e.x>=AB?'glut':'namen'],held:true,kraft:.8});if(e.wsegen)e.wsegen.v=.8;}}else if(e.wsegen){api.warnung.weg(e.wsegen);e.wsegen=null;}continue;}if(i<segen.length&&e.g.visible&&e.segen82>0){const m=segen[i++];m.visible=true;m.position.set(e.g.position.x,e.g.position.y+.06,e.g.position.z);m.scale.setScalar(.95);m.rotation.y+=dt*.6;m.material.opacity=.55*min(1,e.segen82);}}
   for(;i<segen.length;i++)segen[i].visible=false;
  }
  // ---- Augenblick des Treffers ----
@@ -188,7 +192,7 @@ export function totenwegGegner(T,api){
   if(name==='Graeber'){klang(e,'schlag',.42,1.2);api.beben(.14);M.graben(e,e.life<e.hp*.5?4:3,Math.round(v.s*staerke(e)));return;}
   if(name==='Namen'){M.rufen(e,Math.round(v.s*staerke(e)),e.life<e.hp*.35);return;}
   if(name==='Erde'){klang(e,'hieb',.3,1.5);const w=atan2(api.held().position.x-a.x,api.held().position.z-a.z);for(const o of zweiter?[-.17,.17]:[-.36,0,.36])werfen(e,w+o);return;}
-  if(name==='Gelaeut'){klang(e,'schlag',.6);api.beben(.24);const m=frei(wellen);if(m){m.visible=true;m.position.set(a.x,a.y+.09,a.z);Object.assign(m.userData,{t:0,hat:false,s:Math.round(v.s*staerke(e)),e});}api.welle(a,0xa8977f,3);
+  if(name==='Gelaeut'){klang(e,'schlag',.6);api.beben(.24);const m=frei(wellen);if(m){m.visible=true;m.position.set(a.x,a.y+.09,a.z);Object.assign(m.userData,{t:0,hat:false,s:Math.round(v.s*staerke(e)),e});if(api.warnung){m.material.visible=false;m.userData.wo=api.warnung.woge(a.x,a.z,{r0:.5,r1:6.55,hoch:1.05,art:'glut',farbe:'eisen'});}}api.welle(a,0xa8977f,3);
    for(const o of api.gegner())if(o!==e&&o.life>0&&hypot(o.g.position.x-a.x,o.g.position.z-a.z)<17)o.ruf82=7;return;}
   const traf=trifft(e,v.r,v.w,v.s,z.winkel);
   if(name==='Schwall'){klang(e,'schwall',.4);const w=z.winkel;if(api.wasser?.()){api.schwall(a.x,a.y,a.z,w);return;}for(let i=1;i<6;i++)api.funken(new V(a.x+sin(w+(i%3-1)*.22)*i*.7,a.y-.5,a.z+cos(w+(i%3-1)*.22)*i*.7),0x5f7480,5);api.welle(new V(a.x+sin(w)*1.9,a.y,a.z+cos(w)*1.9),0x6d8492,1.7);return;}
@@ -264,7 +268,7 @@ export function totenwegGegner(T,api){
   if(e.ruf82>0){e.ruf82-=dt;if(!api.amFeuer())aggro=aggro||d<18;}if(api.ilarKampf?.())aggro=false;if(aggro)z.gier=2.6;e.wind=false;e.recover541=false;e.strike760=null;heim=hypot(a.x-z.hx,a.z-z.hz);
   if(IM_WALD.has(art)){const v=W.vor(e,z,dt,busy,aggro,d);if(v!==undefined)return v;if(z.z==='gang')return W.gang(e,z,dt,busy,aggro,d,heim);}
   if(IN_ASCHE.has(art)){const v=Q4.vor(e,z,dt,busy,aggro,d);if(v!==undefined)return v;if(z.z==='gang')return Q4.gang(e,z,dt,busy,aggro,d,heim);}
-  if(z.z==='lauer'){if(bemerkt(e,z,d,aggro)&&(api.aktive()<5||e.o82?.ruf))wecken(e,z);return busy;}
+  if(z.z==='lauer'){if(bemerkt(e,z,d,aggro)&&(api.aktive()<(IN_ASCHE.has(art)?8:5)||e.o82?.ruf))wecken(e,z);return busy;}
   if(z.z==='schatten'){ // der Schatten sucht den Helden, bleibt stehen, dann der Sprung
    const v=z.t/1.15,m=z.schatten;if(v<.62||!z.ziel){z.ziel=z.ziel||new V();const lx=a.x-q.x,lz=e.z+1-q.z,ll=max(.01,hypot(lx,lz));let x=q.x+lx/ll*.95,zz=q.z+lz/ll*.95;for(let i=0;i<14&&!api.wegFrei(e,x,zz);i++){x+=(e.x-x)*.08;zz+=(e.z+1.6-zz)*.08;}z.ziel.set(x,api.boden(x,zz),zz);}
    if(m){m.position.set(z.ziel.x,z.ziel.y+.05,z.ziel.z);m.scale.setScalar(.5+.75*min(1,v));m.material.opacity=.25+.6*min(1,v);}

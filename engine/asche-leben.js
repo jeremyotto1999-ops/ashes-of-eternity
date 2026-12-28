@@ -43,7 +43,7 @@ export function ascheLeben(T,Q){
  function sieg(art){if(hat('asche.'+art))return;merken('asche.'+art);if(art==='ysolde')Q.siegel.oeffnen(2);Q.lohn(art);if(art==='ysolde'&&Q.siegel.stand(2)==='bereit')setTimeout(()=>Q.siegel.nehmen(2),6500);}
  function tick(dt,q){const an=q.x>AB;g.visible=an;if(!an){if(pferd?.gruppe.children.length)pferd.freigeben();return;}uhr+=dt;bauen();pferd?.tick(dt,q);
   if(!hat('asche.da')&&!Q.vorschau()&&q.x>698)merken('asche.da');
-  if((pruef-=dt)<=0){pruef=1;for(const a of ASCHE_BOSSE)if(Q.besiegt(a)&&!hat('asche.'+a)&&(offen[a]=(offen[a]||0)+1)>18)sieg(a);}
+  if((pruef-=dt)<=0){pruef=1;for(const a of ASCHE_BOSSE)if(a!=='ysolde3'&&Q.besiegt(a==='ysolde'?'ysolde3':a)&&!hat('asche.'+a)&&(offen[a]=(offen[a]||0)+1)>18)sieg(a);}
   const s=da();stein.visible=schein.visible=s&&hypot(q.x-STELLE[0],q.z-STELLE[1])<30;if(s){taktT+=dt;stein.material.emissiveIntensity=.62+.22*sin(uhr*1.3)+.08*sin(uhr*7.1);schein.material.opacity=.20+.06*sin(uhr*1.3);}
  }
  function probe(an){bauen();stein.visible=schein.visible=an;g.visible=an||g.visible;}

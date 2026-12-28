@@ -41,7 +41,7 @@ export async function bewegungen(T,rig,plan,takt=()=>{}){
    setze('thigh_'+s,von(a.o,a.pk,kn.clone().sub(oh),nk));setze('calf_'+s,von(a.w,a.pk,fe.clone().sub(kn),nk));setze('foot_'+s,dreh(z['fd'+s]));setze('ball_'+s,q.get('foot_'+s).clone().multiply(dreh([z['t'+s][0],0,0])));
   }
   for(const n of reihe)if(!q.has(n))setze(n,q.get(E.get(n)).clone().multiply(z['x_'+n]?dreh(z['x_'+n]):new Q()));
-  return {q,p};
+  return {q,p,straff:z.straff?.[0]||0};
  }
  // Schlüsselhaltungen weich verbinden, ohne Überschwingen
  function verlauf(keys,dauer,rund){
@@ -57,11 +57,11 @@ export async function bewegungen(T,rig,plan,takt=()=>{}){
  const anhang=plan.anhang||[];
  async function schwingen(folge,rund){ // folge: Array gelöster Haltungen; ergänzt nachschwingende Gelenke
   if(!anhang.length)return;const dt=1/BILDER,zust=anhang.map(a=>({t:null,w:new V()}));const qd=new Q(),ziel=new V(),d0=new V(),acht=new V();
-  const schritt=f=>anhang.forEach((a,i)=>{const z=zust[i],e=E.get(a.n),qe=f.q.get(e);if(!f.basis)f.basis=new Map();if(!f.basis.has(a.n))f.basis.set(a.n,f.q.get(a.n));f.p.set(a.n,R(a.n).clone().sub(R(e)).applyQuaternion(qe).add(f.p.get(e)));const o=f.p.get(a.n),L=a.l||.35;d0.set(...(a.d||[0,-1,0])).normalize();ziel.copy(d0).applyQuaternion(qe);const steif=a.steif??.25,last=a.last??1;
+  const schritt=f=>anhang.forEach((a,i)=>{const z=zust[i],e=E.get(a.n),qe=f.q.get(e);if(!f.basis)f.basis=new Map();if(!f.basis.has(a.n))f.basis.set(a.n,f.q.get(a.n));f.p.set(a.n,R(a.n).clone().sub(R(e)).applyQuaternion(qe).add(f.p.get(e)));const o=f.p.get(a.n),L=a.l||.35;d0.set(...(a.d||[0,-1,0])).normalize();ziel.copy(d0).applyQuaternion(qe);const steif=a.waffe?Math.max(a.steif??.25,Math.min(1,f.straff)):a.steif??.25,last=a.last??1;
    // Ruherichtung: Mischung aus Mitbewegung und Schwerkraft
    ziel.multiplyScalar(steif).add(acht.set(0,-(1-steif)*last,0)).normalize();if(a.bein){let m=-9;for(const s of ['l','r']){const w=f.p.get('calf_'+s).clone().sub(f.p.get('thigh_'+s)).normalize().applyQuaternion(f.q.get('pelvis').clone().invert());m=Math.max(m,a.bein*Math.atan2(w.z,-w.y));}const w=ziel.clone().applyQuaternion(f.q.get('pelvis').clone().invert());let g=a.bein*Math.atan2(w.z,-w.y);const mind=m*(a.anteil||.72);if(g<mind){ziel.set(w.x*.3,-Math.cos(mind),a.bein*Math.sin(mind)).normalize().applyQuaternion(f.q.get('pelvis'));}}
    if(!z.t){z.t=o.clone().addScaledVector(ziel,L);z.w.set(0,0,0);}
-   for(let k=0;k<4;k++){const h=dt/4,x=z.t.clone().sub(o).normalize();acht.copy(ziel).sub(x).multiplyScalar((a.kraft||60)*L);z.w.addScaledVector(acht,h).multiplyScalar(Math.exp(-(a.brems||5)*h));z.t.addScaledVector(z.w,h);const r=z.t.clone().sub(o),l=r.length();r.multiplyScalar(1/l);z.w.addScaledVector(r,-z.w.dot(r));z.t.copy(o).addScaledVector(r,L);}
+   for(let k=0;k<4;k++){const h=dt/4,x=z.t.clone().sub(o).normalize();acht.copy(ziel).sub(x).multiplyScalar((a.kraft||60)*(a.waffe?1+9*f.straff:1)*L);z.w.addScaledVector(acht,h).multiplyScalar(Math.exp(-(a.brems||5)*(a.waffe?1+2.2*f.straff:1)*h));z.t.addScaledVector(z.w,h);const r=z.t.clone().sub(o),l=r.length();r.multiplyScalar(1/l);z.w.addScaledVector(r,-z.w.dot(r));z.t.copy(o).addScaledVector(r,L);}
    if(a.lang){const m=(.04-o.y)/a.lang,x=z.t.clone().sub(o).normalize();if(o.y>-.05&&x.y<m){const w=Math.sqrt(Math.max(0,1-Math.min(.99,Math.abs(m))**2)),h=Math.hypot(x.x,x.z);if(h>.02){x.x*=w/h;x.z*=w/h;}else{x.x=0;x.z=-w;}x.y=Math.max(-.99,m);z.t.copy(o).addScaledVector(x.normalize(),L);if(z.w.y<0)z.w.y=0;}} // liegt am Boden auf
    const x=z.t.clone().sub(o).normalize(),r=d0.clone().applyQuaternion(qe);qd.setFromUnitVectors(r,x);f.q.set(a.n,qd.clone().multiply(qe));
    for(const n of reihe)if(E.get(n)===a.n&&!anhang.some(b=>b.n===n)){f.q.set(n,f.q.get(a.n).clone());f.p.set(n,R(n).clone().sub(R(a.n)).applyQuaternion(f.q.get(a.n)).add(f.p.get(a.n)));}

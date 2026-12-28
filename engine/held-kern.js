@@ -32,7 +32,7 @@ export function heldStoff(T,m,u,{an=false,kante=[1,.5,.15],rand=[.42,.46,.40],ra
    {vec3 al=max(diffuseColor.rgb,vec3(.004)),w=vec3(.36,.44,.20),e=reflectedLight.directDiffuse/al,i=reflectedLight.indirectDiffuse/al;reflectedLight.directDiffuse=mix(e,vec3(dot(e,w)),hkWerte.y)*al;reflectedLight.indirectDiffuse=mix(i,vec3(dot(i,w)),hkWerte.y)*al;}`)
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    totalEmissiveRadiance+=diffuseColor.rgb*hkWerte.z+hkKante*hkG*hkG*1.6;`)
-   .replace('#include <opaque_fragment>',`float hkS=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.8);outgoingLight+=hkRand*hkS*hkS*hkWerte.x+hkKante*hkBlitz*(.10+.9*hkS);
+   .replace('#include <opaque_fragment>',`float hkS=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.8);outgoingLight+=hkRand*hkS*hkS*hkWerte.x+hkKante*hkBlitz*(.02+.98*hkS);
    #include <opaque_fragment>`);};
  m.customProgramCacheKey=()=>'heldenstoff';return feldKante(m,.75);
 }
@@ -72,6 +72,8 @@ export async function heldKern(T,{modell,gruppe,plan,ketten:KN,takt=()=>{},baend
      if(!i){c.x[0].copy(ruhe);continue;}if(!r)continue;const p=c.x[i],a=c.alt[i],zug=c.halt/(1+.7*(i-1));v.copy(p);{const gx=p.x-a.x,gy=p.y-a.y,gz=p.z-a.z,g=Math.sqrt(gx*gx+gy*gy+gz*gz),mx=.060*mass;if(g>mx){const z=mx/g;a.set(p.x-gx*z,p.y-gy*z,p.z-gz*z);}}
      p.x+=(p.x-a.x)*c.reib;p.y+=(p.y-a.y)*c.reib-9.8*h*h*.55*c.schwer;p.z+=(p.z-a.z)*c.reib;a.copy(v);p.lerp(ruhe,zug);
      p.addScaledVector(wind,c.wind*luft*i*(.7+.5*Math.sin(uhr*3.1+i*1.1)));p.y+=Math.sin(uhr*4.3-i*1.25)*.00017*i;
+     // Was auf dem Rücken hängt, hält den Umhang flach: erst unter der Hüfte darf er frei wehen
+     if(c.ruecken){v.set(0,0,-1).applyQuaternion(fq);const d=w.subVectors(p,rp[1]).dot(v),mx=(c.ruecken+Math.max(0,(rp[0].y-p.y)/mass+.10)*1.1)*mass;if(d>mx)p.addScaledVector(v,mx-d);}
      if(c.koerper)kapsel(p,rp[0],rp[1],c.koerper*mass);
      if(c.beine)for(const b of bp){kapsel(p,b[0],b[1],c.beine*mass);kapsel(p,b[1],b[2],c.beine*.77*mass);}
      if(p.y<grund)p.y=grund;}

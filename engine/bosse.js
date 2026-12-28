@@ -17,7 +17,7 @@ export function hiebZeit(h,laenge,rest,gesamt){
  const u=klemme((gesamt-rest)/Math.max(.01,gesamt-s));return vor*(1-(1-u)*(1-u));
 }
 
-export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=document.body}){
+export function bosse(T,{warnung=null,scene,renderer,klang,flocke,farben=()=>true,koerper=document.body}){
  const {tone,noise,cue,probe,filter,werk}=klang,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
  const boden=(farbe,deck,extra={})=>new T.MeshBasicMaterial({color:farbe,transparent:true,opacity:deck,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,...extra});
  const leinwand=(w,h,malen)=>{const c=document.createElement('canvas');c.width=w;c.height=h;malen(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;};
@@ -94,7 +94,11 @@ export function bosse(T,{scene,renderer,klang,flocke,farben=()=>true,koerper=doc
  const zeichen={};for(const [k,flaeche,rand] of [['faecher',kreis(0,1,FACH),kreis(.965,1,FACH)],['kreis',kreis(0,1,VOLL),kreis(.965,1,VOLL)],['bahn',bahn,null]]){
   const g=new T.Group();g.add(new T.Mesh(flaeche,boden(0x5a120d,.16)),new T.Mesh(flaeche,boden(0x8e1016,.3)));if(rand)g.add(new T.Mesh(rand,boden(0xa8321f,.7)));g.visible=false;scene.add(g);zeichen[k]=g;}
  const REICH={slash:2.8,slam:3.3,bolt:4.2};let gesamt=1,letzte='',schritt=0,letztX=0,letztZ=0,trittSeite=1;
+ let ruf=null,rufZug='',rufT=9,rufG=1;
  function warnen(g,zug,rest){
+  if(warnung){if(!zug||zug!==rufZug||rest>rufT+.05){if(ruf)warnung.weg(ruf,ruf.v>.88);ruf=null;rufZug='';if(!zug)return;}
+   if(!ruf){rufG=Math.max(.2,rest);rufZug=zug;const wie=warnung.wieVon('garran',zug==='welle'?'slash':zug);ruf=warnung.neu(zug==='charge'?{bahn:true,r:7,breite:2.4,wie}:zug==='slash'?{r:REICH.slash,halb:Math.acos(.15),wie}:{r:REICH[zug]||2.2,halb:zug==='welle'?.7:Math.PI,wie});}
+   if(ruf){ruf.x=g.x;ruf.z=g.z;ruf.w=g.ry;ruf.v=1-rest/rufG;}rufT=rest;return;}
   for(const k in zeichen)zeichen[k].visible=false;if(!zug)return;
   const a=klemme(1-rest/gesamt),z=zeichen[zug==='slash'?'faecher':zug==='charge'?'bahn':'kreis'];z.visible=true;z.position.set(g.x,g.y+.06,g.z);z.rotation.y=g.ry;
   const spitze=rest<.2?1:0;z.children[1].material.opacity=.12+.26*a+spitze*.18;z.children[0].material.opacity=.1+.1*a;

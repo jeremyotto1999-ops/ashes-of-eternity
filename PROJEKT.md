@@ -814,6 +814,32 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Neuer Held heißt:** `C`, `weapons`, `armors`, `lore`, die Grenze in `reset()` (`saved.sel`), `validSave60`, Bosswaffen, Beute und `totenwacht-dialoge.js` ergänzen. Fehlt `weapons`, bricht die Beute ab.
 - **Werkzeug:** `_sicherung/test-werkzeug/v0952/`: `sp/` spielt mit Held 6 durch (`spielt.mjs`), duelliert (`duell48.mjs`) und misst alle Gebiete (`fps.mjs`), `t3/zeit.mjs` hält die Uhr an und geht Bild für Bild. Höchstens drei Spiele gleichzeitig starten, bei sieben lädt die Seite nicht mehr. Stand davor: `_sicherung/vor-0.9.52/`.
 
+## 8x. Jäger neu und Glutschütze (V. 0.9.53, 28.12.2026)
+
+- **Jäger:** `assets/figuren/jaeger.glb` neu (19.679 Dreiecke). Bogen auf dem Rücken: `bogenHand(an)` in `engine/jaeger.js`, die Bewegung `Wegstecken` und die Uhr `L.bogUhr` in `jaeger-spiel.js` regeln den Wechsel. Der Stoff hält hinten Abstand (`ruecken` in `held-kern.js`).
+- **Treffer:** `strahl` und `kranz` in `engine/wirkung.js` (Schnittlinie und Splitterkranz, kein neuer Zeichenaufruf), eigene Farbe `jagd` in `engine/treffer.js`.
+- **Klangreihen:** Dateien `name_1.mp3`, `name_2.mp3` … heißen im Spiel nur `name`. `klang.js` wählt eine Fassung und nimmt nie zweimal dieselbe hintereinander. Neue Reihe: `...reihe('name',3,{laut:.4})` in `EFFEKTE`.
+- **Glutschütze:** `glut-spiel.js` (Kampf), `glutschuetze.js` und `glut-plan.js` (Figur), `siegel-wandel.js` (Verwandlung, auch für die nächsten Siegel), `knall` in `wirkung.js` (Explosionen), Werte: `GLUT` in `balance.js`.
+- **Behoben:** Waren zwölf Käfer draußen und kamen neue dazu, lief eine Schleife endlos und das Spiel fror ein.
+- **Gemessen** (PC, Dauerfeuer mit Käfern): höchstens 136 Zeichenaufrufe und 295.000 Dreiecke (Roter Wald, 492/26). Dort ist kaum noch Luft.
+- **Werkzeug:** `_sicherung/test-werkzeug/v0953/`. Die Ziele für den Roten Wald in `sp/spielt.mjs` stammen noch von vor V. 0.9.47 und passen nicht mehr. Stand davor: `_sicherung/vor-0.9.53/`.
+
+## 8y. Bodenzeichen und Stimmen (V. 0.9.54, 28.12.2026)
+
+- **Bodenzeichen:** `engine/warnung.js`, zwei Draw Calls für alles. `warnung82.neu({an|x,z,w,r,halb|bahn+breite,wie:[Art,Farbe]})` gibt ein Zeichen zurück, der Aufrufer setzt `v` von 0 bis 1, `weg(zeichen,getroffen)` beendet es. `woge()` ist eine Druckwelle, `welle(ort,farbe,radius)` die kurze Form für alte Aufrufe. Wer welche Art bekommt, steht in `WER`. Bild: `assets/wirkung/boden.webp`, acht graue Felder.
+- **Alte Kreise:** Bauteile in `bosse.js`, `totenweg-gegner.js`, `totenwacht-figuren.js`, `haltung.js` sind nur noch Ersatz, falls `warnung.js` nicht lädt.
+- **Stimmen:** `mehr82()` in index.html macht aus `neu82_art_ruf` die Fassungen `_2` und `_3`. `stimmen82()` wirft beim Gebietswechsel die Stimmen des alten Gebiets aus dem Speicher.
+- **Bauen der Klänge:** `_sicherung/test-werkzeug/v0954/kl/stimmen.py` und `helden.py` (Blender). Neue Aufnahmen werden in Länge, Klangfarbe und Lautheit an das Vorbild angeglichen.
+- **Leistung:** zehn Kampfplätze, höchstens 143 Draw Calls und 265.000 Dreiecke, am PC 154 FPS.
+- Stand davor: `_sicherung/vor-0.9.54/`.
+
+## 8z. Aschefelder-Gruppen und Ysolde in drei Gestalten (V. 0.9.55, 28.12.2026)
+- **Neue Gegner:** `versunken`, `schuetze`, `fahne` (Pläne in `asche-gegner-plan.js`, Verhalten in `asche-gegner.js`). Neue Plätze stehen am Ende von `ASCHE_ORTE`, die Reihenfolge davor darf sich wegen der Spielstände nie ändern. `YSOLDE3_ORT` ist der letzte Eintrag und trägt `ruf:true`: wacht nur mit `z.gerufen`.
+- **`engine/ysolde3.js`** ist die dritte Gestalt: scheinbarer Sieg (`beginnen`), Auftritt, Angriffe, Feuerwand, Glutrisse im Boden, Ende. Bewegungen in `ysolde-plan.js`. Der Sieg zählt erst hier (`api.sieg('ysolde')`). Bis dahin wird `sideCleared` von Ysolde nicht gespeichert.
+- **`engine/ysolde-buehne.js`**: Totenglocken (zwei Zeichenaufrufe, Rand und Fallglocken) und die ersten Schwingen. **`engine/ysolde-stoff.js`**: gerechnete Glutrisse, dunklere Kohle, Feuerschein von unten; `YWANDEL.u.an` blendet ihn in Phase 2 ein. Rot in der Glutkarte von `ysolde3.glb` ist die Maske für die Risse, Grün leuchtet selbst.
+- **Behoben:** Das Skelett eines Gegners hängt nicht an `e.g`, sondern an `api.figur(e.g)`. Darum war Ysoldes Schleier in Phase 2 nie gefallen. Die Schrift in den Bodenkreisen war spiegelverkehrt.
+- **Musik:** `ysolde` und `ysolde3` in `klang.js`. Werkzeug und Bauskripte in `_sicherung/test-werkzeug/v0955`.
+
 ## 8v. Menüs auf dem iPhone (V. 0.9.51, 28.12.2026)
 
 - **Schnellreise:** Ein lebender Gegner im Umkreis von 5 m sperrte die Reise, auch wenn er nur neben dem Feuer stand. Die Meldung dazu lag unsichtbar hinter dem Menü. Am Aschenfeuer greift ohnehin niemand an, die Sperre ist weg (`travel694` in `index.html`). Andere Gründe stehen jetzt sichtbar oben im Menü.
