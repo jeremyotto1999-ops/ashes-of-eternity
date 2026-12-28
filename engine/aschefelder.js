@@ -80,8 +80,9 @@ export function aschefelder(T,Q){
    const m=new T.Mesh(g,mat);m.receiveShadow=true;m.name='Ascheboden';m.userData.ohneSchatten82=true;l.push(m);}return l;}
 
  // ---------- Ein Stoff für alles Feste ----------
- // Zelte, Planen und Banner werden durchlässig, wo sie zwischen Kamera und Held hängen. Eigener Stoff, damit nur diese paar Teile Bildpunkte auslassen
- const LOCH='{vec3 h82=(viewMatrix*vec4(held.x,held.y+1.,held.z,1.)).xyz,f82=-vViewPosition;if(f82.z>h82.z+.8){float a82=smoothstep(1.15,2.2,length((f82.xy/f82.z-h82.xy/h82.z)*h82.z*vec2(1.,.85)));if(fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.06711,.00584))))>=mix(.16,1.01,a82))discard;}}';
+ // Zelte, Planen, Banner und Masken werden weich durchsichtig, wo sie zwischen Kamera und Held hängen. Eigener Stoff, damit das nur diese paar Teile betrifft
+ const LOCH='float frei82=1.;{vec3 h82=(viewMatrix*vec4(held.x,held.y+1.,held.z,1.)).xyz,f82=-vViewPosition;float v82=smoothstep(.45,1.25,f82.z-h82.z);if(v82>0.){frei82=mix(1.,smoothstep(1.05,2.05,length((f82.xy/f82.z-h82.xy/h82.z)*h82.z*vec2(1.,.85))),v82);if(frei82<.02)discard;}}',
+  FREI='diffuseColor.a=frei82;\n#include <opaque_fragment>';   // V. 0.9.57: weich durchsichtig statt Punktraster
  function festStoff(b,loch){
   const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.8,metalness:0,name:'Trümmer'});
   m.onBeforeCompile=q=>{Object.assign(q.uniforms,{stoffe:{value:b.stoffe},held:U.held,zeit:U.zeit,blitz:U.blitz,brand:U.brand});
@@ -97,7 +98,7 @@ export function aschefelder(T,Q){
    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
     {float rk=pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);totalEmissiveRadiance+=(vec3(.030,.034,.041)+vec3(.09,.11,.15)*blitz)*rk*(.35+.65*nas82);
      totalEmissiveRadiance+=vGlut*(diffuseColor.rgb*3.6+vec3(.012)*(1.+3.*eis82));}`);};
-  m.customProgramCacheKey=()=>'aschefest2'+(loch?'l':'');return m;}
+  if(loch){const vor=m.onBeforeCompile;m.transparent=true;m.onBeforeCompile=q=>{vor(q);q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>',FREI);};}m.customProgramCacheKey=()=>'aschefest3'+(loch?'l':'');return m;}
  async function stoffBild(url){const bild=await new Promise((j,n)=>{const i=new Image();i.onload=()=>j(i);i.onerror=n;i.src=url;}),N=bild.width,L=bild.height/N,c=document.createElement('canvas');c.width=N;c.height=bild.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bild,0,0);const d=g.getImageData(0,0,N,bild.height).data,a=new Uint8Array(d.length);
   // Zeilen umdrehen, damit das Relief wie bei gewöhnlichen Bildern liegt
   for(let l=0;l<L;l++)for(let y=0;y<N;y++)a.set(d.subarray((l*N+y)*N*4,(l*N+y+1)*N*4),(l*N+N-1-y)*N*4);c.width=c.height=1;
@@ -140,10 +141,10 @@ export function aschefelder(T,Q){
  const WIND=`uniform float zeit;uniform vec3 held;attribute vec4 farbe,wind;varying vec4 vF;
    void weh82(inout vec3 t,inout vec3 n){if(wind.y<0.){vec2 d=normalize(held.xz-wind.zw+vec2(1e-3));mat2 D=mat2(d.y,-d.x,d.x,d.y);t.xz=D*(t.xz-wind.zw)+wind.zw;n.xz=D*n.xz;}
     else{float f=wind.y,ph=wind.x,l=wind.z,bo=.55+.45*sin(zeit*.7+t.x*.21)+.2*sin(zeit*1.9+t.z*.4);vec2 q=normalize(n.xz+vec2(1e-4));float w=(sin(zeit*4.6-f*5.2+ph)*.075+sin(zeit*7.9-f*9.+ph*2.7)*.032)*f*1.5*l;t.xz+=q*w;t.x+=f*f*(.40*bo+.05*sin(zeit*5.2-f*6.+ph))*l;t.z+=f*f*.24*bo*l;t.y+=f*f*.17*bo*l;}}`;
- function tuchStoff(karte){const m=new T.MeshStandardMaterial({map:karte,alphaTest:.45,side:T.DoubleSide,roughness:.72,name:'Tücher'});m.alphaToCoverage=true;
+ function tuchStoff(karte){const m=new T.MeshStandardMaterial({map:karte,alphaTest:.45,side:T.DoubleSide,roughness:.72,name:'Tücher',transparent:true,forceSinglePass:true});
   m.onBeforeCompile=q=>{Object.assign(q.uniforms,{zeit:U.zeit,held:U.held,blitz:U.blitz});q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\n'+WIND).replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(normal);vec3 t82=position;weh82(t82,objectNormal);').replace('#include <begin_vertex>','vec3 transformed=t82;vF=vec4(farbe.rgb/255.*farbe.rgb/255.,farbe.a/255.);');
-   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vF;uniform float blitz;uniform vec3 held;').replace('#include <map_fragment>',LOCH+'\n#include <map_fragment>\ndiffuseColor.rgb*=vF.rgb*2.6/(1.+blitz*.3);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vF.a*(.42+blitz*.3);');};
-  m.customProgramCacheKey=()=>'aschetuch3';return m;}
+   q.fragmentShader=q.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vF;uniform float blitz;uniform vec3 held;').replace('#include <map_fragment>',LOCH+'\n#include <map_fragment>\ndiffuseColor.rgb*=vF.rgb*2.6/(1.+blitz*.3);').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vF.a*(.42+blitz*.3);').replace('#include <opaque_fragment>',FREI);};
+  m.customProgramCacheKey=()=>'aschetuch4';return m;}
  // Sammelt Tücher je Feld. Jedes Stück bekommt eigene Falten, eigenen Zuschnitt und eigenen Farbton
  function tuecher(){const F=new Map(),v=V3(),w=V3();return {
    tuch(M,b,h,feld,{I=3,J=5,farbe=[.38,.38,.38],glut=.25,steif=1,schmal=0,falten=.05,maske=null,bogen=0}={}){v.setFromMatrixPosition(M);const k=floor(v.x/20)+','+floor(v.z/24);let Z=F.get(k);if(!Z)F.set(k,Z={p:[],n:[],u:[],f:[],w:[],ix:[]});const s0=Z.p.length/3,ph=nah(0,6.28),fa=nah(2,5),sp=r()<.5,ton=nah(.72,1.25),wm=nah(-.06,.06),P=[];
@@ -343,7 +344,7 @@ export function aschefelder(T,Q){
   s=90211;rausch=rauschBild();bilder.push(rausch);wurzel=new T.Group();wurzel.name='Aschefelder';HIND.length=0;
   for(const m of bodenNetze(bodenStoff({schlamm,asche})))wurzel.add(m);await pause();
   const B=sammler(T,20,24,r),O=sammler(T,40,48,r),C=tuecher();graben(B,t);await pause();truemmer(B,C,t,O);await pause();baeume(B,C);await pause();
-  netzFest=[...B.fertig(festStoff({stoffe}),'Trümmer'),...O.fertig(festStoff({stoffe},true),'Zelte')];for(const m of netzFest){m.castShadow=false;m.geometry.computeBoundingBox();wurzel.add(m);}wurzel.userData.werfer82=netzFest.map(m=>{const b=m.geometry.boundingBox;return [m,b.min.x,b.max.x,b.min.z,b.max.z,m.geometry.index.count/3];});const karte=tuchBild();bilder.push(karte);netzTuch=C.fertig(tuchStoff(karte));for(const m of netzTuch)wurzel.add(m);spiegelBauen(karte);await pause();
+  netzFest=[...B.fertig(festStoff({stoffe}),'Trümmer'),...O.fertig(festStoff({stoffe},true),'Zelte')];for(const m of netzFest){m.castShadow=false;m.geometry.computeBoundingBox();wurzel.add(m);}wurzel.userData.werfer82=netzFest.map(m=>{const b=m.geometry.boundingBox;return [m,b.min.x,b.max.x,b.min.z,b.max.z,m.geometry.index.count/3];});const karte=tuchBild();bilder.push(karte);netzTuch=C.fertig(tuchStoff(karte));for(const m of [...netzTuch,...netzFest.filter(m=>m.material.transparent)])m.renderOrder=1;for(const m of netzTuch)wurzel.add(m);spiegelBauen(karte);await pause();
   flammenNetz(BRAND.map(([x,z,R])=>[x,Y(x,z)+.05,z,R>2.9?1.4:.95]));W=wetter(T,U,{rausch,wurzel,r,nah});spritzerBauen();
   zellen=[];for(const o of wurzel.children)if(o.isMesh&&!o.userData.eigen82){const q=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);zellen.push([o,q.center.x,q.center.z,q.radius]);o.matrixAutoUpdate=false;}
   if(!hindernisse){hindernisse=true;for(const o of HIND)Q.hindernis?.(o);}

@@ -3,6 +3,7 @@
 // Grundlage (Zustände, Treffer, Ansagen) ist totenweg-gegner.js, Zeichen am Boden kommen aus wald-gegner.js, Bewegungen aus asche-gegner-plan.js.
 import {ORTE as FELD} from './asche-plan.js';
 import {YSOLDE_ART,YSOLDE_ANGRIFF,YSOLDE_ORT,ysolde} from './ysolde.js';
+import {hohlerTick} from './hohler-stoff.js';
 import {YSOLDE3_ART,YSOLDE3_ANGRIFF,YSOLDE3_ORT,ysolde3} from './ysolde3.js';
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random,abs,floor}=Math,W0=-PI/2;
 const H0=FELD.hohler;
@@ -12,7 +13,7 @@ export const ASCHE_ART={
  aschehund:{name:'Aschehund',hp:160,h:1.42,v:4.6,vz:5.0,steht:1,asche:95},
  trommler:{name:'Klagender Trommler',hp:300,h:2.10,v:1.35,vz:.85,steht:3,asche:210},
  ungesehen:{name:'Der Ungesehene',hp:220,h:2.12,v:1.75,vz:1.35,steht:2,asche:190},
- hohler:{name:'Der Hohle Anführer',hp:3300,h:2.75,v:1.95,vz:1.35,steht:12,asche:1900},
+ hohler:{name:'Der Hohle Anführer',hp:3300,h:3.9,v:1.95,vz:1.35,steht:12,asche:1900},
  versunken:{name:'Versunkener',hp:130,h:1.86,v:1.35,vz:.95,steht:1,asche:55},
  schuetze:{name:'Gefallener Schütze',hp:175,h:1.94,v:1.9,vz:1.28,steht:1,asche:150},
  fahne:{name:'Fahnenträger',hp:640,h:2.26,v:1.35,vz:1.15,steht:4,asche:420},
@@ -193,7 +194,7 @@ export function ascheVerhalten(T,H){
  // ---------- Der Hohle Anführer ----------
  // Erst eine Maske, die kämpft wie ein Fremder. Dann reißt sie, und drei Stimmen streiten sich um die Rüstung
  function anfuehrer(e,z,dt,busy,d){
-  const a=e.g.position,q=held();
+  const a=e.g.position,q=held();hohlerTick(dt,{riss:z.zwei||z.z==='phase'&&z.p2?1:0,stimme:z.zwei?z.st:z.z==='phase'?(z.pst||0)-1:-1,schlag:z.z==='angriff'&&!z.tat?1:z.z==='phase'||z.z==='stimme'?.8:0});
   if(z.z==='kino'){z.fest=true;
    if(!z.k){z.k=1;api.stille?.();api.blick?.(new V(H0[0],2.2,H0[1]+2.4),5.6,.6);api.kampf?.('hohler',true,true);geh(z,'Auftritt',1);}
    if(z.k<2&&z.t>1){z.k=2;klang(e,'weh',.35,.7);}if(z.k<3&&z.t>2.9){z.k=3;api.beben(.22);api.klang2('trommel',.7,a.x,a.z);api.wirbel?.(a.x,a.y,a.z,14,1.1);api.titel?.('DER HOHLE ANFÜHRER','Hinter der Maske steht niemand');api.kampf?.('hohler',true);klang(e,'ruf',.55);}
@@ -247,7 +248,7 @@ export function ascheVerhalten(T,H){
   if(art==='ungesehen'){const h=api.held(),sieht=((a.x-q.x)*sin(h.rotation.y)+(a.z-q.z)*cos(h.rotation.y))/max(.1,d);if(sieht>.55&&d>2.4&&!(z.wut>0)){z.starr=(z.starr||0)+dt;if(z.starr>5)z.wut=3;geh(z,'Idle',.25);api.dreh(g0,q.x,q.z,dt*.5);return busy;}z.starr=0;if(z.wut>0)z.wut-=dt;}
   api.dreh(g0,q.x,q.z,dt*(DREH[art]||.9));
   const w=(aggro||boss||art==='trommler'||art==='ungesehen')&&vorn>.88?waehle(e,z,d,busy):null;
-  if(w){beginne(e,z,w);if(w==='Attack'&&art==='schuetze'){z.schlagT=daten(e,'Attack').schlag;z.fertig=false;z.linie=api.warnung?.neu({x:a.x,z:a.z,w:z.winkel,bahn:true,r:13,breite:.92,wie:['stoss','glut'],kraft:.9});}if(z.a.clip){z.clip=z.a.clip;}if(w==='Umarmen'){z.zieh=daten(e,'Ruf').schlag;z.schlag=z.zieh;api.klang2('hohler_mutter',.8,a.x,a.z);api.untertitel?.(STIMMEN[2][0]);}return !z.a.fern||busy;}
+  if(w){beginne(e,z,w);if(w==='Attack'&&art==='schuetze'){z.schlagT=daten(e,'Attack').schlag;z.fertig=false;z.linie=api.warnung?.neu({x:a.x,z:a.z,w:z.winkel,bahn:true,r:13,breite:.92,wie:['bolzen','glut'],kraft:.95});}if(z.a.clip){z.clip=z.a.clip;}if(w==='Umarmen'){z.zieh=daten(e,'Ruf').schlag;z.schlag=z.zieh;api.klang2('hohler_mutter',.8,a.x,a.z);api.untertitel?.(STIMMEN[2][0]);}return !z.a.fern||busy;}
   let x=q.x,zz=q.z,s=e.hetze82>0?W.v*1.25:W.v,nah=1.4,clip='Walk',rueck=1;if(e.hetze82>0)e.hetze82-=dt;
   if(art==='soldat'){ // Schulter an Schulter: die Reihe rückt gemeinsam vor
    const l=reihe(e);nah=2.5;if(l.length>1){let mx=0,mz=0;for(const o of l){mx+=o.g.position.x;mz+=o.g.position.z;}mx/=l.length;mz/=l.length;const w2=atan2(q.x-mx,q.z-mz),i=l.indexOf(e)-(l.length-1)/2,R=2.6;x=q.x-sin(w2)*R+cos(w2)*i*1.85;zz=q.z-cos(w2)*R-sin(w2)*i*1.85;nah=0;if(!api.wegFrei(e,x,zz)){x=q.x;zz=q.z;nah=2.4;}}}

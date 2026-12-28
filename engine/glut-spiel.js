@@ -107,7 +107,7 @@ export function glutSpiel(W,{T,V,J,HOEHE={},scene}){
   V.knall(o.x,o.y+.1,o.z,{gross:.5,dauer:.4,art:0,vy:2,hell:1.3});V.wolke(o,5,{hoch:.1,unten:0,streu:.1,weg:.8,auf:1.6,gross:.28,leben:.9,staerke:.55});for(let j=10;j--;)V.hauch(o.x,o.y,o.z,{vx:(zf()-.5)*3,vy:2+zf()*3,vz:(zf()-.5)*3,gross:.03+zf()*.03,leben:.8,art:1,farbe:'glut',staerke:1,steigt:-1});
   for(let zuviel=kaefer.filter(q=>!q.weg).length+zahl-S.hoechstens;zuviel>0;zuviel--)zuenden(kaefer.find(q=>!q.weg&&q.lage!=='flug')||kaefer.find(q=>!q.weg));
   const feinde=W.feinde(S.sicht+2);for(let i=0;i<zahl;i++){const h=feinde.length?feinde[i%feinde.length]:null,wk=(h?zuZiel(h):W.p.rotation.y)+(i-(zahl-1)/2)*.62,s=1.5+zf()*1.0;let x=a.x+Math.sin(wk)*s*1.15,z=a.z+Math.cos(wk)*s*1.15;if(!gangbar(x,z,a.x,a.z)){x=a.x+Math.sin(wk)*.5;z=a.z+Math.cos(wk)*.5;if(!gangbar(x,z,a.x,a.z)){x=a.x;z=a.z;}}
-   kaefer.push({ort:o.clone(),von:o.clone(),nach:new T.Vector3(x,W.boden(x,z),z),t:-i*.035,lage:'flug',blick:wk,neig:0,roll:0,gross:.33+zf()*.07,phase:zf()*6,tempo:1,glut:1,zittern:0,alter:0,ziel:h,seite:zf()<.5?-1:1,eil:.88+zf()*.26,platz:i,such:zf()*.2,rauch:0});}
+   kaefer.push({ort:o.clone(),von:o.clone(),nach:new T.Vector3(x,W.boden(x,z),z),t:-i*.035,lage:'flug',blick:wk,neig:0,roll:0,gross:.39+zf()*.07,phase:zf()*6,tempo:1,glut:1,zittern:0,alter:0,ziel:h,seite:zf()<.5?-1:1,eil:.88+zf()*.26,platz:i,such:zf()*.2,rauch:0});}
  }
  const gangbar=(x,z,x0,z0)=>!W.wand(x,z)&&W.begehbar(x,z)&&W.sicht(x0,z0,x,z)&&Math.abs(W.boden(x,z)-W.boden(x0,z0))<.8;
  function zuenden(q){if(!q||q.weg)return;q.weg=true;const S=J.kaefer;v.copy(q.ort);v.y+=.28;sprengen(v.clone(),S.schaden,{umkreis:S.umkreis,rand:S.rand,direkt:q.nahe||null,gross:1.05,glut:0,glutRand:0});}
@@ -127,7 +127,7 @@ export function glutSpiel(W,{T,V,J,HOEHE={},scene}){
     q.klemmt=gut?0:(q.klemmt||0)+dt;if(q.klemmt>.8){if(q.ziel)zuenden(q);else q.weg=true;continue;}q.tempo+=((gut?1:0)-q.tempo)*(1-Math.exp(-dt*14));q.phase+=dt*eil*9.5;}
    else{q.tempo*=Math.exp(-dt*10);q.phase+=dt*2;}
    for(const k of kaefer)if(k!==q&&k.lage==='lauf'){const x=q.ort.x-k.ort.x,z=q.ort.z-k.ort.z,e=Math.hypot(x,z);if(e<.42&&e>.001){const s=(.42-e)*Math.min(1,dt*7);const nx=q.ort.x+x/e*s,nz=q.ort.z+z/e*s;if(!W.wand(nx,nz)&&W.begehbar(nx,nz)){q.ort.x=nx;q.ort.z=nz;}}}
-   q.ort.y=W.boden(q.ort.x,q.ort.z)+.012;q.glut=1.05+.30*Math.sin(q.alter*7+q.platz);q.zittern=0;if((q.rauch-=dt)<=0){q.rauch=.10+zf()*.1;V.hauch(q.ort.x,q.ort.y+.16,q.ort.z,{vx:(zf()-.5)*.6,vy:.5+zf()*.8,vz:(zf()-.5)*.6,gross:.020+zf()*.014,leben:.5,art:1,farbe:'glut',staerke:.9,steigt:.3});}
+   q.ort.y=W.boden(q.ort.x,q.ort.z)+.012;q.glut=1.05+.30*Math.sin(q.alter*7+q.platz);q.zittern=0;if(q.tempo>.4&&(q.spur=(q.spur||0)-dt)<=0){q.spur=.075+zf()*.05;const s=(zf()-.5)*.16;V.hauch(q.ort.x-Math.sin(q.blick)*.16+Math.cos(q.blick)*s,q.ort.y+.035,q.ort.z-Math.cos(q.blick)*.16-Math.sin(q.blick)*s,{vx:0,vy:.02,vz:0,gross:.026+zf()*.022,leben:.75+zf()*.5,art:1,farbe:'glut',staerke:.75,steigt:0});}if((q.rauch-=dt)<=0){q.rauch=.10+zf()*.1;V.hauch(q.ort.x,q.ort.y+.16,q.ort.z,{vx:(zf()-.5)*.6,vy:.5+zf()*.8,vz:(zf()-.5)*.6,gross:.020+zf()*.014,leben:.5,art:1,farbe:'glut',staerke:.9,steigt:.3});}
   }
   for(let i=kaefer.length-1;i>=0;i--)if(kaefer[i].weg)kaefer.splice(i,1);
   schwarm?.setze(kaefer.map(q=>({...q,gross:q.gross*(q.klein??1)})));

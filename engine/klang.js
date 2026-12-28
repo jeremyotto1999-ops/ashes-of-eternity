@@ -9,21 +9,26 @@ export const EFFEKTE={
  schritt1:{laut:.155},schritt2:{laut:.155},schritt3:{laut:.155},schritt4:{laut:.155},
  ...reihe('hieb',4,{laut:.37,akzent:.12}),...reihe('treffer',4,{laut:.52,akzent:.02,pause:.09}),
  zorn_an:{laut:.40,akzent:.95},zorn:{laut:.60,akzent:.02},
- bruch:{laut:.52,akzent:1.04},splitter_heim:{laut:.40,akzent:.52},splitter_wurf:{laut:.40,akzent:.34},splitter_treffer:{laut:.46,akzent:.01},splitter_ruf:{laut:.38,akzent:.20},
- splitter_schutz:{laut:.50,akzent:.01},splitter_form:{laut:.24,akzent:.05},splitter_an:{laut:.42,akzent:.95},splitter_zorn:{laut:.60,akzent:.02},
+ bruch:{laut:.52,akzent:1.04},splitter_heim:{laut:.40,akzent:.52},...reihe('splitter_wurf',2,{laut:.44,akzent:.36}),...reihe('splitter_treffer',3,{laut:.50,akzent:.01}),...reihe('splitter_ruf',2,{laut:.42,akzent:.24}),
+ ...reihe('splitter_schutz',3,{laut:.52,akzent:.01}),...reihe('splitter_form',2,{laut:.30,akzent:.05}),splitter_an:{laut:.42,akzent:.95},splitter_zorn:{laut:.60,akzent:.02},
+ ...reihe('glutklinge',3,{laut:.40}),...reihe('glutschnitt',3,{laut:.46,pause:.06}),...reihe('splitter_dornen',2,{laut:.54}),
  fund_gross:{laut:.55,akzent:.01},fund_klein:{laut:.30,akzent:.01,pause:.12},truhe:{laut:.45,akzent:.86},fragment:{laut:.30,pause:1.2},
  ...reihe('angriff_s',3,{laut:.31,akzent:.65}),...reihe('treffer_s',4,{laut:.34,akzent:.08,pause:.06}),
- blutschritt:{laut:.34,akzent:.02},rolle:{laut:.30,akzent:.10},
+ blutschritt:{laut:.34,akzent:.02},rolle:{laut:.30,akzent:.10},...reihe('weichen_g',3,{laut:.36}),...reihe('weichen_s',3,{laut:.36}),...reihe('weichen_v',3,{laut:.34}),
  heilen:{laut:.28},wandel_g:{laut:.36,akzent:.25},wandel_s:{laut:.55,akzent:2.3},
  // Schmied (V. 0.9.49): drei verschiedene Schläge mit Nachklang, dazu Zischen auf heißem Eisen
  amboss1:{laut:.46},amboss2:{laut:.46},amboss3:{laut:.46},zischen:{laut:.34,pause:2},
  ruf:{laut:.30,pause:.35},garran:{laut:.50,akzent:.45},ilar:{laut:.50,akzent:2.65},
- ...reihe('schatten_hieb',4,{laut:.27}),schatten_sprung:{laut:.30},schatten_sichel:{laut:.31},...reihe('schatten_treffer',4,{laut:.33,pause:.05}),...reihe('schatten_krit',3,{laut:.40,pause:.08}),schatten_weg:{laut:.30},schatten_schritt:{laut:.34},schatten_tarnung:{laut:.36},schatten_auf:{laut:.28},schatten_stoss:{laut:.48,akzent:.20},schatten_wunde:{laut:.36},wandel_v:{laut:.58,akzent:1.25},
+ ...reihe('schatten_hieb',4,{laut:.27}),schatten_sprung:{laut:.30},schatten_sichel:{laut:.31},...reihe('schatten_treffer',4,{laut:.33,pause:.05}),...reihe('schatten_krit',3,{laut:.40,pause:.08}),schatten_weg:{laut:.30},schatten_schritt:{laut:.34},schatten_tarnung:{laut:.36},schatten_auf:{laut:.28},schatten_stoss:{laut:.48,akzent:.20},schatten_wunde:{laut:.36},wandel_v:{laut:.62,akzent:1.28},...reihe('nacht_sichel',3,{laut:.40,akzent:.095}),...reihe('nacht_rippen',3,{laut:.50}),...reihe('nacht_riss',3,{laut:.42,pause:.1}),
  // Jäger (V. 0.9.53): neu aus Aufnahmen von Bogen, Köcher, Axt, Lederstiefeln und Einschlägen. Jeder Klang hat mehrere Fassungen
  ...reihe('pfeil_griff',3,{laut:.30}),pfeil_spannen:{laut:.42,akzent:.38},...reihe('pfeil_schuss',3,{laut:.62}),...reihe('pfeil_salve',2,{laut:.68}),...reihe('pfeil_treffer',3,{laut:.40,pause:.05}),...reihe('pfeil_boden',3,{laut:.24,pause:.06}),pfeil_himmel:{laut:.34},...reihe('pfeil_regen',2,{laut:.38,pause:.3}),
- ...reihe('beil_schwung',3,{laut:.42,akzent:.155}),...reihe('beil_treffer',3,{laut:.46,pause:.06}),...reihe('beil_schwer',2,{laut:.56,pause:.08}),beil_ziehen:{laut:.30},bogen_weg:{laut:.32},rutschen:{laut:.36},...reihe('stiefel',5,{laut:.26}),...reihe('stiefelgras',4,{laut:.24}),
+ ...reihe('beil_schwung',3,{laut:.42,akzent:.155}),...reihe('beil_treffer',3,{laut:.46,pause:.06}),...reihe('beil_schwer',2,{laut:.56,pause:.08}),beil_ziehen:{laut:.30},bogen_weg:{laut:.32},...reihe('rutschen',3,{laut:.36}),...reihe('stiefel',5,{laut:.26}),...reihe('stiefelgras',4,{laut:.24}),
  // Glutschütze (V. 0.9.53): Büchse, Explosionen und Flamme aus freien Aufnahmen (CC0), eigene Mischung
  glut_schuss1:{laut:.50},glut_schuss2:{laut:.50},glut_schrot:{laut:.62},glut_laden:{laut:.30},glut_ansaugen:{laut:.34},glut_knall:{laut:.46,pause:.045},glut_treffer:{laut:.46,pause:.06},glut_flamme:{laut:.46},glut_kolben:{laut:.46},glut_deckel:{laut:.38},glut_kaefer:{laut:.34,pause:.4},wandel_j:{laut:.62,akzent:1.45},
+ // Wildhüter (V. 0.9.60): Beil, Knochenholz, Wolf, Bär und Hirsch aus Aufnahmen von Wölfen, Tieren, Holz, Stein und Leder (CC0), eigene Mischung
+ ...reihe('wild_schwung',3,{laut:.36,akzent:.15}),...reihe('wild_treffer',3,{laut:.36,pause:.05}),...reihe('wild_schwer',2,{laut:.42,pause:.1}),...reihe('wild_satz',3,{laut:.36}),...reihe('holz_wurf',2,{laut:.42,akzent:.13}),...reihe('holz_flug',3,{laut:.17,pause:.08}),...reihe('holz_treffer',3,{laut:.38,pause:.05}),...reihe('holz_fang',2,{laut:.40}),...reihe('holz_ruf',2,{laut:.36}),holz_wand:{laut:.38},...reihe('wolf_ruf',2,{laut:.30}),...reihe('wolf_biss',2,{laut:.34}),...reihe('wolf_treffer',2,{laut:.38}),...reihe('baer_ruf',2,{laut:.42}),...reihe('baer_schlag',2,{laut:.52,pause:.1}),...reihe('hirsch_ruf',2,{laut:.34}),...reihe('hirsch_stoss',2,{laut:.42,pause:.08}),geist_ein:{laut:.44},geist_aus:{laut:.28},wandel_w:{laut:.66,akzent:1.47},
+ // Rotvesper (V. 0.9.58): zähes Blut und Klauen aus Aufnahmen von Wasser, Schleim, Klingen, Fleisch und Stein (CC0), eigene Mischung
+ ...reihe('blut_puls',3,{laut:.44,akzent:.14}),...reihe('blut_lanze',2,{laut:.60,akzent:.67}),...reihe('blut_ruf',2,{laut:.46}),...reihe('blut_kugel',2,{laut:.34}),...reihe('klauen_hieb',4,{laut:.46}),...reihe('klauen_treffer',4,{laut:.46,pause:.06}),...reihe('klauen_boden',2,{laut:.50}),...reihe('klauen_wachs',3,{laut:.42}),wandel_r:{laut:.62,akzent:1.45},
  // Aschefelder (V. 0.9.50): aufgenommener Donner, nah und fern
  donner1:{laut:.62},donner2:{laut:.62},donner3:{laut:.62},donner4:{laut:.60},donner5:{laut:.60},donner6:{laut:.60},
  tod:{laut:.38},beute:{laut:.21,pause:.15},tuer:{laut:.40,akzent:4.35},feuer_an:{laut:.39,akzent:.95},kraehe:{laut:.10,pause:6}
@@ -50,7 +55,7 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
 
  // Wasser und Falter gibt es nur im zweiten Gebiet, entpackt sind das rund 17 MB.
- const NUR_OST=['wasser','falter'],SCHATTEN=Object.keys(EFFEKTE).filter(n=>/^schatten_|^wandel_v$/.test(n)),JAGD=Object.keys(EFFEKTE).filter(n=>/^pfeil_|^beil_|^bogen_|^stiefel|^rutschen$/.test(n)),GLUT=Object.keys(EFFEKTE).filter(n=>/^glut_|^wandel_j$/.test(n)),ohne=new Set([...SCHATTEN,...JAGD,...GLUT]);
+ const NUR_OST=['wasser','falter'],SCHATTEN=Object.keys(EFFEKTE).filter(n=>/^schatten_|^nacht_|^wandel_v$|^weichen_v/.test(n)),JAGD=Object.keys(EFFEKTE).filter(n=>/^pfeil_|^beil_|^bogen_|^stiefel|^rutschen/.test(n)),GLUT=Object.keys(EFFEKTE).filter(n=>/^glut_|^wandel_j$/.test(n)),SPLITTER=Object.keys(EFFEKTE).filter(n=>/^splitter_|^bruch$|^glutklinge|^glutschnitt|^rutschen/.test(n)),VESPER=Object.keys(EFFEKTE).filter(n=>/^blut_(puls|lanze|ruf|kugel)|^klauen_|^wandel_r$/.test(n)),WILD=Object.keys(EFFEKTE).filter(n=>/^wild_|^holz_|^wolf_|^baer_|^hirsch_|^geist_|^wandel_w$|^stiefel/.test(n)),ohne=new Set([...WILD,...SCHATTEN,...JAGD,...GLUT,...SPLITTER,...VESPER]);
  // Donner gibt es nur in den Aschefeldern
  const DONNER=Object.keys(EFFEKTE).filter(n=>/^donner/.test(n));for(const n of DONNER)ohne.add(n);let donnerZ=-1,imFeld=false;
  function feld(an){if(an===imFeld)return;imFeld=an;for(const n of DONNER){if(!an){ohne.add(n);puffer.delete(n);const i=wartet.indexOf(n);if(i>=0)wartet.splice(i,1);}else if(ohne.delete(n)&&wartet.fertig&&!puffer.has(n)&&!wartet.includes(n)){wartet.push(n);naechste();}}}
@@ -58,7 +63,7 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  function donner(d,k,x,z){const nah=d<70,l=nah?[1,2,3]:[4,5,6];let n;do n=l[Math.floor(Math.random()*3)];while(n===donnerZ);donnerZ=n;return spiel('donner'+n,{laut:Math.min(1.1,(nah?1:.40+.5*Math.exp(-d/420))*(.75+.35*k)),tempo:(nah?1:.92)*(.90+.2*Math.random()),streu:0,nach:Math.min(4.2,.10+d/(nah?95:300)),dumpf:nah?0:Math.max(500,2600-d*2.4)});}
  // Die Klänge der Schleierpirsch werden erst geholt, wenn sie gespielt wird
  function eigene(liste){for(const n of liste)if(ohne.delete(n)&&wartet.fertig&&!puffer.has(n)){wartet.unshift(n);naechste();}}
- const schatten=an=>an&&eigene(SCHATTEN),jagd=()=>eigene(JAGD),glut=()=>eigene(GLUT);
+ const schatten=an=>an&&eigene(SCHATTEN),jagd=()=>eigene(JAGD),glut=()=>eigene(GLUT),splitter=()=>eigene(SPLITTER),vesper=()=>eigene(VESPER),wild=()=>eigene(WILD);
  function gebiet(ost){
   for(const n of NUR_OST){
    if(!ost){ohne.add(n);if(puffer.has(n)&&!laeuft[n])puffer.delete(n);const i=wartet.indexOf(n);if(i>=0)wartet.splice(i,1);}
@@ -67,7 +72,7 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  }
 
  // Alles mit einem Ort in der Welt braucht nur einen Kanal: halber Speicher, gleicher Klang. Stereo bleibt, was den ganzen Raum füllt.
- const STEREO=['wind','waldwind','regen','feldwind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','wandel_v','wandel_j','garran','ilar'];
+ const STEREO=['wind','waldwind','regen','feldwind','gewoelbe','tod','zorn','splitter_zorn','fund_gross','wandel_g','wandel_s','wandel_v','wandel_j','wandel_r','wandel_w','garran','ilar'];
  function mono(b){if(b.numberOfChannels<2)return b;const m=audio().createBuffer(1,b.length,b.sampleRate),z=m.getChannelData(0),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<z.length;i++)z[i]=(l[i]+r[i])*.5;return m;}
  // Das Rauschen der Gewölbe (40 s, 15 MB) kommt erst, wenn es gebraucht wird, und geht danach wieder.
  const SPAET=['gewoelbe','waldwind','regen','feldwind'];
@@ -115,7 +120,7 @@ export function klangwerk({audio,effekte,umgebung,ausgang,held}){
  // Legt die lauteste Stelle auf den Augenblick in „in" Sekunden
  // Die Pause gilt für die ganze Reihe
  function zuletztReihe(n){const l=REIHEN[n],t=audio()?.currentTime||0,p=EFFEKTE[l[0]].pause||.04;return l.some(x=>t-(zuletzt[x]??-9)<p&&t>=(zuletzt[x]??-9));}
- function treffen(n,inSek,o={}){n=waehle(n);const r=o.tempo||1,vor=(EFFEKTE[n].akzent||0)/r,s=inSek-vor;return spiel(n,{...o,streu:0,...(s>=0?{nach:s}:{ab:-s*r})});}
+ function treffen(n,inSek,o={}){n=waehle(n);if(!EFFEKTE[n])return null;const r=o.tempo||1,vor=(EFFEKTE[n].akzent||0)/r,s=inSek-vor;return spiel(n,{...o,streu:0,...(s>=0?{nach:s}:{ab:-s*r})});}
  let fuss=0;
  function stiefel({laut=1,tempo=1,weich=false}={}){return spiel(weich?'stiefelgras':'stiefel',{laut,tempo,streu:.05});}
  function schritt({laut=1,tempo=1,weich=false}={}){fuss=fuss%4+1;return spiel('schritt'+fuss,{laut,tempo,streu:.045,dumpf:weich?1700:0});}
@@ -179,6 +184,6 @@ function legen(m,b,i){
  }
  // Fertiger Puffer mit Grenzen der Schleife, für Feuer und Falter mit eigener Steuerung
  const rohr=n=>puffer.has(n)?{b:puffer.get(n).b,von:.3,bis:.3+SCHLEIFEN[n].lang}:null;
- return {donner,laden,gebiet,schatten,jagd,glut,spiel,treffen,halt,schritt,stiefel,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(REIHEN[n]?.[0]||n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
+ return {donner,laden,gebiet,schatten,jagd,glut,splitter,vesper,wild,spiel,treffen,halt,schritt,stiefel,schleife,atmo,ruhe,musik,rohr,hat:n=>puffer.has(REIHEN[n]?.[0]||n),anzahl:()=>puffer.size,EFFEKTE,SCHLEIFEN,MUSIK,
   stand:()=>({musik:jetztM?.id||'',teil:jetztM?.i,geladen:puffer.size,schleifen:Object.fromEntries(Object.entries(laeuft).map(([k,a])=>[k,+a.v.toFixed(3)])),stimmen:[...stimmen].map(a=>a.n)})};
 }

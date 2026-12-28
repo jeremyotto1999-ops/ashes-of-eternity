@@ -68,4 +68,27 @@ export const GLUT={
  kaefer:{glut:45,zahl:5,hoechstens:12,schaden:14.5,umkreis:1.75,rand:.5,tempo:5.4,sicht:9,lebt:14,dauer:1.10,pause:2.5},
  kessel:{start:60,schuss:5,rand:1,kolben:7,flamme:2},
 };
+// Der Wildhüter, zweites Siegel des Jägers (V. 0.9.60, Entwurf). Beweglich im Nahkampf, das Wurfholz trifft auf Hin- und Rückweg. mp ist die Wildkraft
+export const WILD={
+ beil:{schaden:[13,13.5,19],zweit:15,dauer:[.60,.58,.98],ausdauer:[9,9,16],weit:2.3,ziele:[2,3,2],weitere:.65},   // zweit: das Knochenholz im dritten Hieb
+ holz:{hin:15,her:11,weitere:.8,dauer:.80,ausdauer:15,weit:9,tempo:15.5,heim:19,umkreis:.62,fang:.15,stufen:3,haelt:6},   // fang: je gefangenem Wurf mehr Schaden
+ geist:{kraft:40,dauer:14,ruf:1.10,pause:1.2},
+ wolf:{flott:1.20,eile:1.14,schaden:13,sprung:2,weit:5},          // sprung: so oft springt das Holz weiter
+ baer:{schaden:1.22,haut:.66,pranke:17,umkreis:2.7},              // haut: so viel Schaden kommt durch
+ hirsch:{heilt:1.5,atem:9,stoss:12,labt:5,lang:4.2},              // je Sekunde Leben und Ausdauer, je Stoß Leben
+ ankunft:{wolf:0,baer:20,hirsch:16},                              // Schaden, wenn der Geist erscheint
+ kraft:{beil:6,holz:4,geist:0,fang:3,nachfluss:2},
+};
 export const naehe=d=>d<SAREN.nah?'nah':d>SAREN.fern?'fern':'mittel';
+// Der Splitterring, erstes Siegel des Gebrochenen (V. 0.9.56, Entwurf). Wurf, Schild und Zorn stehen als SCHERBEN82 und ZORN82 in index.html
+export const SPLITTER={
+ schritt:[.55,.55,.90],                                    // Ausfallschritt je Hieb (m), nur wenn das Ziel weiter weg steht
+ dornen:{schaden:.45,weit:2.9,winkel:.66,ziele:3},          // dritter Hieb: Anteil für Gegner neben dem Hauptziel
+};
+// Die Rotvesper, erstes Siegel von Saren (V. 0.9.58, Entwurf). Puls, Lanze und Rückruf wie bisher; dicht vor Saren schlagen die Klauen zu (statt des Blutstoßes)
+export const VESPER={
+ weit:3.05,winkel:1.15,                                    // Reichweite (m); erster und zweiter Hieb treffen nur vorn, der dritte rundum
+ schaden:[22,22,37],neben:.55,weitere:[2,2,4],              // Hauptziel; Anteil und Zahl der Gegner daneben
+ dauer:[.70,.70,.98],ausdauer:[12,12,19],schritt:[.45,.45,.60],
+ reserve:6,                                                 // Blutreserve je Hieb, der trifft; jeder Treffer setzt ein Blutzeichen
+};

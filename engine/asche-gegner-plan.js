@@ -174,8 +174,13 @@ export const PLAN={
   const F=mass(rig),{fx,fy,fz}=F,lose={hl:[.40,-.42,.06],vl:[.2],ol:[0,-1,.2],nl:[-1,0,0],gl:[24]};
   const steh={b:[0,-.07,0],bd:[2,22,0],r:[6,14,0],h:[2,-34,4],...stange([-.30,-.22,.16],[.10,.62,.78],[.3,.8,-.6],.46),el:[.8,-.6,-.2],er:[-1,-.3,-.6],fl:[fx+.04,fy,fz+.28],fr:[-fx-.06,fy,fz-.20],fdl:[0,8,0],fdr:[0,-40,0],kl:[.2,0,1],kr:[-.45,0,1]};
   const ruh={b:[0,-.02,0],bd:[0,0,0],r:[2,0,0],h:[34,0,14],...re([-.42,.02,.16],[0,1,0],[1,0,0]),...lose,er:[-1,-.4,-.2],fl:[fx,fy,fz],fr:[-fx,fy,fz],fdl:[0,10,0],fdr:[0,-10,0]};
-  const anhang=da(rig,[...baender(2),{n:'umhang_1',l:.50,d:[0,-1,-.10],steif:.50,kraft:60,brems:5},{n:'umhang_2',l:.52,d:[0,-.97,-.18],steif:.50,kraft:44,brems:4},{n:'umhang_3',l:.46,d:[0,-.95,-.24],steif:.42,kraft:34,brems:3.2}]);
-  return {grund:{...steh},palm:[.75,-.661,0],anhang,clips:{
+  // Seit V. 0.9.57 neue Figur: Umhang in drei Bahnen, Schurz, fünf Maskenstangen auf dem Rücken mit Stoffstreifen
+  const bahn=(n,x)=>[{n:n+'_1',l:.52,d:[x*.15,-.97,-.22],steif:.74,kraft:62,brems:4.8},{n:n+'_2',l:.50,d:[x*.13,-.98,-.15],steif:.55,kraft:42,brems:3.8},{n:n+'_3',l:.55,d:[x*.10,-.98,-.12],steif:.30,kraft:32,brems:3}],
+   anhang=da(rig,[...bahn('umhang',0),...bahn('umhangl',1),...bahn('umhangr',-1),{n:'schurz_1',l:.36,d:[0,-1,.09],steif:.3,bein:1,anteil:.8,kraft:60,brems:5},{n:'schurz_2',l:.44,d:[0,-1,.05],steif:.15,kraft:40,brems:3.6},
+    ...[-64,-33,0,33,64].flatMap((w,i)=>[{n:'faecher'+i,l:.80,d:[S(w*W/360),C(w*W/360),-.10],steif:1,last:0,kraft:150-6*abs(2-i),brems:4.2},{n:'flatter'+i,l:.30,steif:.05,kraft:44,brems:2.6}])]);
+  // Die Maske schwebt frei vor dem Kragen: Der Kopf neigt sich deshalb nur halb so weit, sonst taucht sie in die Rüstung
+  const mild=p=>{for(const c of Object.values(p.clips)){if(c.keys)c.keys=c.keys.map(([t,h])=>h.h?[t,{...h,h:[h.h[0]>0?h.h[0]*.30:h.h[0]*.7,h.h[1],h.h[2]*.8]}]:[t,h]);if(c.plus){const f=c.plus;c.plus=(t,z,d)=>{z=f(t,z,d)||z;if(z.h[0]>8)z.h=[8+(z.h[0]-8)*.3,z.h[1],z.h[2]];return z;};}}return p;};
+  return mild({grund:{...steh},palm:[.926,-.376,.009],anhang,clips:{
    Lauer:{d:6,rund:true,plus:(t,z)=>{Object.assign(z,ruh);const a=t/6*W;z.r=[2+.8*S(a),0,1.2*S(a+1)];z.h=[34+1.5*S(a),0,14+2*S(a+.7)];return z;}},
    // Der Kopf hebt sich ruckweise, als zöge jemand an der Maske. Dann stößt er die Stange auf den Boden
    Auftritt:{d:4.4,keys:[[0,ruh],[.9,{h:[34,0,14]}],[1.02,{h:[10,0,20]}],[1.5,{h:[10,0,20]}],[1.62,{h:[-6,0,-16]}],[2.1,{h:[-4,0,-14]}],[2.22,{h:[0,0,0],r:[-2,0,0]}],[2.75,{...re([-.42,.32,.18],[0,1,0]),r:[-6,-4,0]}],[2.95,{...re([-.42,-.02,.20],[0,1,0]),r:[4,2,0],b:[0,-.05,0]}],[3.5,{r:[2,2,0]}],[4.4,steh]]},
@@ -203,7 +208,7 @@ export const PLAN={
    Taumel:{d:2.4,keys:[[0,{}],[.22,{b:[.03,-.09,-.16],bd:[-8,10,0],r:[-10,8,6],h:[-24,0,24],...re([-.50,-.06,.0],[-.4,.8,.3]),...lose,fr:[-fx-.04,fy,fz-.36]}],[.72,{b:[0,-.48,-.04],bd:[8,0,0],r:[28,0,0],h:[30,0,-20],...re([-.28,-.02,.40],[0,1,.0]),fl:[fx+.03,fy,fz+.34],fr:[-fx,.14,-.36],fdr:[82,0,0]}],[1.6,{r:[32,0,0],h:[26,0,14]}],[2.4,steh]]},
    // Die Maske fällt auseinander, die Rüstung bleibt noch einen Augenblick stehen
    Death:{d:6.4,keys:[[0,{}],[.5,{b:[0,-.10,-.08],bd:[0,0,0],r:[-6,0,0],h:[-18,0,14],...re([-.42,-.02,.18],[0,1,0]),...lose}],[1.5,{b:[0,-.62,-.02],bd:[6,0,0],r:[14,0,0],h:[10,0,0],...re([-.28,.12,.38],[0,1,0]),fl:[fx+.04,fy,fz+.36],fr:[-fx,.14,-.34],fdr:[84,0,0]}],[2.6,{h:[-14,0,6],hl:[.10,.20,.34],vl:[1],ol:[-.4,.8,.3],nl:[0,.1,-1],gl:[20]}],[3.6,{h:[-10,0,0],hl:[.08,.24,.32]}],[4.3,{h:[40,0,0],r:[26,0,0],hl:[.30,-.40,.20],vl:[.2]}],[5.0,{h:[46,0,0],r:[32,0,0],b:[0,-.66,.02]}],[5.6,{b:[.04,-1.0,.10],bd:[40,0,-14],r:[40,0,-8],h:[40,0,0],...re([-.40,-.10,.30],[-.7,.2,.6]),fl:[fx+.06,.12,.10],fr:[-fx,.12,-.40]}],[6.4,{b:[.06,-1.16,.16],bd:[66,0,-20],r:[30,0,-8],h:[30,0,-10]}]]}
-  }};
+  }});
  },
  // Ysolde, Mutter der Gelübde (Entwurf): sehr aufrecht, langsame Schritte. In der zweiten Gestalt schwer und ungebremst
  ysolde(T,rig){

@@ -268,9 +268,10 @@ export function roterWald(T,Q){
   const formen=[];for(let k=0;k<NAHE;k++){formen.push(BAUM.form(k));if(k%2)await pause();}formen.push(BAUM.form(0,2),BAUM.form(1,2));const fein=[];for(let k=0;k<NAHE;k++)fein.push(BAUM.form(k,1));await pause();
   const M=new T.Matrix4(),K=new T.Quaternion(),E=new T.Euler(0,0,0,'YXZ');
   for(const [k,l] of zelle){const nr=+k.split(',')[1],schatten=k.endsWith(',1'),N=new T.InstancedMesh(formen[nr],holz,l.length);l.forEach(([x,z,g,w],i)=>{const h=b=>sin(x*12.9+z*78.2+b)*.5;N.setMatrixAt(i,M.compose(new T.Vector3(x,boden(x,z)-.06*g,z),K.setFromEuler(E.set(h(1)*.09,w,h(2)*.09)),new T.Vector3(g*(1+h(3)*.12),g,g*(1+h(4)*.12))));
-    if(nr<NAHE)plan.push({g:formen[nr],m:M.clone(),schatten,weg:an=>{N.setMatrixAt(i,an?BAUM.NULL:plan_m);N.instanceMatrix.needsUpdate=true;if(an)N.userData.geist82=(N.userData.geist82||0)+1;}});const plan_m=M.clone();});N.castShadow=schatten;N.receiveShadow=true;N.name='Kahle Bäume';N.computeBoundingSphere();wurzel.add(N);
+    if(nr<NAHE)plan.push({g:formen[nr],m:M.clone(),schatten,weg:an=>{const m=an?BAUM.NULL:plan_m;for(const o of [N,N.userData.fein])if(o?.userData.voll)m.toArray(o.userData.voll,i*16);else o?.setMatrixAt(i,m);N.instanceMatrix.needsUpdate=true;if(an)N.userData.geist82=(N.userData.geist82||0)+1;}});const plan_m=M.clone();});N.castShadow=schatten;N.receiveShadow=true;N.name='Kahle Bäume';N.computeBoundingSphere();wurzel.add(N);
    // Dieselben Bäume ohne die feinsten Zweige, sobald die ganze Zelle weit weg ist
-   if(nr<NAHE){const F=new T.InstancedMesh(fein[nr],holz,l.length);F.instanceMatrix=N.instanceMatrix;F.userData=N.userData;F.name='Kahle Bäume, fern';F.computeBoundingSphere();wurzel.add(F);F.userData={stufe:1};N.userData.stufe=0;}}
+   if(nr<NAHE){const F=new T.InstancedMesh(fein[nr],holz,l.length);for(let i=0;i<l.length;i++)F.setMatrixAt(i,(N.getMatrixAt(i,M),M));F.name='Kahle Bäume, fern';F.computeBoundingSphere();wurzel.add(F);F.userData={stufe:1};N.userData.stufe=0;N.userData.fein=F;einzeln(F);}
+   else if(!schatten)einzeln(N);}
   BOEGEN.forEach(([x,z,w,h,d],i)=>{const m=new T.Mesh(BAUM.tor(w,h,i),holz);m.position.set(x,boden(x,z),z);m.rotation.y=d;m.castShadow=m.receiveShadow=true;m.name='Torbaum';m.updateMatrix();wurzel.add(m);plan.push({g:m.geometry,m:m.matrix.clone(),schatten:true,weg:an=>{m.material=an?leer:holz;}});});
   await pause();ORT.bauen(wurzel,{holz,rindeN:brettN,rinde,rindeRelief:rindeN,bilder,baeume});
   steine(new T.MeshStandardMaterial({color:0x7d747c,map:stein,normalMap:laubN,normalScale:new T.Vector2(1.3,1.3),roughness:.95,name:'Waldstein'}));
@@ -278,6 +279,13 @@ export function roterWald(T,Q){
   if(!hindernisse){hindernisse=true;for(const [x,z,g] of baeume)if(messen(x,z).raum>-2)Q.hindernis({x,z,w:.62*g,d:.62*g,margin:.2,baum82:true});for(const [x,z,w,,d] of BOEGEN)for(const v of [-1,1])Q.hindernis({x:x+v*w*cos(d),z:z-v*w*sin(d),w:.7,d:.9,margin:.2});for(const o of ORT.hindernisse)Q.hindernis(o);}
   for(const o of wurzel.children)if(o.geometry&&!o.userData.eigen82&&!o.isGroup){const b=o.boundingSphere||o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);zellen.push([o,b.center.x+(o.position.x||0),b.center.z+(o.position.z||0),b.radius]);}
   Q.scene.add(wurzel);wurzel.updateMatrixWorld(true);
+ }
+ // Von den Baumgruppen im Hintergrund werden nur die Bäume gezeichnet, die auch im Bild stehen. Nur Gruppen ohne Schatten
+ const einzeln=m=>{m.userData.voll=m.instanceMatrix.array.slice();m.userData.da=-1;if(!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();},sicht=new T.Frustum(),sichtM=new T.Matrix4(),kugel=new T.Sphere(),einM=new T.Matrix4();
+ function einzelnZeigen(m){
+  const v=m.userData.voll,z=m.instanceMatrix.array,g=m.geometry.boundingSphere;let n=0,neu=false;
+  for(let o=0;o<v.length;o+=16){if(!v[o]&&!v[o+1]&&!v[o+2])continue;kugel.copy(g).applyMatrix4(einM.fromArray(v,o));kugel.radius+=.8;if(!sicht.intersectsSphere(kugel))continue;const q=n++*16;if(z[q+12]!==v[o+12]||z[q+14]!==v[o+14]||z[q+5]!==v[o+5]){neu=true;for(let j=0;j<16;j++)z[q+j]=v[o+j];}}
+  if(neu)m.instanceMatrix.needsUpdate=true;m.count=n;if(!n)m.visible=false;
  }
  let spar=0,eng=0,heilt=false,zellen=[];const leer=new T.MeshStandardMaterial({colorWrite:false,depthWrite:false,transparent:true,name:'Torbaum, verborgen'});
  function abbauen(){
@@ -298,8 +306,9 @@ export function roterWald(T,Q){
   let nahe=1e9;Q.feuer.forEach((f,i)=>{const d=hypot(f[0]-held.x,f[1]-held.z);if(d<nahe){nahe=d;U.feuer.value.set(f[0],f[1],Q.brennt(i)?1:0,0);}});
   // Was weiter weg ist, als der Nebel sehen lässt, wird gar nicht erst gezeichnet
   // Dreiecke im Rahmen halten: Wird das letzte Bild zu voll, werden ferne Lilien, Steine und Baumkronen langsam einfacher
-  {const n=Q.dreiecke?.()||0,c=Q.rufe?.()||0;if(c>141)eng=6;else eng=max(0,eng-dt);if(n>286000)spar=min(1,spar+dt*1.4);else if(n<262000)spar=max(0,spar-dt*.12);}
+  {const n=Q.dreiecke?.()||0,c=Q.rufe?.()||0;if(c>141)eng=6;else eng=max(0,eng-dt);if(n>276000)spar=min(1,spar+dt*2.2);else if(n<252000)spar=max(0,spar-dt*.12);}
   const weit=Q.weit?.()||44;for(const [o,x,z,R] of zellen){if(o.userData.fort82){o.visible=false;continue;}const dz=z-held.z;const st=o.userData.stufe;o.visible=abs(x-held.x)-R<weit*.72&&dz+R>-weit&&dz-R<13&&(st===undefined||(hypot(x-held.x,dz)-R*.7>4.2-6*spar)===(st===1));}
+  if(Q.kamera){sicht.setFromProjectionMatrix(sichtM.multiplyMatrices(Q.kamera.projectionMatrix,Q.kamera.matrixWorldInverse));for(const [o] of zellen)if(o.visible&&o.userData.voll)einzelnZeigen(o);}
   ORT.tick(dt,held);if(Q.kamera)BAUM.tick(dt,Q.kamera,held);
   for(const [m,x,z,R] of zellen)if(m.userData.steine){if(eng&&abs(x-held.x)>14)m.visible=false;m.count=Math.ceil(m.userData.steine*(abs(x-held.x)>16?.4:.8)*(1-.4*spar));}
   const teil=Q.wenig?.()?.6:1-.12*(Q.entlasten?.()||0);for(const [m,x,z,R] of zellen)if(m.userData.alle&&m.name==='Spinnenlilien')m.geometry.instanceCount=Math.ceil(m.userData.alle*(1-.34*spar*min(1,max(0,hypot(x-held.x,z-held.z)-4)/9))*min(teil,hypot(x-held.x,z-held.z)-R>19?.36:hypot(x-held.x,z-held.z)-R>12?.5:hypot(x-held.x,z-held.z)-R>8?.67:1));

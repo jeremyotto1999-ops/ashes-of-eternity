@@ -1,6 +1,7 @@
 // Saren, neues Aussehen: Figur, Aderstab, Mantel als Federkette, Aderleuchten, Blutfäden.
 // Benutzung: const s=await sarenBauen(T,laden,clips); s.spiele('Idle_Loop'); je Bild s.schritt(dt,{magie:0..1})
 import {feldKante} from './feld-kante.js';
+import {fliessStand,fliessStoff} from './blut-fliess.js';
 export const SAREN_DATEIEN=['assets/figuren/saren.glb','assets/figuren/aderstab.glb'];
 const KETTEN=8,GLIEDER=3;
 export async function sarenBauen(T,laden,clips,klon){
@@ -44,22 +45,8 @@ export async function sarenBauen(T,laden,clips,klon){
   koerperNetz.material.customProgramCacheKey=()=>`saren-fahl82`;}
  const stabStoffe=[];stab.traverse(o=>{if(o.isMesh){o.castShadow=true;o.material=o.material.clone();stabStoffe.push(o.material);}});
  // Blutschritt (engine/ausweichen.js): Körper, Hände und Stab lösen sich gemeinsam auf. 0 = ganz, 1 = fort.
- const fliess={value:0},fliessR={value:new T.Vector3(1,0,0)},fliessO={value:new T.Vector3()};
- for(const s of new Set([koerperNetz.material,handNetz.material,...stabStoffe])){const vor=s.onBeforeCompile,key=s.customProgramCacheKey();
-  s.onBeforeCompile=function(p,r){vor.call(this,p,r);p.uniforms.fliess82=fliess;p.uniforms.fliessR82=fliessR;p.uniforms.fliessO82=fliessO;
-   const N=`float flh(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-   float fln(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(flh(i),flh(i+vec3(1.,0.,0.)),f.x),mix(flh(i+vec3(0.,1.,0.)),flh(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(flh(i+vec3(0.,0.,1.)),flh(i+vec3(1.,0.,1.)),f.x),mix(flh(i+vec3(0.,1.,1.)),flh(i+vec3(1.)),f.x),f.y),f.z);}\n`;
-   p.vertexShader='uniform float fliess82;uniform vec3 fliessR82,fliessO82;varying vec3 vFliess;\n'+N+p.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
-   vFliess=vec3(0.);if(fliess82>.001){vec3 fw=(modelMatrix*vec4(transformed,1.)).xyz-fliessO82;vFliess=fw;float fk=fln(fw*5.+3.);
-    // Die Gestalt wird gegen die Laufrichtung zu Strähnen gezogen und sackt etwas ab
-    vec3 fz=-fliessR82*fliess82*fliess82*(.10+.75*fk*fk);fz.y-=fliess82*fliess82*.22*fk*clamp(fw.y,0.,1.6);
-    mvPosition.xyz+=(viewMatrix*vec4(fz,0.)).xyz;gl_Position=projectionMatrix*mvPosition;}`);
-   p.fragmentShader='uniform float fliess82;varying vec3 vFliess;\n'+N.replaceAll('flh','fmh').replaceAll('fln','fmn')+p.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-   float fliessRand=0.;if(fliess82>.001){vec3 fp=vFliess*vec3(1.,.42,1.);float fq=fmn(fp*9.)*.55+fmn(fp*27.+4.)*.45,fr=smoothstep(.12,.88,fq)-fliess82*1.04;if(fr<0.)discard;
-    fliessRand=clamp(max(1.-smoothstep(0.,.30,fr),fliess82*1.5),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.050,.002,.004),fliessRand);}`).replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
-   totalEmissiveRadiance=mix(totalEmissiveRadiance,vec3(.020,.0008,.0012),fliessRand);`).replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   roughnessFactor=mix(roughnessFactor,.62,fliessRand);`);};
-  s.customProgramCacheKey=()=>key+'-fliess';feldKante(s,1.25);}
+ const fl=fliessStand(T),fliess=fl.fliess,fliessR=fl.richtung,fliessO=fl.ort;
+ for(const s of new Set([koerperNetz.material,handNetz.material,...stabStoffe]))feldKante(fliessStoff(s,fl),1.25);
  function fliessen(f,richtung){
   if(richtung)fliessR.value.copy(richtung);fliess.value=f;gruppe.getWorldPosition(fliessO.value);
   gruppe.visible=f<.985;faeden.visible=f<.2;if(f>.2)band.visible=false;

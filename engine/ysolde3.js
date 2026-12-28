@@ -17,12 +17,30 @@ export const YSOLDE3_ANGRIFF={ysolde3:{
 export const YSOLDE3_ORT=['ysolde3',OX+3.4,OZ,{ry:-PI/2,ruf:true}];
 export function ysolde3(T,K){
  const {api,setze,klang,dauer,trifft,beginne,kreis,ring,platz,ablauf,treffe,glatt,schritt}=K,V=T.Vector3,X=YSOLDE3_ANGRIFF.ysolde3,held=()=>api.held().position,bod=(x,z)=>api.boden(x,z),uhrU={value:0},wandU={value:0},rissU={value:0};
- const FN=26,ZU=OR-.9;let g=null,uhr=0,wer=null,federn=null,wand=null,risse=null,feuer=0,rissZiel=0,nach=null,innen=[],heissT=0;const fl=[...Array(FN)].map(()=>({t:-1})),hilf=new T.Object3D(),im=(q,r)=>hypot(q.x-OX,q.z-OZ)<r;
+ const FN=26,ZU=OR-.9;let g=null,uhr=0,wer=null,federn=null,brand=null,wand=null,risse=null,feuer=0,rissZiel=0,nach=null,innen=[],heissT=0;const fl=[...Array(FN)].map(()=>({t:-1})),hilf=new T.Object3D(),im=(q,r)=>hypot(q.x-OX,q.z-OZ)<r;
  const RAU=`float zu(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float ra(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zu(i),zu(i+vec2(1,0)),f.x),mix(zu(i+vec2(0,1)),zu(i+vec2(1,1)),f.x),f.y);}float fb(vec2 p){return ra(p)*.55+ra(p*2.1+3.7)*.29+ra(p*4.3+9.1)*.16;}`;
  function bauen(gruppe){g=gruppe;
-  // Federn: schmal, geknickt, der Rand glimmt. Alle in einem Zeichenaufruf
-  const f=new T.PlaneGeometry(.30,1.5,2,6);{const p=f.attributes.position,c=[];for(let i=0;i<p.count;i++){const y=p.getY(i)/.75,x=p.getX(i)/.15,b=Math.sqrt(max(0,1-y*y*.96))*(y<-.6?.35:1);p.setX(i,x*.15*b);p.setZ(i,.05*abs(x)+.10*y*y);const k=abs(x);c.push(.10+1.0*k,.055+.34*k,.045+.06*k);}f.setAttribute('color',new T.Float32BufferAttribute(c,3));f.rotateX(-PI/2);}
-  federn=new T.InstancedMesh(f,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,name:'Brennfeder'}),FN);federn.frustumCulled=false;hilf.scale.setScalar(0);hilf.updateMatrix();for(let i=0;i<FN;i++)federn.setMatrixAt(i,hilf.matrix);
+  // Brennfedern (ab V. 0.9.57 neu): gewölbte Schwungfedern aus verkohltem Horn mit einzelnen Ästen und Rissen darin.
+  // Im Kiel und an den Bruchkanten sitzt Glut, am Ende verbrennen sie von außen nach innen. Kiel zeigt nach +z. Ein Zeichenaufruf
+  const f=new T.BufferGeometry();{const NX=6,NY=15,p=[],u=[],x=[];for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const s=j/NY,q=i/NX*2-1,v=s<.16?0:Math.pow((s-.16)/.84,.42)*Math.pow(max(0,1-Math.pow((s-.16)/.84,3.2)),.62),br=(.018+.215*v)*(q<0?.72:1.12);
+     p.push(q*br+.10*s*s,-.55*Math.pow(abs(q)*br,1.25)+.20*Math.pow(s-.35,2)+(q===0?.012:0),.92-1.84*s-abs(q)*v*.13);u.push(q,s);}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*(NX+1)+i,l=k+NX+1;x.push(k,l,k+1,k+1,l,l+1);}f.setAttribute('position',new T.Float32BufferAttribute(p,3));f.setAttribute('uv',new T.Float32BufferAttribute(u,2));f.setIndex(x);f.computeVertexNormals();}
+  brand=new T.InstancedBufferAttribute(new Float32Array(FN*2),2);brand.setUsage(T.DynamicDrawUsage);for(let i=0;i<FN;i++)brand.setXY(i,0,i*.37+.1);f.setAttribute('brand',brand);
+  federn=new T.InstancedMesh(f,new T.ShaderMaterial({uniforms:{zeit:uhrU},side:T.DoubleSide,name:'Brennfeder',
+   vertexShader:`attribute vec2 brand;varying vec2 u,br;varying vec3 nn,ss;void main(){u=uv;br=brand;mat4 m=modelViewMatrix*instanceMatrix;vec4 q=m*vec4(position,1.);nn=normalize(mat3(m)*normal);ss=-q.xyz;gl_Position=projectionMatrix*q;}`,
+   fragmentShader:`uniform float zeit;varying vec2 u,br;varying vec3 nn,ss;${RAU}
+   void main(){float x=abs(u.x),s=u.y,sd=br.y*17.,fahne=smoothstep(.13,.19,s),ast=s*46.+x*8.5*(u.x<0.?.8:1.)+sd,nr=floor(ast/3.4),z=zu(vec2(nr,u.x<0.?3.:8.)+sd),n=fb(vec2(u.x*3.,s*11.)+sd),ein=fb(vec2(u.x*1.7+4.,s*5.)+sd*1.3);
+    // Lücken zwischen den Ästen, ausgefranster Rand, Brand von außen
+    float spalt=abs(fract(ast/3.4)-.5)*2.,tief=mix(1.05,.34,step(.52,z)*fahne)-.10*z,lang=1.-.30*zu(vec2(nr*1.7,sd+u.x*0.))*fahne;
+    float rest=min(lang-x+.10*(n-.5),max(tief-x,(.90-spalt)*.55));rest=mix(1.,rest,fahne);float bd=1.18-br.x*1.55+(ein-.5)*.75-x*.38+(1.-fahne)*.30;rest=min(rest,bd);if(rest<0.)discard;
+    vec3 N=normalize(nn)*(gl_FrontFacing?1.:-1.),S=normalize(ss);float faser=.5+.5*sin(ast*6.283),ld=max(0.,dot(N,normalize(vec3(-.35,.85,.35)))),rand=pow(1.-abs(dot(N,S)),2.6);
+    vec3 c=mix(vec3(.018,.015,.015),vec3(.095,.078,.070),n*.7+faser*.3)*(.35+1.15*ld)+vec3(.16,.17,.20)*rand*.55*(.5+.5*faser);
+    float kiel=1.-smoothstep(.05,.13,x),p=.75+.25*sin(zeit*7.+s*9.+sd);c=mix(c,vec3(.13,.105,.085)*(.4+ld),kiel*.8);
+    float glut=exp(-max(0.,rest)*15.)*fahne*(.30+.85*smoothstep(.35,.75,ein))+kiel*smoothstep(.30,.75,fb(vec2(s*9.-zeit*.5,sd)))*.55*(1.-s*.6)+smoothstep(.60,.80,n)*smoothstep(.55,.95,faser)*.17*fahne;
+    glut=(glut+br.x*.55*(1.-smoothstep(0.,.35,bd)))*p;glut=min(glut,.95);c+=vec3(1.,.19+.15*glut,.02+.03*glut)*glut;gl_FragColor=vec4(c,1.);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`}),FN);federn.frustumCulled=false;hilf.scale.setScalar(0);hilf.updateMatrix();for(let i=0;i<FN;i++)federn.setMatrixAt(i,hilf.matrix);
   // Feuerwand am Rand der Arena
   const wg=new T.CylinderGeometry(1,1,1,72,1,true);wg.translate(0,.5,0);{const p=wg.attributes.position;for(let i=0;i<p.count;i++){const oben=p.getY(i)>.5,x=OX+p.getX(i)*OR,z=OZ+p.getZ(i)*OR;p.setXYZ(i,x*1+p.getX(i)*(oben?.5:0),oben?1:0,z+p.getZ(i)*(oben?.5:0));}const b=new Float32Array(p.count);for(let i=0;i<p.count;i++)b[i]=0;wg.setAttribute('grund',new T.BufferAttribute(b,1));}
   wand=new T.Mesh(wg,new T.ShaderMaterial({uniforms:{zeit:uhrU,an:wandU},transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,name:'Feuerwand',
@@ -44,9 +62,9 @@ export function ysolde3(T,K){
  // ---------- Federn ----------
  function feder(o){const f=fl.find(f=>f.t<0)||fl[0];Object.assign(f,{t:0,warte:0,fest:0},o);return f;}
  function federTick(dt){let da=false;fl.forEach((f,i)=>{if(f.t<0){hilf.scale.setScalar(0);}else{da=true;f.t+=dt;const t=f.t-f.warte;hilf.scale.setScalar(t<0?0:f.gr||1);
-    if(f.art==='bahn'){const l=min(f.L,t*f.v),x=f.x+sin(f.w)*l,z=f.z+cos(f.w)*l;hilf.position.set(x,bod(x,z)+.9-.55*l/f.L,z);hilf.rotation.set(0,f.w,t*9,'YXZ');if(l>=f.L)f.t=-1;}
-    else{const u=min(1,t/f.fall);const y=bod(f.x,f.z)+.45+(1-u)*11;hilf.position.set(f.x+(1-u)*f.sx,y,f.z+(1-u)*f.sz);hilf.rotation.set(PI/2-.25*f.sx*.3,f.w,0,'YXZ');if(u>=1&&t>f.fall+1.1){hilf.scale.multiplyScalar(max(0,1-(t-f.fall-1.1)/.4));if(t>f.fall+1.5)f.t=-1;}}}
-   hilf.updateMatrix();federn.setMatrixAt(i,hilf.matrix);});federn.visible=da;if(da)federn.instanceMatrix.needsUpdate=true;}
+    if(f.art==='bahn'){const l=min(f.L,t*f.v),x=f.x+sin(f.w)*l,z=f.z+cos(f.w)*l;hilf.position.set(x,bod(x,z)+.9-.55*l/f.L,z);hilf.rotation.set(0,f.w,t*13+i,'YXZ');const k=l/f.L;brand.setX(i,.10+.75*k*k);if(t>0&&random()<dt*7)api.gluehen?.(x,z,1);if(l>=f.L)f.t=-1;}
+    else{const u=min(1,t/f.fall);const y=bod(f.x,f.z)+.45+(1-u)*11;hilf.position.set(f.x+(1-u)*f.sx,y,f.z+(1-u)*f.sz);hilf.rotation.set(PI/2-.25*f.sx*.3,f.w,0,'YXZ');brand.setX(i,u<1?.05:min(1.35,.12+Math.pow((t-f.fall)/1.7,1.6)*1.2));if(t>f.fall+1.75)f.t=-1;}}
+   hilf.updateMatrix();federn.setMatrixAt(i,hilf.matrix);});federn.visible=da;if(da)federn.instanceMatrix.needsUpdate=brand.needsUpdate=true;}
  // Eine Feder fällt in ihr Zeichen
  function faellt(x,z,s,T0,r=1.25){if(api.versperrt(x,z))return;feder({art:'fall',x,z,w:random()*6.3,sx:random()*2-1,sz:-1-random(),fall:.42,warte:max(0,T0-.42),gr:1.25});kreis(x,z,r,T0,()=>{treffe(x,z,r,s);api.wirbel?.(x,bod(x,z),z,4,.6);api.gluehen?.(x,z,3);if(random()<.5)api.klang2('ysolde3_feder',.22,x,z);},['glut','geluebde']);}
 

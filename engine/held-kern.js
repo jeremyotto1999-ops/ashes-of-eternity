@@ -100,3 +100,8 @@ export async function heldKern(T,{modell,gruppe,plan,ketten:KN,takt=()=>{},baend
   dauer:n=>akt.get(n)?.getClip().duration||0,schlag:n=>akt.get(n)?.getClip().userData||{}});
 }
 export {ss};
+/** Am Ende des Index hängt eine grobe Fassung derselben Figur (userData.voll = Länge der vollen). Schatten und Nachbilder nehmen die grobe, aus der Spielkamera sieht man keinen Unterschied */
+export function grob(T,netz){
+ const g=netz.geometry,voll=netz.userData.voll;if(!voll)return g;const rest=g.index.count-voll,k=new T.BufferGeometry();k.index=g.index;Object.assign(k.attributes,g.attributes);k.boundingSphere=g.boundingSphere;k.boundingBox=g.boundingBox;k.setDrawRange(voll,rest);g.setDrawRange(0,voll);
+ netz.onBeforeShadow=()=>g.setDrawRange(voll,rest);netz.onAfterShadow=()=>g.setDrawRange(0,voll);return k;
+}

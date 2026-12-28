@@ -412,7 +412,7 @@ export function waldVerhalten(T,H){
   const vorn=d<.45?1:((q.x-a.x)*sin(g0.rotation.y)+(q.z-a.z)*cos(g0.rotation.y))/d;
   if(art==='spinnenbrut')z.plan82=api.haltung?.rolle(e)==='fern'?api.haltung.plan(e,dt,d,false,!busy,aggro&&vorn>.88&&!(z.kalt>0)):null;
   const w=(aggro||boss)&&vorn>.88?waehle(e,z,d,busy):null;
-  if(w==='sturm'){setze(z,'sturm','Scharren');z.los=false;z.winkel=g0.rotation.y;z.runde++;klang(e,'ruf',.42);z.bahn=bahn(a.x,a.z,z.winkel,WEIT,1.9,1.15,()=>{},['stoss','bein']);return true;}
+  if(w==='sturm'){setze(z,'sturm','Scharren');z.los=false;z.winkel=g0.rotation.y;z.runde++;klang(e,'ruf',.42);z.bahn=bahn(a.x,a.z,z.winkel,WEIT,1.9,1.15,()=>{},['sturm','bein']);return true;}
   if(w==='sprung'){sprung(e,z,false);return true;}
   if(w==='stoss'){z.folge=false;stoss(e,z,z.zwei?2:0);return true;}
   if(w==='decke'){setze(z,'decke','Hoch');z.tat=0;z.runde++;klang(e,'ruf',.5,1.2);return true;}

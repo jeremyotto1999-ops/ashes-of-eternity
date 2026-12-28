@@ -9,6 +9,7 @@ export const FARBEN={
  schatten:{f:[.44,.14,1],h:[.85,.68,1],r:[.095,.040,.190],g:[.42,.14,.92]},    // Assassine
  asche:{f:[.86,.66,.46],h:[1,.92,.80],r:[.270,.255,.245],g:[.30,.20,.13]},     // Gegner treffen, Stein, Staub
  jagd:{f:[.62,.70,.50],h:[.94,.98,.86],r:[.225,.225,.195],g:[.20,.17,.10]},      // Jäger: Stahl und Knochen, kühl
+ wild:{f:[.95,.58,.22],h:[1,.91,.72],r:[.25,.22,.18],g:[.50,.27,.08]},      // Wildhüter: Knochen und Glutgold
  grab:{f:[.20,.72,.47],h:[.78,1,.88],r:[.105,.165,.140],g:[.12,.42,.28]},      // Grabgrün
 };
 // Woraus der Getroffene besteht: Farbe der Splitter, Anteil Funken und Splitter

@@ -33,11 +33,12 @@ export function blutzeichen(T,{scene}){
  const cv=document.createElement('canvas');cv.width=cv.height=32;{const c=cv.getContext('2d'),g=c.createRadialGradient(14,12,1,16,16,15);g.addColorStop(0,'#a3141c');g.addColorStop(.35,'#6d0610');g.addColorStop(.8,'rgba(48,1,6,.95)');g.addColorStop(1,'rgba(40,0,4,0)');c.fillStyle=g;c.fillRect(0,0,32,32);}
  const karte=new T.CanvasTexture(cv);karte.colorSpace=T.SRGBColorSpace;const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(pos,3));
  const strom=new T.Points(geo,meter(new T.PointsMaterial({map:karte,size:.085,transparent:true,depthWrite:false,toneMapped:false})));strom.frustumCulled=false;strom.name='Blutstrom';scene.add(strom);
- function fluss(von,n,hoch=1.2){const z=()=>Math.random()-.5;
+ let letzt=null;function fluss(von,n,hoch=1.2){const z=()=>Math.random()-.5,eng=letzt?Math.min(1,2.5/Math.max(.1,Math.hypot(von.x-letzt.x,von.z-letzt.z))):1;
   // Fäden statt einzelner Kugeln: Tropfen eines Fadens laufen dicht hintereinander auf derselben Bahn
   for(let f=0;f<2+n;f++){const x=von.x+z()*.6,y=von.y+hoch+z()*.9,zz=von.z+z()*.6,sx=z()*2.4,sy=.3+Math.random()*1.1,sz=z()*2.4,ab=f*.07+Math.random()*.05,d=.52+Math.random()*.16;
-   for(let j=0;j<40;j++){const q=tropfen[i0=(i0+1)%N],l=z()*.05*(1+j*.06);q.t=-ab-j*.0085;q.d=d;q.an=true;q.x=x+l;q.y=y+z()*.05;q.z=zz+l;q.sx=sx+z()*.12;q.sy=sy-j*.008;q.sz=sz+z()*.12;}}aktiv=true;}
+   for(let j=0;j<40;j++){const q=tropfen[i0=(i0+1)%N],l=z()*.05*(1+j*.06);q.t=-ab-j*.0085*eng;q.d=d;q.an=true;q.x=x+l;q.y=y+z()*.05;q.z=zz+l;q.sx=sx+z()*.12;q.sy=sy-j*.008;q.sz=sz+z()*.12;}}aktiv=true;}
  function tick(dt,ziel){
+  letzt=ziel;
   if(!aktiv){strom.visible=false;return;}strom.visible=true;aktiv=false;
   for(let i=0;i<N;i++){const q=tropfen[i];if(!q.an)continue;q.t+=dt;const a=q.t/q.d;if(a>=1){q.an=false;pos[i*3+1]=-999;continue;}aktiv=true;if(a<0){pos[i*3+1]=-999;continue;}
    const e=a*a*(3-2*a),b=Math.sin(a*Math.PI);pos[i*3]=q.x+(ziel.x-q.x)*e+q.sx*b*.45;pos[i*3+1]=q.y+(ziel.y+1.15-q.y)*e+q.sy*b*.5;pos[i*3+2]=q.z+(ziel.z-q.z)*e+q.sz*b*.45;}

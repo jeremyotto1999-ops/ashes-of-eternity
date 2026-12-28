@@ -3,7 +3,7 @@
 // Farben kommen aus PALETTE: jede Gestalt bekommt ihren eigenen Ton, ohne einen neuen Shader zu bauen.
 export const PALETTE={ // dunkel, hell (linear)
  staub:[[.055,.043,.034],[.30,.25,.20]],wind:[[.030,.040,.028],[.50,.64,.42]],glut:[[.060,.018,.006],[1.6,.58,.12]],stahl:[[.05,.05,.055],[1.0,1.0,.95]],
- blut:[[.050,.003,.006],[.85,.03,.05]],violett:[[.030,.008,.062],[.62,.28,1.2]],geist:[[.020,.032,.050],[.42,.72,1.0]],gold:[[.050,.034,.014],[1.3,.86,.34]]};
+ blut:[[.050,.003,.006],[.85,.03,.05]],violett:[[.030,.008,.062],[.62,.28,1.2]],geist:[[.026,.032,.042],[.52,.68,.90]],gold:[[.050,.034,.014],[1.3,.86,.34]]};
 const NAMEN=Object.keys(PALETTE),NR=Object.fromEntries(NAMEN.map((n,i)=>[n,i]));
 export function wirkungBauen(T,{scene}){
  const g=new T.Group();g.name='Wirkung';g.userData.beweglich=true;scene.add(g);let uhr=0;const zeit={value:0},zf=Math.random,Z=NAMEN.length;

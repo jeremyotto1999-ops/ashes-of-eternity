@@ -1,13 +1,13 @@
 // Die Schleierpirsch (dritter Held, Entwurf) ab V. 0.9.44: Figur, eigene Bewegungen, Umhang und Schal als Federketten,
-// Auflösen in Schatten, Tarnung, Nachbilder, Klingenspuren, Schattenrippen, Rauch. Keine Lichter, alles wird beim Laden gebaut.
+// Auflösen in Schatten, Tarnung, Nachbilder, Klingenspuren, Rauch. Keine Lichter, alles wird beim Laden gebaut.
 import {feldKante} from './feld-kante.js';
 import {rigLesen,bewegungen} from './totenweg-bewegung.js';
 import {plan,tempo,KETTEN as KETTENNAME} from './schleier-plan.js';
-export const DATEIEN={grund:'assets/figuren/schleier.glb',siegel:'assets/figuren/schleier-siegel.glb'};
+export const DATEIEN={grund:'assets/figuren/schleier.glb'}; // Siegelgestalt: engine/nachtschleier.js
 export const GROESSE=1.16;
 // Kette: Name, Glieder, Halt am Eltern-Gelenk, Steifheit je Glied, Reibung, Gewicht, Kapselabstand
-const BAENDER=[...['l_a','l_b','l_c','l_d','r_a','r_b','r_c','r_d'].map(n=>['umh_'+n,4,.060,.945,.85]),['schal',6,.045,.955,.34],['lende',3,.15,.90,1]];
-const ENDEN={umh:.28,schal:.17,lende:.16};
+const BAENDER=[...['l_a','l_b','l_c','l_d','r_a','r_b','r_c','r_d'].map(n=>['umh_'+n,4,.060,.945,.85]),['schal',6,.045,.955,.34]];
+const ENDEN={umh:.28,schal:.17};
 export const VIOLETT={dunkel:0x2a0a4a,mitte:0x7b2fd6,hell:0xb57cff};
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
 export const WEICH={weg:.06,zurueck:.19,ganz:.36,tiefe:.955};
@@ -16,13 +16,10 @@ export const fluss=t=>t<WEICH.zurueck?ss(0,WEICH.weg,t):1-ss(WEICH.zurueck,WEICH
 const N3=`float sch_h(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float sch_n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(sch_h(i),sch_h(i+vec3(1.,0.,0.)),f.x),mix(sch_h(i+vec3(0.,1.,0.)),sch_h(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(sch_h(i+vec3(0.,0.,1.)),sch_h(i+vec3(1.,0.,1.)),f.x),mix(sch_h(i+vec3(0.,1.,1.)),sch_h(i+vec3(1.)),f.x),f.y),f.z);}\n`;
 
-export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
- const datei=await laden(DATEIEN.grund),modell=klon(datei.scene),gruppe=new T.Group();gruppe.name='Schleierpirsch';gruppe.add(modell);
- // Alle Formen teilen sich ein Skelett: Beim Verwandeln läuft die Bewegung ohne Bruch weiter.
- const u={fort:{value:0},art:{value:0},zieh:{value:new T.Vector3()},fuss:{value:new T.Vector3()},tarn:{value:0},saum:{value:0},zeit:{value:0},form:{value:0},wehen:{value:0},stoff:{value:new T.Vector2(900,-1)}};
- const netze={grund:null,siegel:null};let geistGeo={};
- function stoff(m,siegel){m=m.clone();m.envMapIntensity=.6;m.side=T.DoubleSide;m.userData.eigen82=m.userData.fremd=true;m.emissiveIntensity=siegel?1.0:.95;
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{schFort:u.fort,schArt:u.art,schZieh:u.zieh,schFuss:u.fuss,schTarn:u.tarn,schSaum:u.saum,schZeit:u.zeit,schForm:u.form,schWehen:u.wehen,schStoff:u.stoff,schSiegel:{value:siegel?1:0}});
+/** Stoff des Assassinen und seiner Siegelgestalt: Tarnung, Auflösen, Verwandlungskante, wehende Säume.
+ *  u: gemeinsame Werte der Figur. siegel: Ton der Siegelgestalt. an: ab form .5 sichtbar (true) oder bis dahin (false) */
+export function schleierStoff(T,m,u,{siegel=false,an=siegel,glut=siegel?1:.95}={}){m=m.clone();const held={hkAn:{value:an?1:0},hkKante:{value:new T.Vector3(.36,.13,.90)}};m.userData.held=held;m.envMapIntensity=.6;m.side=T.DoubleSide;m.userData.eigen82=m.userData.fremd=true;m.emissiveIntensity=glut;
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{schFort:u.fort,schArt:u.art,schZieh:u.zieh,schFuss:u.fuss,schTarn:u.tarn,schSaum:u.saum,schZeit:u.zeit,schForm:u.form,schWehen:u.wehen,schStoff:u.stoff,schSiegel:{value:siegel?1:0},schAn:held.hkAn,schKante:held.hkKante});
    s.vertexShader='uniform float schFort,schArt,schZeit,schWehen;uniform vec2 schStoff;uniform vec3 schZieh,schFuss;varying vec3 vSch,vRuh;\n'+N3+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
    vec3 schR=vec3(0.);{float um=dot(skinWeight,step(schStoff.x,skinIndex)*step(skinIndex,vec4(schStoff.y)))*smoothstep(1.36,.62,position.y);
     if(um>.001){vec2 r=normalize(position.xz);float w=atan(r.x,-r.y)*7.,a=w+position.y*8.+schZeit*(2.4+2.6*schWehen),b=w*1.9-position.y*13.-schZeit*3.7,h=um*(.010+.030*schWehen);
@@ -30,10 +27,10 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
    vRuh=position;
    vSch=(modelMatrix*vec4(transformed,1.)).xyz-schFuss;if(schFort>.001&&schArt<.5){float fk=sch_n(vSch*4.+3.);vec3 fz=schZieh*schFort*(.12+.95*fk*fk);fz.y-=schFort*.34*clamp(vSch.y,0.,2.)*(.5+.5*fk);
     mvPosition.xyz+=(viewMatrix*vec4(fz,0.)).xyz;gl_Position=projectionMatrix*mvPosition;}`);
-   s.fragmentShader='uniform float schFort,schArt,schTarn,schSaum,schZeit,schForm,schSiegel;varying vec3 vSch,vRuh;\n'+N3+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   s.fragmentShader='uniform float schFort,schArt,schTarn,schSaum,schZeit,schForm,schSiegel,schAn;uniform vec3 schKante;varying vec3 vSch,vRuh;\n'+N3+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    float schGlut=0.;
-   if(schForm>.001&&schForm<.999){float w=sch_n(vSch*vec3(7.,4.,7.)-vec3(0.,schZeit*2.,0.))*.62+sch_n(vSch*19.)*.38,h=vSch.y/2.25,g=schForm*1.34-.17,d=(g-h-(w-.5)*.30)*(schSiegel>.5?1.:-1.);if(d<0.)discard;schGlut=1.-smoothstep(0.,.075,d);}
-   else if(schSiegel>.5?schForm<.5:schForm>.5)discard;
+   if(schForm>.001&&schForm<.999){float w=sch_n(vSch*vec3(7.,4.,7.)-vec3(0.,schZeit*2.,0.))*.62+sch_n(vSch*19.)*.38,h=vSch.y/2.25,g=schForm*1.34-.17,d=(g-h-(w-.5)*.30)*(schAn>.5?1.:-1.);if(d<0.)discard;schGlut=1.-smoothstep(0.,.075,d);}
+   else if(schAn>.5?schForm<.5:schForm>.5)discard;
    if(schFort>.001){vec3 q=vSch*vec3(1.,.5,1.);float w=sch_n(q*8.-vec3(0.,schZeit*1.5,0.))*.6+sch_n(q*23.)*.4,d=schArt<.5?smoothstep(.12,.88,w)-schFort*1.03:min(vSch.y,1.20+.22*(vSch.y-1.20))/2.25+(w-.5)*.34-(schFort*1.36-.18);if(d<0.)discard;schGlut=max(schGlut,1.-smoothstep(0.,schArt<.5?.10:.085,d));}
    float schT=0.;if(schTarn>.001){float w=sch_n(vSch*vec3(9.,3.5,9.)-vec3(0.,schZeit*1.1,0.));float w2=w*.6+sch_n(vSch*21.)*.4;schT=clamp((schTarn*1.42-vSch.y/2.25-.06+(w2-.5)*.42*(1.-schTarn*.7))*3.4,0.,1.);if(w2<schT*.27+.30*(4.*schT*(1.-schT)))discard;schGlut=max(schGlut,exp(-pow((schT-.16)/.13,2.))*smoothstep(.30,.62,w2)*step(.004,schT));}
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.012,.004,.022),max(schGlut*.9,schT*.985));`)
@@ -46,25 +43,22 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
    // Das Glühen in den Fugen wandert langsam von der Hüfte zum Nacken
    {float rs=(1.-smoothstep(.055,.095,abs(vRuh.x)))*step(vRuh.z,-.03)*smoothstep(.93,.98,vRuh.y)*(1.-smoothstep(1.54,1.60,vRuh.y));float ph=(vRuh.y-.99)/.53-(fract(schZeit*.30)*1.9-.45);totalEmissiveRadiance*=mix(1.,.95+1.35*exp(-ph*ph*14.),rs);}
    totalEmissiveRadiance+=diffuseColor.rgb*mix(.15,.18,schSiegel);
-   totalEmissiveRadiance*=1.-.90*schT;totalEmissiveRadiance+=vec3(.36,.13,.90)*schGlut*schGlut*(schFort>.001&&schArt<.5?.38:1.)*(.55+.45*schSiegel);`)
+   totalEmissiveRadiance*=1.-.90*schT;totalEmissiveRadiance+=schKante*schGlut*schGlut*(schFort>.001&&schArt<.5?.38:1.)*(.55+.45*schSiegel);`)
    .replace('#include <opaque_fragment>',`float schRand=pow(1.-clamp(abs(dot(normalize(mix(normal,normalize(vNormal)*(gl_FrontFacing?1.:-1.),schT)),normalize(vViewPosition))),0.,1.),mix(2.6,4.4,schT));float schSchemen=schFort>.001&&schArt<.5?.40:1.;
    outgoingLight+=vec3(.30,.115,.86)*(schRand*schT*1.15*schSchemen+schRand*schRand*schSaum*.30)+vec3(.30,.36,.50)*schRand*schRand*mix(.34,.16,schSiegel)*(1.-schT);
    outgoingLight.r=mix(outgoingLight.r,min(outgoingLight.r,outgoingLight.b*.64),schSiegel*smoothstep(1.18,1.55,diffuseColor.b/max(diffuseColor.r,.004))); // Violett bleibt auch im Laternenlicht violett
    #include <opaque_fragment>`);};
   m.customProgramCacheKey=()=>'schleierpirsch';return feldKante(m,.75);}
- function einsetzen(quelle,form){
-  const teile=[];quelle.traverse(o=>{if(o.isSkinnedMesh)teile.push(o);});teile.sort((a,b)=>b.geometry.index.count-a.geometry.index.count);const [haupt,schatten]=teile;
-  for(const n of teile){n.frustumCulled=false;n.name='Schleier '+form+(n===haupt?'':' Schatten');}
-  haupt.material=stoff(haupt.material,form==='siegel');haupt.castShadow=true;haupt.receiveShadow=true;netze[form]=haupt;geistGeo[form]=(schatten||haupt).geometry;
+
+export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
+ const datei=await laden(DATEIEN.grund),modell=klon(datei.scene),gruppe=new T.Group();gruppe.name='Schleierpirsch';gruppe.add(modell);
+ const u={fort:{value:0},art:{value:0},zieh:{value:new T.Vector3()},fuss:{value:new T.Vector3()},tarn:{value:0},saum:{value:0},zeit:{value:0},form:{value:0},wehen:{value:0},stoff:{value:new T.Vector2(900,-1)}};
+ const netze={grund:null};let geistGeo={};
+ {const teile=[];modell.traverse(o=>{if(o.isSkinnedMesh)teile.push(o);});teile.sort((a,b)=>b.geometry.index.count-a.geometry.index.count);const [haupt,schatten]=teile;haupt.frustumCulled=false;haupt.name='Schleier grund';
+  haupt.material=schleierStoff(T,haupt.material,u);haupt.castShadow=haupt.receiveShadow=true;netze.grund=haupt;geistGeo.grund=(schatten||haupt).geometry;
   // Die einfache Form dient nur den Nachbildern. Den Schatten wirft der Körper selbst, engine/friedhof-licht.js vereinfacht ihn dafür
-  schatten?.removeFromParent();return [haupt];
- }
- einsetzen(modell,'grund');const skelett=netze.grund.skeleton;
- async function siegelLaden(){ // einmal, im Hintergrund oder beim Fund des Siegels
-  if(netze.siegel)return netze.siegel;const d=await laden(DATEIEN.siegel);if(netze.siegel)return netze.siegel;
-  for(const n of einsetzen(klon(d.scene),'siegel')){netze.grund.parent.add(n);n.position.copy(netze.grund.position);n.quaternion.copy(netze.grund.quaternion);n.scale.copy(netze.grund.scale);n.bind(skelett,netze.grund.bindMatrix);n.visible=false;}
-  return netze.siegel;
- }
+  schatten?.removeFromParent();}
+ const skelett=netze.grund.skeleton;
  const K=n=>modell.getObjectByName(n);
  // ---- Bewegungen ----
  const rig=rigLesen(T,modell),clips=(await bewegungen(T,rig,plan(T,rig),takt)).map(c=>{c.tracks=c.tracks.filter(t=>!KETTENNAME.test(t.name));return c;});
@@ -98,7 +92,7 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
  const beine=['l','r'].map(s=>[K('thigh_'+s),K('calf_'+s),K('foot_'+s)]),bp=beine.map(()=>[new T.Vector3(),new T.Vector3(),new T.Vector3()]),ruhe=new T.Vector3(),wind=new T.Vector3();
  let frisch=true,rest=0,uhr=0;
  const kapsel=(p,a,b,r)=>{w.subVectors(b,a);const t=Math.max(0,Math.min(1,v.subVectors(p,a).dot(w)/w.lengthSq()));v.copy(a).addScaledVector(w,t);const dx=p.x-v.x,dy=p.y-v.y,dz=p.z-v.z,d=Math.sqrt(dx*dx+dy*dy+dz*dz);if(d<r&&d>1e-5){const s=(r-d)/d;p.x+=dx*s;p.y+=dy*s;p.z+=dz*s;}};
- function federn(dt,luft,sieg){
+ function federn(dt,luft){
   modell.updateWorldMatrix(true,true);const mass=gruppe.getWorldScale(v).x;modell.getWorldQuaternion(fq);const grund=u.fuss.value.y+.03;
   beine.forEach((b,i)=>b.forEach((k,j)=>bp[i][j].setFromMatrixPosition(k.matrixWorld)));
   rest=Math.min(rest+dt,.05);const h=1/60;let r=0;while(rest>=h*.999&&r<3){rest-=h;r++;}if(frisch)r=1;
@@ -106,7 +100,7 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
   wind.set(Math.sin(uhr*.7)*.4+.9,.55+.35*Math.sin(uhr*1.9),-.55).applyQuaternion(fq);
   for(const c of ketten){c.el.getWorldQuaternion(c.eq);c.ort.setFromMatrixPosition(c.el.matrixWorld);c.halb.copy(fq).slerp(c.eq,c.art==='schal'?.35:.45);}
   for(let s=0;s<Math.max(1,r);s++){
-   for(const c of ketten){if(!sieg&&c.art==='lende')continue;const n=c.g.length,eq=c.eq,ort=c.ort,halbes=c.halb;{
+   for(const c of ketten){const n=c.g.length,eq=c.eq,ort=c.ort,halbes=c.halb;{
     for(let i=0;i<=n;i++){ruhe.copy(c.ruhe[i]).multiplyScalar(mass).applyQuaternion(i?halbes:eq).add(ort);
      if(frisch||c.x[i].distanceToSquared(ruhe)>5){c.x[i].copy(ruhe);c.alt[i].copy(ruhe);}
      if(!i){c.x[0].copy(ruhe);continue;}if(!r)continue;const p=c.x[i],a=c.alt[i],zug=c.halt/(1+.7*(i-1));v.copy(p);{const gx=p.x-a.x,gy=p.y-a.y,gz=p.z-a.z,g=Math.sqrt(gx*gx+gy*gy+gz*gz),mx=(c.art==='schal'?.050:.060)*mass;if(g>mx){const q=mx/g;a.set(p.x-gx*q,p.y-gy*q,p.z-gz*q);}}
@@ -122,28 +116,28 @@ export async function schleierBauen(T,laden,{takt=()=>{},klon=s=>s}={}){
    // Querfäden: benachbarte Bahnen bleiben ein Stück Stoff, sie falten sich, reißen aber nicht auseinander
    for(const b of bahnen)for(let k=0;k<b.length-1;k++){const A=b[k],B=b[k+1];for(let i=1;i<A.x.length;i++){const l=A.neben[i]*mass,g=A.x[i],h=B.x[i];v.subVectors(h,g);const d=v.length()||1e-5,z=d>l*1.12?l*1.12:d<l*.62?l*.62:d;if(z!==d){const f=(d-z)/d*.42;g.addScaledVector(v,f);h.addScaledVector(v,-f);}}}
   }
-  for(const c of ketten){if(!sieg&&c.art==='lende')continue;const n=c.g.length;
+  for(const c of ketten){const n=c.g.length;
    for(let i=0;i<n;i++){const b=c.g[i];b.parent.getWorldQuaternion(q2);v.subVectors(c.x[i+1],c.x[i]).normalize();w.copy(c.richt[i]).applyQuaternion(fq);q.setFromUnitVectors(w,v).multiply(fq);b.quaternion.copy(q2.invert().multiply(q));b.updateWorldMatrix(false,false);}
   }
   frisch=false;
  }
  // ---- Klingen: Wurzel und Spitze in der Welt ----
- const waffen=['l','r'].map(s=>K('waffe_'+s)),KL={grund:[[0,0,.07],[0,0,.514]],siegel:[[.06,0,.14],[.15,0,.885]]};
- const klinge=(i,form,ziel)=>{const [a,b]=KL[form],m=i?-1:1;ziel[0].set(a[0]*m,a[1],a[2]).applyMatrix4(waffen[i].matrixWorld);ziel[1].set(b[0]*m,b[1],b[2]).applyMatrix4(waffen[i].matrixWorld);return ziel;};
- const zeige=()=>{const f=u.form.value,g=f<.999,s=f>.001&&!!netze.siegel,voll=u.fort.value<.985;netze.grund.visible=g&&voll;if(netze.siegel)netze.siegel.visible=s&&voll;const wirft=u.fort.value<.5&&u.tarn.value<.9;for(const [k,an] of [['grund',f<.5],['siegel',f>=.5]]){const o=netze[k];if(!o)continue;const w=an&&wirft;o.userData.ohneSchatten82=!w;if(!w||o.userData.warf82===false)o.castShadow=w;o.userData.warf82=w;}};
+ const waffen=['l','r'].map(s=>K('waffe_'+s)),KL=[[0,0,.07],[0,0,.514]];
+ const klinge=(i,form,ziel)=>{const [a,b]=KL,m=i?-1:1;ziel[0].set(a[0]*m,a[1],a[2]).applyMatrix4(waffen[i].matrixWorld);ziel[1].set(b[0]*m,b[1],b[2]).applyMatrix4(waffen[i].matrixWorld);return ziel;};
+ const zeige=()=>{const o=netze.grund,f=o.material.userData.held.hkAn.value>.5?1-u.form.value:u.form.value,an=f<.999&&u.fort.value<.985,w=an&&f<.5&&u.fort.value<.5&&u.tarn.value<.9;o.visible=an;o.userData.ohneSchatten82=!w;if(!w||o.userData.warf82===false)o.castShadow=w;o.userData.warf82=w;};
  function nach(dt,{luft=.5}={}){
   uhr+=dt;u.zeit.value=uhr%512;u.wehen.value+=(Math.min(1,luft*.75)-u.wehen.value)*(1-Math.exp(-dt*5));gruppe.getWorldPosition(u.fuss.value);
   for(const [p,a] of platten)p.quaternion.identity().slerp(a.quaternion,.55);
-  wirbeln(dt);federn(dt,luft,u.form.value>.001);zeige();
-  netze.grund.material.emissiveIntensity=1.05*(1+glut);if(netze.siegel)netze.siegel.material.emissiveIntensity=1.05*(1+.8*glut);
+  wirbeln(dt);federn(dt,luft);zeige();
+  netze.grund.material.emissiveIntensity=1.05*(1+glut);
  }
  let glut=0;
- return {gruppe,modell,mixer,clips,akt,u,netze,skelett,ketten,rig,geistGeo,siegelLaden,spiele,nach,klinge,waffen,zeige,knochen:K,tempo:n=>tempo(n)*GROESSE,frisch(){frisch=true;},
-  set wach(x){wach=x;},set glut(x){glut=x;},get glut(){return glut;},get name(){return name;},get aktion(){return jetzt;},get form(){return u.form.value>.5?'siegel':'grund';},
+ return {gruppe,modell,mixer,clips,akt,u,netze,skelett,ketten,rig,geistGeo,art:'grund',form:'grund',spiele,nach,klinge,waffen,zeige,knochen:K,tempo:n=>tempo(n)*GROESSE,frisch(){frisch=true;},
+  set wach(x){wach=x;},set glut(x){glut=x;},get glut(){return glut;},get name(){return name;},get aktion(){return jetzt;},
   dauer:n=>akt.get(n)?.getClip().duration||0,schlag:n=>akt.get(n)?.getClip().userData||{}};
 }
 
-// ---------- Wirkungen: Rauch und Funken, Bodenschatten, Klingenspuren, Nachbilder, Schattenrippen ----------
+// ---------- Wirkungen: Rauch und Funken, Bodenschatten, Klingenspuren, Nachbilder ----------
 export function schleierWirkung(T,{scene,camera}){
  const g=new T.Group();g.name='Schleierwirkung';g.userData.beweglich=true;scene.add(g);let uhr=0;const zeit={value:0},zf=Math.random;
  const mischung={transparent:true,depthWrite:false,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,blendEquation:T.AddEquation};
@@ -213,7 +207,7 @@ export function schleierWirkung(T,{scene,camera}){
   spuren.visible=sicht;spurStoff.uniforms.siegel.value=figur.form==='siegel'?1:0;
  }
  // ---- Nachbilder: eingefrorenes Skelett, dunkle Gestalt mit violettem Rand ----
- const geister=[];function geistBauen(figur,z=2){for(let i=0;i<z;i++){const sk=new T.Skeleton(figur.skelett.bones.map(()=>new T.Bone()),figur.skelett.boneInverses.map(m=>m.clone()));sk.computeBoneTexture();sk.update=()=>{};
+ const saetze=new Map();let geister=[];function geistBauen(figur,z=2){for(const x of geister)x.n.visible=false;geister=saetze.get(figur.art);if(geister)return;saetze.set(figur.art,geister=[]);for(let i=0;i<z;i++){const sk=new T.Skeleton(figur.skelett.bones.map(()=>new T.Bone()),figur.skelett.boneInverses.map(m=>m.clone()));sk.computeBoneTexture();sk.update=()=>{};
    const us={bild,alter:{value:1},kraft:{value:1},fuss:{value:new T.Vector3()}},m=new T.ShaderMaterial({uniforms:us,...mischung,depthWrite:true,vertexShader:`#include <common>
 #include <skinning_pars_vertex>
 varying vec3 vN,vV,vO;uniform vec3 fuss;uniform float alter;void main(){
@@ -226,45 +220,7 @@ vec4 w=modelMatrix*vec4(transformed,1.);vO=w.xyz-fuss;w.y+=alter*alter*.18*fract
     fragmentShader:`uniform sampler2D bild;uniform float alter,kraft;varying vec3 vN,vV,vO;void main(){float n=texture2D(bild,vec2(vO.x+vO.z*.8,vO.y*.62-alter*.3)*.9).r*.65+texture2D(bild,vec2(vO.z-vO.x*.6,vO.y)*2.1).g*.35;if(n<alter*.95)discard;
      float r=pow(1.-abs(dot(normalize(vN),normalize(vV))),1.7),al=(.42+.30*r)*(1.-alter)*kraft;gl_FragColor=vec4(vec3(.014,.004,.030)*al+vec3(.40,.16,.82)*r*(1.-alter)*(1.-alter)*kraft*.95,al);
     }`});m.name='Schleier Nachbild';const n=new T.SkinnedMesh(figur.geistGeo.grund,m);n.bindMode='detached';n.bind(sk,figur.netze.grund.bindMatrix);n.bindMatrixInverse.identity();n.frustumCulled=false;n.visible=false;n.renderOrder=5;n.matrixAutoUpdate=false;g.add(n);geister.push({n,sk,us,uhr:9,dauer:.4});}}
- let gi=0;function nachbild(figur,{dauer=.42,kraft=1}={}){const x=geister[gi++%geister.length];if(!x)return;figur.skelett.update();x.sk.boneMatrices.set(figur.skelett.boneMatrices);if(x.sk.boneTexture)x.sk.boneTexture.needsUpdate=true;x.n.geometry=figur.geistGeo[figur.form]||figur.geistGeo.grund;x.uhr=0;x.dauer=dauer;x.us.kraft.value=kraft;x.us.fuss.value.copy(figur.u.fuss.value);x.n.visible=true;}
- // ---- Schattenrippen: fünf Bögen je Seite als echte Körper. Jede hängt an ihrem Wirbel, ist am Ansatz dick, läuft spitz aus und löst sich in Rauch auf ----
- const rippen=new T.Group();rippen.name='Schattenrippen';rippen.visible=false;const rU={zeit,bild,wuchs:{value:0},hell:{value:1}};rippen.material={uniforms:rU};
- const RI=[[1,.60,.66,.10,.10],[2,.76,.46,.11,.16],[3,.82,.20,.10,.20],[5,.74,-.02,.09,.20],[7,.56,-.20,.07,.16]]; // Wirbel, Weite, Anstieg, Durchhang, Schwung nach hinten
- const skinTeile='#include <common>\n#include <skinning_pars_vertex>\nuniform float zeit,wuchs;',atem=`float at=zeit*1.5+k*1.3;c.y+=sin(at)*.026*u*u+sin(zeit*2.3+k*2.1)*.012*u;c.z+=sin(zeit*1.2+k*2.7)*.045*u*u;`;
- const rippStoff=new T.ShaderMaterial({uniforms:rU,...mischung,depthWrite:true,vertexShader:skinTeile+`attribute vec3 mitte;attribute vec3 lage;varying vec3 l,vN,vV;varying float vH;void main(){float u=lage.x,k=lage.z;
-#include <skinbase_vertex>
-   vec3 c=mitte,o=position-mitte;${atem}float dick=clamp((wuchs*1.16-u)*5.,0.,1.);o*=dick*(1.+.075*sin(at-u*2.6));
-   vec3 transformed=c+o,objectNormal=normal;
-#include <skinnormal_vertex>
-#include <skinning_vertex>
-   vec4 mv=modelViewMatrix*vec4(transformed,1.);l=lage;vN=normalMatrix*objectNormal;vH=normalize((modelMatrix*vec4(objectNormal,0.)).xyz).y;vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform sampler2D bild;uniform float zeit,wuchs,hell;varying vec3 l,vN,vV;varying float vH;void main(){float u=l.x;if(u>wuchs*1.16)discard;vec2 q=vec2(u*.62-zeit*.07+l.z*.37,l.y*1.0+u*.35+l.z*.21);float n=texture2D(bild,q).r,f=texture2D(bild,vec2(q.x*2.2-zeit*.10,q.y*2.+.4)).g;
-   float unten=smoothstep(.15,.5,abs(fract(l.y+.5)-.5)*2.-.0),weg=smoothstep(.42,1.05,u)*.60+unten*smoothstep(.12,.5,u)*.40;if(n*.62+f*.38<weg*.92-.02)discard;
-   float r=1.-abs(dot(normalize(vN),normalize(vV))),rand=pow(r,2.9)*(.55+.9*smoothstep(.35,.65,f)),ader=smoothstep(.56,.74,f)*(.35+.65*u),wurzel=exp(-u*u*46.),brand=smoothstep(.16,.0,n*.62+f*.38-weg*.92)*step(.02,weg);
-   vec3 c=mix(vec3(.020,.006,.052),vec3(.115,.046,.290),pow(.5+.5*vH,1.6))*(.6+.8*n)+vec3(.150,.052,.420)*smoothstep(.30,.72,n)*(1.-u*.55)*hell;
-   c+=vec3(.40,.15,.98)*(rand*(.80+.6*n)+ader*.42+brand*.80)*hell+vec3(.46,.30,1.)*(wurzel*.55+pow(r,6.)*.70)*hell;float al=mix(.96,.70,smoothstep(.45,1.,u));gl_FragColor=vec4(c*al,al);
-  }`});rippStoff.name='Schleier Rippen';
- const saumStoff=new T.ShaderMaterial({uniforms:rU,...mischung,side:T.DoubleSide,vertexShader:skinTeile+`attribute vec3 zug;attribute vec4 lage;varying vec3 l;void main(){float u=lage.x,k=lage.z;
-#include <skinbase_vertex>
-   vec3 c=position;${atem}vec3 transformed=c;
-#include <skinning_vertex>
-   vec4 mv=modelViewMatrix*vec4(transformed,1.);vec4 z4=vec4(zug,0.);mat4 sm=bindMatrixInverse*boneMatX*bindMatrix;vec3 d=normalize((modelViewMatrix*(sm*z4)).xyz),s=normalize(cross(d,normalize(-mv.xyz)));mv.xyz+=s*lage.y*lage.w*(1.+.12*sin(zeit*2.4+k*5.+u*7.));mv.y+=lage.w*.45*u*max(0.,lage.y);l=vec3(u,lage.y,k);gl_Position=projectionMatrix*mv;}`,
-  fragmentShader:`uniform sampler2D bild;uniform float zeit,wuchs,hell;varying vec3 l;void main(){float u=l.x,q=abs(l.y),an=smoothstep(u-.02,u+.14,wuchs*1.16);if(an<.01)discard;float n=texture2D(bild,vec2(u*.9-zeit*.20+l.z*.31,l.y*.30-zeit*.05+l.z*.17)).r,f=texture2D(bild,vec2(u*2.1-zeit*.33,l.y*.6+l.z*.4)).g;
-   float al=pow(1.-q,1.5)*smoothstep(.30,.72,n*.6+f*.45+(1.-q)*.10)*an*(1.-smoothstep(.72,1.,u))*mix(.55,.95,u);gl_FragColor=vec4(mix(vec3(.035,.010,.080),vec3(.42,.16,.95),smoothstep(.40,.75,f)*(.45+.55*(1.-q)))*al*hell,al*.62);
-  }`});saumStoff.name='Schleier Rippenrauch';
- function rippenBinden(figur){for(const o of [...rippen.children]){o.geometry.dispose();rippen.remove(o);}
-  const p=[],no=[],mi=[],la=[],si=[],sw=[],ix=[],p2=[],zu=[],l2=[],s2=[],w2=[],i2=[],S=18,Q=8,kn=figur.skelett.bones.map(b=>b.name),v=new T.Vector3(),t=new T.Vector3(),h=new T.Vector3(),b=new T.Vector3(),x=new T.Vector3();
-  for(const m of [1,-1])RI.forEach(([wi,L,an,ha,hi],k)=>{const o=figur.rig.l('wirbel_'+wi),bi=kn.indexOf('wirbel_'+wi),ph=k+(m>0?0:.5),f=(u,z)=>z.set(m*(.012+L*Math.sin(u*1.62)/Math.sin(1.62)),o.y+.012+an*Math.pow(u,1.75)-ha*Math.sin(u*Math.PI),o.z-.035-hi*Math.sin(Math.min(1,u*1.12)*Math.PI*.9)+.16*u*u);
-   for(let i=0;i<=S;i++){const u=i/S;f(Math.max(0,u-.01),t);f(Math.min(1,u+.01),v);t.subVectors(v,t).normalize();f(u,v);b.set(0,0,1).addScaledVector(t,-t.z).normalize();h.crossVectors(b,t).multiplyScalar(m).normalize();
-    const g=(.20+.80*Math.sin(Math.min(1,u*3.4+.03)*Math.PI/2))*Math.pow(1-u*.985,1.12),hoch=.070*g*(1-.05*k)+.0015,tief=.040*g+.001,a=p.length/3;
-    for(let j=0;j<Q;j++){const w=j/Q*Math.PI*2,c=Math.cos(w),s=Math.sin(w),sch=c>0?1.30:.85,s1=s*Math.pow(Math.abs(s),.55);x.copy(v).addScaledVector(h,c*hoch*sch).addScaledVector(b,s1*tief);p.push(x.x,x.y,x.z);x.set(0,0,0).addScaledVector(h,c*.75).addScaledVector(b,s*1.15).normalize();no.push(x.x,x.y,x.z);mi.push(v.x,v.y,v.z);la.push(u,j/Q,ph);si.push(bi,0,0,0);sw.push(1,0,0,0);
-     if(i<S){const j2=(j+1)%Q,A=a+j,B=a+j2;m>0?ix.push(A,B,A+Q,B,B+Q,A+Q):ix.push(A,A+Q,B,B,A+Q,B+Q);}}
-    const a2=p2.length/3;for(const s of [-1,1]){p2.push(v.x,v.y,v.z);zu.push(t.x,t.y,t.z);l2.push(u,s,ph,.17*(.45+.55*Math.sin(Math.min(1,u*1.6)*Math.PI/2))*(1-.35*u));s2.push(bi,0,0,0);w2.push(1,0,0,0);}if(i<S)i2.push(a2,a2+1,a2+2,a2+1,a2+3,a2+2);}});
-  const geo=(o,i)=>{const g=new T.BufferGeometry();for(const [n,a,z] of o)g.setAttribute(n,n==='skinIndex'?new T.Uint16BufferAttribute(a,z):new T.Float32BufferAttribute(a,z));g.setIndex(i);return g;};
-  const n0=figur.netze.grund,teile=[[geo([['position',p,3],['normal',no,3],['mitte',mi,3],['lage',la,3],['skinIndex',si,4],['skinWeight',sw,4]],ix),rippStoff,6,'Rippen'],[geo([['position',p2,3],['zug',zu,3],['lage',l2,4],['skinIndex',s2,4],['skinWeight',w2,4]],i2),saumStoff,5,'Rippenrauch']];
-  for(const [g,st,ro,na] of teile){const o=new T.SkinnedMesh(g,st);o.name=na;o.frustumCulled=false;o.renderOrder=ro;o.bind(figur.skelett,n0.bindMatrix);rippen.add(o);}
-  n0.parent.add(rippen);rippen.position.copy(n0.position);rippen.quaternion.copy(n0.quaternion);rippen.scale.copy(n0.scale);
- }
+ let gi=0;function nachbild(figur,{dauer=.42,kraft=1}={}){const l=saetze.get(figur.art),x=l?.[gi++%l.length];if(!x)return;figur.skelett.update();x.sk.boneMatrices.set(figur.skelett.boneMatrices);if(x.sk.boneTexture)x.sk.boneTexture.needsUpdate=true;x.n.geometry=figur.geistGeo[figur.form]||figur.geistGeo.grund;x.uhr=0;x.dauer=dauer;x.us.kraft.value=kraft;x.us.fuss.value.copy(figur.u.fuss.value);x.n.visible=true;}
  const auraSetzen=(ort,kraft,stoss=0)=>{if(ort)aU.ort.value.copy(ort);aU.kraft.value=kraft;aU.stoss.value=stoss;auraDa=kraft>.02;};
  // ---- Schattenklingen des Todesstoßes: brechen sternförmig aus dem Ziel ----
  const ZACK=9,stoss=(()=>{const p=[],l=[],ix=[];for(let k=0;k<ZACK;k++){const o=p.length/3;for(const [a,b] of [[0,-1],[0,1],[.45,-1],[.45,1],[1,0]]){p.push(a,b,0);l.push(k,zf());}ix.push(o,o+1,o+2,o+1,o+3,o+2,o+2,o+3,o+4);}
@@ -276,9 +232,9 @@ vec4 w=modelMatrix*vec4(transformed,1.);vO=w.xyz-fuss;w.y+=alter*alter*.18*fract
  function klingen(ort,richt,gross=1){stoss.position.copy(ort);stoss.updateMatrixWorld();stoss.material.uniforms.alter.value=0;stoss.material.uniforms.kranz.value=richt?0:1;if(richt)stoss.material.uniforms.richt.value.copy(richt);stoss.material.uniforms.gross.value=gross;stoss.visible=true;}
  function tick(dt){uhr+=dt;zeit.value=uhr;if(uhr>900&&uhr>letzter){uhr=0;letzter=-99;for(let i=0;i<N;i++)A[2].setX(i,-99);A[2].needsUpdate=true;}
   rauchNetz.visible=uhr<=letzter;let sicht=false;lachen.forEach((l,i)=>{l.k+=(l.ziel-l.k)*(1-Math.exp(-dt*l.schnell));if(l.k>.004)sicht=true;else l.k=0;FA.setXYZW(i,l.x,l.y+.035,l.z,l.r*(.55+.45*Math.min(1,l.k*1.2)));FB.setXY(i,l.k,l.glut);});if(sicht||boden.visible)FA.needsUpdate=FB.needsUpdate=true;boden.visible=sicht||auraDa;
-  for(const x of geister){if(!x.n.visible)continue;x.uhr+=dt;const a=x.uhr/x.dauer;x.us.alter.value=Math.min(1,a);if(a>=1)x.n.visible=false;}
+  for(const l of saetze.values())for(const x of l){if(!x.n.visible)continue;x.uhr+=dt;const a=x.uhr/x.dauer;x.us.alter.value=Math.min(1,a);if(a>=1)x.n.visible=false;}
   if(stoss.visible){const a=stoss.material.uniforms.alter;a.value+=dt;if(a.value>.56)stoss.visible=false;}}
- function ruhe(){for(const l of lachen)l.k=l.ziel=0;for(const x of geister)x.n.visible=false;for(const s of sp){s.n=0;s.kraft=0;}spuren.visible=stoss.visible=auraDa=false;aU.kraft.value=0;for(let i=0;i<N;i++)A[2].setX(i,-99);A[2].needsUpdate=true;letzter=-99;}
- return {g,tick,hauch,wolke,schemen,lache,lachen,spur,geistBauen,nachbild,geister,rippen,rippenBinden,auraSetzen,klingen,ruhe,
-  probe(an,ort,figur){if(an){if(figur){figur.netze.grund.visible=true;if(figur.netze.siegel)figur.netze.siegel.visible=true;}this.wolke(ort,4,{leben:9});for(let i=0;i<2;i++)lachen[i].k=lachen[i].ziel=.5;lache(0,ort,1,.5);if(figur){nachbild(figur,{dauer:9});}klingen(ort,new T.Vector3(0,0,1));auraSetzen(ort,1);spuren.visible=true;rippen.visible=true;tick(.01);spuren.visible=true;}else{ruhe();rippen.visible=false;figur?.zeige();}}};
+ function ruhe(){for(const l of lachen)l.k=l.ziel=0;for(const l of saetze.values())for(const x of l)x.n.visible=false;for(const s of sp){s.n=0;s.kraft=0;}spuren.visible=stoss.visible=auraDa=false;aU.kraft.value=0;for(let i=0;i<N;i++)A[2].setX(i,-99);A[2].needsUpdate=true;letzter=-99;}
+ return {g,tick,hauch,wolke,schemen,lache,lachen,spur,geistBauen,nachbild,auraSetzen,klingen,ruhe,
+  probe(an,ort,figur){if(an){if(figur){figur.netze.grund.visible=true;}this.wolke(ort,4,{leben:9});for(let i=0;i<2;i++)lachen[i].k=lachen[i].ziel=.5;lache(0,ort,1,.5);if(figur){nachbild(figur,{dauer:9});}klingen(ort,new T.Vector3(0,0,1));auraSetzen(ort,1);spuren.visible=true;tick(.01);spuren.visible=true;}else{ruhe();figur?.zeige();}}};
 }

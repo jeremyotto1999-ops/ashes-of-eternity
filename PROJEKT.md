@@ -840,6 +840,46 @@ Vorlage für Gebiet 1 und 2 ist der Look von V. 0.9.30 (Commit `3ae4816`). Alles
 - **Behoben:** Das Skelett eines Gegners hängt nicht an `e.g`, sondern an `api.figur(e.g)`. Darum war Ysoldes Schleier in Phase 2 nie gefallen. Die Schrift in den Bodenkreisen war spiegelverkehrt.
 - **Musik:** `ysolde` und `ysolde3` in `klang.js`. Werkzeug und Bauskripte in `_sicherung/test-werkzeug/v0955`.
 
+## 8za. Der Splitterring (V. 0.9.56, 28.12.2026)
+- **Dateien:** `engine/splitter-figur.js` (Figur, Kern aus `held-kern.js`), `splitter-plan.js` (Bewegungen), `splitter-spiel.js` (Auswahl der Bewegungen, Ausfallschritt, Dornen, Wirkungen; im Spiel `splitterHeld82`), `splitter.js` (Kranz, neu gebaut; im Spiel `kranz82`). Werte: `SPLITTER` in `balance.js`, Wurf, Schild und Zorn weiter `SCHERBEN82` und `ZORN82` in `index.html`.
+- **Verwandlung:** `splitterWandel82` in `index.html` über `siegel-wandel.js`. Die alte Rüstung löst sich mit `form82` auf (`aufloesen` in `splitter.js`), `ritterTeil82` macht den alten Ritter für die Szene passend.
+- **Kranz:** Alle 24 Splitter sind ein Netz, Spuren und Bahnen ein zweites, Schatten ein drittes. Teile 0 bis 7 sind Klingen (innere Bahn), der Rest Platten in drei Schutzlagen. Neue Zustände `dorn` und `sammeln` über der linken Hand.
+- **Klang:** Splitterklänge werden erst geholt, wenn das Siegel getragen wird. Die einzelnen alten Dateien `splitter_wurf`, `_treffer`, `_ruf`, `_schutz` und `_form` werden nicht mehr gespielt, `splitter_an` nur noch beim Aufladen des Zorns.
+- **Testen:** Im Testmodus ist der Held unverwundbar und jeder Treffer tötet. Für echte Schadenswerte `dev=false` setzen und `found700` um `ilar.79` und `wear79.0` ergänzen (`k1.mjs`). Werkzeug und Bauskripte in `_sicherung/test-werkzeug/v0956`.
+
+## 8zb. Heldenlicht, Hohler Anführer, Bodenzeichen (V. 0.9.57, 28.12.2026)
+- **Heldenlicht:** `engine/heldenlicht.js` hängt über `wache82.vorher` einen hellen Saum und eine Füllung an den Stoff des gespielten Helden, ohne Licht in der Szene. Werte je Held und Siegel in `TON`. `HL_TEIL` in `m.defines` dämpft einzelne Stellen (Büchsenkrone). `?heldenlicht=aus` zeigt den Vergleich.
+- **Hohler Anführer:** Modell `assets/gegner/hohler.glb` (17.454 Dreiecke, 48 Gelenke, ein Stoff), Stoff und Leben der Maske in `engine/hohler-stoff.js`, Bewegungen weiter in `asche-gegner-plan.js` (`mild` neigt den Kopf weniger, sonst taucht die Maske in den Kragen). Bauskripte in `_sicherung/hohler-bau/`, alte Fassung in `_sicherung/vor-0.9.57-hohler/`.
+- **Bodenzeichen:** vier neue Arten in `engine/warnung.js`: `bolzen` (Schuss), `sturm` (Ansturm), `gespinst` (Webmutter), `grabplatte` (Garran). `stoss` ist neu gezeichnet. Ränder langer Bahnen sind dunkler und gebrochen.
+- **Aschefelder:** Punktmuster (`LOCH`) durch weiche Durchsichtigkeit ersetzt (`FREI` in `aschefelder.js`).
+- **Ysolde, dritte Gestalt:** Federn sind gewölbte Brennfedern mit eigenem Stoff (`Brennfeder` in `ysolde3.js`).
+- **Ausweichen:** `weichen_g`, `weichen_s`, `weichen_v` und `rutschen` mit je drei Fassungen (`klang.js`, Aufruf in `sound('dodge')`).
+
+## 8zc. Die Rotvesper (V. 0.9.58, 28.12.2026)
+- **Figur:** `assets/figuren/rotvesper.glb` (20.779 Dreiecke, 91 Gelenke), gebaut in `engine/vesper-figur.js`, Bewegungen in `engine/vesper-plan.js`, Bauskripte in `_sicherung/saren-bau/`. Die alte Fassung in `saren-neu.js` (`fahl82`) wird nicht mehr geladen, solange `vesperHeld82` da ist.
+- **Blut:** `engine/vesper-blut.js`, ein Netz und ein Schein für alles: acht Klauen, zwei Fadenrohre, zwei Kugeln, vier Wirbel, 16 Tropfen (0 bis 5 Geschosse und Stränge, ab 6 Spritzer). Form entsteht im Vertex-Shader, eine negative Größe biegt einen Tropfen zum Strang. Rauschen je Punkt nur einmal: Die erste Fassung brauchte 3,5 s zum Übersetzen, jetzt 0,6 s.
+- **Spiel:** `engine/vesper-spiel.js` (Klauenhiebe, Treffer, Rückruf), Werte in `balance.js` unter `VESPER`. Einbau in `index.html`: `vesperHeld82`, `kleidVesper82`, `vesperWandel82`.
+- **Zerfließen:** `engine/blut-fliess.js`, aus `saren-neu.js` herausgelöst, gilt für beide Gestalten.
+- **Klang:** Gruppe `vesper` in `klang.js`, 23 Dateien, kommen erst, wenn die Gestalt getragen wird. Bauskripte in `_sicherung/test-werkzeug/v0958/`.
+- **Behoben:** Nach dem Ablegen blieb die Figur unsichtbar, wenn sie schon am Helden hing (`dress79`).
+
+## 8zd. Der Nachtschleier (V. 0.9.59, 28.12.2026)
+- **Figur:** `assets/figuren/nachtschleier.glb` (23.987 Dreiecke, 77 Gelenke), gebaut in `engine/nachtschleier.js` (`nachtBauen`), Bewegungen in `engine/nacht-plan.js`, Bauskripte in `_sicherung/nacht-bau/` (`GROB=4500 node baue.mjs nacht …`). `schleier-siegel.glb` wird nicht mehr geladen, die alte Siegelfigur ist aus `schleier.js` entfernt.
+- **Grobe Fassung:** Am Ende des Index hängen 8.746 Dreiecke für Schatten und Nachbilder (`grob` in `held-kern.js`, `userData.voll`). Lässt sich für weitere Figuren nutzen.
+- **Wirkungen:** `nachtWirkung`: acht Rippen zu je drei Gliedern in einer Zeichnung, Sichelscheine, Risse und Bodenspalten in einer zweiten. Ablauf je Angriff in `nachtHieb82`, Verwandlung in `pirschWandel82` (`index.html`).
+- **Klang:** `nacht_sichel`, `nacht_rippen`, `nacht_riss` je dreifach, `wandel_v` neu (Riss bei 1,28 s), Gruppe `schatten` in `klang.js`. Skript: `_sicherung/test-werkzeug/v0959/nacht.py`.
+- **Wald:** `einzelnZeigen` in `roter-wald.js` zeichnet von Baumgruppen ohne Schatten nur die Bäume im Bild. Die Sparstufe greift jetzt ab 276.000 Dreiecken.
+- **Rotvesper:** Blutklauen werfen keinen eigenen Schatten mehr (`vesper-blut.js`).
+
+## 8ze. Der Wildhüter und die Siegel 2 bis 4 (V. 0.9.60, 28.12.2026)
+- **Siegel-System:** `engine/siegel.js` (Texte und Freischaltung), `GEST82[held][nummer]` in `index.html` (Spielteil). Ein weiteres Siegel braucht nur einen Eintrag in beiden. Merker: `siegel.stelle.N` (Boss besiegt), `siegel.N.held` (erhalten), `siegel.an.held.N` (getragen). Alte Stände: Aus `asche.ysolde` wird beim Laden `siegel.stelle.2`, `siegelSpaeter82` fragt in einem ruhigen Augenblick. Auswahl am Feuer: `siegelWahl82`.
+- **Offen für 7 bis 9:** `siegelWechsel82` spielt die Verwandlung zu Siegel 2 bisher nur beim Jäger (`jaegerWandel82`). Für die anderen Helden gleich aufbauen.
+- **Figur:** `assets/figuren/wildhueter.glb` (26.827 Dreiecke, grob 4.481), `engine/wildhueter.js`, Bewegungen in `engine/wild-plan.js`, Bauskripte in `_sicherung/wild-bau/`.
+- **Geister:** `assets/figuren/tiergeister.glb`, `engine/tiergeist.js` (`geisterBauen`, `ruf`). Je Geist zwei Zeichnungen, kein Licht. Die Punkte im GLB dürfen nicht quantisiert werden, der Shader rechnet in Metern.
+- **Spiel:** `engine/wild-spiel.js`, Werte in `balance.js` unter `WILD`. Die Datei ist das Muster für alle weiteren Gestalten.
+- **Klang:** Gruppe `wild` in `klang.js`, 40 Dateien, Skript `_sicherung/test-werkzeug/v0960/wild.py`.
+- **Ruckler:** Im Testmodus wärmt `heldWechsel82` Geister und Wurfholz jetzt vor. Vorher standen beim ersten Ruf zwei Bilder von 118 und 133 ms am PC.
+
 ## 8v. Menüs auf dem iPhone (V. 0.9.51, 28.12.2026)
 
 - **Schnellreise:** Ein lebender Gegner im Umkreis von 5 m sperrte die Reise, auch wenn er nur neben dem Feuer stand. Die Meldung dazu lag unsichtbar hinter dem Menü. Am Aschenfeuer greift ohnehin niemand an, die Sperre ist weg (`travel694` in `index.html`). Andere Gründe stehen jetzt sichtbar oben im Menü.

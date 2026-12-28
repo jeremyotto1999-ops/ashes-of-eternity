@@ -17,11 +17,13 @@ export function siegelName(){
 export function siegelWandel(W,o){
  const {T,camera,licht,V}=W,{alt,neu,dauer,tempo=1,form:[f0,f1],bruch,farbe,zoom=.36,schritte=[]}=o,zoom0=camera.zoom,heim=licht.color.clone(),hell=licht.intensity,ton=new T.Color(farbe.licht),name=o.name?siegelName():null,offen=[...schritte].sort((a,b)=>a[0]-b[0]);
  const v=new T.Vector3(),kreis=V.flaechen[3];let t=0,letzt=performance.now(),getauscht=false,gebrochen=false,wirbel=0,riss=0;
+ // Während der Szene verschwindet die alte und erscheint die neue Gestalt, egal welche von beiden das Siegel ist
+ const seiten=[[alt,0],[neu,1]].flatMap(([g,x])=>Object.values(g.s.netze||{}).map(n=>n?.material?.userData?.held?.hkAn).filter(Boolean).map(h=>{const vor=h.value;h.value=x;return [h,vor];}));
  alt.s.u.form.value=0;neu.s.u.form.value=0;
  // Die Farbe der Kante gehört der neuen Gestalt, auch an der alten Figur
  const altKante=alt.s.netze?.grund?.material.userData.held?.hkKante.value,altWert=altKante?.clone();if(altKante&&neu.s.netze?.grund?.material.userData.held)altKante.copy(neu.s.netze.grund.material.userData.held.hkKante.value);
  alt.s.spiele(alt.clip,{blende:.14,serie:'w'+letzt});neu.s.spiele(neu.clip,{blende:.001,serie:'w'+letzt});if(o.name)name.zeige(...o.name);
- const ende=()=>{camera.zoom=zoom0;camera.updateProjectionMatrix();licht.color.copy(heim);licht.intensity=hell;if(altKante)altKante.copy(altWert);name?.weg();if(kreis.art===0&&kreis.ziel)V.flaeche(3,null,kreis.r,0,{glut:.05,farbe:farbe.wirkung,schnell:3});};
+ const ende=()=>{for(const [h,vor] of seiten)h.value=vor;camera.zoom=zoom0;camera.updateProjectionMatrix();licht.color.copy(heim);licht.intensity=hell;if(altKante)altKante.copy(altWert);name?.weg();if(kreis.art===0&&kreis.ziel)V.flaeche(3,null,kreis.r,0,{glut:.05,farbe:farbe.wirkung,schnell:3});};
  return new Promise((ja,nein)=>{const bild=jetzt=>{try{
   if(o.gut&&!o.gut()){ende();return ja(false);}
   const roh=Math.min(.05,Math.max(0,(jetzt-letzt)/1000)),dt=roh*tempo;letzt=jetzt;t+=dt;const q=W.ort(),zieh=ss(.1,bruch,t)*(t<bruch?1:0),nach=t>=bruch?Math.exp(-(t-bruch)*3.4):0,bogen=Math.sin(Math.PI*Math.min(1,t/dauer));

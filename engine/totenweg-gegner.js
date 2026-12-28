@@ -11,6 +11,7 @@ import {ASCHE_ART,ASCHE_ANGRIFF,ASCHE_ORTE,ASCHE_KLANG,ASCHE_EXTRA,ASCHE_GROSS,a
 import {PLAN as ASCHEPLAN,TIER as ASCHETIER} from './asche-gegner-plan.js';
 import {AB} from './asche-plan.js';
 import {PLAN as Y3PLAN} from './ysolde-plan.js';
+import {hohlerStoff} from './hohler-stoff.js';
 import {YWANDEL,ysoldeStoff,schwingeMerken,rueckenMerken} from './ysolde-stoff.js';
 
 const PI=Math.PI,{sin,cos,hypot,min,max,atan2,random}=Math;
@@ -80,7 +81,7 @@ export function totenwegGegner(T,api){
   let zeit=performance.now();const takt=()=>performance.now()-zeit<3?undefined:new Promise(r=>setTimeout(()=>{zeit=performance.now();r();},0));
   const l=await bewegungen(T,rig,(PLAN[art]||WALDPLAN[art]||ASCHEPLAN[art]||Y3PLAN[art])(T,rig),takt);clips.set(art,new Map(l.map(c=>[c.name,c])));
   a.scene.updateMatrixWorld(true);const b=new T.Box3().setFromObject(a.scene,true);b.min.set(-1,0,-1);b.max.set(1,b.max.y,1);
-  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});if(art!=='ungesehen')api.stoff?.(a.scene);if(KANTE[art]!==undefined)a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.fKante){m.fKante.value=KANTE[art];/* wenig Randlicht auf dem Bannertuch, sonst leuchtet es ganz (friedhof-licht.js) */if(art==='fahne')m.userData.fahne82=true;}});if(art==='ysolde3'){ysoldeStoff(a.scene);try{schwingeMerken(T,a.scene);}catch(e){console.warn('Schwingen:',e);}}if(art==='ysolde'){rueckenMerken(T,a.scene);YWANDEL.u=ysoldeStoff(a.scene,{bild:false,an:0,feuer:.6});}await api.texturen?.(a.scene);
+  if(HELL[art])a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material)){m.color?.multiplyScalar(HELL[art]);if(art==='gruftwacht'&&m.color&&m.color.r+m.color.g+m.color.b<.042)m.color.setHex(0x7c8184); /* Axtblatt: Stahl statt Schwarz */if(art==='kriecher'&&m.emissive){m.emissive.setHex(0x5c6874);m.emissiveMap=m.map;m.emissiveIntensity=.8;}}});if(art!=='ungesehen')api.stoff?.(a.scene);if(KANTE[art]!==undefined)a.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.fKante){m.fKante.value=KANTE[art];/* wenig Randlicht auf dem Bannertuch, sonst leuchtet es ganz (friedhof-licht.js) */if(art==='fahne')m.userData.fahne82=true;}});if(art==='hohler')hohlerStoff(T,a.scene);if(art==='ysolde3'){ysoldeStoff(a.scene);try{schwingeMerken(T,a.scene);}catch(e){console.warn('Schwingen:',e);}}if(art==='ysolde'){rueckenMerken(T,a.scene);YWANDEL.u=ysoldeStoff(a.scene,{bild:false,an:0,feuer:.6});}await api.texturen?.(a.scene);
   return {scene:a.scene,animations:l,mass:b};
  }
 
