@@ -6,7 +6,7 @@ const {sin,cos,random:R,min,max,sqrt,floor,hypot,exp}=Math;
 export const FARBEN={
  glut:{f:[1,.33,.055],h:[1,.80,.46],r:[.235,.215,.205],g:[.85,.20,.03]},      // normale Schläge: Glut und Asche
  blut:{f:[.98,.055,.06],h:[1,.52,.42],r:[.155,.030,.038],g:[.70,.03,.04]},     // Saren
- schatten:{f:[.44,.14,1],h:[.85,.68,1],r:[.095,.040,.190],g:[.42,.14,.92]},    // Assassine
+ schatten:{f:[.40,.15,.86],h:[.72,.56,.92],r:[.060,.032,.115],g:[.30,.10,.64],blitz:.26},    // Assassine
  ernte:{f:[.30,.17,.50],h:[.58,.47,.74],r:[.050,.036,.078],g:[.15,.07,.26],blitz:.42},      // Seelenernte: Schatten, kaum Licht
  asche:{f:[.86,.66,.46],h:[1,.92,.80],r:[.270,.255,.245],g:[.30,.20,.13]},     // Gegner treffen, Stein, Staub
  jagd:{f:[.62,.70,.50],h:[.94,.98,.86],r:[.225,.225,.195],g:[.20,.17,.10]},      // Jäger: Stahl und Knochen, kühl

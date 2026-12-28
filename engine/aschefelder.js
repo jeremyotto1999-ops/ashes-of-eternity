@@ -26,15 +26,15 @@ export function aschefelder(T,Q){
    q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>
     varying vec4 vWert;varying vec3 vO,vGlut;uniform sampler2D aschebild,spiegel;uniform mat4 spiegelM;uniform float spiegelAn;float wasser82,nass82,asche82,spur82,hoch82;
     ${HIMMEL}
-    // Einschlagende Tropfen: kleine, schnelle Ringe im Wasser
-    vec2 ringe82(vec2 p){vec2 s=vec2(0.);for(int k=0;k<3;k++){vec2 q=p*(k==0?3.1:k==1?4.7:6.9)+float(k)*7.31,i=floor(q),f=fract(q)-.5;float h=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),u=zeit*(1.5+.7*h)+h*9.,t=fract(u),g=fract(sin(floor(u)*17.3+h*91.)*4375.5);vec2 d=f-(vec2(g,fract(g*57.))-.5)*.5;float l=length(d),r=t*.40,a=sin((l-r)*46.)*exp(-pow((l-r)*13.,2.))*(1.-t)*(1.-t)*step(.52,g);s+=d/max(l,.02)*a;}return s;}`)
+    // Einschlagende Tropfen: kleine, schnelle Ringe im Wasser. Ringe, die feiner als ein Bildpunkt wären, verblassen, sonst zerfallen sie in Quadrate (V. 0.9.74)
+    vec2 ringe82(vec2 p){vec2 s=vec2(0.);float px=length(fwidth(p));for(int k=0;k<3;k++){vec2 q=p*(k==0?1.5:k==1?2.3:3.6)+float(k)*7.31,i=floor(q),f=fract(q)-.5;float h=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),u=zeit*(1.5+.7*h)+h*9.,t=fract(u),g=fract(sin(floor(u)*17.3+h*91.)*4375.5);vec2 d=f-(vec2(g,fract(g*57.))-.5)*.5;float l=length(d),r=t*.40,mass=k==0?1.5:k==1?2.3:3.6,a=sin((l-r)*34.)*exp(-pow((l-r)*10.,2.))*(1.-t)*(1.-t)*smoothstep(0.,.06,l)*step(.52,g)*smoothstep(.34,.12,px*mass*5.4);s+=d/max(l,.02)*a;}return s;}`)
    .replace('#include <map_fragment>',`vec2 uA=vO.xz*.34,uB=mat2(.62,-.785,.785,.62)*vO.xz*.21+vec2(.37,.11),uC=mat2(.8,.6,-.6,.8)*vO.xz*.24;
     float rau=n82(vO.xz*1.7)*.55+n82(vO.xz*5.3)*.45,grob=n82(mat2(.8,.6,-.6,.8)*vO.xz*.33+3.)*.5+n82(mat2(.6,-.8,.8,.6)*vO.xz*.95)*.32+n82(vO.xz*2.6+4.)*.18,fleck=n82(vO.xz*.17+11.)*.6+n82(vO.xz*.47)*.4;
     float mi=smoothstep(.36,.64,n82(vO.xz*.61+1.7));vec3 sA=texture2D(map,uA).xyz,sB=texture2D(map,uB).xyz,sC=texture2D(aschebild,uC).xyz;
     float hs=mix(sA.z,sB.z,mi);
     float weg82=1.-smoothstep(-.5,.7,vWert.x+(rau-.5)*2.);
     // Wasser füllt zuerst die Tritte und Furchen: Der Rand folgt dem Relief und läuft weich aus
-    float pegel=vWert.y+(.52-hs)*.20+(rau-.5)*.06;wasser82=smoothstep(-.02,.075,pegel);nass82=smoothstep(-.34,.0,pegel);
+    float pegel=vWert.y+(.52-hs)*.20+(rau-.5)*.06;{float wp=min(.10,length(fwidth(vO.xz))*3.);wasser82=smoothstep(-.02-wp,.075+wp,pegel);}nass82=smoothstep(-.34,.0,pegel);
     asche82=smoothstep(.47,.66,grob*.72+fleck*.32+.07*smoothstep(0.,4.,vWert.x)+(sC.z-.5)*.30)*(1.-.8*weg82)*(1.-nass82);
     vec3 schlamm=mix(vec3(.0105,.0080,.0064),vec3(.092,.066,.047),pow(clamp(hs*1.15-.12,0.,1.),1.5))*(.62+.62*fleck);
     // Lehm, Ruß und fahle Asche wechseln sich in großen Flecken ab
@@ -343,7 +343,7 @@ export function aschefelder(T,Q){
   const [schlamm,asche,stoffe,t]=await Promise.all([lade('schlamm.webp'),lade('asche.webp'),stoffBild(A+'stoffe.webp'),teileLaden(A+'teile.bin')]);bilder.push(stoffe);
   s=90211;rausch=rauschBild();bilder.push(rausch);wurzel=new T.Group();wurzel.name='Aschefelder';HIND.length=0;
   for(const m of bodenNetze(bodenStoff({schlamm,asche})))wurzel.add(m);await pause();
-  const B=sammler(T,20,24,r),O=sammler(T,40,48,r),C=tuecher();graben(B,t);await pause();truemmer(B,C,t,O);await pause();baeume(B,C);await pause();
+  const B=sammler(T,16,12,r),O=sammler(T,40,48,r),C=tuecher();graben(B,t);await pause();truemmer(B,C,t,O);await pause();baeume(B,C);await pause();
   netzFest=[...B.fertig(festStoff({stoffe}),'Trümmer'),...O.fertig(festStoff({stoffe},true),'Zelte')];for(const m of netzFest){m.castShadow=false;m.geometry.computeBoundingBox();wurzel.add(m);}wurzel.userData.werfer82=netzFest.map(m=>{const b=m.geometry.boundingBox;return [m,b.min.x,b.max.x,b.min.z,b.max.z,m.geometry.index.count/3];});const karte=tuchBild();bilder.push(karte);netzTuch=C.fertig(tuchStoff(karte));for(const m of [...netzTuch,...netzFest.filter(m=>m.material.transparent)])m.renderOrder=1;for(const m of netzTuch)wurzel.add(m);spiegelBauen(karte);await pause();
   flammenNetz(BRAND.map(([x,z,R])=>[x,Y(x,z)+.05,z,R>2.9?1.4:.95]));W=wetter(T,U,{rausch,wurzel,r,nah});spritzerBauen();
   zellen=[];for(const o of wurzel.children)if(o.isMesh&&!o.userData.eigen82){const q=o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere);zellen.push([o,q.center.x,q.center.z,q.radius]);o.matrixAutoUpdate=false;}

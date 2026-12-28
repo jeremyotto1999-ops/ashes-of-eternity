@@ -984,3 +984,20 @@ Passende Modelle, Texturen und Sounds für den Friedhof stehen in `ASSETS_FRIEDH
 - `engine/asche-gegner.js`: Hohler Anführer h 5,7 statt 4,7, Reichweite der Nahangriffe um rund 15 Prozent mitgewachsen.
 - Erzeugt werden `ross-schwarm.js` und `asche-gegner.js` aus der Sicherung vor-0.9.73 mit `r1.mjs` und danach `r2.mjs`, `totenwacht-figuren.js` mit `z1.mjs`.
 - Gemessen am PC (1688 x 780, Dauerkampf): Aschefelder 78 Zeichenaufrufe und 285.000 Dreiecke, beim Hohlen Anführer 82 und 265.000, Roter Wald 133 und 273.000, Friedhof 84 und 150.000; im Mittel 6,5 ms je Bild.
+
+## 8zr. Totenglocken, Bruchboden, Pfützen, Spinnenseide (V. 0.9.74, 28.12.2026)
+- `engine/ysolde-buehne.js`: Glocken als Drehkörper mit Krone, Holzjoch, Klöppel, umlaufender Inschrift, Bögen mit Kerzen, Patina, Sprung und ausgebrochenem Rand. Ketten aus gekreuzten Flächen. Jede Glocke hat eigene Schieflage und Tiefe, der Erdwall liegt als InstancedMesh darum.
+- `engine/warnung.js`: Stil `bruch` zeichnet Schollen mit Kanten, dunkel sind nur die Risse. Stil `netz` als Bahn ist ein Schleier aus Fasern und blitzt beim Treffer nicht mehr weiß.
+- `engine/aschefelder.js`: Die Pixelquadrate in den Pfützen kamen von Regenringen, die feiner als ein Bildpunkt waren. Die Ringe sind größer und werden nach ihrer Größe am Bildschirm ausgeblendet.
+- `engine/wald-gegner.js`: Seide aus drei verdrehten Strängen, Haltefäden und zwei zerrissenen Schleiern, alles ein Netz je Bahn. Geworfene und liegende Netze nutzen zwei gezeichnete Gespinste mit Rissen und verklebten Stellen.
+- Erzeugt aus der Sicherung vor-0.9.74 mit `g1.mjs`, `w1.mjs`, `f1.mjs`, `s1.mjs`.
+- Gemessen am PC (1688 x 780, Dauerkampf, im Mittel 6,5 ms je Bild): Ysoldes Arena 53 Zeichenaufrufe und 135.000 Dreiecke, Webmutter 101 und 201.000.
+
+## 8zs. Bodenzeichen je Charakter, Nachtschleier, Ysoldes Schleier (V. 0.9.75, 29.12.2026)
+- `engine/warnung.js`: `schnitt` zeichnet ungleiche Furchen mit Erdwällen statt gleichmäßiger Rillen. Neu sind `schwaden` (Hohler Anführer, Fahnenträger, Masken, Ysoldes Schwinge) und `binden` (Ysolde). `wasser` und `glut` neu, Farbe `wasser` ist graugrün, weil Blau der Aschenflamme gehört. Bahnen laufen ausgefranst an und zerfasern an den Seiten. Zeichen in der Farbe `geluebde` dunkeln den Boden ab, damit sie auf dem Rissboden lesbar bleiben.
+- `engine/nachtschleier.js`, `engine/schleier.js`, `engine/treffer.js`: Klingenspur und Mondsichel als Schattenriss, Umhang dunkler mit Falten, Bodenrisse und Luftriss ohne Neonrand.
+- `engine/siegel-wandel.js`: `farbe.glut` regelt, wie stark der Boden in der Verwandlung leuchtet. In `index.html` steht er beim Nachtschleier auf 0,22, die runden Funken sind dort Splitter und Schattenfetzen.
+- `engine/ysolde.js`: Der fallende Schleier weht im Shader und verbrennt in gut drei Sekunden vom Saum her.
+- `engine/aschefelder.js`: Trümmer liegen in Feldern von 16 x 12 statt 20 x 24 Metern, dadurch fällt mehr außerhalb des Bildes weg. `engine/ross-schwarm.js`: Nur jede zweite Krähe wirft Schatten.
+- Gemessen am PC (1688 x 780, Dauerkampf, im Mittel 6,5 ms je Bild): Lager des Hohlen Anführers mit Nachtschleier vorher bis 314.000 Dreiecke, jetzt bis 290.000 bei 97 Zeichenaufrufen. Zwölf große Bodenzeichen zugleich in doppelter Auflösung kosten gut 2 ms mehr als vorher; im echten Kampf sind es zwei bis drei. Auf dem iPhone nicht gemessen.
+- Erzeugt mit `n1.mjs`, `n2.mjs`, `n3.mjs`, `w2.mjs`, `y1.mjs`, `d1.mjs`.

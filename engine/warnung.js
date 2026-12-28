@@ -2,14 +2,14 @@
 // Zwei Zeichnungen für alles: "Zeichen" liegt als Netz auf dem Gelände, "Woge" ist eine aufrechte Wand aus Staub, Glut oder Schrift.
 // Regel für alle Gegnerzeichen: Der helle Rand liegt genau dort, wo der Angriff trifft. Das Muster füllt sich bis zum Augenblick des Treffers.
 const {sin,cos,hypot,min,max,abs,atan2,random,PI,floor,exp}=Math;
-export const STILE=['bruch','schnitt','stoss','kralle','wurzel','netz','zeichen','schrift','rauch','glut','wasser','jagd','bolzen','sturm','gespinst','grabplatte'];
+export const STILE=['bruch','schnitt','stoss','kralle','wurzel','netz','zeichen','schrift','rauch','glut','wasser','jagd','bolzen','sturm','gespinst','grabplatte','schwaden','binden'];
 const SN=Object.fromEntries(STILE.map((n,i)=>[n,i])),WOGEN={staub:0,glut:1,schrift:2,seele:3,wasser:4,dornen:5},WN=Object.keys(WOGEN).length;
 // dunkel, hell, Rand (linear)
 export const TON={
  eisen:[[.030,.013,.008],[1.30,.42,.13],[1.45,.36,.10]],grab:[[.024,.020,.017],[.80,.66,.46],[1.25,.36,.13]],kalt:[[.012,.018,.026],[.42,.62,.86],[1.10,.50,.30]],
  blut:[[.026,.004,.006],[1.15,.09,.09],[1.45,.16,.10]],seele:[[.020,.014,.018],[1.00,.66,.66],[1.35,.26,.22]],wurzel:[[.016,.010,.010],[1.10,.15,.09],[1.40,.20,.10]],
  seide:[[.016,.014,.017],[.98,.92,.90],[1.35,.24,.18]],namen:[[.018,.016,.014],[.86,.80,.64],[1.20,.52,.22]],gold:[[.030,.020,.009],[1.40,.90,.36],[1.50,.62,.18]],wein:[[.026,.006,.012],[1.35,.20,.28],[1.50,.30,.18]],
- glut:[[.020,.012,.009],[1.60,.52,.11],[1.70,.48,.10]],geluebde:[[.022,.017,.012],[1.35,1.06,.70],[1.50,.62,.26]],wasser:[[.008,.018,.024],[.46,.78,.90],[1.05,.62,.40]],violett:[[.016,.006,.030],[.74,.32,1.40],[1.10,.34,1.10]],
+ glut:[[.020,.012,.009],[1.60,.52,.11],[1.70,.48,.10]],geluebde:[[.022,.017,.012],[1.35,1.06,.70],[1.50,.62,.26]],wasser:[[.012,.017,.016],[.58,.68,.60],[1.05,.62,.40]],violett:[[.016,.006,.030],[.74,.32,1.40],[1.10,.34,1.10]],
  bein:[[.016,.008,.010],[1.30,1.06,.98],[1.90,.34,.26]], // Roter Wald: heller Knochen, damit man es auf den Blüten sieht
  wind:[[.012,.018,.010],[.56,.74,.44],[.62,.80,.48]],stahl:[[.018,.018,.020],[.95,.95,.92],[.95,.92,.85]],
 };
@@ -29,10 +29,10 @@ export const WER={
  seele:['rauch','seele'],wurzeltraeger:['wurzel','wurzel'],dornhirsch:['kralle','bein'],'dornhirsch.Sturm':['sturm','bein'],
  webmutter:['kralle','bein'],'webmutter.Biss':['stoss','bein'],'webmutter.Sturz':['gespinst','bein'],'webmutter.Rund':['schnitt','bein'],
  jaegermeister:['schnitt','bein'],'jaegermeister.Stich':['stoss','bein'],'jaegermeister.Satz':['wurzel','bein'],'jaegermeister.Ruf':['rauch','seele'],
- grossespinne:['bruch','bein'],soldat:['stoss','glut'],'soldat.Schild':['bruch','glut'],maske:['schnitt','gold'],'maske.Sprung':['stoss','gold'],aschehund:['kralle','glut'],trommler:['bruch','glut'],ungesehen:['rauch','wasser'],
- hohler:['schnitt','gold'],'hohler.Stich':['stoss','gold'],'hohler.Kreis':['rauch','gold'],'hohler.Umarmen':['rauch','seele'],'hohler.Schritte':['glut','gold'],
- versunken:['kralle','wasser'],'versunken.Sturz':['sturm','wasser'],schuetze:['bolzen','glut'],'schuetze.Kolben':['bruch','glut'],fahne:['schnitt','glut'],'fahne.Stich':['stoss','glut'],streitross:['bruch','eisen'],'streitross.Tritt':['stoss','eisen'],kraehen:['kralle','grab'],
- ysolde:['schnitt','geluebde'],ysolde3:['schnitt','geluebde'],'ysolde3.Rasen':['schnitt','geluebde'],'ysolde.Schwinge':['schnitt','glut'],'ysolde.Doppel':['bruch','geluebde'],'ysolde.Antwort':['schrift','geluebde'],'ysolde.Umarmen':['rauch','geluebde'],'ysolde.Band':['schrift','geluebde'],'ysolde.Seile':['wurzel','geluebde'],'ysolde.Litanei':['schrift','geluebde'],
+ grossespinne:['bruch','bein'],soldat:['stoss','glut'],'soldat.Schild':['bruch','glut'],maske:['schwaden','gold'],'maske.Sprung':['stoss','gold'],aschehund:['kralle','glut'],trommler:['bruch','glut'],ungesehen:['rauch','wasser'],
+ hohler:['schwaden','gold'],'hohler.Stich':['stoss','gold'],'hohler.Kreis':['rauch','gold'],'hohler.Umarmen':['rauch','seele'],'hohler.Schritte':['glut','gold'],
+ versunken:['kralle','wasser'],'versunken.Sturz':['sturm','wasser'],schuetze:['bolzen','glut'],'schuetze.Kolben':['bruch','glut'],fahne:['schwaden','glut'],'fahne.Stich':['stoss','glut'],streitross:['bruch','eisen'],'streitross.Tritt':['stoss','eisen'],kraehen:['kralle','grab'],
+ ysolde:['binden','geluebde'],ysolde3:['binden','geluebde'],'ysolde3.Rasen':['binden','geluebde'],'ysolde.Schwinge':['schwaden','glut'],'ysolde.Doppel':['bruch','geluebde'],'ysolde.Antwort':['schrift','geluebde'],'ysolde.Umarmen':['rauch','geluebde'],'ysolde.Band':['schrift','geluebde'],'ysolde.Seile':['wurzel','geluebde'],'ysolde.Litanei':['schrift','geluebde'],
 };
 export const wieVon=(art,angriff)=>WER[art+'.'+angriff]||WER[art]||['bruch','eisen'];
 
@@ -58,13 +58,13 @@ export function warnungBauen(T,{scene,boden}){
   void main(){int n=int(nummer+.5);a=ta[n];b=tb[n];c=tc[n];if(b.w<.004){gl_Position=vec4(2.,2.,2.,1.);return;}int f=int(b.y+.5);vD=dunkel[f];vH=hell[f];vR=rot[f];float s=sin(b.z),k=cos(b.z);p=vec2(lokal.x*k-lokal.y*s,lokal.x*s+lokal.y*k);
    vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;vec4 v=projectionMatrix*(m+vec4(0.,0.,c.w,0.));gl_Position.z=v.z/v.w*gl_Position.w;}`,
   fragmentShader:`uniform sampler2D A,B;uniform float zeit;varying vec2 p;flat varying vec4 a,b,c;flat varying vec3 vD,vH,vR;
-  float kern(float t){return smoothstep(.52,.80,t);}float hof(float t){return smoothstep(.04,.62,t);}
+  float kern(float t){return smoothstep(.52,.80,t);}float zh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}float zn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(zh(i),zh(i+vec2(1.,0.)),f.x),mix(zh(i+vec2(0.,1.)),zh(i+1.),f.x),f.y);}float zf(vec2 p){return zn(p)*.62+zn(p*2.63+3.7)*.38;}float qa(float q){return q*q;}float hof(float t){return smoothstep(.04,.62,t);}
   void main(){
    float R=a.y,H=a.z,v=a.w,r=length(p),w=atan(p.x,p.y),z=c.x;int stil=int(b.x+.5);bool bahn=a.x>.5,rund=!bahn&&H>3.;
    vec4 n1=texture2D(A,p*.21+z),n2=texture2D(A,p*.55-z*1.7+vec2(zeit*.015,0.));float n=n1.g,f=n2.g,sd,l,q; // sd: Abstand zum Rand in Metern, l: Strecke 0..1, q: quer -1..1
    float seite=-9.,vorn;if(bahn){l=p.y/R;q=p.x/H;seite=abs(p.x)-H*(1.-.62*pow(clamp((p.y-R+H*1.5)/(H*1.5),0.,1.),1.6));vorn=p.y-R;sd=max(seite,max(-p.y,vorn));}else{sd=vorn=r-R;l=r/R;q=w/H;if(!rund){float s=abs(w)-H;seite=s<1.57?r*sin(max(s,-1.57)):r;sd=max(sd,seite);}}
    // Jede Art hat ihren eigenen Rand: x Unruhe, y Kraft, z wie stark er zerbricht, w Breite
-   vec4 rd=stil==0?vec4(.34,.95,.95,1.):stil==1?vec4(.05,.85,.25,.8):stil==2?vec4(.12,.72,.86,.8):stil==3?vec4(.16,.55,.90,1.):stil==4?vec4(.30,.50,.75,1.2):stil==5?vec4(.04,.60,.35,.7):stil<8?vec4(0.,.80,.10,.7):stil==8?vec4(.42,.62,.50,2.2):stil==9?vec4(.30,.55,.85,1.1):stil==11?vec4(.05,.0,.95,.8):stil==12?vec4(.10,.62,.92,.6):stil==13?vec4(.40,.55,.96,1.5):stil==14?vec4(.0,.34,.55,.55):stil==15?vec4(.0,.30,.96,1.2):vec4(.14,.55,.55,1.1);
+   vec4 rd=stil==0?vec4(.34,.95,.95,1.):stil==1?vec4(.05,.85,.25,.8):stil==2?vec4(.12,.72,.86,.8):stil==3?vec4(.16,.55,.90,1.):stil==4?vec4(.30,.50,.75,1.2):stil==5?vec4(.04,.60,.35,.7):stil<8?vec4(0.,.80,.10,.7):stil==8?vec4(.42,.62,.50,2.2):stil==9?vec4(.30,.55,.85,1.1):stil==11?vec4(.05,.0,.95,.8):stil==12?vec4(.10,.62,.92,.6):stil==13?vec4(.40,.55,.96,1.5):stil==14?vec4(.0,.34,.55,.55):stil==15?vec4(.0,.30,.96,1.2):stil==16?vec4(.34,.50,.94,1.4):stil==17?vec4(.10,.55,.92,.8):vec4(.14,.55,.55,1.1);
    if(stil==14&&rund){float g14=floor((w+3.1416)/.5712),m14=fract((w+3.1416)/.5712)-.5;sd+=.13*R*(1.-4.*m14*m14)*(.55+.45*fract(sin(g14*12.7+z*40.)*91.));}
    if(stil==5&&bahn){float bo=fract(p.y*.36+z*3.+(q>0.?.5:0.))-.5;sd=max(abs(p.x)-H*(.70+.42*4.*bo*bo),max(-p.y,vorn));}
    if(stil==5&&rund)sd+=.16*(1.-abs(sin(w*7.5+z*9.)))*min(1.,R*.5)-.05;
@@ -72,10 +72,24 @@ export function warnungBauen(T,{scene,boden}){
    float vv=v*1.03,ko=n*.12-.06,voll=1.-smoothstep(vv-.07,vv+.015,l+ko),front=exp(-abs(l+ko-vv)*13.)*smoothstep(0.,.08,v)*(1.-smoothstep(.93,1.,v)),bl=smoothstep(.84,1.,v),D=.20*(.6+.8*n);vec3 L=vec3(0.),F=vD;
    vec2 kr=vec2(cos(z*40.),sin(z*40.)),e=p/R*.5;e=vec2(e.x*kr.x-e.y*kr.y,e.x*kr.y+e.y*kr.x)+.5;if(bahn)e=vec2(q*.32+.5,abs(fract(p.y/H*.16+z)*2.-1.)*.86+.07);
    if(stil==0){ // Der Boden reißt auf, unten glüht es
-    float t=max(texture2D(B,e).r,texture2D(A,p*.30+z).r*.92*smoothstep(-.1,.5,l+n-.5)),k=kern(t)*voll,h=hof(t)*voll,heiss=.30+1.5*exp(-max(0.,vv-l)*3.2)+1.2*bl;D+=voll*.30*(.4+n)+k*.55;L=vH*(k*(.30+.75*smoothstep(.38,.66,n*.55+f*.5))+h*.18)*heiss+vH*front*.30*(.4+f);}
-   else if(stil==1){ // Klingenbahn: Schlieren laufen im Bogen über die Fläche
-    float u=(rund?w/6.2832+.5:q*.5+.5),weg=z>.5?u:1.-u,k=1.-smoothstep(vv*1.06-.10,vv*1.06,weg),t=texture2D(A,vec2(r*.62+z,w*.30+z*3.)).b,aus=smoothstep(.12,1.,l),kante=exp(-abs(weg-vv*1.06+.03)*26.)*step(weg,vv*1.06+.02)*(1.-smoothstep(.94,1.,v)),sichel=smoothstep(.50,.97,l)*(rund?1.:1.-pow(abs(q),4.));
-    float reisst=smoothstep(.36,.66,n*.6+f*.4);t*=.30+.70*reisst;D+=k*(.18+.26*t+.10*n)*aus;L=vH*(k*pow(t,1.5)*aus*(.34+1.25*sichel)+kante*aus*(.35+t)*1.1)*(1.+bl);}
+    float t=max(texture2D(B,e).r,texture2D(A,p*.30+z).r*.92*smoothstep(-.1,.5,l+n-.5)),k=kern(t)*voll,h=hof(t)*voll,heiss=.30+1.5*exp(-max(0.,vv-l)*3.2)+1.2*bl;vec2 oe=vec2(.010,.016);float t2=max(texture2D(B,e+oe).r,texture2D(A,p*.30+z+oe*.6).r*.92*smoothstep(-.1,.5,l+n-.5)),hub=(t2-t)*voll*(1.-k),aussen=smoothstep(.55,1.,l+(n-.5)*.7);D=mix(D,.05,.75)+voll*.13*(1.-aussen)*(.3+n)+k*.80+max(hub,0.)*.9;F=mix(vD,vec3(.105,.082,.062)*(.45+f),clamp(max(-hub,0.)*3.,0.,1.));D+=max(-hub,0.)*1.1;L=vec3(.20,.165,.125)*max(-hub,0.)*(.4+f)+vH*(k*(.10+.85*smoothstep(.42,.70,n*.55+f*.5))+h*.10)*heiss+vH*front*.22*(.4+f);}
+   else if(stil==1){ // Klingenbahn (V. 0.9.75): Die Klinge pflügt drei bis vier ungleiche Furchen im Bogen, Erde liegt daneben, Funken nur dort, wo sie gerade läuft
+    float u=(rund?w/6.2832+.5:q*.5+.5),weg=z>.5?u:1.-u,vo=vv*1.06,k=1.-smoothstep(vo-.05,vo+.01,weg+(f-.5)*.05),frisch=exp(-max(0.,vo-weg)*(rund?9.:4.5))*k,sg=z>.5?1.:-1.;float bo=w*R,fur=0.,wall=0.,li=0.,grund=0.,n8=texture2D(A,vec2(bo*.21+z*3.,r*.9)).g,n9=zf(p*4.6+z*30.);
+    for(int i=0;i<4;i++){float fi=float(i),h1=fract(sin(fi*9.1+z*57.)*43758.5),h2=fract(sin(fi*4.7+z*23.)*9631.7),ri=R*(.42+.165*fi+.07*(h1-.5))+(texture2D(A,vec2(bo*.055+fi*.31+z,fi*.27)).g-.5)*.55,luecke=smoothstep(.30,.46,texture2D(A,vec2(bo*.13+fi*.41-z,.13+fi*.2)).g+.16*frisch),wi=(.035+.075*h2+.02*fi)*luecke*(.55+.9*n8)*(.70+.60*n9),d=r-ri+(n9-.5)*.05;
+     float tf=smoothstep(wi,wi*.25,abs(d))*step(.004,wi),wl=smoothstep(wi*3.2+.03,wi*1.15,abs(d))*(1.-tf)*luecke*smoothstep(.30,.62,n9);fur=max(fur,tf);wall=max(wall,wl);li+=wl*(d>0.?1.:-.55);grund=max(grund,smoothstep(.55,1.,tf));}
+    fur*=k;wall*=k;li*=k;grund*=k;float staub=smoothstep(.36,.72,zf(vec2(bo*1.1-zeit*1.6*sg,r*2.3)))*frisch*smoothstep(.15,.6,l),glueht=smoothstep(.44,.66,zf(p*8.5-z*20.)),krumen=smoothstep(.83,.90,zn(p*19.+z*9.))*(.4+wall)*smoothstep(.02,.5,l)*k*(1.-fur);
+    D+=k*(.14+.16*n)*smoothstep(.10,.5,l)+fur*.82+wall*.62+staub*.38+krumen*.5;F=mix(mix(vec3(.110,.088,.066)*(.4+1.1*n9),vD*.5,fur),vec3(.10,.085,.07),staub*.7*(1.-fur));
+    L=vec3(.31,.255,.20)*max(0.,li)*(.35+.9*f)+vec3(.12,.10,.08)*staub+vH*(grund*glueht*(.05+.95*frisch*frisch+.55*bl)+smoothstep(.70,.86,zn(vec2(bo*2.2-zeit*9.*sg,r*15.)))*frisch*frisch*frisch*l*1.1*(1.-smoothstep(.94,1.,v)));}
+   else if(stil==16){ // Schwaden: Der Schwung reißt die Asche mit, sie zieht in langen Fetzen hinterher, einzelne Glutkörner treiben darin
+    float u=(rund?w/6.2832+.5:q*.5+.5),weg=z>.5?u:1.-u,vo=vv*1.06,k=1.-smoothstep(vo-.05,vo+.01,weg+(f-.5)*.05),frisch=exp(-max(0.,vo-weg)*(rund?9.:4.5))*k,sg=z>.5?1.:-1.;float bo=w*sg*R,wirb=zf(p*1.1+z*20.),rr=r-bo*.10+(wirb-.5)*.55,a1=zf(vec2(bo*.55-zeit*1.3,rr*2.6+z*20.)),a2=zf(vec2(bo*1.0-zeit*2.1+7.,rr*9.)),fet=a1*.62+a2*.38,aus=smoothstep(.06,.42,l),sch=smoothstep(.36-.10*frisch,.66-.06*frisch,fet)*k*aus,hoch=smoothstep(.34,.70,a2*.7+a1*.3);
+    float korn2=smoothstep(.86,.95,zn(vec2(bo*9.-zeit*9.,rr*30.)))*k*aus*smoothstep(.40,.62,a1);D+=k*(.20+.14*n)*aus+sch*.62;F=mix(vD,vec3(.115,.104,.096)*(.35+1.15*hoch),sch);
+    L=vec3(.20,.178,.160)*sch*hoch*(.45+.9*frisch)+vH*(korn2*(.10+1.5*frisch+.9*bl)+sch*(1.-hoch)*(.02+.16*frisch*frisch+.08*bl));}
+   else if(stil==17){ // Binden: Ysoldes Leinen fliegt im Schwung aus. Gewebte Streifen, ausgefranst, an der laufenden Kante brennen sie an
+    float u=(rund?w/6.2832+.5:q*.5+.5),weg=z>.5?u:1.-u,vo=vv*1.06,k=1.-smoothstep(vo-.05,vo+.01,weg+(f-.5)*.05),frisch=exp(-max(0.,vo-weg)*(rund?9.:4.5))*k,sg=z>.5?1.:-1.;float bo=w*R,tuch=0.,ton=0.,saum2=0.,sch=0.;
+    for(int i=0;i<3;i++){float fi=float(i),h1=fract(sin(fi*7.7+z*61.)*43758.5),h2=fract(sin(fi*3.3+z*19.)*9631.7),ri=R*(.40+.235*fi+.05*(h1-.5))+.20*sin(bo*(.55+.3*h2)+fi*2.4+z*30.+zeit*.8)*(.5+.6*h1),br=(.20+.09*h2)*(.75+.5*zn(vec2(bo*1.1+fi*9.,z*9.))),dreht=cos(bo*(.34+.2*h1)+fi*1.9+z*12.),wi=br*(.48+.52*abs(dreht)),d=(r-ri)/wi,fr=zf(vec2(bo*5.+fi*7.,d*1.2))-.5;
+     float reicht=smoothstep(.0,.10,weg-.10*h1)*smoothstep(.28,.36,zn(vec2(bo*.55-fi*5.+z*30.,fi*3.))+fr*.16+(zn(vec2(d*9.,fi*5.+z*8.))-.5)*.10),t=smoothstep(1.,.78,abs(d)+fr*.75)*reicht;if(t>tuch){ton=(.80+.28*d*sign(dreht))*(.62+.38*abs(dreht))*(.58+.75*zf(vec2(bo*4.2+d*2.2,d*1.3+fi*20.)))*(.86+.20*zn(vec2(bo*38.,d*3.)))*(.88+.18*zn(vec2(bo*3.,d*16.)));}tuch=max(tuch,t);saum2=max(saum2,smoothstep(.66,.94,abs(d)+fr*.75)*t);sch=max(sch,smoothstep(1.9,.9,abs(d-.45))*reicht);}
+    tuch*=k;sch*=k*(1.-tuch);float fleck=smoothstep(.40,.72,zf(p*2.1+z*40.));D+=k*(.12+.12*n)*smoothstep(.1,.5,l)+sch*.34+tuch*.80;F=mix(vD*.6,vec3(.47,.43,.385)*ton*(1.-.60*fleck),tuch);
+    L=vec3(.24,.22,.195)*tuch*ton*(1.-.70*fleck)*(.45+.5*frisch)+vH*(saum2*k*smoothstep(.45,.70,zf(p*7.))*(.03+1.2*frisch*frisch+.35*bl));}
    else if(stil==2){ // Stich: Eine Klinge schneidet den Boden auf, daneben springt er in feinen Rissen
     float qq=min(1.,abs(q)),br=bahn?.24:.16,k=1.-smoothstep(vv-.015,vv+.015,l+qq*(bahn?H/R*.9:.12)+ko*.5),breit=br*smoothstep(0.,.18,l)*(1.-pow(clamp(l/max(vv,.02),0.,1.),5.))*(.75+.6*n)*step(l,vv),tief=smoothstep(breit,breit*.30,qq+(f-.5)*.10),naht=smoothstep(breit*1.9+.02,breit*.9,qq+(f-.5)*.12)*(1.-tief)*k;
     float t=texture2D(A,vec2(p.x*.62+z,p.y*.34+z*3.)).r,riss=hof(t)*smoothstep(1.,.25,qq)*k;D+=k*(.12+.14*f)+tief*.80+riss*.22;F=vD*.7;
@@ -120,37 +134,43 @@ export function warnungBauen(T,{scene,boden}){
     L=vec3(.30,.245,.19)*(wall*max(0.,.30+hang)*(.35+.9*f)+tief*(1.-grund)*max(0.,-hang)*.42*(.3+n))+vH*grund*smoothstep(.40,.72,n*.62+f*.46)*(.16+.85*frisch+.75*bl)+vH*tief*.055*(.4+frisch);}
    else if(stil==4){ // Dornenranken kriechen vom Rand zur Mitte
     float l2=bahn?1.-abs(q):1.-l,k0=1.-smoothstep(vv-.10,vv+.02,l2+ko),t=texture2D(B,e).g,k=kern(t)*k0,h=hof(t)*k0,pu=.65+.35*sin(zeit*7.-l2*9.);D+=k*.88+k0*.14;F=mix(vD,vD*2.6+vH*.03,k*f);L=vH*(h-k*.90*smoothstep(.62,.95,t))*(.55+.8*bl)*pu+vH*exp(-abs(l2-vv)*10.)*h*.9;}
-   else if(stil==5&&bahn){ // Gespannte Bahn: Längsfäden laufen durch, dazwischen hängen Querfäden durch, an den Seiten festgeklebt
-    float x=q+(n-.5)*.10,la=0.,lh=0.;for(int i=0;i<5;i++){float fi=float(i),xi=(fi-2.)*.36+.09*sin(p.y*(.55+.13*fi)+fi*2.1+z*20.),d=abs(x-xi)*H;la=max(la,smoothstep(.026,.006,d)*(mod(fi,2.)<.5?1.:.6));lh=max(lh,smoothstep(.16,.0,d));}
-    float fe=floor((x+.9)/.36),mx=fract((x+.9)/.36)-.5,reihe=p.y*1.55+(mx*mx)*1.5+fract(sin(fe*7.7+z*30.)*91.)*1.7,ri=floor(reihe),mr=abs(fract(reihe)-.5)/1.55,da=step(.22,fract(sin((fe*3.+ri*17.)*7.31+z*9.)*437.5))*step(abs(x),.86);
-    float qf=smoothstep(.020,.004,mr)*da,k=max(la,qf*.62)*voll,tau=smoothstep(.74,.95,texture2D(A,p*2.1+z).g)*k,an=exp(-abs(l+ko-vv)*9.)*smoothstep(0.,.08,v),zi=1.+.4*bl*sin(zeit*48.+p.y*11.);
-    D=(D*.30+voll*(.27+.30*n*n)+lh*.16*voll)*smoothstep(.0,-.42,sd+(f-.5)*.4);L=vec3(.70,.66,.60)*(k*(.36+.42*an+.42*bl)+tau*.60)*zi+vR*smoothstep(-.16,-.02,s)*smoothstep(.40,.70,f)*(.10+.30*bl);}
+   else if(stil==5&&bahn){ // Gespannte Bahn (V. 0.9.74): ein Schleier aus Seide zieht sich über den Boden, Fasern laufen quer und längs, dazwischen klebt Haut
+    vec2 b5=p+vec2(.10*sin(p.y*1.3+z*20.),0.);float fa=texture2D(A,vec2(b5.x*.62+z,p.y*.085+z*2.)).g,fb=texture2D(A,vec2(b5.x*.40+p.y*.12,p.y*.17-b5.x*.10+z*3.)).g,fc=texture2D(A,vec2(b5.x*.36-p.y*.15+z*5.,p.y*.19+b5.x*.12)).g,fd=texture2D(A,p*.9+z).g;
+    float weich=1.-smoothstep(.50,1.02,abs(q)+(n-.5)*.7),fas=max(smoothstep(.085,.010,abs(fa-.5)),max(smoothstep(.075,.008,abs(fb-.5))*.8,smoothstep(.070,.008,abs(fc-.5))*.7)),haut=smoothstep(.42,.70,n*.6+fd*.4),an=exp(-abs(l+ko-vv)*8.)*smoothstep(0.,.08,v),zi=1.+.25*bl*sin(zeit*46.+p.y*9.);
+    float da=voll*weich,k=da*(fas*.75+haut*.34);D=.04*weich+da*(.10+.08*n)+k*.62;L=vec3(.70,.64,.60)*(k*(.80+.40*an+.35*bl))*zi*(.6+.6*fd)+vR*smoothstep(-.20,-.02,s)*smoothstep(.40,.70,f)*(.10+.30*bl);}
    else if(stil==5){ // Netz: Fäden spannen sich
     float t=texture2D(B,bahn?vec2(q*.46+.5,abs(fract(p.y/H*.25+z)*2.-1.)):e).b,k=kern(t)*voll,h=hof(t)*voll;D+=voll*.22+h*.12;L=vH*(k*(1.0+.6*bl+.35*sin(zeit*22.+r*8.)*bl)+h*.34)+vH*front*(.14+k);}
    else if(stil==6||stil==7){ // Schriftzeichen im Kreis, eins nach dem anderen glimmt auf
     float zeile=stil==6?0.:1.,k=0.,h=0.,li=0.;
-    if(bahn){float u=p.y/(H*3.4)-zeit*.10,y=q*.62+.5;float t=texture2D(A,vec2(u,.5+(y<.5?y*.5:.25+(y-.5)*.5)*.999)).a*step(abs(q),.80);k=kern(t);h=hof(t);li=smoothstep(.10,.0,abs(abs(q)-.88));float an=voll;L=vH*(k*(.35+.9*an)+h*.18+li*.5)*(.7+.8*bl);D+=.18+h*.2;}
+    if(bahn){float u=p.y/(H*3.4)-zeit*.10,y=q*.62+.5;float t=texture2D(A,vec2(u,.5+(y<.5?y*.5:.25+(y-.5)*.5)*.999)).a*step(abs(q),.80);k=kern(t);h=hof(t);li=smoothstep(.10,.0,abs(abs(q)-.88));float an=voll;L=vH*(k*(.35+.9*an)+h*.18+li*.5*smoothstep(.40,.66,f*.55+n*.5))*(.7+.8*bl);D+=.18+h*.2;}
     else{float um=rund?w/6.2832+.5:q*.5+.5,br=min(.30*R,.62);for(int i=0;i<2;i++){float ra=i==0?R-.10-br*.5:R*.50,b2=i==0?br:br*.74;if(i==1&&R<2.)break;float y=(ra+b2*.5-r)/b2;float dreh=i==0?1.:-1.,wd=max(1.,floor(6.2832*ra/(b2*(stil==6?4.6:7.6))+.5));
       li=max(li,smoothstep(.035,.0,abs(r-ra-b2*.56))+smoothstep(.03,.0,abs(r-ra+b2*.56)));if(y>0.&&y<1.){float u=-(w/6.2832)*wd+zeit*.035*dreh+z;vec2 tu=stil==6?vec2(u,y*.5):vec2(u,.5+y*.25+(i==1?.25:0.));float t=textureGrad(A,tu,dFdx(p)*wd/(6.2832*ra),dFdy(p)*wd/(6.2832*ra)).a,an=1.-smoothstep(vv*1.05-.05,vv*1.05,i==0?um:1.-um);k=max(k,kern(t)*(.28+.95*an));h=max(h,hof(t)*(.3+.7*an));}}
-     float gl=(1.-smoothstep(0.,1.,l))*voll;L=vH*(k*1.15+h*.22+li*.55+gl*.10*(.5+f))*(.8+.9*bl);D+=.14+h*.25+k*.15;}}
+     float gl=(1.-smoothstep(0.,1.,l))*voll;float eing=smoothstep(.40,.64,f*.55+n*.5);L=vH*(k*(.62+.38*eing)+h*.20+li*.34*eing+gl*.10*(.5+f))*(.8+.75*bl);D+=.14+h*.25+k*.15+li*.40+gl*.10*n;}} // Linien wie in den Boden gebrannt, stellenweise verloschen
    else if(stil==8){ // Rauch zieht im Wirbel nach innen
     vec2 u=vec2((bahn?p.x*.35:w/6.2832*3.+(1.-l)*.9)-zeit*.10,(bahn?p.y*.22:l*.8)+zeit*.22+z);float t=texture2D(A,u).g*.62+texture2D(A,u*vec2(2.,1.9)+.37).g*.46,k=smoothstep(.42,.86,t),da=mix(.35,1.,voll);D+=k*.62*da;L=vH*(smoothstep(.60,1.,t)*.62*da+front*.30*t+pow(l,3.)*k*.28)*(.8+.9*bl);}
    else if(stil==9){ // Die Asche brennt von der Mitte her auf
-    float br=l+(n-.5)*.34,k=1.-smoothstep(vv-.02,vv+.01,br),saum=exp(-abs(br-vv)*20.)*(1.-smoothstep(.95,1.,v)),t=texture2D(A,p*.42+z).r,fl=.55+.45*sin(zeit*9.+n*40.);D+=k*.58;L=vH*(k*(kern(t)*1.0+hof(t)*.24)*(.35+fl*.8+bl)+saum*1.35*(.5+f));}
+    float br=l+(n-.5)*.34,k=1.-smoothstep(vv-.02,vv+.01,br),saum=exp(-abs(br-vv)*20.)*(1.-smoothstep(.95,1.,v)),t=texture2D(A,p*.42+z).r,fl=.55+.45*sin(zeit*9.+n*40.);float gk=smoothstep(.40,.70,zf(p*6.2+z*30.)),saum9=exp(-abs(br-vv+.015)*34.)*(1.-smoothstep(.95,1.,v));D+=k*(.56+.14*f)+saum*.35;F=mix(vD,vec3(.060,.052,.048)*(.4+f),k*.7);L=vH*vec3(1.,.70,.46)*(k*(kern(t)*.85+hof(t)*.16)*(.20+fl*.55+.7*bl)*(.35+.9*gk)+(saum9*.95+saum*.28)*(.12+1.1*gk));}
    else if(stil==11){ // Jagd: Pfeilspitzen zeigen vom Rand nach innen, danach schlägt es überall ein
     float N=max(8.,floor(R*5.2)),u=w/6.2832*N+.5,zelle=floor(u),x=(fract(u)-.5)*6.2832*r/N,y=R-r-.10-.16*(1.-min(1.,v*1.1)),an=smoothstep(0.,.12,v*1.15-fract(zelle*.38197)*.8),kopf=step(.26,y)*step(y,.74)*smoothstep(.02,-.02,abs(x)-.13*(.74-y)/.48),schaft=step(0.,y)*step(y,.30)*smoothstep(.012,-.006,abs(x)-.014),feder=step(-.02,y)*step(y,.13)*smoothstep(.014,-.004,abs(abs(x)-.035-.12*(.13-y)));
     float k=(kopf+schaft*.8+feder*.7)*an,gr=0.;if(v>=.999){for(int i=0;i<2;i++){vec2 c0=p*1.15+float(i)*.47,ce=floor(c0),fr=fract(c0)-.5;float h=fract(sin(dot(ce,vec2(12.99,78.23))+float(i)*3.7+z)*43758.5),t=fract(zeit*1.9+h),d=length(fr-(vec2(fract(h*17.),fract(h*31.))-.5)*.5);gr+=smoothstep(.05,0.,abs(d-t*.42))*(1.-t)*(1.-t)+smoothstep(.10,0.,d)*step(t,.16)*1.2;}}
     D=k*.6+min(1.,gr)*.22+.16*smoothstep(.30,.95,n+.25*f)*(1.-smoothstep(.55,1.,l));L=vH*(k*(.55+.9*bl*step(v,.999))+gr*.75*(.5+f));}
-   else{ // Wasser: Ringe laufen, der Boden wird nass
-    float t=sin((r-zeit*1.5)*10.+n*7.),t2=sin((r*1.3-zeit*1.1)*17.-f*8.),k=pow(.5+.5*t,9.)*.8+pow(.5+.5*t2,12.)*.4;D+=.30+voll*.30;L=vH*(k*(.20+.75*voll)+front*.5*(.4+f)+voll*smoothstep(.62,.95,f)*.18)*(.8+.7*bl);}
+   else{ // Wasser (V. 0.9.75): dunkles Wasser quillt hoch, Tropfen schlagen Ringe, vorn läuft schmutziger Schaum
+    vec2 d1=vec2(zeit*.42,zeit*.27);float h0=zf(p*1.5+d1)+.5*zn(p*4.1-d1*1.7),hx=zf((p+vec2(.05,0.))*1.5+d1)+.5*zn((p+vec2(.05,0.))*4.1-d1*1.7),hy=zf((p+vec2(0.,.05))*1.5+d1)+.5*zn((p+vec2(0.,.05))*4.1-d1*1.7);vec2 gr=vec2(hx-h0,hy-h0);float ringe=0.;
+    for(int i=0;i<2;i++){vec2 c0=p*(.85+.35*float(i))+float(i)*.47+z*7.,ce=floor(c0),fr=fract(c0)-.5;float hh=fract(sin(dot(ce,vec2(12.99,78.23))+float(i)*3.7+z)*43758.5),tt=fract(zeit*(.7+.5*bl)+hh),d=length(fr-(vec2(fract(hh*17.),fract(hh*31.))-.5)*.4);ringe+=smoothstep(.055,0.,abs(d-tt*.40))*(1.-tt)*(1.-tt);}
+    float glanz=pow(clamp((gr.x*.8+gr.y*.6)*7.+.10,0.,1.),1.6),bl2=zf(p*5.2+d1*1.5+gr*6.),adern=1.-abs(2.*zf(p*2.3-d1*.8+gr*4.)-1.),schaum=smoothstep(.44,.74,bl2*.55+adern*.45)*(exp(-abs(l+ko-vv)*7.)*smoothstep(0.,.08,v)+.55*smoothstep(.84,1.,l+(n-.5)*.3)*voll+.25*bl*n);
+    D+=.24+voll*.44;F=vec3(.010,.014,.015)*(.6+n);D+=schaum*.20;L=vec3(.19,.215,.21)*(glanz*(.10+.75*voll)+ringe*(.10+.45*voll))+vec3(.24,.255,.245)*schaum*(.35+.65*bl2);}
+   // Bahnen (V. 0.9.75): kein Rechteck mehr. Sie laufen ausgefranst an, die Seiten zerfasern in Erde und Asche
+   float weich=1.,anlauf=1.;if(bahn&&stil!=5){float fz=zf(p*1.7+z*20.)*.6+zf(p*5.3-z*9.)*.4;anlauf=smoothstep(.02,.62,p.y/min(R*.6,2.2)-.25*qa(q)+(fz-.5)*1.1);weich=smoothstep(.0,.42,-seite/H+(fz-.52)*1.0)*anlauf;D*=weich;L*=anlauf;}
    // Rand: liegt immer genau auf der Trefferlinie. Beim Fächer trägt ihn der äußere Bogen, bei der Bahn laufen die Seiten nach vorn zu
    float stark=1.;if(!rund){float am=smoothstep(-.30,-.05,vorn);stark=bahn?smoothstep(0.,.45,l):mix(.34*smoothstep(.25,.95,l),1.-.75*pow(abs(q),8.),am);}
    float bruchstueck=mix(1.,smoothstep(.34,.62,texture2D(A,p*.95+z*3.1).g*(bahn?.55:1.)+(bahn?texture2D(A,p*.27-z).g*.52:0.)),rd.z),rand=smoothstep(-.15*rd.w,-.035*rd.w,s)*(1.-smoothstep(-.02,.03,s))*bruchstueck,schein=pow(clamp(1.+s/(.35+.16*R),0.,1.),2.2)*(.45+.55*f);
    // Der Rand ist verkohlte Erde, in der einzelne Körner glimmen, kein durchgehender Lichtstreifen
    float korn=texture2D(A,p*1.75+z*5.).g*.62+texture2D(A,p*3.9-z).g*.44,glimmt=smoothstep(.46,.74,korn),kohle=rand;rand*=.16+1.15*glimmt;schein*=.55+.35*glimmt;if(stil==3&&c.z<-.5){rand=schein=kohle=0.;}
-   if(bahn){rand*=.62;schein*=.42;} // Bahnen sind lang: Der Rand darf nicht leuchten wie ein Strahl
+   if(bahn){rand*=.62*anlauf;schein*=.42*weich;kohle*=anlauf*smoothstep(.35,.6,zf(p*3.1+z*7.));} // Bahnen sind lang: Der Rand darf nicht leuchten wie ein Strahl
    L+=vR*(rand*rd.y*(.55+.55*v+.9*bl)+schein*(stil==11?0.:.12+.20*v+.30*bl))*stark*(c.z<-.5?.5:1.);D+=(schein*(stil==11?.0:.14)+kohle*(stil==11?0.:.42))*stark;
+   if(stil==5&&bahn)L*=1.-.62*bl; // Seide blitzt nicht
    if(c.w>.8){L*=1.45;D=D*1.25+.20;} // Blütenteppich: mehr Kontrast
+   if(abs(b.y-${NR.geluebde}.)<.5){float zu=smoothstep(.02,.35,v)*(.50+.16*n)*weich;F=mix(vec3(.030,.025,.022)*(.6+f),F,smoothstep(.0,.5,D));D=max(D,zu);} // Ysolde: Asche deckt den glühenden Rissboden ab, so bleibt die Trefferfläche lesbar
    float en=c.y,al=innen*b.w;if(en>0.){float u=1.-en;L*=c.z>.5?u*u*(1.+1.1*exp(-en*9.)):u;D*=c.z>.5?1.-en*en:u;}
    gl_FragColor=vec4((F*D+L*.62)*al,min(.93,D)*al);
   }`});stoff.name='Bodenzeichen';stoff.glslVersion=null;

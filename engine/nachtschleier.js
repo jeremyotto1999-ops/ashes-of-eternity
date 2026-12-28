@@ -103,20 +103,25 @@ export function nachtWirkung(T,{scene,W}){
  const zeichen=new T.Mesh(zGeo,new T.ShaderMaterial({name:'Nachtschleier Zeichen',uniforms:{zeit},...mischung,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,vertexShader:`attribute vec4 m0,m1,m2,werte;uniform float zeit;varying vec2 q;varying vec3 w;void main(){float t=(zeit-werte.x)/werte.y;q=position.xy;w=vec3(t,werte.z,werte.w);
    if(t<0.||t>1.){gl_Position=vec4(2.,2.,2.,1.);return;}float g=werte.z<.5?1.+.16*t:1.;gl_Position=projectionMatrix*viewMatrix*vec4(vec3(m0.w,m1.w,m2.w)+(m0.xyz*q.x+m1.xyz*q.y)*g+m2.xyz*(werte.z<.5?t:0.),1.);}`,
   fragmentShader:RAUSCH+`varying vec2 q;varying vec3 w;void main(){float t=w.x;vec3 c=vec3(0.);float a=0.;
-   if(w.y<.5){ // Mondsichel: außen eine helle Schneide, innen Schatten, der nachzieht
-    float r=length(q);if(r>1.)discard;float wi=atan(q.x,q.y),kopf=mix(-2.0,2.05,1.-pow(1.-min(1.,t/.42),2.)),hinter=kopf-wi;if(hinter<0.)discard;float sp=cos(clamp(wi*.76,-1.57,1.57))*smoothstep(0.,.85,hinter)*(1.-.45*smoothstep(1.2,3.4,hinter)),innen=1.-.36*sp-.004,x=(r-innen)/(1.-innen);if(x<0.)discard;
-    float n=nn(vec2(wi*3.+w.z*9.,r*7.-t*3.)),weg=smoothstep(.25,1.,t),zug=1.-smoothstep(.6,3.2,hinter+weg*2.2),schneide=smoothstep(.70,.95,x)*(1.-smoothstep(.965,1.,x))*smoothstep(0.,.22,hinter);
-    float leib=pow(x,1.15)*smoothstep(.10+.6*weg,.50+.4*weg,n*.6+x*.5)*zug;a=leib*.80;c=mix(vec3(.035,.010,.090),vec3(.40,.15,1.05),smoothstep(.25,1.,x)*(.45+.55*n))*leib+vec3(.80,.58,1.25)*schneide*zug*(1.-weg)*1.25+vec3(.42,.16,1.)*exp(-hinter*hinter*30.)*x*(1.-weg)*.8;
+   if(w.y<.5){ // Mondsichel (V. 0.9.75): ein Riss aus Schatten zieht der Klinge nach, zerfasert in Fetzen und Rauch. Stahl blitzt nur kurz an der Spitze
+    float r=length(q);if(r>1.)discard;float wi=atan(q.x,q.y),kopf=mix(-1.9,1.75,1.-pow(1.-min(1.,t/.42),2.)),hinter=kopf-wi;if(hinter<0.)discard;
+    float z=w.z*37.,gr=nn(vec2(wi*2.1+z,r*5.-t*1.5)),fa=nn(vec2(wi*1.5+z,r*34.+gr*5.))*.6+nn(vec2(wi*3.7-z,r*61.+gr*9.))*.4,fe=nn(vec2(wi*11.+z,3.)),weg=smoothstep(.22,1.,t);
+    float form=cos(clamp(wi*.80,-1.57,1.57))*smoothstep(0.,.55,hinter)*(1.-.62*smoothstep(.7,2.6,hinter)),aussen=1.-.10*fe*(.35+weg)-.05*gr,innen=aussen-.40*form*(.75+.5*gr),x=(r-innen)/max(.02,aussen-innen);if(x<0.||x>1.)discard;
+    float zug=1.-smoothstep(.5,2.5,hinter+weg*2.0),leib=smoothstep(.16+.55*weg,.44+.48*weg,fa*.62+gr*.22+x*.30)*smoothstep(0.,.30,x)*smoothstep(1.,.86,x)*zug;
+    float klinge=smoothstep(.72,.90,x)*smoothstep(1.,.95,x)*exp(-hinter*2.6)*smoothstep(0.,.10,hinter)*smoothstep(.25,.55,fa)*(1.-weg),glimm=smoothstep(.50,.72,fa)*(1.-smoothstep(.72,.92,fa))*leib;
+    a=min(.92,leib*.90+klinge*.3);c=vec3(.010,.004,.020)*leib+vec3(.17,.055,.44)*glimm*(1.-weg)*(.35+.65*exp(-hinter*1.2))+vec3(.62,.50,.80)*klinge*.85;
    }else if(w.y<1.5){ // Riss: die Luft splittert. Ein schmaler Hauptspalt, davon feine Sprünge, dahinter treibt violetter Nebel. Der Rand raucht und schließt sich ungleich
     float auf=smoothstep(0.,.10,t)*(1.-smoothstep(.45,1.,t)),y=q.y,f0=y*4.5+w.z*40.,i0=floor(f0),za=(mix(nh(vec2(i0,w.z)),nh(vec2(i0+1.,w.z)),fract(f0))-.5)*.34*(1.-y*y),ra=.55+.9*nn(vec2(y*7.+w.z*30.,2.)),b=pow(max(0.,1.-y*y),1.5)*.170*ra*auf,d=abs(q.x-za)-b;
     float zw=9.;for(int i=0;i<5;i++){float h=nh(vec2(float(i)*3.1,w.z*9.)),h2=nh(vec2(float(i)*5.7+1.,w.z*4.)),m=mod(float(i),2.)<.5?1.:-1.,y0=-.62+.31*float(i)+.16*(h-.5),L=.22+.34*h2,u=(q.x-za*.8)*m/L;float yy=y0+(h-.35)*.55*u*L*1.6+(nn(vec2(u*5.,h*40.))-.5)*.09*u;if(u>0.&&u<1.)zw=min(zw,abs(y-yy)-.020*(1.-u)*smoothstep(0.,.25,auf)*step(u,auf*1.6));}
     float n=nn(vec2(q.x*5.+w.z*7.,q.y*3.4-t*5.)),n2=nn(vec2(q.x*12.-w.z*9.,q.y*9.-t*9.)),raus=n*.62+n2*.38,kern=(1.-smoothstep(-.055,.015,d+(n2-.5)*.05))*auf,fein=(1.-smoothstep(-.010,.006,zw))*auf*step(zw,8.);
     float tiefe=nn(vec2(q.x*5.+w.z*3.,q.y*2.6+t*1.4))*.6+nn(vec2(q.x*13.-t*2.,q.y*7.+w.z*8.))*.4,glimm=exp(-pow(abs(d)*26.,1.2))*smoothstep(.40,.72,raus)*auf*step(.004,b),dunst=exp(-max(0.,d)*5.5)*smoothstep(.42,.80,raus)*(1.-abs(y))*(1.-smoothstep(.75,1.,abs(q.x)))*auf*smoothstep(0.,.03,b+.01);
-    a=max(max(kern*.93,fein*.80),dunst*.50);c=(vec3(.005,.001,.012)+vec3(.20,.065,.56)*smoothstep(.50,.80,tiefe)*smoothstep(0.,-.07,d))*kern+vec3(.050,.016,.12)*dunst+vec3(.36,.13,.98)*glimm+vec3(.30,.10,.85)*exp(-abs(zw)*75.)*auf*step(zw,8.)*.55*(1.-kern);
+    a=max(max(kern*.93,fein*.80),dunst*.50);c=(vec3(.005,.001,.012)+vec3(.085,.030,.21)*smoothstep(.46,.82,tiefe)*smoothstep(-.005,-.09,d))*kern+vec3(.050,.016,.12)*dunst+vec3(.24,.095,.54)*glimm*smoothstep(.35,.65,n2)+vec3(.20,.075,.48)*exp(-abs(zw)*75.)*auf*step(zw,8.)*.45*(1.-kern)*smoothstep(.35,.65,n);
    }else{ // Boden: acht schmale Risse, dort wo die Rippen einstechen
     float r=length(q);if(r>1.)discard;float wi=atan(q.x,q.y)/6.2832*8.+w.z,k=floor(wi),f=fract(wi)-.5,z=nh(vec2(k,w.z*7.+3.)),l0=.20+.10*z,l1=.62+.36*fract(z*7.3),raus=min(1.,t/.07),u=(r-l0)/(l1-l0);
-    float kr=(nn(vec2(r*17.,k*3.))-.5)*.022,br=.036*pow(max(0.,1.-u),1.3)*smoothstep(0.,.16,u)*step(0.,u)*step(u,raus),d=abs(f*6.2832/8.*r+kr)-br,weg=1.-smoothstep(.45,1.,t),kern=(1.-smoothstep(-.008,.004,d))*step(.001,br),saum=exp(-max(0.,d)*60.)*step(.001,br);
-    a=kern*.92*weg+saum*.10*weg;c=vec3(.006,.002,.014)*kern*weg+vec3(.48,.18,1.15)*saum*weg*(1.-t*.55)*(1.-kern*.75);}
+    float z2=nn(vec2(r*9.+k*7.,k*3.)),z3=nn(vec2(r*31.,k*5.+w.z*9.)),quer=f*6.2832/8.*r+(z2-.5)*.10+(z3-.5)*.028,br=.030*pow(max(0.,1.-u),.8)*(.25+1.3*nn(vec2(r*22.+k*4.,w.z*5.)))*smoothstep(0.,.10,u)*step(0.,u)*step(u,raus),d=abs(quer)-br,weg=1.-smoothstep(.45,1.,t);
+    float zu=(u-.30-.25*z)*(z>.5?1.:-1.),ast=abs(quer-(z>.5?1.:-1.)*(u-.30)*.20-(z3-.5)*.03)-.012*smoothstep(1.,.35,u)*step(.30,u)*step(u,raus);if(u<.30)ast=9.;d=min(d,ast);
+    float kern=(1.-smoothstep(-.006,.006,d))*step(.001,br),fl=nn(q*7.+w.z*20.)*.6+nn(q*19.-w.z*11.)*.4,russ=exp(-max(0.,d)*17.)*smoothstep(.30,.62,fl)*step(.001,br),glimm=exp(-max(0.,d)*70.)*step(.001,br)*smoothstep(.50,.72,nn(q*11.+vec2(t*1.5,w.z*8.)))*(1.-smoothstep(.10,.75,t));
+    a=max(kern*.94,russ*.62)*weg;c=(vec3(.006,.002,.014)*kern+vec3(.022,.010,.045)*russ*(1.-kern)+vec3(.24,.09,.52)*glimm*(1.-kern*.8))*weg;}
    if(a+c.b<.004)discard;gl_FragColor=vec4(c,a);}`}));
  zeichen.name='Nachtschleier Zeichen';zeichen.frustumCulled=false;zeichen.renderOrder=8;zeichen.visible=false;zeichen.userData.ohneSchatten82=true;g.add(zeichen);
  const X=new T.Vector3(),Y=new T.Vector3(),F=new T.Vector3();

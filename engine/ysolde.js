@@ -54,8 +54,16 @@ export function ysolde(T,K){
   // Brennende Gelübde im Reif: fünf weiche Lichter
   const gm=new T.SpriteMaterial({map:api.glanz(),color:0xff7a2a,transparent:true,opacity:.9,depthWrite:false,blending:T.AdditiveBlending});for(let i=0;i<5;i++)P.glut.push(new T.Sprite(gm));
   // Der Schleier, wenn er fällt
-  const tg=new T.PlaneGeometry(1.1,1.3,6,7);{const p=tg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,.14*sin(p.getX(i)*6+p.getY(i)*2)+.08*cos(p.getY(i)*5));tg.computeVertexNormals();}
-  P.tuch=new T.Mesh(tg,new T.MeshStandardMaterial({color:0x8b867c,roughness:.95,side:T.DoubleSide,name:'Schleier'}));
+  const tg=new T.PlaneGeometry(1.7,2.5,18,24);
+  P.tuch=new T.Mesh(tg,new T.MeshStandardMaterial({color:0x8f877b,roughness:1,side:T.DoubleSide,name:'Schleier'}));{const u=P.tuch.userData.u={sZeit:{value:0},sBrand:{value:0}};P.tuch.material.onBeforeCompile=q=>{Object.assign(q.uniforms,u);
+   const N='uniform float sZeit,sBrand;varying vec2 vS;float sh(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y);}float sn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh(i),sh(i+vec2(1.,0.)),f.x),mix(sh(i+vec2(0.,1.)),sh(i+1.),f.x),f.y);}\n';
+   q.vertexShader=N+'vec3 wehen(vec2 p){float o=p.y/2.5+.5,t=sZeit,z=1.-o*.55;return vec3(p.x*(.42+.50*z+.10*sin(p.y*2.6+t*2.1))+.16*sin(p.y*2.2-t*3.1)*z,p.y+.10*sin(p.x*4.+t*2.7),.26*z*sin(p.x*4.6+p.y*1.7-t*4.6)+.17*z*sin(p.y*3.9-t*6.1+p.x*2.)+.09*sin(p.x*11.+t*2.));}\n'+q.vertexShader.replace('#include <beginnormal_vertex>','vS=position.xy;vec3 w0=wehen(vS),wx=wehen(vS+vec2(.03,0.))-w0,wy=wehen(vS+vec2(0.,.03))-w0;vec3 objectNormal=normalize(cross(wx,wy));').replace('#include <begin_vertex>','vec3 transformed=w0;');
+   q.fragmentShader=N+q.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    float sr=sn(vS*3.1)*.55+sn(vS*8.3)*.30+sn(vS*21.)*.15,sk=min((.85-abs(vS.x))*1.9,min((1.25-vS.y)*2.2,(vS.y+1.25)*1.1))-(sr-.20)*.75;if(sk<0.)discard;
+    if(sn(vS*vec2(4.6,3.2)+7.)>.80-.10*step(vS.y,0.))discard;
+    float sb=(vS.y+1.25)/2.5*.75+sr*.62-sBrand*1.65;if(sb<0.)discard;float sg=smoothstep(.055,.0,sb),kohle=smoothstep(.20,.02,sb);
+    diffuseColor.rgb*=(.62+.50*sn(vS*vec2(34.,3.)))*(.78+.30*sn(vS*vec2(3.,46.)))*(1.-.55*smoothstep(.42,.72,sn(vS*1.7+3.)));diffuseColor.rgb*=1.-.93*kohle;`)
+    .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=vec3(2.1,.50,.05)*sg*step(.02,sBrand)*(.35+sn(vS*30.+sZeit*3.));');};P.tuch.material.customProgramCacheKey=()=>'ysolde-schleier-75';}
   // Schweigegelübde: heller Schriftkreis um sie, solange es gilt
   const kb=bild(256,256,(q,n)=>{q.strokeStyle=q.fillStyle='#fff';q.lineWidth=3;for(const r of [.48,.38]){q.beginPath();q.arc(n/2,n/2,n*r,0,7);q.stroke();}for(let i=0;i<34;i++){q.save();q.translate(n/2,n/2);q.rotate(i/34*2*PI);const l=4+((i*7)%9);q.fillRect(-l/2,-n*.45,l,4);q.fillRect(-l/3,-n*.42,l*.7,4);q.restore();}});
   const kg=new T.PlaneGeometry(2,2);kg.rotateX(-PI/2);P.kranz=new T.Mesh(kg,new T.MeshBasicMaterial({map:kb,color:0xe8dcc2,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}));
@@ -71,7 +79,7 @@ export function ysolde(T,K){
  function tick(dt,u){uhr=u;if(!g)return;const q=held();B.tick(dt,q);
   for(const o of P.streifen){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/.13),z=glatt((u.t-.42)/.70);bandUhr.value=uhr%600;const B4=o.material.uniforms.uB.value;B4.set(u.L,max(.01,v),z,B4.w);if(u.t>1.15)aus(o);}
   for(const o of P.seile){const u=o.userData;if(u.t<0)continue;u.t+=dt;const v=min(1,u.t/.16),z=glatt((u.t-.9)/.45);o.scale.set(1-.25*v,max(.01,v*(1-z)),1-.25*v);o.rotation.y+=dt*.5*(1-v);if(u.t>1.4)aus(o);}
-  if(P.tuch.userData.t>=0){const o=P.tuch,u=o.userData;u.t+=dt;const b=bod(o.position.x,o.position.z)+.06;if(o.position.y>b){o.position.x+=dt*(1.7+sin(u.t*2));o.position.z+=dt*.5*sin(u.t*1.3);o.position.y+=dt*(u.t<.5?1.1:-1.0-.3*sin(u.t*4));o.rotation.x=-.4-1.1*min(1,u.t/2.4)+.3*sin(u.t*3);o.rotation.z=.6*sin(u.t*1.8);}else{o.position.y=b;o.rotation.x=-PI/2;}if(u.t>24)aus(o);}
+  if(P.tuch.userData.t>=0){const o=P.tuch,u=o.userData;u.t+=dt;u.u.sZeit.value=u.t;u.u.sBrand.value=Math.max(0,(u.t-1.1)/3.2);const b=bod(o.position.x,o.position.z)+.06;if(o.position.y>b){o.position.x+=dt*(1.7+sin(u.t*2));o.position.z+=dt*.5*sin(u.t*1.3);o.position.y+=dt*(u.t<.5?1.1:-1.0-.3*sin(u.t*4));o.rotation.x=-.4-1.1*min(1,u.t/2.4)+.3*sin(u.t*3);o.rotation.z=.6*sin(u.t*1.8);}else{o.position.y=b;o.rotation.x=-PI/2;}if(u.t>24)aus(o);}
   const e=wer,z=e?.n82,nackt=!!(z&&(z.zwei||z.schleierweg)),lebt=e&&e.g.visible&&e.life>0;
   if(e?.g){const b=knochen(e,'schleier');if(b)b.scale.setScalar(nackt?.001:1);}
   // Ihr Wandel: erst die Risse, dann die Schwingen. Je weniger Leben, desto weiter

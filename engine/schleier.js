@@ -20,14 +20,16 @@ float sch_n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mi
  *  u: gemeinsame Werte der Figur. siegel: Ton der Siegelgestalt. an: ab form .5 sichtbar (true) oder bis dahin (false) */
 export function schleierStoff(T,m,u,{siegel=false,an=siegel,glut=siegel?1:.95}={}){m=m.clone();const held={hkAn:{value:an?1:0},hkKante:{value:new T.Vector3(.36,.13,.90)}};m.userData.held=held;m.envMapIntensity=.6;m.side=T.DoubleSide;m.userData.eigen82=m.userData.fremd=true;m.emissiveIntensity=glut;
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,{schFort:u.fort,schArt:u.art,schZieh:u.zieh,schFuss:u.fuss,schTarn:u.tarn,schSaum:u.saum,schZeit:u.zeit,schForm:u.form,schWehen:u.wehen,schStoff:u.stoff,schSiegel:{value:siegel?1:0},schAn:held.hkAn,schKante:held.hkKante});
-   s.vertexShader='uniform float schFort,schArt,schZeit,schWehen;uniform vec2 schStoff;uniform vec3 schZieh,schFuss;varying vec3 vSch,vRuh;\n'+N3+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
+   s.vertexShader='uniform float schFort,schArt,schZeit,schWehen;uniform vec2 schStoff;uniform vec3 schZieh,schFuss;varying vec3 vSch,vRuh;varying float vUmh;\n'+N3+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>
    vec3 schR=vec3(0.);{float um=dot(skinWeight,step(schStoff.x,skinIndex)*step(skinIndex,vec4(schStoff.y)))*smoothstep(1.36,.62,position.y);
     if(um>.001){vec2 r=normalize(position.xz);float w=atan(r.x,-r.y)*7.,a=w+position.y*8.+schZeit*(2.4+2.6*schWehen),b=w*1.9-position.y*13.-schZeit*3.7,h=um*(.010+.030*schWehen);
      schR.xz=r*h*(sin(a)+.45*sin(b));objectNormal=normalize(objectNormal-vec3(0.,h*(8.*cos(a)-5.8*cos(b)),0.)*sign(dot(objectNormal.xz,r)));}}`).replace('#include <begin_vertex>','#include <begin_vertex>\n   transformed+=schR;').replace('#include <project_vertex>',`#include <project_vertex>
-   vRuh=position;
+   vRuh=position;vUmh=dot(skinWeight,step(schStoff.x,skinIndex)*step(skinIndex,vec4(schStoff.y)));
    vSch=(modelMatrix*vec4(transformed,1.)).xyz-schFuss;if(schFort>.001&&schArt<.5){float fk=sch_n(vSch*4.+3.);vec3 fz=schZieh*schFort*(.12+.95*fk*fk);fz.y-=schFort*.34*clamp(vSch.y,0.,2.)*(.5+.5*fk);
     mvPosition.xyz+=(viewMatrix*vec4(fz,0.)).xyz;gl_Position=projectionMatrix*mvPosition;}`);
-   s.fragmentShader='uniform float schFort,schArt,schTarn,schSaum,schZeit,schForm,schSiegel,schAn;uniform vec3 schKante;varying vec3 vSch,vRuh;\n'+N3+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   s.fragmentShader='uniform float schFort,schArt,schTarn,schSaum,schZeit,schForm,schSiegel,schAn;uniform vec3 schKante;varying vec3 vSch,vRuh;varying float vUmh;\n'+N3+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+   if(schSiegel>.5&&vUmh>.02){ // Der Umhang: schwerer dunkler Stoff mit Falten, Flecken und Asche am Saum
+    float f1=sch_n(vRuh*vec3(26.,2.2,26.)),f2=sch_n(vRuh*vec3(9.,5.,9.)+4.),l=dot(diffuseColor.rgb,vec3(.3,.5,.2)),um=smoothstep(.02,.45,vUmh);vec3 st=vec3(.056,.048,.070)*(.35+.65*smoothstep(.0,.22,l))*(.45+.95*f1*f1+.45*f2);st+=vec3(.030,.026,.030)*smoothstep(.95,.35,vRuh.y)*f2*f1;diffuseColor.rgb=mix(diffuseColor.rgb,st,um*.86);}
    float schGlut=0.;
    if(schForm>.001&&schForm<.999){float w=sch_n(vSch*vec3(7.,4.,7.)-vec3(0.,schZeit*2.,0.))*.62+sch_n(vSch*19.)*.38,h=vSch.y/2.25,g=schForm*1.34-.17,d=(g-h-(w-.5)*.30)*(schAn>.5?1.:-1.);if(d<0.)discard;schGlut=1.-smoothstep(0.,.075,d);}
    else if(schAn>.5?schForm<.5:schForm>.5)discard;
@@ -195,6 +197,11 @@ export function schleierWirkung(T,{scene,camera}){
    float kopf=smoothstep(0.,.02+.55*(1.-k),t),innen=mix(.0,.74,pow(t,.85)),q=clamp((v-innen)/(1.-innen),0.,1.),aus=pow(1.-t,1.25)*kopf;float leib=pow(q,1.25)*aus*smoothstep(.20+.32*t,.52+.30*t,n*.7+f*.45),rand=smoothstep(mix(.86,.95,t),.985,v)*(1.-smoothstep(.988,1.,v))*pow(1.-t,1.6)*kopf;
    float al=leib*k*mix(.62,.84,siegel);vec3 c=mix(vec3(.035,.012,.065),mix(vec3(.13,.05,.30),vec3(.36,.12,.92),siegel),smoothstep(.45,.80,f)*v)*al+mix(vec3(.20,.12,.36),vec3(.78,.52,1.),siegel)*rand*k*mix(.55,1.25,siegel);
    gl_FragColor=vec4(c,min(1.,al+rand*k*.30));
+   if(siegel>.5){ // Nachtschleier (V. 0.9.75): die Klinge zieht einen Riss aus Schatten, der Rand franst aus, nur nahe der Klinge blitzt Stahl
+    float s1=texture2D(bild,vec2(t*.55-zeit*.25,v*3.1)).r,s2=texture2D(bild,vec2(t*1.6+zeit*.2,v*6.3+.37)).g,s3=texture2D(bild,vec2(t*3.3,.21+zeit*.13)).r,faser=s1*.58+s2*.42,kante=1.-.30*smoothstep(.30,.80,s3)*(.25+t),u=v/kante;if(u>1.)discard;
+    float in2=mix(.10,.62,pow(t,.8)),q2=clamp((u-in2)/(1.-in2),0.,1.),weg=pow(1.-t,1.05)*smoothstep(0.,.03,t),reiss=smoothstep(.20+.50*t,.46+.42*t,faser*.85+q2*.30),a=weg*reiss*smoothstep(0.,.38,q2)*k;
+    float st=smoothstep(.90,.975,u)*smoothstep(.30,.02,t)*smoothstep(.34,.60,s2)*k,glimm=smoothstep(.55,.80,faser)*(1.-smoothstep(.75,.95,faser))*q2;
+    vec3 f2=vec3(.012,.005,.024)*a+vec3(.16,.050,.40)*glimm*a*(1.-t)+vec3(.46,.36,.62)*st*.75;gl_FragColor=vec4(f2,min(.94,a*.92+st*.35));}
   }`});spurStoff.name='Schleier Spur';const spuren=new T.Mesh(sGeo,spurStoff);spuren.name='Klingenspuren';spuren.frustumCulled=false;spuren.renderOrder=8;spuren.visible=false;g.add(spuren);
  const paar=[new T.Vector3(),new T.Vector3()],cr=(p,i,t,z)=>{const a=p[Math.max(0,i-1)],b=p[i],c=p[Math.min(P-1,i+1)],d=p[Math.min(P-1,i+2)],t2=t*t,t3=t2*t;return z.set(...['x','y','z'].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(3*b[k]-a[k]-3*c[k]+d[k])*t3)));},c1=new T.Vector3(),c2=new T.Vector3();
  function spur(dt,figur,an){ // an: 0..1 je Bild

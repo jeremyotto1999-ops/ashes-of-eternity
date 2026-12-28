@@ -31,7 +31,7 @@ export function siegelWandel(W,o){
   const f=ss(0,1,(t-f0)/(f1-f0));for(const g of [alt,neu]){if(g===alt&&getauscht)continue;g.s.u.form.value=f;g.s.mixer.update(dt);g.s.nach(dt,{luft:.5+1.6*zieh+2.6*nach});}
   if(!getauscht&&f>=1){getauscht=true;o.tausch?.();}
   // Vorher: Funken und Asche kreisen von außen heran, der Boden glüht auf
-  if(t<bruch){V.flaeche(3,q,1.25+.35*zieh,.95*ss(.05,.5,t),{glut:.3+1.5*zieh,farbe:farbe.wirkung,schnell:9});wirbel-=roh;while(wirbel<=0){wirbel+=.024;const w=t*4.6+zf()*2.2,r=2.0-.7*zieh,x=Math.sin(w),z=Math.cos(w);V.hauch(q.x+x*r,q.y+.05+zf()*.5,q.z+z*r,{vx:-x*3+z*2.2,vz:-z*3-x*2.2,vy:.7+zf()*1.4,gross:.38,leben:.8,steigt:.4,staerke:.40+.25*zieh});
+  if(t<bruch){V.flaeche(3,q,1.25+.35*zieh,.95*ss(.05,.5,t),{glut:(.3+1.5*zieh)*(farbe.glut??1),farbe:farbe.wirkung,schnell:9});wirbel-=roh;while(wirbel<=0){wirbel+=.024;const w=t*4.6+zf()*2.2,r=2.0-.7*zieh,x=Math.sin(w),z=Math.cos(w);V.hauch(q.x+x*r,q.y+.05+zf()*.5,q.z+z*r,{vx:-x*3+z*2.2,vz:-z*3-x*2.2,vy:.7+zf()*1.4,gross:.38,leben:.8,steigt:.4,staerke:.40+.25*zieh});
     for(let j=2;j--;)V.hauch(q.x+x*r*(.7+zf()*.4),q.y+zf()*1.3,q.z+z*r*(.7+zf()*.4),{vx:-x*2.6+z*1.6,vz:-z*2.6-x*1.6,vy:.8+zf()*2,gross:.024+zf()*.024,leben:.8,art:1,farbe:farbe.wirkung,staerke:1,steigt:.6});}
    if((riss-=roh)<=0&&t>f0*.6){riss=.09;W.beben(.03+.09*zieh);}}
   else if(!gebrochen){gebrochen=true;W.beben(.34);v.copy(q);V.ring(v,3.0,{dauer:.62,farbe:farbe.wirkung,staerke:1});V.ring(v,2.0,{dauer:.45,staerke:.9});V.wolke(q,16,{gross:.62,leben:1.1,weg:4.4,hoch:1.2,staerke:.7});
